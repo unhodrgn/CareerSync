@@ -1,28 +1,27 @@
 import { useEffect, useRef, useState, type ChangeEvent, type DragEvent, type ReactNode, type Ref } from 'react';
-import { Link, useLocation } from 'react-router';
+import { generatePath, Link, useLocation } from 'react-router';
 import { ApiError, api } from '@/api/client';
 import { errorCode, errorText } from '@/api/errors';
 import { useApi } from '@/api/useApi';
-import { consentPath } from '@/auth/AuthContext';
-import { AiBox, AiBusy, AiMark } from '@/components/common/Ai';
+import { consentPath, useAuth } from '@/auth/AuthContext';
+import { AiBox, AiBusy } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
+import { CompanyMonogram, designStyles, EvidenceQuote, InitialsAvatar, StatusPill } from '@/components/common/DesignBlocks';
 import { formatDate, monthsLabel } from '@/components/common/format';
-import { CheckIcon, DocumentIcon, InfoIcon, PlusIcon, UploadIcon, XIcon } from '@/components/common/icons';
-import { cx, PageHead } from '@/components/common/Page';
+import { AlertIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, InfoIcon, PlusIcon, UploadIcon, XIcon } from '@/components/common/icons';
+import { bandLabel } from '@/components/common/Labels';
+import { cx } from '@/components/common/Page';
 import { ErrorPanel, InlineError, Loading, Notice } from '@/components/common/States';
 import { useConfirmFocus } from '@/components/common/useConfirmFocus';
 import ui from '@/components/common/ui.module.css';
-import ReviewResult from '@/components/seeker/ReviewResult';
 import s from '@/components/seeker/seeker.module.css';
 import { t, type MessageKey } from '@/i18n';
-import type { CvOut, CvProfile, CvReviewOut } from '@/types/cv';
+import { paths } from '@/routes/paths';
+import w from '@/styles/workspace.module.css';
+import type { CvOut, CvProfile, CvReviewItem, CvReviewOut } from '@/types/cv';
 
-// Same limit as the backend (ai.parsing.pdf MAX_BYTES); checked here only to answer before the upload
 const MAX_BYTES = 5 * 1024 * 1024;
-
-/** A drag that carries files from the system (not text or a link dragged inside the page). */
 const carriesFiles = (e: { dataTransfer: DataTransfer | null }) => Array.from(e.dataTransfer?.types ?? []).includes('Files');
-// A drop skips the picker's `accept`, so the type is checked here; the server still checks the content
 const looksLikePdf = (file: File) => file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
 
 const MASKED: Record<string, MessageKey> = {
@@ -35,6 +34,8 @@ const MASKED: Record<string, MessageKey> = {
   address: 'masked.address',
 };
 
+type CvTab = 'evaluation' | 'cv' | 'fixes' | 'roles';
+
 async function loadCv(): Promise<CvOut | null> {
   try {
     return await api.myCv();
@@ -44,17 +45,24 @@ async function loadCv(): Promise<CvOut | null> {
   }
 }
 
-/** Upload a text PDF, check what the AI read, edit and confirm it. Every save is a new version (cv_service.update). */
+/**
+ * AI CV Analysis & Editor matching ui-design/Job seeker · AI CV Analysis.png.
+ * Per D25: displays real strengths/improvements (with affects_scoring flags and verified quotes),
+ * zero fabricated CV scores or population percentiles.
+ */
 export default function Cv() {
+  const { user } = useAuth();
   const { state, setData, reload } = useApi(loadCv, []);
+  const prefs = useApi(() => api.myPreferences(), []);
+  const recos = useApi(() => api.recommendations(20).catch(() => null), [state.status === 'ok' ? state.data?.id : null]);
+
+  const [tab, setTab] = useState<CvTab>('evaluation');
   const [uploading, setUploading] = useState(false);
   const [uploadError, setUploadError] = useState<unknown>(null);
-  // The version a save just produced; CvView remounts for it (key = profile id) and says "saved"
   const [savedId, setSavedId] = useState<number | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
   const pick = () => fileRef.current?.click();
-  // One path for the picker and the drop area
   const upload = async (file: File) => {
     setUploadError(null);
     if (file.size > MAX_BYTES) {
@@ -64,6 +72,7 @@ export default function Cv() {
     setUploading(true);
     try {
       setData(await api.uploadCv(file));
+      setTab('cv');
     } catch (err) {
       setUploadError(err);
     } finally {
@@ -81,8 +90,6 @@ export default function Cv() {
     void upload(files[0]);
   };
 
-  // A file dropped anywhere else on this page would make the browser open it and leave the app; only the drop
-  // area (no CV yet) takes files, and replacing a CV stays the explicit Upload a new PDF button
   useEffect(() => {
     const onDragOver = (e: globalThis.DragEvent) => {
       if (!carriesFiles(e) || e.defaultPrevented) return;
@@ -100,30 +107,485 @@ export default function Cv() {
     };
   }, []);
 
-  let content;
-  if (state.status === 'loading') content = <Loading rows={6} />;
-  else if (state.status === 'error') content = <ErrorPanel error={state.error} onRetry={reload} />;
-  else if (uploading) content = <Processing />;
-  else if (!state.data) content = <Upload onPick={pick} onDropFiles={onDropFiles} error={uploadError} />;
-  else {
-    content = (
-      <CvView
-        key={state.data.id}
-        cv={state.data}
-        justSaved={savedId === state.data.id}
-        onSaved={(next) => (setData(next), setSavedId(next.id))}
-        onEdit={() => setSavedId(null)}
-        onReupload={pick}
-        uploadError={uploadError}
-      />
-    );
-  }
+  const cv = state.status === 'ok' ? state.data : null;
+  const openToWork = prefs.state.status === 'ok' && prefs.state.data.profile_public;
+  const recoList = recos.state.status === 'ok' && recos.state.data ? recos.state.data.items : [];
 
   return (
-    <div className={ui.page}>
-      <PageHead title={t('cv.title')} lead={t('cv.lead')} />
+    <div className={w.page}>
       <input ref={fileRef} type="file" accept="application/pdf,.pdf" hidden onChange={onFile} />
-      {content}
+
+      {state.status === 'loading' && <Loading rows={6} />}
+      {state.status === 'error' && <ErrorPanel error={state.error} onRetry={reload} />}
+      {uploading && <Processing />}
+      {state.status === 'ok' && !uploading && !cv && <Upload onPick={pick} onDropFiles={onDropFiles} error={uploadError} />}
+
+      {state.status === 'ok' && !uploading && cv && (
+        <>
+          <section className={w.card} style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 16 }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 16, minWidth: 0 }}>
+              <InitialsAvatar name={user?.display_name || 'Seeker'} size={52} tone="mint" />
+              <div style={{ minWidth: 0 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+                  <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>
+                    {user?.display_name ?? 'My CV'}
+                  </h1>
+                  {openToWork && <StatusPill tone="emerald">Open to work</StatusPill>}
+                  <StatusPill tone={cv.confirmed ? 'emerald' : 'amber'}>
+                    {cv.confirmed ? `Confirmed · v${cv.version}` : `Draft · v${cv.version}`}
+                  </StatusPill>
+                </div>
+                <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>
+                  {cv.file_name} ({cv.pages}p) · {monthsLabel(cv.total_experience_months)} · Uploaded {formatDate(cv.created_at)}
+                </p>
+              </div>
+            </div>
+            <div className={w.headActions}>
+              <button type="button" className={w.btnEmerald} onClick={pick}>
+                <UploadIcon width={15} height={15} />
+                Upload new version
+              </button>
+            </div>
+          </section>
+
+          {uploadError != null && <UploadError error={uploadError} />}
+
+          <div className={designStyles.segmented} style={{ justifySelf: 'start' }}>
+            {([
+              ['evaluation', 'Evaluation'],
+              ['cv', 'CV'],
+              ['fixes', 'Suggested fixes'],
+              ['roles', `Matching roles (${recoList.length})`],
+            ] as const).map(([key, label]) => (
+              <button
+                key={key}
+                type="button"
+                className={designStyles.segBtn}
+                data-active={tab === key}
+                onClick={() => setTab(key)}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <CvWorkspace
+            key={cv.id}
+            cv={cv}
+            tab={tab}
+            setTab={setTab}
+            recoList={recoList}
+            justSaved={savedId === cv.id}
+            onSaved={(next) => (setData(next), setSavedId(next.id))}
+            onEdit={() => setSavedId(null)}
+          />
+        </>
+      )}
+    </div>
+  );
+}
+
+function CvWorkspace({
+  cv,
+  tab,
+  setTab,
+  recoList,
+  justSaved,
+  onSaved,
+  onEdit,
+}: {
+  cv: CvOut;
+  tab: CvTab;
+  setTab: (tab: CvTab) => void;
+  recoList: Array<{ job_id: number; title: string; company_name: string; match_score: number; match_level: 'very_good' | 'good' | 'reference' }>;
+  justSaved: boolean;
+  onSaved: (cv: CvOut) => void;
+  onEdit: () => void;
+}) {
+  const location = useLocation();
+  const [reviewBusy, setReviewBusy] = useState(false);
+  const [review, setReview] = useState<CvReviewOut | null>(null);
+  const [reviewError, setReviewError] = useState<unknown>(null);
+
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState<CvProfile>(cv.profile);
+  const [saving, setSaving] = useState(false);
+  const [saveError, setSaveError] = useState<unknown>(null);
+  const focus = useConfirmFocus<HTMLButtonElement, HTMLTextAreaElement>(editing);
+
+  const runReview = async () => {
+    setReviewBusy(true);
+    setReviewError(null);
+    try {
+      setReview(await api.reviewCv(cv.id));
+    } catch (e) {
+      setReviewError(e);
+    } finally {
+      setReviewBusy(false);
+    }
+  };
+
+  const saveCv = async () => {
+    setSaving(true);
+    setSaveError(null);
+    try {
+      const next = await api.updateCv(cv.id, { profile: editing ? draft : cv.profile, confirm: true });
+      setEditing(false);
+      onSaved(next);
+    } catch (e) {
+      setSaveError(e);
+      setSaving(false);
+    }
+  };
+
+  const highMatches = recoList.filter((r) => r.match_score >= 80).length;
+  const affectsCount = review ? review.improvements.filter((i) => i.affects_scoring).length : 0;
+
+  return (
+    <>
+      {justSaved && !editing && (
+        <p className={ui.done} role="status" style={{ margin: 0 }}>
+          <CheckIcon width={16} height={16} />
+          {t('cv.confirmedDone', { v: cv.version })}
+        </p>
+      )}
+      {!cv.confirmed && !editing && (
+        <Notice>
+          {t('cv.reviewBanner')} {t('cv.newVersionHint', { v: cv.version + 1 })}
+        </Notice>
+      )}
+
+      {tab === 'evaluation' && (
+        <div className={w.dashBody}>
+          <aside className={w.dashSide}>
+            <section
+              className={w.forestPanel}
+              style={{ padding: 24, borderRadius: 20, gap: 14 }}
+            >
+              <div style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#6ee7b7', fontWeight: 700 }}>
+                CV Readiness Summary
+              </div>
+              <strong style={{ fontSize: 22 }}>{cv.confirmed ? 'Confirmed CV' : 'Draft CV'}</strong>
+              <span style={{ fontSize: 12.5, color: 'rgb(255 255 255 / 0.78)' }}>
+                Per D25, CareerSync reports factual CV findings and verified quotes (no numeric CV score).
+              </span>
+              <ul className={w.forestChecklist} style={{ gap: 8, fontSize: 12.5 }}>
+                <li><CheckIcon width={13} height={13} /> {cv.profile.skills.length} extracted skills</li>
+                <li><CheckIcon width={13} height={13} /> {cv.profile.experiences.length} experience · {cv.profile.projects.length} projects</li>
+                <li><CheckIcon width={13} height={13} /> Matches {highMatches} open roles ≥ 80%</li>
+                {review && <li><CheckIcon width={13} height={13} /> {review.improvements.length} suggested fixes</li>}
+              </ul>
+              <button type="button" className={w.btnEmerald} style={{ width: '100%' }} disabled={reviewBusy} onClick={runReview}>
+                {reviewBusy ? t('cv.check.running') : review ? 'Re-run AI self-check' : t('cv.check.run')}
+              </button>
+            </section>
+
+            <section className={w.card} style={{ display: 'grid', gap: 10 }}>
+              <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>Why this summary</h2>
+              <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--ds-ink-2)' }}>
+                Rule checks verify headings, employment periods, and project technologies directly against your masked PDF text so scoring stays transparent.
+              </p>
+              <AiNotice notice={review?.notice ?? cv.notice} method={review?.method ?? cv.method} />
+            </section>
+          </aside>
+
+          <section className={w.card} style={{ display: 'grid', gap: 16 }}>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Strengths and evidence</h2>
+                <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--ds-muted)' }}>
+                  {cv.masked_kinds.length > 0
+                    ? `Masked PII before analysis: ${cv.masked_kinds.map((k) => (MASKED[k] ? t(MASKED[k]) : k)).join(', ')}`
+                    : 'Masked text ready'}
+                </p>
+              </div>
+              {!cv.confirmed && (
+                <button type="button" className={w.btnInk} disabled={saving} onClick={saveCv}>
+                  {saving ? t('cv.saving') : t('cv.confirm')}
+                </button>
+              )}
+            </div>
+
+            {reviewBusy && <AiBusy>{t('cv.check.running')}</AiBusy>}
+            {reviewError != null && (
+              <InlineError>
+                {errorText(reviewError)}{' '}
+                {errorCode(reviewError) === 'AI_CONSENT_REQUIRED' && <Link to={consentPath(location.pathname)}>{t('shell.withdrawnAction')}</Link>}
+              </InlineError>
+            )}
+
+            {!review && !reviewBusy && (
+              <div style={{ padding: 20, borderRadius: 14, background: 'var(--ds-sunken)', display: 'grid', gap: 10 }}>
+                <strong style={{ fontSize: 14.5 }}>Run AI self-check to inspect strengths &amp; scoring improvements</strong>
+                <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>
+                  Checks for missing headings, unreadable periods, unquantified bullets, and project tech gaps.
+                </p>
+              </div>
+            )}
+
+            {review && (
+              <ReviewAccordion
+                strengths={review.strengths}
+                improvements={review.improvements}
+                onJumpToCv={() => setTab('cv')}
+              />
+            )}
+          </section>
+        </div>
+      )}
+
+      {tab === 'cv' && (
+        <div style={{ display: 'grid', gap: 16 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+            <AiNotice notice={cv.notice} method={cv.method} />
+            {!editing && (
+              <div className={w.headActions}>
+                <button
+                  ref={focus.triggerRef}
+                  type="button"
+                  className={w.btnOutline}
+                  onClick={() => (setEditing(true), onEdit())}
+                >
+                  {t('cv.edit')}
+                </button>
+                {!cv.confirmed && (
+                  <button type="button" className={w.btnEmerald} disabled={saving} onClick={saveCv}>
+                    {saving ? t('cv.saving') : t('cv.confirm')}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
+          {editing && <RuleCard />}
+
+          {editing || cv.method === 'seeker' ? (
+            <section className={w.card}>
+              <ProfileView
+                profile={editing ? draft : cv.profile}
+                editing={editing}
+                update={(patch) => setDraft((p) => ({ ...p, ...patch }))}
+                firstFieldRef={focus.regionRef}
+              />
+            </section>
+          ) : (
+            <AiBox card>
+              <ProfileView profile={cv.profile} editing={false} update={() => undefined} firstFieldRef={focus.regionRef} />
+            </AiBox>
+          )}
+
+          {editing && (
+            <div className={s.saveBar}>
+              <span className={s.saveBarText}>
+                {saveError != null ? <InlineError>{errorText(saveError)}</InlineError> : t('cv.newVersionHint', { v: cv.version + 1 })}
+              </span>
+              <button type="button" className={w.btnOutline} disabled={saving} onClick={() => (setEditing(false), setDraft(cv.profile))}>
+                {t('cv.cancelEdit')}
+              </button>
+              <button type="button" className={w.btnEmerald} disabled={saving} onClick={saveCv}>
+                {saving ? t('cv.saving') : t('cv.saveEdit')}
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {tab === 'fixes' && (
+        <section className={w.card} style={{ display: 'grid', gap: 14 }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <div>
+              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Suggested fixes ({affectsCount} affect scoring)</h2>
+              <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--ds-muted)' }}>
+                {t('prep.review.affectsNote')}
+              </p>
+            </div>
+            <button type="button" className={w.btnInk} onClick={runReview} disabled={reviewBusy}>
+              {review ? 'Refresh fixes' : t('cv.check.run')}
+            </button>
+          </div>
+          {!review ? (
+            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ds-muted)' }}>Click "{t('cv.check.run')}" to generate fixes for this CV version.</p>
+          ) : (
+            <div style={{ display: 'grid', gap: 12 }}>
+              {[...review.improvements]
+                .sort((a, b) => Number(b.affects_scoring) - Number(a.affects_scoring))
+                .map((item, i) => (
+                  <div
+                    key={i}
+                    style={{
+                      padding: 16,
+                      borderRadius: 14,
+                      border: '1px solid var(--color-gap-line)',
+                      background: 'var(--color-gap-soft)',
+                      display: 'grid',
+                      gap: 8,
+                    }}
+                  >
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                      <strong style={{ fontSize: 14 }}>{item.title}</strong>
+                      <div style={{ display: 'flex', gap: 8 }}>
+                        {item.affects_scoring && <StatusPill tone="amber">{t('prep.review.affects')}</StatusPill>}
+                        <button type="button" className={w.btnOutline} style={{ height: 28, padding: '0 10px', fontSize: 12 }} onClick={() => setTab('cv')}>
+                          Edit CV
+                        </button>
+                      </div>
+                    </div>
+                    <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ds-ink-2)' }}>{item.detail}</p>
+                    {item.cv_quote && <EvidenceQuote quote={item.cv_quote} />}
+                  </div>
+                ))}
+            </div>
+          )}
+        </section>
+      )}
+
+      {tab === 'roles' && (
+        <section className={w.card} style={{ display: 'grid', gap: 14 }}>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Matching roles</h2>
+          {recoList.length === 0 ? (
+            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ds-muted)' }}>
+              Confirm your CV and check AI Jobs to load matching roles.
+            </p>
+          ) : (
+            <div style={{ display: 'grid', gap: 10 }}>
+              {recoList.map((r) => (
+                <div
+                  key={r.job_id}
+                  style={{
+                    display: 'flex',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 12,
+                    padding: 12,
+                    borderRadius: 14,
+                    border: '1px solid var(--ds-line)',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
+                    <CompanyMonogram name={r.company_name} size={36} />
+                    <div>
+                      <div style={{ fontWeight: 700, fontSize: 14.5 }}>{r.title}</div>
+                      <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>
+                        {r.company_name} · {Math.floor(r.match_score)}% ({bandLabel(r.match_level)})
+                      </div>
+                    </div>
+                  </div>
+                  <Link to={generatePath(paths.jobDetail, { jobId: String(r.job_id) })} className={w.btnOutline} style={{ height: 32, padding: '0 12px' }}>
+                    Open
+                  </Link>
+                </div>
+              ))}
+            </div>
+          )}
+        </section>
+      )}
+    </>
+  );
+}
+
+function ReviewAccordion({
+  strengths,
+  improvements,
+  onJumpToCv,
+}: {
+  strengths: CvReviewItem[];
+  improvements: CvReviewItem[];
+  onJumpToCv: () => void;
+}) {
+  const [openKey, setOpenKey] = useState<string>('imp-0');
+  const rows = [
+    ...strengths.map((item, i) => ({ key: `str-${i}`, code: `S${i + 1}`, kind: 'strength' as const, item })),
+    ...[...improvements]
+      .sort((a, b) => Number(b.affects_scoring) - Number(a.affects_scoring))
+      .map((item, i) => ({ key: `imp-${i}`, code: `F${i + 1}`, kind: 'improvement' as const, item })),
+  ];
+
+  return (
+    <div style={{ display: 'grid', gap: 8 }}>
+      {rows.map(({ key, code, kind, item }) => {
+        const open = openKey === key;
+        return (
+          <div key={key} style={{ borderBottom: '1px solid var(--ds-line-soft)', paddingBottom: 12 }}>
+            <button
+              type="button"
+              onClick={() => setOpenKey(open ? '' : key)}
+              style={{
+                width: '100%',
+                border: 0,
+                background: 'transparent',
+                padding: '8px 0',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: 12,
+                cursor: 'pointer',
+                textAlign: 'left',
+              }}
+            >
+              <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+                <span
+                  style={{
+                    width: 28,
+                    height: 28,
+                    borderRadius: 8,
+                    background: '#f1f3f5',
+                    fontSize: 11.5,
+                    fontWeight: 700,
+                    display: 'grid',
+                    placeItems: 'center',
+                    flex: 'none',
+                  }}
+                >
+                  {code}
+                </span>
+                <div>
+                  <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ds-ink)' }}>{item.title}</div>
+                  <div style={{ fontSize: 12, color: 'var(--ds-muted)' }}>
+                    {kind === 'strength' ? 'Verified CV strength' : item.affects_scoring ? 'Affects scoring' : 'Suggested improvement'}
+                  </div>
+                </div>
+              </div>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                <StatusPill tone={kind === 'strength' ? 'emerald' : 'amber'}>
+                  {kind === 'strength' ? 'Verified' : 'Fix suggested'}
+                </StatusPill>
+                {open ? <ChevronUpIcon width={16} height={16} /> : <ChevronDownIcon width={16} height={16} />}
+              </div>
+            </button>
+
+            {open && (
+              <div style={{ paddingLeft: 40, display: 'grid', gap: 10 }}>
+                <p style={{ margin: 0, fontSize: 13.5, lineHeight: 1.55, color: 'var(--ds-ink-2)' }}>{item.detail}</p>
+                {item.cv_quote && <EvidenceQuote quote={item.cv_quote} code={code} />}
+                {kind === 'improvement' && (
+                  <div
+                    style={{
+                      padding: '10px 14px',
+                      borderRadius: 12,
+                      border: '1px solid var(--color-gap-line)',
+                      background: 'var(--color-gap-soft)',
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      alignItems: 'center',
+                      gap: 12,
+                      fontSize: 13,
+                      color: 'var(--color-gap-strong)',
+                    }}
+                  >
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
+                      <AlertIcon width={15} height={15} />
+                      Update your CV or source PDF to strengthen this section.
+                    </span>
+                    <button type="button" className={w.btnOutline} style={{ height: 28, padding: '0 10px', fontSize: 12 }} onClick={onJumpToCv}>
+                      Open CV tab
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
@@ -138,10 +600,8 @@ function UploadError({ error }: { error: unknown }) {
   );
 }
 
-/** No CV yet: one column, the upload is the only thing on the page. A PDF can be picked or dropped here. */
 function Upload({ onPick, onDropFiles, error }: { onPick: () => void; onDropFiles: (files: File[]) => void; error: unknown }) {
   const [over, setOver] = useState(false);
-  // dragenter/dragleave also fire for the children; count them so the highlight does not flicker
   const depth = useRef(0);
   const leave = () => ((depth.current = 0), setOver(false));
   const drag = {
@@ -173,11 +633,9 @@ function Upload({ onPick, onDropFiles, error }: { onPick: () => void; onDropFile
       <span className={s.dropIcon}>
         <UploadIcon width={22} height={22} />
       </span>
-      <p className={ui.emptyTitle}>
-        {over ? t('cv.upload.drop') : t('cv.upload.title')}
-      </p>
+      <p className={ui.emptyTitle}>{over ? t('cv.upload.drop') : t('cv.upload.title')}</p>
       <p className={ui.emptyBody}>{t('cv.upload.body')}</p>
-      <button type="button" className={cx(ui.btn, ui.primary)} onClick={onPick}>
+      <button type="button" className={w.btnEmerald} onClick={onPick}>
         {t('cv.upload.pick')}
       </button>
       <p className={s.dropHint}>{t('cv.upload.dropHint')}</p>
@@ -202,7 +660,6 @@ function Processing() {
   );
 }
 
-/** Only while editing: edits tell scoring what to look for, they never add to what the PDF text proves (AI rule 14). */
 function RuleCard() {
   return (
     <section className={s.ruleCard}>
@@ -215,229 +672,12 @@ function RuleCard() {
   );
 }
 
-function CvView({
-  cv,
-  justSaved,
-  onSaved,
-  onEdit,
-  onReupload,
-  uploadError,
-}: {
-  cv: CvOut;
-  justSaved: boolean;
-  onSaved: (cv: CvOut) => void;
-  onEdit: () => void;
-  onReupload: () => void;
-  uploadError: unknown;
-}) {
-  const [editing, setEditing] = useState(false);
-  const [draft, setDraft] = useState<CvProfile>(cv.profile);
-  const [saving, setSaving] = useState(false);
-  const [saveError, setSaveError] = useState<unknown>(null);
-  const focus = useConfirmFocus<HTMLButtonElement, HTMLTextAreaElement>(editing);
-  const savedRef = useRef<HTMLParagraphElement>(null);
-
-  // This version was just saved (CvView remounted for it): say so where focus is
-  useEffect(() => {
-    if (justSaved) savedRef.current?.focus();
-  }, [justSaved]);
-
-  // Confirming as it is and saving edits both create the next version (method "seeker")
-  const save = async () => {
-    setSaving(true);
-    setSaveError(null);
-    try {
-      const next = await api.updateCv(cv.id, { profile: editing ? draft : cv.profile, confirm: true });
-      onSaved(next);
-    } catch (e) {
-      setSaveError(e);
-      setSaving(false);
-    }
-  };
-  const cancel = () => (setEditing(false), setDraft(cv.profile), setSaveError(null));
-
-  const masked = cv.masked_kinds.map((k) => (MASKED[k] ? t(MASKED[k]) : k)).join(', ');
-  const meta = [
-    t('cv.version', { v: cv.version }),
-    formatDate(cv.created_at),
-    cv.method === 'seeker' ? t('cv.versionSeeker') : t('cv.versionAi'),
-    masked && t('cv.masked', { kinds: masked }),
-    t('cv.totalExperience', { value: monthsLabel(cv.total_experience_months) }),
-  ].filter(Boolean);
-
-  return (
-    <div className={s.cvColumn}>
-      {/* One header for the file and its version; the page's actions sit on its right */}
-      <header className={cx(ui.panel, s.cvHead)}>
-        <span className={s.fileIcon}>
-          <DocumentIcon width={20} height={20} />
-        </span>
-        <div className={s.cvHeadText}>
-          <span className={s.fileName}>
-            {t('cv.file', { name: cv.file_name, pages: cv.pages })}
-            <span className={cx(ui.tag, cv.confirmed && ui.tagTone)}>{cv.confirmed ? t('cv.confirmed') : t('cv.unconfirmed')}</span>
-          </span>
-          <span className={ui.meta}>
-            {meta.map((m, i) => (
-              <span key={i} className={ui.withIcon}>
-                {i > 0 && <span className={ui.sep}>·</span>}
-                {m}
-              </span>
-            ))}
-          </span>
-        </div>
-        {!editing && (
-          <div className={ui.actions}>
-            <button type="button" className={cx(ui.btn, ui.quiet, ui.small)} onClick={onReupload}>
-              <UploadIcon width={15} height={15} />
-              {t('cv.reupload')}
-            </button>
-            <button
-              ref={focus.triggerRef}
-              type="button"
-              className={cx(ui.btn, ui.secondary)}
-              onClick={() => (setEditing(true), onEdit())}
-            >
-              {t('cv.edit')}
-            </button>
-            {!cv.confirmed && (
-              <button type="button" className={cx(ui.btn, ui.primary)} disabled={saving} onClick={save}>
-                {saving ? t('cv.saving') : t('cv.confirm')}
-              </button>
-            )}
-          </div>
-        )}
-      </header>
-
-      {uploadError != null && <UploadError error={uploadError} />}
-      {!editing && saveError != null && <InlineError>{errorText(saveError)}</InlineError>}
-      {justSaved && !editing ? (
-        <p ref={savedRef} tabIndex={-1} className={ui.done} role="status">
-          <CheckIcon width={16} height={16} />
-          {t('cv.confirmedDone', { v: cv.version })}
-        </p>
-      ) : (
-        !cv.confirmed &&
-        !editing && (
-          <Notice>
-            {t('cv.reviewBanner')} {t('cv.newVersionHint', { v: cv.version + 1 })}
-          </Notice>
-        )
-      )}
-      {editing && <RuleCard />}
-
-      {editing ? (
-        // While editing it is the seeker's own form: a plain card
-        <section className={ui.panel} aria-label={t('cv.title')}>
-          <AiNotice notice={cv.notice} method={cv.method} />
-          <div style={{ marginTop: 20 }}>
-            <ProfileView
-              profile={draft}
-              editing
-              update={(patch) => setDraft((p) => ({ ...p, ...patch }))}
-              firstFieldRef={focus.regionRef}
-            />
-          </div>
-        </section>
-      ) : cv.method === 'seeker' ? (
-        // A version the seeker edited is their own content: a plain card (the notice names the method, Edited by you)
-        <section className={ui.panel} aria-label={t('cv.title')}>
-          <AiNotice notice={cv.notice} method={cv.method} />
-          <div style={{ marginTop: 20 }}>
-            <ProfileView profile={cv.profile} editing={false} update={() => undefined} firstFieldRef={focus.regionRef} />
-          </div>
-        </section>
-      ) : (
-        // What the AI read from the PDF: the AI box (AI analysis)
-        <section aria-label={t('cv.title')}>
-          <AiBox card>
-            <AiNotice notice={cv.notice} method={cv.method} inBox />
-            <ProfileView profile={cv.profile} editing={false} update={() => undefined} firstFieldRef={focus.regionRef} />
-          </AiBox>
-        </section>
-      )}
-
-      {editing ? (
-        // Stays in view at the bottom while scrolling through a long form
-        <div className={s.saveBar}>
-          <span className={s.saveBarText}>
-            {saveError != null ? <InlineError>{errorText(saveError)}</InlineError> : t('cv.newVersionHint', { v: cv.version + 1 })}
-          </span>
-          <button type="button" className={cx(ui.btn, ui.quiet)} disabled={saving} onClick={cancel}>
-            {t('cv.cancelEdit')}
-          </button>
-          <button type="button" className={cx(ui.btn, ui.primary)} disabled={saving} onClick={save}>
-            {saving ? t('cv.saving') : t('cv.saveEdit')}
-          </button>
-        </div>
-      ) : (
-        <CheckPanel cv={cv} />
-      )}
-    </div>
-  );
-}
-
-/** CV check (D25) of the version on screen, confirmed or not. Runs only when asked. */
-function CheckPanel({ cv }: { cv: CvOut }) {
-  const location = useLocation();
-  const [busy, setBusy] = useState(false);
-  const [review, setReview] = useState<CvReviewOut | null>(null);
-  const [error, setError] = useState<unknown>(null);
-
-  const run = async () => {
-    setBusy(true);
-    setError(null);
-    try {
-      setReview(await api.reviewCv(cv.id));
-    } catch (e) {
-      setError(e);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  return (
-    <section className={ui.panel} aria-labelledby="cv-check">
-      <div className={cx(ui.panelHead, !busy && error == null && !review && ui.panelHeadAlone)}>
-        <div>
-          <h2 id="cv-check" className={ui.panelTitle}>
-            <AiMark />
-            {t('cv.check.title')}
-          </h2>
-          <p className={ui.caption} style={{ marginTop: 4 }}>
-            {t('cv.check.lead')}
-          </p>
-        </div>
-        {!review && (
-          <button type="button" className={cx(ui.btn, ui.secondary, ui.small)} disabled={busy} onClick={run}>
-            {busy ? t('cv.check.running') : t('cv.check.run')}
-          </button>
-        )}
-      </div>
-      {busy && (
-        <div className={ui.stack}>
-          <AiBusy>{t('cv.check.running')}</AiBusy>
-          <Loading rows={4} panel={false} />
-        </div>
-      )}
-      {error != null && (
-        <InlineError>
-          {errorText(error)}{' '}
-          {errorCode(error) === 'AI_CONSENT_REQUIRED' && <Link to={consentPath(location.pathname)}>{t('shell.withdrawnAction')}</Link>}
-        </InlineError>
-      )}
-      {review && <ReviewResult review={review} />}
-    </section>
-  );
-}
-
 function period(start: string | null, end: string | null) {
   const f = (d: string) => d.replace('-', '.');
   if (!start && !end) return '';
   return `${start ? f(start) : ''} – ${end ? f(end) : t('cv.present')}`;
 }
 
-/** The CV line an item was read from: the evidence, kept as a quiet caption. */
 function Source({ text }: { text: string }) {
   if (!text) return null;
   return (
@@ -451,7 +691,6 @@ function Source({ text }: { text: string }) {
 function Section({ title, count, children }: { title: string; count?: number; children: ReactNode }) {
   return (
     <section className={s.section}>
-      {/* The CV's sections are h2 under the page's h1; CV check is their sibling */}
       <h2 className={s.sectionHead}>
         {title}
         {count !== undefined && <span className={ui.count}>{count}</span>}
@@ -461,10 +700,6 @@ function Section({ title, count, children }: { title: string; count?: number; ch
   );
 }
 
-/**
- * The structured CV; in edit mode the fields a seeker may correct (scores still read only the PDF text, AI rule 14).
- * Sections the AI found nothing for are left out in view mode; summary and skills stay editable.
- */
 function ProfileView({
   profile,
   editing,
@@ -474,7 +709,6 @@ function ProfileView({
   profile: CvProfile;
   editing: boolean;
   update: (p: Partial<CvProfile>) => void;
-  /** The first editable field; it takes focus when editing starts. */
   firstFieldRef?: Ref<HTMLTextAreaElement>;
 }) {
   const [newSkill, setNewSkill] = useState('');
@@ -540,7 +774,7 @@ function ProfileView({
                 onChange={(e) => setNewSkill(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addSkill())}
               />
-              <button type="button" className={cx(ui.btn, ui.secondary)} onClick={addSkill}>
+              <button type="button" className={w.btnOutline} onClick={addSkill}>
                 <PlusIcon width={15} height={15} />
                 {t('common.add')}
               </button>

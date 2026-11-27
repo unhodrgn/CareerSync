@@ -6,7 +6,9 @@ import CompanyLayout from '@/components/layout/CompanyLayout';
 import PublicLayout from '@/components/layout/PublicLayout';
 import SeekerLayout from '@/components/layout/SeekerLayout';
 import ApplicantComparison from '@/pages/company/ApplicantComparison';
+import AiCandidates from '@/pages/company/AiCandidates';
 import Applicants from '@/pages/company/Applicants';
+import CompanyInterviews from '@/pages/company/Interviews';
 import CompanyProfile from '@/pages/company/CompanyProfile';
 import JobEditor from '@/pages/company/JobEditor';
 import CompanyJobList from '@/pages/company/JobList';
@@ -20,22 +22,19 @@ import BrowseJobs from '@/pages/public/BrowseJobs';
 import Login from '@/pages/public/Login';
 import NotFound from '@/pages/public/NotFound';
 import Register from '@/pages/public/Register';
-import Account from '@/pages/seeker/Account';
 import Applications from '@/pages/seeker/Applications';
 import Cv from '@/pages/seeker/Cv';
+import Dashboard from '@/pages/seeker/Dashboard';
+import SeekerInterviews from '@/pages/seeker/Interviews';
 import JobPrep from '@/pages/seeker/JobPrep';
 import Offers from '@/pages/seeker/Offers';
-import Preferences from '@/pages/seeker/Preferences';
 import RecommendedJobs from '@/pages/seeker/RecommendedJobs';
+import Settings from '@/pages/seeker/Settings';
 import { paths } from './paths';
 import type { RouteHandle } from './title';
 
-// Each page's document title (routes/title.ts); the landing has none and keeps the bare app name
 const title = (key: NonNullable<RouteHandle['title']>): RouteHandle => ({ title: key });
 
-// Render errors: inside a shell, the pages sit under a pathless route whose errorElement shows the app's failed
-// state in the content panel (rail and header stay); a failing shell or auth page gets the same state on its own
-// ground. The landing route (/) is left as it is.
 const pageError = <RouteError inShell />;
 const standaloneError = <RouteError />;
 
@@ -54,7 +53,6 @@ export const router = createBrowserRouter([
     ],
   },
   {
-    // Guests may browse jobs (docs/DECISIONS.md D4); signed-in users see them inside their own shell
     element: <BrowseLayout />,
     errorElement: standaloneError,
     children: [
@@ -63,7 +61,6 @@ export const router = createBrowserRouter([
         children: [
           { path: paths.jobs, element: <BrowseJobs />, handle: title('page.public.jobList.title') },
           { path: paths.jobDetail, element: <JobDetail />, handle: title('page.public.jobDetail.title') },
-          // A company profile needs a login (GET /api/companies/{id}); signed in, it shows in the user's own shell
           { element: <RequireRole />, children: [{ path: paths.companyPublic, element: <CompanyPublic />, handle: title('page.public.companyPublic.title') }] },
         ],
       },
@@ -79,12 +76,15 @@ export const router = createBrowserRouter([
           {
             errorElement: pageError,
             children: [
-              { path: paths.seeker.recommended, element: <RecommendedJobs />, handle: title('page.seeker.recommendedJobs.title') },
-              { path: paths.seeker.cv, element: <Cv />, handle: title('page.seeker.cv.title') },
+              { path: paths.seeker.recommended, element: <Dashboard />, handle: title('m6.nav.dashboard') },
+              { path: paths.seeker.jobs, element: <RecommendedJobs />, handle: title('m6.nav.aiJobs') },
+              { path: paths.seeker.interviews, element: <SeekerInterviews />, handle: title('page.seeker.interviews.title') },
+              { path: paths.seeker.cv, element: <Cv />, handle: title('m6.nav.aiCvAnalysis') },
               { path: paths.seeker.applications, element: <Applications />, handle: title('page.seeker.applications.title') },
               { path: paths.seeker.offers, element: <Offers />, handle: title('page.seeker.offers.title') },
-              { path: paths.seeker.preferences, element: <Preferences />, handle: title('page.seeker.preferences.title') },
-              { path: paths.seeker.account, element: <Account />, handle: title('page.seeker.account.title') },
+              { path: paths.seeker.preferences, element: <Settings initialTab="preferences" />, handle: title('page.seeker.preferences.title') },
+              { path: paths.seeker.account, element: <Settings initialTab="account" />, handle: title('page.seeker.account.title') },
+              { path: paths.seeker.settings, element: <Settings />, handle: title('page.seeker.settings.title') },
               { path: paths.seeker.jobPrep, element: <JobPrep />, handle: title('page.seeker.jobPrep.title') },
             ],
           },
@@ -102,7 +102,11 @@ export const router = createBrowserRouter([
           {
             errorElement: pageError,
             children: [
-              { path: paths.company.jobs, element: <CompanyJobList />, handle: title('page.company.jobList.title') },
+              { path: paths.company.jobs, element: <CompanyJobList />, handle: title('m6.nav.dashboard') },
+              { path: paths.company.candidates, element: <AiCandidates />, handle: title('page.company.aiCandidates.title') },
+              { path: paths.company.interviews, element: <CompanyInterviews />, handle: title('page.company.interviews.title') },
+              { path: paths.company.candidatesList, element: <Applicants />, handle: title('m6.nav.candidates') },
+              { path: paths.company.criteria, element: <JobEditor />, handle: title('page.company.criteria.title') },
               { path: paths.company.jobNew, element: <JobEditor />, handle: title('page.company.jobEditor.title') },
               { path: paths.company.jobEdit, element: <JobEditor />, handle: title('jobTabs.edit') },
               { path: paths.company.applicantComparison, element: <ApplicantComparison />, handle: title('compare.title') },

@@ -207,3 +207,5 @@ __marimo__/
 # Local AI coding assistant configuration
 /CLAUDE.md
 /.impeccable/
+# Local M6 UI design reference mockups
+/ui-design/

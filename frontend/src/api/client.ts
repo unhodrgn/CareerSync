@@ -6,6 +6,15 @@ import type { ConsentIn, LoginIn, RegisterIn, TokenOut, UserOut } from '@/types/
 import type { InterviewOut, RoadmapOut } from '@/types/career';
 import type { AppErrorBody, ValidationIssue } from '@/types/common';
 import type { VerificationOut } from '@/types/verification';
+import type {
+  ConsentTextOut,
+  CreatedSessionOut,
+  FeedbackOut,
+  HistoryPageOut,
+  InterviewCreateIn,
+  JoinOut,
+  SessionOut,
+} from '@/types/interview';
 import type { CompanyOut, CompanyProjectIn, CompanyProjectOut, CompanyPublicOut, CompanyUpdate } from '@/types/company';
 import type { CheckResult, CriteriaSetOut, CriteriaView, CriterionIn } from '@/types/criteria';
 import type { CvOut, CvReviewOut, CvUpdate } from '@/types/cv';
@@ -189,6 +198,18 @@ export const api = {
   createProject: (body: CompanyProjectIn) => request<CompanyProjectOut>('POST', '/companies/me/projects', body),
   updateProject: (projectId: number, body: CompanyProjectIn) => request<CompanyProjectOut>('PUT', `/companies/me/projects/${projectId}`, body),
   deleteProject: (projectId: number) => request<void>('DELETE', `/companies/me/projects/${projectId}`),
+
+  // AI interviews (seeker voice + Anam avatar, D63, D90, D93)
+  interviewConsent: () => request<ConsentTextOut>('GET', '/interview-consent'),
+  createInterviewSession: (jobId: number, body: InterviewCreateIn) =>
+    request<CreatedSessionOut>('POST', `/jobs/${jobId}/interview-sessions`, body),
+  interviewSessions: (params?: { job_id?: number; limit?: number; offset?: number }) =>
+    request<HistoryPageOut>('GET', `/interview-sessions${query({ job_id: params?.job_id, limit: params?.limit, offset: params?.offset })}`),
+  interviewSession: (sessionId: number) => request<SessionOut>('GET', `/interview-sessions/${sessionId}`),
+  endInterviewSession: (sessionId: number) => request<SessionOut>('POST', `/interview-sessions/${sessionId}/end`),
+  deleteInterviewSession: (sessionId: number) => request<void>('DELETE', `/interview-sessions/${sessionId}`),
+  joinInterviewSession: (sessionId: number) => request<JoinOut>('POST', `/interview-sessions/${sessionId}/join`),
+  interviewFeedback: (sessionId: number) => request<FeedbackOut>('POST', `/interview-sessions/${sessionId}/feedback`),
 };
 
 /** `?a=1&b=x` from the defined, non-empty values. */

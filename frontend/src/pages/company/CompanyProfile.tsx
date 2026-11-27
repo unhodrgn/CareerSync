@@ -3,46 +3,161 @@ import { generatePath, Link } from 'react-router';
 import { api } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useApi } from '@/api/useApi';
+import { aiConsentWithdrawn, consentPath, useAuth } from '@/auth/AuthContext';
 import { CheckIcon, PencilIcon, PlusIcon, TrashIcon, XIcon } from '@/components/common/icons';
-import { cx, PageHead } from '@/components/common/Page';
+import { cx } from '@/components/common/Page';
 import { ErrorPanel, InlineError, Loading } from '@/components/common/States';
 import { useConfirmFocus } from '@/components/common/useConfirmFocus';
 import ui from '@/components/common/ui.module.css';
 import s from '@/components/company/company.module.css';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
+import w from '@/styles/workspace.module.css';
 import { MAX_PROJECTS, PROJECT_MAX_TECHS, type CompanyOut, type CompanyProjectIn, type CompanyProjectOut } from '@/types/company';
 
-/** Company profile (name, intro, Who we look for) and running projects (D23): shown to signed-in users, never used in scoring. */
+type SettingsTab = 'account' | 'company' | 'projects';
+
+/**
+ * Recruiter Settings & Company Profile matching ui-design/Recruiter · Settings.png.
+ * Vertical sidebar tabs: Account | Company profile | Running projects (D23).
+ */
 export default function CompanyProfile() {
+  const { user, setUser } = useAuth();
   const company = useApi(() => api.myCompany(), []);
   const projects = useApi(() => api.myProjects(), []);
+  const [tab, setTab] = useState<SettingsTab>('company');
+  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
+  const [withdrawBusy, setWithdrawBusy] = useState(false);
+  const [withdrawError, setWithdrawError] = useState<unknown>(null);
+
+  const withdrawn = user ? aiConsentWithdrawn(user) : false;
+
+  const withdrawConsent = async () => {
+    setWithdrawBusy(true);
+    setWithdrawError(null);
+    try {
+      setUser(await api.withdrawAiConsent());
+      setConfirmWithdraw(false);
+    } catch (e) {
+      setWithdrawError(e);
+    } finally {
+      setWithdrawBusy(false);
+    }
+  };
 
   return (
-    <div className={ui.page}>
-      <PageHead
-        title={t('page.company.companyProfile.title')}
-        lead={t('cprof.lead')}
-        actions={
-          company.state.status === 'ok' && (
-            <Link
-              to={generatePath(paths.companyPublic, { companyId: String(company.state.data.id) })}
-              state={{ back: 'companyProfile' }}
-              className={cx(ui.btn, ui.secondary)}
-            >
-              {t('cprof.preview')}
-            </Link>
-          )
-        }
-      />
-      <div className={s.profileGrid}>
-        {company.state.status === 'loading' && <Loading rows={6} />}
-        {company.state.status === 'error' && <ErrorPanel error={company.state.error} onRetry={company.reload} />}
-        {company.state.status === 'ok' && <InfoForm initial={company.state.data} onSaved={company.setData} />}
+    <div className={w.page}>
+      <header className={w.head}>
+        <div>
+          <h1 className={w.title}>Settings</h1>
+          <p className={w.subtitle}>{t('cprof.lead')}</p>
+        </div>
+        {company.state.status === 'ok' && (
+          <Link
+            to={generatePath(paths.companyPublic, { companyId: String(company.state.data.id) })}
+            state={{ back: 'companyProfile' }}
+            className={w.btnOutline}
+          >
+            {t('cprof.preview')}
+          </Link>
+        )}
+      </header>
 
-        {projects.state.status === 'loading' && <Loading rows={4} />}
-        {projects.state.status === 'error' && <ErrorPanel error={projects.state.error} onRetry={projects.reload} />}
-        {projects.state.status === 'ok' && <Projects items={projects.state.data} onChange={projects.setData} />}
+      <div className={w.settingsLayout}>
+        <nav className={w.settingsNav} aria-label="Recruiter settings sections">
+          {(
+            [
+              ['account', 'Account & AI consent'],
+              ['company', 'Company profile'],
+              ['projects', 'Running projects'],
+            ] as const
+          ).map(([key, label]) => (
+            <button
+              key={key}
+              type="button"
+              className={w.settingsTab}
+              data-active={tab === key}
+              onClick={() => setTab(key)}
+            >
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        <div>
+          {tab === 'account' && user && (
+            <section className={w.card} style={{ padding: '24px 28px', display: 'grid', gap: 14 }}>
+              <div>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>Account & AI consent</h2>
+                <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>
+                  Recruiter account details and AI data processing consent.
+                </p>
+              </div>
+              <div className={w.settingRow}>
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 600 }}>Display name</div>
+                  <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>Shown on hiring team views</div>
+                </div>
+                <div className={w.filterInput} style={{ display: 'flex', alignItems: 'center', background: '#ffffff' }}>
+                  {user.display_name}
+                </div>
+              </div>
+              <div className={w.settingRow}>
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 600 }}>Email</div>
+                </div>
+                <div className={w.filterInput} style={{ display: 'flex', alignItems: 'center', background: '#ffffff' }}>
+                  {user.email}
+                </div>
+              </div>
+              <div className={w.settingRow}>
+                <div>
+                  <div style={{ fontSize: 14, fontWeight: 600 }}>AI consent</div>
+                  <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>
+                    {withdrawn ? 'Consent currently withdrawn. AI criteria drafting and verification are paused.' : 'Active for JD analysis, candidate fit, and verification questions.'}
+                  </div>
+                </div>
+                <div>
+                  {withdrawn ? (
+                    <Link to={consentPath(paths.company.profile)} className={w.btnEmerald}>
+                      Grant AI consent
+                    </Link>
+                  ) : !confirmWithdraw ? (
+                    <button type="button" className={w.btnOutline} onClick={() => setConfirmWithdraw(true)}>
+                      Withdraw AI consent
+                    </button>
+                  ) : (
+                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+                      <button type="button" className={w.btnInk} disabled={withdrawBusy} onClick={withdrawConsent}>
+                        Confirm withdrawal
+                      </button>
+                      <button type="button" className={w.btnOutline} disabled={withdrawBusy} onClick={() => setConfirmWithdraw(false)}>
+                        Cancel
+                      </button>
+                    </div>
+                  )}
+                  {withdrawError != null && <InlineError>{errorText(withdrawError)}</InlineError>}
+                </div>
+              </div>
+            </section>
+          )}
+
+          {tab === 'company' && (
+            <>
+              {company.state.status === 'loading' && <Loading rows={6} />}
+              {company.state.status === 'error' && <ErrorPanel error={company.state.error} onRetry={company.reload} />}
+              {company.state.status === 'ok' && <InfoForm initial={company.state.data} onSaved={company.setData} />}
+            </>
+          )}
+
+          {tab === 'projects' && (
+            <>
+              {projects.state.status === 'loading' && <Loading rows={4} />}
+              {projects.state.status === 'error' && <ErrorPanel error={projects.state.error} onRetry={projects.reload} />}
+              {projects.state.status === 'ok' && <Projects items={projects.state.data} onChange={projects.setData} />}
+            </>
+          )}
+        </div>
       </div>
     </div>
   );
@@ -74,8 +189,8 @@ function InfoForm({ initial, onSaved }: { initial: CompanyOut; onSaved: (c: Comp
   const dirty = () => setDone(false);
 
   return (
-    <section className={ui.panel} aria-labelledby="company-info">
-      <h2 id="company-info" className={ui.panelTitle} style={{ marginBottom: 16 }}>
+    <section className={w.card} style={{ padding: '24px 28px' }} aria-labelledby="company-info">
+      <h2 id="company-info" style={{ margin: '0 0 16px', fontSize: 18, fontWeight: 700 }}>
         {t('cprof.info')}
       </h2>
       <div className={ui.stack} style={{ gap: 16 }}>
@@ -101,8 +216,8 @@ function InfoForm({ initial, onSaved }: { initial: CompanyOut; onSaved: (c: Comp
           <span className={s.counter}>{t('cprof.count', { n: talent.length })}</span>
         </label>
       </div>
-      <div className={ui.actions} style={{ marginTop: 16, justifyContent: 'flex-start' }}>
-        <button type="button" className={cx(ui.btn, ui.primary)} disabled={busy} onClick={save}>
+      <div className={ui.actions} style={{ marginTop: 18, justifyContent: 'flex-start' }}>
+        <button type="button" className={w.btnInk} disabled={busy} onClick={save}>
           {busy ? t('editor.saving') : t('cprof.save')}
         </button>
         {done && (
@@ -122,14 +237,16 @@ function Projects({ items, onChange }: { items: CompanyProjectOut[]; onChange: (
   const addFocus = useConfirmFocus<HTMLButtonElement, HTMLDivElement>(editing === 'new');
 
   return (
-    <section className={ui.panel} aria-labelledby="projects-title">
-      <h2 id="projects-title" className={ui.panelTitle}>
-        {t('cprof.projects')}
-        <span className={ui.count}>
-          {items.length}/{MAX_PROJECTS}
-        </span>
-      </h2>
-      <p className={ui.caption} style={{ margin: '4px 0 8px' }}>
+    <section className={w.card} style={{ padding: '24px 28px' }} aria-labelledby="projects-title">
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 6 }}>
+        <h2 id="projects-title" style={{ margin: 0, fontSize: 18, fontWeight: 700, display: 'flex', alignItems: 'center', gap: 8 }}>
+          {t('cprof.projects')}
+          <span className={w.pillMetaGray}>
+            {items.length}/{MAX_PROJECTS}
+          </span>
+        </h2>
+      </div>
+      <p className={ui.caption} style={{ margin: '0 0 14px' }}>
         {t('cprof.projectsLead')}
       </p>
       {items.length === 0 && editing !== 'new' && <p className={ui.caption}>{t('cprof.projectsEmpty')}</p>}
@@ -161,8 +278,8 @@ function Projects({ items, onChange }: { items: CompanyProjectOut[]; onChange: (
         <button
           ref={addFocus.triggerRef}
           type="button"
-          className={cx(ui.btn, ui.secondary, ui.small)}
-          style={{ marginTop: 12 }}
+          className={w.btnOutline}
+          style={{ marginTop: 14 }}
           disabled={items.length >= MAX_PROJECTS}
           onClick={() => setEditing('new')}
         >
@@ -228,10 +345,10 @@ function ProjectRow({ project: p, onEdit, onDeleted }: { project: CompanyProject
           <strong>{t('cprof.deleteConfirm')}</strong>
           {error != null && <InlineError>{errorText(error)}</InlineError>}
           <div className={ui.actions} style={{ justifyContent: 'flex-start' }}>
-            <button type="button" className={cx(ui.btn, ui.secondary)} disabled={busy} onClick={remove}>
+            <button type="button" className={w.btnInk} disabled={busy} onClick={remove}>
               {t('common.delete')}
             </button>
-            <button type="button" className={cx(ui.btn, ui.quiet)} disabled={busy} onClick={() => setConfirm(false)}>
+            <button type="button" className={w.btnOutline} disabled={busy} onClick={() => setConfirm(false)}>
               {t('common.cancel')}
             </button>
           </div>
@@ -286,7 +403,6 @@ function ProjectForm({
           value={p.name}
           maxLength={200}
           aria-invalid={nameError || undefined}
-          // Editing an existing project: the form opens in its place, focus goes to the name
           autoFocus={!regionRef}
           onChange={(e) => (setP({ ...p, name: e.target.value }), setNameError(false))}
         />
@@ -325,18 +441,18 @@ function ProjectForm({
             onChange={(e) => setTech(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), addTech())}
           />
-          <button type="button" className={cx(ui.btn, ui.secondary)} onClick={addTech}>
-            <PlusIcon width={15} height={15} />
+          <button type="button" className={w.btnOutline} style={{ height: 34, padding: '0 12px', fontSize: 12.5 }} onClick={addTech}>
+            <PlusIcon width={14} height={14} />
             {t('common.add')}
           </button>
         </div>
       </div>
       {error != null && <InlineError>{errorText(error)}</InlineError>}
       <div className={ui.actions} style={{ justifyContent: 'flex-start' }}>
-        <button type="button" className={cx(ui.btn, ui.secondary)} disabled={busy} onClick={save}>
+        <button type="button" className={w.btnInk} disabled={busy} onClick={save}>
           {t('cprof.projectSave')}
         </button>
-        <button type="button" className={cx(ui.btn, ui.quiet)} disabled={busy} onClick={onCancel}>
+        <button type="button" className={w.btnOutline} disabled={busy} onClick={onCancel}>
           {t('common.cancel')}
         </button>
       </div>

@@ -1,625 +1,426 @@
-/* App shell (DESIGN.md Navigation). Signed in: a white icon rail with the role's groups, a header with the group's
-   name and its pages as segmented tabs, the page on a gray rounded content panel. Guests: a header over the same
-   panel. One mint palette for both roles: the shell sets the page tone once (--tone and friends, read by the shared
-   building blocks), and --shell-top, the height of anything sticky at the top of the viewport (nothing here). */
+/* M6 App Shell: Top pill nav bar + search/bell/avatar + floating bottom-left quick rail on #f1f3f5 canvas. */
 
 .shell,
 .guestShell {
   --tone: var(--ds-ink);
-  --tone-accent: var(--ds-accent);
-  --tone-dot: var(--ds-accent);
-  --tone-soft: var(--ds-accent-soft);
+  --tone-accent: var(--ds-emerald);
+  --tone-dot: var(--ds-emerald);
+  --tone-soft: var(--ds-emerald-highlight);
   --tone-badge: var(--ds-ink);
-  --tone-lit: var(--ds-accent-wash);
+  --tone-lit: var(--ds-emerald-soft);
   --focus-color: var(--ds-focus);
-  --shell-top: 0px;
   min-height: 100vh;
   background: var(--ds-bg);
   color: var(--ds-ink);
 }
 
-.shell ::selection,
-.guestShell ::selection {
-  background: var(--ds-accent-soft);
-  color: var(--ds-ink);
-}
-
-.shell {
-  display: grid;
-  grid-template-columns: var(--ds-rail-width) minmax(0, 1fr);
-  align-items: start;
-}
-
-/* App pages reserve the scrollbar's room, so a page growing past the viewport never shifts the layout sideways
-   (scoped to the shell: the landing and auth pages keep the browser default) */
 :global(html):has(.shell),
 :global(html):has(.guestShell) {
   scrollbar-gutter: stable;
 }
 
-/* ── Rail ── */
-
-.rail {
+/* ── Top Bar ── */
+.topBar {
   position: sticky;
   top: 0;
-  z-index: 20;
-  height: 100vh;
-  overflow-y: auto;
-  padding: 0 12px var(--ds-space-6);
-  border-right: 1px solid var(--ds-line);
+  z-index: 40;
+  height: var(--ds-header-height);
+  padding: 0 28px;
   display: flex;
-  flex-direction: column;
   align-items: center;
-  background: var(--ds-bg);
+  justify-content: space-between;
+  gap: 20px;
+  background: rgb(241 243 245 / 0.92);
+  backdrop-filter: blur(10px);
 }
 
-/* The mark sits level with the header's section name */
+.topLeft {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-width: 0;
+}
+
 .brand {
   flex: none;
-  height: var(--ds-header-height);
-  display: grid;
-  place-items: center;
-  text-decoration: none;
-}
-
-.brand:focus-visible {
-  outline-offset: -2px;
-  border-radius: var(--ds-radius-card);
-}
-
-.railNav {
-  flex: 1;
-  width: 100%;
-}
-
-.railList {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: grid;
-  gap: 4px;
-}
-
-/* Icon over a short label; the current group sits on a mint wash */
-.railLink {
-  position: relative;
-  isolation: isolate;
-  width: 100%;
-  padding: 10px 4px 8px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-  border: 0;
-  border-radius: var(--ds-radius-card);
-  background: transparent;
-  color: var(--ds-ink-2);
-  font: inherit;
-  font-size: var(--ds-text-tiny);
-  font-weight: var(--ds-weight-bold);
-  line-height: 1.2;
-  text-decoration: none;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out),
-    transform 150ms var(--ease-out);
-}
-
-.railLink:hover {
-  background: var(--ds-sunken);
-  color: var(--ds-ink);
-}
-
-.railLink:active {
-  transform: scale(0.95);
-}
-
-/* The current group's fill: a layer that fades in (opacity only) */
-.railLink::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  background: var(--ds-accent-wash);
-  opacity: 0;
-  transition: opacity 220ms var(--ease-out);
-}
-
-.railLink[aria-current] {
-  color: var(--ds-ink);
-}
-
-.railLink[aria-current]::before {
-  opacity: 1;
-}
-
-.railLink[aria-current] .railIcon {
-  color: var(--ds-accent-text);
-}
-
-/* No ring after a click; keyboard focus draws one inside the item so neighbours never cover it */
-.railLink:focus {
-  outline: none;
-}
-
-.railLink:focus-visible {
-  outline: 2px solid var(--focus-color);
-  outline-offset: -2px;
-}
-
-.railIcon {
-  position: relative;
-  display: grid;
-  place-items: center;
-}
-
-.railIcon svg {
-  flex: none;
-}
-
-/* The pending-offer count: top-left, so the top-right corner stays free for the AI badge */
-.railBadge {
-  position: absolute;
-  top: -6px;
-  left: -12px;
-  min-width: 18px;
-  height: 18px;
-  padding: 0 5px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--ds-radius-pill);
-  box-shadow: 0 0 0 2px var(--ds-bg);
-  background: var(--ds-accent);
-  color: var(--ds-on-accent);
-  font-size: 11px;
-  font-weight: var(--ds-weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-
-/* ── Header: section › segmented tabs, who is signed in on the right ── */
-
-.body {
-  min-width: 0;
-}
-
-.top {
-  height: var(--ds-header-height);
-  padding: 0 var(--ds-space-7);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-space-6);
-}
-
-.trail {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-4);
-}
-
-.section {
-  flex: none;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  font-size: var(--ds-text-section);
-  font-weight: var(--ds-weight-bold);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  color: var(--ds-ink);
-}
-
-.trailChevron {
-  flex: none;
-  color: var(--ds-ink);
-}
-
-.tabs {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-1);
-}
-
-.tab {
-  height: 38px;
-  padding: 0 16px;
-  display: inline-flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  border-radius: var(--ds-radius-pill);
-  color: var(--ds-ink);
-  font-size: 15px;
-  font-weight: var(--ds-weight-bold);
-  letter-spacing: -0.01em;
+  gap: 10px;
   text-decoration: none;
-  white-space: nowrap;
-  transition:
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out),
-    transform 150ms var(--ease-out);
-}
-
-.tab:hover {
-  background: var(--ds-chip);
-}
-
-.tab:active {
-  transform: scale(0.97);
-}
-
-.tab[aria-current='page'] {
-  background: var(--ds-ink);
-  color: var(--ds-bg);
-}
-
-.tabCount {
-  min-width: 22px;
-  height: 22px;
-  padding: 0 7px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-ink);
-  color: var(--ds-bg);
-  font-size: var(--ds-text-tiny);
-  font-weight: var(--ds-weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-
-.tab[aria-current='page'] .tabCount {
-  background: var(--ds-bg);
-  color: var(--ds-ink);
-}
-
-.user {
-  flex: none;
-  min-width: 0;
-  max-width: 280px;
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-3);
-}
-
-.userText {
-  min-width: 0;
-  display: grid;
-  text-align: right;
-}
-
-.userName,
-.userDetail {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.userName {
-  font-size: var(--ds-text-meta);
-  font-weight: var(--ds-weight-bold);
-  color: var(--ds-ink);
-}
-
-.userDetail {
-  font-size: 12.5px;
-  color: var(--ds-muted);
-}
-
-.avatar {
-  flex: none;
-  width: 34px;
-  height: 34px;
-  display: grid;
-  place-items: center;
   border-radius: 50%;
-  background: var(--ds-accent-soft);
-  color: var(--ds-accent-text);
-  font-size: 15px;
-  font-weight: var(--ds-weight-bold);
-}
-
-/* ── Content panel ── */
-
-.main {
-  min-width: 0;
-  padding: 0 var(--ds-space-7) var(--ds-space-7) 0;
-}
-
-/* The gray rounded panel the page's white cards sit on */
-.stage {
-  min-width: 0;
-  min-height: calc(100vh - var(--ds-header-height) - var(--ds-space-7));
-  border-radius: var(--ds-radius-panel);
-  background: var(--ds-panel);
-}
-
-/* AI consent withdrawn (D17): the seeker keeps working; AI features ask for consent again */
-.banner {
-  margin: 0 0 var(--ds-space-3);
-  padding: var(--ds-space-3) var(--ds-space-5);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--ds-space-3);
-  border: 1px solid var(--ds-accent-soft);
-  border-radius: var(--ds-radius-card);
-  background: var(--ds-accent-wash);
-  font-size: var(--ds-text-meta);
-  color: var(--ds-ink-2);
-}
-
-.banner a {
-  color: var(--ds-accent-text);
-  font-weight: var(--ds-weight-bold);
-  text-underline-offset: 3px;
-}
-
-/* ── Guest header: brand, Sign up and Log in ── */
-
-.header {
-  height: 64px;
-  padding: 0 var(--ds-space-7);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--ds-space-7);
-  background: var(--ds-bg);
 }
 
 .brandWide {
-  flex: none;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: var(--ds-space-3);
-  color: var(--ds-ink);
+  gap: 10px;
   text-decoration: none;
 }
 
 .brandName {
-  font-size: 20px;
-  font-weight: var(--ds-weight-bold);
+  font-size: 18px;
+  font-weight: 700;
   letter-spacing: -0.02em;
+  color: var(--ds-ink);
 }
 
-.end {
-  flex: none;
+.topNav {
   display: flex;
   align-items: center;
-  gap: var(--ds-space-5);
+  gap: 4px;
+  min-width: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
 }
 
-.inkButton {
-  height: 40px;
-  padding: 0 20px;
-  display: inline-flex;
-  align-items: center;
-  border: 0;
+.topNav::-webkit-scrollbar {
+  display: none;
+}
+
+.navPill {
+  padding: 9px 16px;
   border-radius: var(--ds-radius-pill);
-  background: var(--ds-ink);
-  color: var(--ds-bg);
-  font: inherit;
-  font-size: var(--ds-text-meta);
-  font-weight: var(--ds-weight-bold);
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ds-ink-2);
   text-decoration: none;
   white-space: nowrap;
+  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+}
+
+.navPill:hover {
+  background: rgb(17 19 21 / 0.06);
+  color: var(--ds-ink);
+}
+
+.navPill[aria-current='page'],
+.navPill[data-active='true'] {
+  background: var(--ds-ink-btn);
+  color: #ffffff;
+  font-weight: 600;
+}
+
+.topRight {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+}
+
+.searchForm {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: clamp(210px, 24vw, 340px);
+}
+
+.searchIcon {
+  position: absolute;
+  left: 14px;
+  color: var(--ds-muted);
+  pointer-events: none;
+  display: grid;
+  place-items: center;
+}
+
+.searchInput {
+  width: 100%;
+  height: 40px;
+  padding: 0 16px 0 38px;
+  border-radius: var(--ds-radius-pill);
+  border: 1px solid var(--ds-line-strong);
+  background: var(--ds-surface);
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--ds-ink);
+  transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+}
+
+.searchInput::placeholder {
+  color: var(--ds-muted);
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--ds-ink);
+  box-shadow: 0 0 0 3px rgb(17 19 21 / 0.08);
+}
+
+.iconCircleBtn {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+  display: grid;
+  place-items: center;
+  color: var(--ds-ink);
+  text-decoration: none;
   cursor: pointer;
+  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+}
+
+.iconCircleBtn:hover {
+  background: #ffffff;
+  border-color: var(--ds-line-strong);
+}
+
+.bellDot {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #ef4444;
+  border: 1.5px solid #ffffff;
+}
+
+.avatarBtn {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: #d7f1e5;
+  color: #093126;
+  font-size: 13.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  border: 1px solid rgb(9 49 38 / 0.12);
+  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+}
+
+.avatarBtn:hover {
+  transform: scale(1.03);
+  box-shadow: var(--ds-shadow-card);
+}
+
+/* ── Workspace Body & Floating Left Rail ── */
+.workspace {
+  position: relative;
+  display: grid;
+  grid-template-columns: 76px minmax(0, 1fr);
+  align-items: start;
+  padding: 6px 28px 40px 18px;
+  gap: 8px;
+  max-width: 1520px;
+  margin-inline: auto;
+}
+
+.floatingRail {
+  position: sticky;
+  top: calc(100vh - 340px);
+  margin-top: calc(100vh - 430px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  z-index: 25;
+}
+
+.railCircle {
+  position: relative;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+  color: var(--ds-ink-2);
+  display: grid;
+  place-items: center;
+  text-decoration: none;
+  cursor: pointer;
+  box-shadow: var(--ds-shadow-card);
   transition:
-    transform 150ms var(--ease-out),
-    background-color 150ms var(--ease-out);
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out),
+    transform 140ms var(--ease-out);
 }
 
-.inkButton:hover {
-  background: var(--ds-ink-2);
+.railCircle:hover {
+  background: #ffffff;
+  color: var(--ds-ink);
+  transform: translateY(-1px);
+  box-shadow: var(--ds-shadow-float);
 }
 
-.inkButton:active {
-  transform: scale(0.95);
+.railCircle[data-active='true'],
+.railCircle[aria-current='page'] {
+  background: var(--ds-ink-btn);
+  border-color: var(--ds-ink-btn);
+  color: #ffffff;
+}
+
+.railBadge {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-emerald);
+  color: #06251c;
+  font-size: 10.5px;
+  font-weight: 700;
+  display: grid;
+  place-items: center;
+}
+
+.main {
+  min-width: 0;
+  outline: none;
+}
+
+.stage {
+  min-width: 0;
+}
+
+.page {
+  min-width: 0;
+  animation: pageFade 180ms var(--ease-out);
+}
+
+@keyframes pageFade {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.banner {
+  margin: 0 0 16px;
+  padding: 12px 18px;
+  border-radius: 14px;
+  border: 1px solid var(--color-gap-line);
+  background: var(--color-gap-soft);
+  color: var(--color-gap-strong);
+  font-size: 13.5px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.banner a {
+  font-weight: 600;
+  color: #093126;
+}
+
+/* ── Guest Header ── */
+.guestHeader {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  height: var(--ds-header-height);
+  padding: 0 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  background: rgb(241 243 245 / 0.92);
+  backdrop-filter: blur(10px);
+}
+
+.guestEnd {
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 
 .quietLink {
+  padding: 8px 14px;
+  border-radius: var(--ds-radius-pill);
+  font-size: 14px;
+  font-weight: 500;
   color: var(--ds-ink-2);
-  font-size: var(--ds-text-meta);
-  font-weight: var(--ds-weight-bold);
   text-decoration: none;
 }
 
 .quietLink:hover {
+  background: rgb(17 19 21 / 0.06);
   color: var(--ds-ink);
 }
 
-.guestMain {
-  min-width: 0;
-  padding: 0 var(--ds-space-7) var(--ds-space-7);
-}
-
-.guestShell .stage {
-  min-height: calc(100vh - 64px - var(--ds-space-7));
-}
-
-/* ── Motion: page enter on route change, the withdrawn banner ── */
-
-@keyframes pageEnter {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
-  }
-}
-
-@keyframes drop {
-  from {
-    opacity: 0;
-    transform: translateY(-4px);
-  }
-}
-
-.page {
-  min-width: 0;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  /* Each route arrives once (keyed by path); no delay, so content is never held back */
-  .page {
-    animation: pageEnter 260ms var(--ease-out) backwards;
-  }
-
-  .banner {
-    animation: drop 220ms var(--ease-out) backwards;
-  }
-}
-
-/* Reduced motion: no animation or transition anywhere in the app shell (landing and auth pages keep their own rules) */
-@media (prefers-reduced-motion: reduce) {
-  .shell *,
-  .shell *::before,
-  .shell *::after,
-  .guestShell *,
-  .guestShell *::before,
-  .guestShell *::after {
-    animation: none !important;
-    transition: none !important;
-  }
-}
-
-/* ── Skip link (Skip to content): off screen until focused, then a high-contrast pill at the top left ── */
-
-.skipLink {
-  position: absolute;
-  top: var(--ds-space-3);
-  left: var(--ds-space-3);
-  z-index: 100;
-  padding: 10px 18px;
+.emeraldBtn {
+  padding: 9px 18px;
   border-radius: var(--ds-radius-pill);
-  background: var(--ds-ink);
-  color: var(--ds-surface);
+  background: var(--ds-emerald);
+  color: #06251c;
   font-size: 14px;
-  font-weight: var(--ds-weight-bold);
+  font-weight: 600;
   text-decoration: none;
-  transform: translateY(calc(-100% - 2 * var(--ds-space-3)));
+  transition: background-color 150ms var(--ease-out);
 }
 
-.skipLink:focus {
-  transform: none;
+.emeraldBtn:hover {
+  background: var(--ds-emerald-hover);
 }
 
-.skipLink:focus-visible {
-  outline: 2px solid var(--focus-color);
-  outline-offset: 3px;
-}
-
-/* <main> takes focus from the skip link and after navigation without an H1; it is a region, not a control */
-.main:focus,
-.guestMain:focus {
+.guestMain {
+  max-width: 1320px;
+  margin-inline: auto;
+  padding: 8px 28px 48px;
   outline: none;
 }
 
-.page {
-  min-height: inherit;
+.skipLink {
+  position: fixed;
+  top: -64px;
+  left: 16px;
+  z-index: 100;
+  padding: 8px 14px;
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-ink-btn);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
 }
 
-@media (max-width: 880px) {
-  .shell {
-    display: block;
+.skipLink:focus {
+  top: 12px;
+}
+
+@media (max-width: 960px) {
+  .topBar {
+    padding: 0 16px;
   }
 
-  .rail {
-    position: static;
-    height: auto;
+  .searchForm {
+    width: 180px;
+  }
+
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 8px 16px 84px;
+  }
+
+  .floatingRail {
+    position: fixed;
+    left: 50%;
+    bottom: 14px;
+    top: auto;
+    margin-top: 0;
+    transform: translateX(-50%);
     flex-direction: row;
-    gap: 10px;
-    padding: 0 12px;
-    border-right: 0;
-    border-bottom: 1px solid var(--ds-line);
+    padding: 6px 10px;
+    border-radius: var(--ds-radius-pill);
+    background: rgb(255 255 255 / 0.94);
+    border: 1px solid var(--ds-line);
+    box-shadow: var(--ds-shadow-pop);
   }
+}
 
-  .brand {
-    height: 56px;
-  }
-
-  .railList {
-    display: flex;
-  }
-
-  .railLink {
-    width: auto;
-    min-width: 48px;
-  }
-
-  .top {
-    height: auto;
-    padding: 8px 12px;
-    gap: 8px;
-  }
-
-  .trail {
-    flex: 1;
-  }
-
-  .trail:has(nav) > :is(.section, .trailChevron),
-  .userText {
+@media (max-width: 680px) {
+  .searchForm {
     display: none;
-  }
-
-  .trail nav {
-    min-width: 0;
-  }
-
-  .tabs {
-    flex-wrap: wrap;
-    gap: 4px;
-  }
-
-  .tab {
-    height: 34px;
-    padding-inline: 9px;
-    gap: 4px;
-    font-size: 13px;
-  }
-
-  :is(.main, .guestMain) {
-    padding: 0 10px 12px;
-  }
-
-  .header {
-    padding-inline: 14px;
-    gap: 14px;
-  }
-
-  .stage {
-    border-radius: 14px;
-  }
-
-  .banner {
-    flex-wrap: wrap;
-  }
-}
-
-@media (max-width: 380px) {
-  .end {
-    gap: 10px;
-  }
-
-  .inkButton {
-    padding-inline: 12px;
-  }
-}
-
-.railBrandName { display: none; }
-
-@media (min-width: 1050px) {
-  .shell[data-role='company'] { --ds-rail-width: 188px; }
-  .shell[data-role='company'] .rail { align-items: stretch; padding-inline: 14px; }
-  .shell[data-role='company'] .brand { display: flex; gap: 9px; padding-inline: 9px; }
-  .shell[data-role='company'] .railBrandName { display: inline; font-size: 17px; font-weight: 750; }
-  .shell[data-role='company'] .railLink {
-    flex-direction: row;
-    gap: 12px;
-    padding: 12px;
-    font-size: 14px;
   }
 }

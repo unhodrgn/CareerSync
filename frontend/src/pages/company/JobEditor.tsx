@@ -1,7 +1,8 @@
 import { cloneElement, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement, type RefObject } from 'react';
-import { generatePath, Link, useLocation, useNavigate, useParams } from 'react-router';
+import { generatePath, Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ApiError, api } from '@/api/client';
 import { errorCode, errorText } from '@/api/errors';
+import { useApi } from '@/api/useApi';
 import { AlertIcon, CheckIcon, PlusIcon, TrashIcon } from '@/components/common/icons';
 import { CategoryTag, ImportanceTag } from '@/components/common/Labels';
 import { cx, PageHead } from '@/components/common/Page';
@@ -17,6 +18,7 @@ import s from '@/components/company/company.module.css';
 import { t, type MessageKey } from '@/i18n';
 import { paths } from '@/routes/paths';
 import { useDocumentTitle } from '@/routes/title';
+import w from '@/styles/workspace.module.css';
 import { CATEGORIES, type Category, type CriteriaSetOut, type GuardrailHit, type Importance } from '@/types/criteria';
 import { EMPLOYMENT_TYPES, type EmploymentType, type CriteriaPreviewOut, type JobCreate, type JobOut } from '@/types/job';
 
@@ -82,13 +84,71 @@ const bodyOf = (f: Form): JobCreate => ({
 const sameRows = (a: Row[], b: Row[]) =>
   JSON.stringify(a.map(({ key: _k, ...r }) => r)) === JSON.stringify(b.map(({ key: _k, ...r }) => r));
 
-/** Job editor for /company/jobs/new and /company/jobs/:jobId/edit; remounts per job. */
+const SEGMENT_COLORS = ['#19c38d', '#093126', '#2563eb', '#d97706', '#0ea5e9', '#8b5cf6', '#ec4899', '#14b8a6', '#f59e0b', '#64748b'];
+
+/** Job editor for /company/criteria, /company/jobs/new, and /company/jobs/:jobId/edit; remounts per job. */
 export default function JobEditor() {
   const { jobId } = useParams();
+  const location = useLocation();
+  const [params, setParams] = useSearchParams();
+  const isStudio = location.pathname === paths.company.criteria && !jobId;
+  const jobs = useApi(() => (isStudio ? api.myJobs() : Promise.resolve(null)), [isStudio]);
+
+  if (isStudio) {
+    if (jobs.state.status === 'loading') {
+      return (
+        <div className={w.page}>
+          <Loading rows={6} />
+        </div>
+      );
+    }
+    if (jobs.state.status === 'error') {
+      return (
+        <div className={w.page}>
+          <ErrorPanel error={jobs.state.error} onRetry={jobs.reload} />
+        </div>
+      );
+    }
+    const items = jobs.state.data ?? [];
+    const paramId = Number(params.get('jobId')) || null;
+    const selectedId = items.some((j) => j.id === paramId) ? paramId : (items[0]?.id ?? null);
+    return (
+      <div className={w.page}>
+        <div className={w.head}>
+          <div>
+            <h1 className={w.title}>Criteria studio</h1>
+            <p className={w.subtitle}>Configure AI screening criteria weights, legal guardrails, and JD requirements per role.</p>
+          </div>
+          <div className={w.headActions}>
+            {items.length > 0 && (
+              <select
+                className={w.filterSelect}
+                style={{ minWidth: 220 }}
+                aria-label="Select job to edit criteria"
+                value={selectedId ?? ''}
+                onChange={(e) => setParams({ jobId: e.target.value }, { replace: true })}
+              >
+                {items.map((j) => (
+                  <option key={j.id} value={j.id}>
+                    {j.title} ({j.status})
+                  </option>
+                ))}
+              </select>
+            )}
+            <Link to={paths.company.jobNew} className={w.btnInk}>
+              <PlusIcon width={15} height={15} /> New draft
+            </Link>
+          </div>
+        </div>
+        <Loader key={selectedId ?? 'new'} jobId={selectedId} inStudio />
+      </div>
+    );
+  }
+
   return <Loader key={jobId ?? 'new'} jobId={jobId ? Number(jobId) : null} />;
 }
 
-function Loader({ jobId }: { jobId: number | null }) {
+function Loader({ jobId, inStudio = false }: { jobId: number | null; inStudio?: boolean }) {
   const [state, setState] = useState<{ job: JobOut; criteria: CriteriaSetOut } | 'new' | 'loading' | { error: unknown }>(
     jobId == null ? 'new' : 'loading',
   );
@@ -123,10 +183,10 @@ function Loader({ jobId }: { jobId: number | null }) {
       </div>
     );
   }
-  return <Editor initial={state === 'new' ? null : state} />;
+  return <Editor initial={state === 'new' ? null : state} inStudio={inStudio} />;
 }
 
-function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut } | null }) {
+function Editor({ initial, inStudio = false }: { initial: { job: JobOut; criteria: CriteriaSetOut } | null; inStudio?: boolean }) {
   const navigate = useNavigate();
   const location = useLocation();
   const handoff = (location.state as { handoff?: Handoff } | null)?.handoff;
@@ -540,8 +600,42 @@ function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut 
   const importanceByName = new Map<string, Importance>((savedCriteria?.items ?? []).map((c) => [`${c.name}|${c.weight}`, c.importance]));
 
   return (
-    <div className={ui.page}>
-      {job ? <JobHeader job={job} /> : <PageHead title={t('editor.newTitle')} back={{ to: paths.company.jobs, label: t('jobTabs.back') }} />}
+    <div className={w.page}>
+      {!inStudio && (job ? <JobHeader job={job} /> : <PageHead title={t('editor.newTitle')} back={{ to: paths.company.jobs, label: t('jobTabs.back') }} />)}
+
+      {/* Top Weight distribution overview bar matching Recruiter · Criteria.png */}
+      <section className={w.card} style={{ padding: '16px 20px', display: 'grid', gap: 10 }} aria-label={t('editor.weights.title')}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <strong style={{ fontSize: 14.5 }}>Weight distribution</strong>
+            <span style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>
+              {rows.length} of {MAX_CRITERIA} criteria
+            </span>
+          </div>
+          <span className={total === WEIGHT_TOTAL ? w.pillMetaTag : w.pillMetaBlue}>
+            {total}% / {WEIGHT_TOTAL}%
+          </span>
+        </div>
+        {rows.length > 0 && (
+          <div style={{ display: 'flex', gap: 3, height: 10, borderRadius: 999, overflow: 'hidden', background: '#edf1f5' }}>
+            {rows.map((r, idx) => {
+              const pct = Math.max(0, Number(r.weight) || 0);
+              if (pct === 0) return null;
+              return (
+                <div
+                  key={r.key}
+                  title={`C${idx + 1} ${r.name || 'Criterion'}: ${pct}%`}
+                  style={{
+                    width: `${pct}%`,
+                    background: SEGMENT_COLORS[idx % SEGMENT_COLORS.length],
+                    transition: 'width 160ms ease',
+                  }}
+                />
+              );
+            })}
+          </div>
+        )}
+      </section>
 
       <div className={s.editor}>
         <div className={ui.stack} ref={formRef}>
@@ -552,7 +646,7 @@ function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut 
             </p>
           )}
 
-          <section className={ui.panel} aria-labelledby="basics-title">
+          <section className={w.card} aria-labelledby="basics-title">
             <h2 id="basics-title" className={ui.panelTitle} style={{ marginBottom: 16 }}>
               {t('editor.basics')}
             </h2>
@@ -616,7 +710,7 @@ function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut 
             </div>
           </section>
 
-          <section className={ui.panel} aria-labelledby="jd-title">
+          <section className={w.card} aria-labelledby="jd-title">
             <div className={s.sectionHead}>
               <h2 id="jd-title" className={ui.panelTitle}>
                 {t('editor.jd')}
@@ -659,7 +753,7 @@ function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut 
             minExperienceYears={form.min_experience_years}
             onSuggested={setAnalysis}
           />}
-          <section className={ui.panel} aria-labelledby="criteria-title">
+          <section className={w.card} aria-labelledby="criteria-title">
             <div className={s.sectionHead}>
               <div>
                 <h2 id="criteria-title" className={ui.panelTitle}>
@@ -1055,8 +1149,18 @@ function CriterionRow({
           ))}
         </select>
       </label>
-      <label className={cx(ui.field, s.weight)}>
+      <label className={cx(ui.field, s.weight)} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <span className={ui.visuallyHidden}>{t('editor.criterion.weight')}</span>
+        <input
+          type="range"
+          min={1}
+          max={100}
+          value={Math.max(1, Math.min(100, Number(row.weight) || 1))}
+          disabled={weightLocked}
+          aria-label={`${row.name || `Criterion ${index + 1}`} weight slider`}
+          onChange={(e) => onChange({ weight: e.target.value })}
+          style={{ width: 72, accentColor: '#19c38d' }}
+        />
         <input
           className={ui.input}
           type="number"

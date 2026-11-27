@@ -1,4 +1,4 @@
-/* Design tokens (colors, type, radii, shadows, motion) as CSS variables. Values follow DESIGN.md. */
+/* CareerSync M6 Design Tokens — derived from ui-design/ mockups (Deep Forest, Emerald, Jet Black on Cool Gray Canvas). */
 @font-face {
   font-family: 'Pretendard Variable';
   src: url('../assets/fonts/PretendardVariable.woff2') format('woff2-variations');
@@ -8,136 +8,161 @@
 }
 
 :root {
-  /* Neutral ground */
-  --color-ink: #1d1d1f;
-  --color-ink-soft: #333333;
-  /* Secondary text; darker than the reference's #7a7a7a so 12-13px text passes 4.5:1 */
-  --color-ink-muted: #6e6e73;
+  /* Core Neutrals */
+  --color-ink: #111315;
+  --color-ink-soft: #374151;
+  --color-ink-muted: #666d76;
   --color-paper: #ffffff;
-  --color-canvas: #f5f5f7;
-  --color-sunken: #fafafc;
-  --color-line: #e0e0e0;
-  --color-line-soft: #f0f0f0;
-  --color-axis: #d2d2d7;
-  --color-hub: #1d1d1f;
-  --color-hub-text: #cccccc;
+  --color-canvas: #f1f3f5;
+  --color-sunken: #f5f7f9;
+  --color-line: #e5e8ec;
+  --color-line-soft: #eff2f5;
+  --color-axis: #cfd6de;
+  --color-hub: #111315;
+  --color-hub-text: #d1d5db;
 
-  /* Seeker side: deep navy */
-  --color-seeker: #102c54;
-  --color-seeker-badge: #1e467a;
-  --color-seeker-accent: #93c5fd;
-  --color-seeker-dot: #60a5fa;
-  --color-seeker-soft: #e8f0ff;
-  --color-seeker-lit: #eff6ff;
-  --color-seeker-lit-line: #2563eb;
+  /* Marketing dark surface */
+  --mkt-bg: #0e1110;
+  --mkt-surface: #151918;
+  --mkt-surface-2: #1c2220;
+  --mkt-line: rgb(255 255 255 / 0.1);
+  --mkt-ink: #f9fafb;
+  --mkt-muted: #9ca3af;
 
-  /* Employer side: deep green */
-  --color-employer: #0d4a3e;
-  --color-employer-badge: #146353;
+  /* Seeker / Employer aliases */
+  --color-seeker: #093126;
+  --color-seeker-badge: #0f4c3a;
+  --color-seeker-accent: #6ee7b7;
+  --color-seeker-dot: #19c38d;
+  --color-seeker-soft: #e6f9f1;
+  --color-seeker-lit: #effcf6;
+  --color-seeker-lit-line: #19c38d;
+
+  --color-employer: #093126;
+  --color-employer-badge: #0f4c3a;
   --color-employer-accent: #6ee7b7;
-  --color-employer-dot: #34d399;
-  --color-employer-soft: #e4f6ee;
-  --color-employer-tag-line: #b7e4d4;
+  --color-employer-dot: #19c38d;
+  --color-employer-soft: #e6f9f1;
+  --color-employer-tag-line: #b7ebd6;
 
-  /* A skill the CV lacks */
+  /* Gap / Verification Warning (Warm Amber) */
   --color-gap: #b45309;
   --color-gap-strong: #92400e;
-  --color-gap-line: #d97706;
-  --color-gap-soft: #fffbeb;
-  --color-gap-badge: #fef3c7;
+  --color-gap-line: #f3dba4;
+  --color-gap-soft: #fff9ec;
+  --color-gap-badge: #fef2d6;
 
-  /* Errors in forms; red, never amber (amber means a skill missing from the CV) */
+  /* Danger / Error (Red, never amber) */
   --color-danger: #b42318;
   --color-danger-soft: #fef3f2;
   --color-danger-line: #f04438;
 
-  /* Logo mark */
-  --color-logo-blue: #3b82f6;
-  --color-logo-green: #10b981;
+  /* Brand Emerald & Forest */
+  --color-logo-blue: #ffffff;
+  --color-logo-green: #19c38d;
 
-  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo',
-    'Malgun Gothic', system-ui, sans-serif;
+  --font-sans: 'Inter', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+    system-ui, sans-serif;
 
+  /* Radii */
   --radius-xs: 4px;
   --radius-sm: 6px;
-  --radius-md: 8px;
-  --radius-chip: 11px;
-  --radius-hub: 12px;
-  --radius-lg: 16px;
-  --radius-card: 18px;
+  --radius-md: 10px;
+  --radius-chip: 12px;
+  --radius-hub: 14px;
+  --radius-lg: 18px;
+  --radius-card: 20px;
   --radius-pill: 999px;
 
-  --shadow-card: 3px 5px 30px 0 rgb(0 0 0 / 0.22);
-
+  --shadow-card: 0 1px 3px rgb(16 24 40 / 0.04), 0 1px 2px rgb(16 24 40 / 0.02);
   --ease-out: cubic-bezier(0.2, 0, 0, 1);
   --focus-color: var(--ds-focus);
 
-  /* Shared CareerSync theme */
+  /* ── Shared M6 App Theme ── */
 
   /* Surfaces */
-  --ds-bg: #ffffff; /* page, rail, header */
-  --ds-panel: #eef3f7; /* the large rounded content panel behind the cards */
-  --ds-surface: #ffffff; /* cards */
-  --ds-sunken: #f7f8fa; /* fills inside cards */
-  --ds-chip: #eceef1; /* filter chips, neutral tags */
-  --ds-chip-hover: #e2e5e9;
-  --ds-tag: #eef3f1; /* small meta tags on cards */
+  --ds-bg: #f1f3f5;
+  --ds-panel: #f1f3f5;
+  --ds-surface: #ffffff;
+  --ds-sunken: #f5f7f9;
+  --ds-chip: #ebeff3;
+  --ds-chip-hover: #e1e6ec;
+  --ds-tag: #eef2f5;
+  --ds-dark-card: #141819;
+  --ds-dark-card-soft: #1e2426;
 
-  /* Text and lines */
-  --ds-ink: #172c46;
-  --ds-ink-2: #354d65;
-  --ds-muted: #52677d; /* meta and captions; passes 4.5:1 on white (5.4:1) and on the panel (4.9:1) */
-  --ds-line: #dce5ee;
-  --ds-line-strong: #c4d1de; /* input borders, outlined buttons at rest */
+  /* Text & Hairlines */
+  --ds-ink: #111315;
+  --ds-ink-2: #343a40;
+  --ds-muted: #666d76;
+  --ds-line: #e5e8ec;
+  --ds-line-strong: #cfd6de;
 
-  /* Navy actions and teal match indicators */
-  --ds-accent: #193653; /* measured from the reference's APPLY NOW buttons */
-  --ds-accent-hover: #254968;
+  /* Primary Actions: Jet Black + Emerald */
+  --ds-ink-btn: #111315;
+  --ds-ink-btn-hover: #252a2e;
+  --ds-emerald: #19c38d;
+  --ds-emerald-hover: #14aa7a;
+  --ds-emerald-on: #06251c;
+  --ds-emerald-ring: #20d39a;
+  --ds-emerald-highlight: #d8f6ea;
+  --ds-emerald-soft: #e6f9f1;
+  --ds-emerald-text: #0b6e4f;
+
+  --ds-accent: #19c38d;
+  --ds-accent-hover: #14aa7a;
   --ds-on-accent: #ffffff;
-  --ds-accent-soft: #d5eeea; /* the reference's highlighted chat bubble */
-  --ds-accent-wash: #eaf6f4; /* the current rail item */
-  --ds-ring: #148577; /* progress rings */
-  --ds-accent-text: #11645d; /* accent-colored text and links on white (4.9:1) */
-  --ds-focus: #13776e; /* focus outlines (3:1 or more on white and the panel) */
-  --ds-halo: 0 0 0 4px rgb(19 119 110 / 0.25); /* the focus halo around inputs, checkboxes and radios */
+  --ds-accent-soft: #d8f6ea;
+  --ds-accent-wash: #e6f9f1;
+  --ds-ring: #19c38d;
+  --ds-accent-text: #0b6e4f;
+  --ds-focus: #0f766e;
+  --ds-halo: 0 0 0 3px rgb(25 195 141 / 0.28);
 
-  /* Disabled controls: a gray fill with muted text, never a faded accent */
-  --ds-disabled: #e7e9ec;
-  --ds-on-disabled: #8b9099;
+  /* Disabled */
+  --ds-disabled: #e7eaee;
+  --ds-on-disabled: #8b929b;
 
-  /* The dark match panel */
-  --ds-match-from: #142c48;
-  --ds-match-to: #105b55;
+  /* Deep Forest Green Score Panel */
+  --ds-match-from: #093126;
+  --ds-match-to: #0d3e30;
   --ds-on-match: #ffffff;
   --ds-on-match-muted: rgb(255 255 255 / 0.78);
 
-  /* Type: Pretendard (above) at 400 / 500 / 700 */
+  /* Info / Blue Score Ring (90+ / Info status) */
+  --ds-blue: #2563eb;
+  --ds-blue-soft: #eff6ff;
+  --ds-blue-text: #1d4ed8;
+
+  /* Type Scale */
   --ds-weight-regular: 400;
   --ds-weight-medium: 500;
+  --ds-weight-semibold: 600;
   --ds-weight-bold: 700;
-  --ds-text-section: 24px; /* the section name in the shell header */
-  --ds-text-title: clamp(24px, 3vw, 32px); /* page H1 */
-  --ds-text-card-title: 18px;
-  --ds-text-heading: 18px;
-  --ds-text-body: 15px;
-  --ds-text-meta: 14px;
-  --ds-text-caption: 13px;
-  --ds-text-tiny: 12px;
+  --ds-text-section: 22px;
+  --ds-text-title: clamp(24px, 2.6vw, 32px);
+  --ds-text-card-title: 17px;
+  --ds-text-heading: 17px;
+  --ds-text-body: 14.5px;
+  --ds-text-meta: 13.5px;
+  --ds-text-caption: 12.5px;
+  --ds-text-tiny: 11.5px;
 
   /* Radii */
-  --ds-radius-sm: 8px; /* small tags */
-  --ds-radius-chip: 10px; /* chips, small controls */
-  --ds-radius-md: 12px; /* inputs, list rows */
-  --ds-radius-card: 16px; /* cards, rail items */
-  --ds-radius-match: 20px; /* the match panel */
-  --ds-radius-panel: 24px; /* the content panel */
-  --ds-radius-pill: 999px; /* buttons, segmented tabs, counts */
+  --ds-radius-sm: 8px;
+  --ds-radius-chip: 10px;
+  --ds-radius-md: 12px;
+  --ds-radius-card: 18px;
+  --ds-radius-match: 20px;
+  --ds-radius-panel: 24px;
+  --ds-radius-pill: 999px;
 
-  /* Shadows: cards are nearly flat; floating things (dropdowns, sticky bars) get the soft lift */
+  /* Shadows */
   --ds-shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
-  --ds-shadow-pop: 0 8px 24px rgb(16 24 40 / 0.08);
+  --ds-shadow-float: 0 4px 14px rgb(16 24 40 / 0.08);
+  --ds-shadow-pop: 0 12px 28px rgb(16 24 40 / 0.12);
 
-  /* Spacing scale (dense: steps 4 and up are one step tighter than the first pass, 16/20/24/32/40 → 14/16/20/24/32) */
+  /* Spacing */
   --ds-space-1: 4px;
   --ds-space-2: 8px;
   --ds-space-3: 12px;
@@ -148,14 +173,14 @@
   --ds-space-8: 32px;
 
   /* Shell geometry */
-  --ds-rail-width: 88px;
-  --ds-header-height: 72px;
+  --ds-rail-width: 72px;
+  --ds-header-height: 76px;
 
-  /* ── AI: blue marks AI only (never decorative); mint stays the brand and action colour ── */
-  --ds-ai: #2563eb; /* AI icon, AI pill fill with white text (5.2:1), borders */
-  --ds-ai-text: #1d4ed8; /* AI labels and text: 6.7:1 on white, 6.1:1 on ai-soft */
-  --ds-ai-soft: #eef4ff; /* AI container background */
-  --ds-ai-line: #c7d7fe; /* AI container border */
-  --ds-ai-on-dark: #bfdbfe; /* AI label on the dark match panel */
-  --ds-ai-gradient: linear-gradient(135deg, #3b82f6, #2563eb); /* starts at the logo's blue; the AI chip on dark ground only */
+  /* AI Markers (used for AI notices / explicit AI tags) */
+  --ds-ai: #0b6e4f;
+  --ds-ai-text: #0b6e4f;
+  --ds-ai-soft: #e6f9f1;
+  --ds-ai-line: #b7ebd6;
+  --ds-ai-on-dark: #a7f3d0;
+  --ds-ai-gradient: linear-gradient(135deg, #19c38d, #0d8a64);
 }
