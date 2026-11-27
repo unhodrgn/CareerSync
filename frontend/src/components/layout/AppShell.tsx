@@ -1,31 +1,33 @@
-import { useCallback, useEffect, useState, type ComponentType, type MouseEvent, type SVGProps } from 'react';
+import { useCallback, useEffect, useState, type ComponentType, type FormEvent, type MouseEvent, type SVGProps } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router';
 import { api } from '@/api/client';
 import { aiConsentWithdrawn, consentPath, homeFor, useAuth } from '@/auth/AuthContext';
+import { initialsOf } from '@/components/common/DesignBlocks';
 import {
+  BellIcon,
+  BookmarkIcon,
   BriefcaseIcon,
-  BuildingIcon,
-  ChevronRightIcon,
+  ClockIcon,
   DocumentIcon,
+  HelpCircleIcon,
+  InboxIcon,
   LogoMark,
   LogOutIcon,
-  UserIcon,
+  SearchIcon,
+  SendIcon,
+  SettingsIcon,
+  SlidersIcon,
+  UploadIcon,
+  VideoIcon,
 } from '@/components/common/icons';
-import { AiMark, AiRailBadge, AiSectionLabel } from '@/components/common/Ai';
-import ui from '@/components/common/ui.module.css';
 import { t, type MessageKey } from '@/i18n';
 import { paths } from '@/routes/paths';
 import type { Role } from '@/types/common';
 import s from './AppShell.module.css';
 import { useRouteFocus } from './useRouteFocus';
 
-// The target of the skip link; one shell is mounted at a time, so the id is never repeated
 const MAIN_ID = 'main-content';
 
-/**
- * Skip to content: the first stop for the keyboard, hidden until focused. It moves focus to <main> itself instead of
- * following the hash, which the router would treat as a navigation, and leaves the scroll position alone.
- */
 function SkipLink() {
   const skip = (e: MouseEvent<HTMLAnchorElement>) => {
     e.preventDefault();
@@ -38,134 +40,159 @@ function SkipLink() {
   );
 }
 
-interface NavItem {
+interface TopNavItem {
   to: string;
   label: MessageKey;
   end?: boolean;
-  badge?: 'offers';
-  /** The page is an AI feature: its tab carries the AI mark (DESIGN.md AI markers). */
-  ai?: boolean;
+  match?: (pathname: string) => boolean;
 }
 
-/** A rail entry: its pages become the segmented tabs in the header. */
-interface NavGroup {
-  id: string;
+interface RailAction {
+  to: string;
   label: MessageKey;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
-  items: NavItem[];
-  /** Other paths that belong to the group without a tab of their own (job detail, job prep, company page). */
-  also?: string[];
-  /**
-   * The section has at least one AI feature (on a tab or inside a page, e.g. Applicant ranking under Jobs): its rail
-   * item carries the AI mark. Sections without any AI feature carry none.
-   */
-  ai?: boolean;
+  badge?: 'offers';
+  match?: (pathname: string, search: string) => boolean;
 }
 
-// The rail groups a role's pages; the rail links to a group's first page
-const GROUPS: Record<Role, NavGroup[]> = {
+const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
+
+const TOP_NAV: Record<Role, TopNavItem[]> = {
+  seeker: [
+    { to: paths.seeker.recommended, label: 'm6.nav.dashboard', end: true },
+    {
+      to: paths.seeker.jobs,
+      label: 'm6.nav.aiJobs',
+      match: (p) => under(p, paths.seeker.jobs) || under(p, '/jobs') || under(p, '/companies'),
+    },
+    { to: paths.seeker.interviews, label: 'm6.nav.aiInterviews', match: (p) => under(p, paths.seeker.interviews) },
+    {
+      to: paths.seeker.applications,
+      label: 'm6.nav.applications',
+      match: (p) => under(p, paths.seeker.applications) || under(p, paths.seeker.offers),
+    },
+    { to: paths.seeker.cv, label: 'm6.nav.aiCvAnalysis', match: (p) => under(p, paths.seeker.cv) },
+  ],
+  company: [
+    {
+      to: paths.company.jobs,
+      label: 'm6.nav.dashboard',
+      end: true,
+      match: (p) => p === paths.company.jobs || p === paths.company.jobNew,
+    },
+    {
+      to: paths.company.candidates,
+      label: 'm6.nav.aiCandidates',
+      match: (p) => under(p, paths.company.candidates) || under(p, paths.company.offers) || p.endsWith('/talent'),
+    },
+    { to: paths.company.interviews, label: 'm6.nav.aiInterviews', match: (p) => under(p, paths.company.interviews) },
+    {
+      to: paths.company.candidatesList,
+      label: 'm6.nav.candidates',
+      match: (p) => under(p, paths.company.candidatesList) || p.includes('/applicants'),
+    },
+    {
+      to: paths.company.criteria,
+      label: 'm6.nav.criteria',
+      match: (p) => under(p, paths.company.criteria) || (p.startsWith('/company/jobs/') && p.endsWith('/edit')),
+    },
+  ],
+};
+
+const RAIL_ACTIONS: Record<Role, RailAction[]> = {
   seeker: [
     {
-      id: 'jobs',
-      label: 'nav.group.jobs',
-      icon: BriefcaseIcon,
-      // Recommendation and match scores; job prep (gaps, roadmap, interview questions, CV check)
-      ai: true,
-      items: [
-        { to: paths.seeker.recommended, label: 'nav.seeker.recommended', end: true, ai: true },
-        { to: paths.jobs, label: 'nav.seeker.jobs' },
-        { to: paths.seeker.applications, label: 'nav.seeker.applications' },
-        { to: paths.seeker.offers, label: 'nav.seeker.offers', badge: 'offers' },
-      ],
-      also: ['/seeker/jobs', '/companies'],
+      to: `${paths.seeker.jobs}?tab=saved`,
+      label: 'm6.nav.saved',
+      icon: BookmarkIcon,
+      match: (p, q) => p === paths.seeker.jobs && q.includes('tab=saved'),
     },
     {
-      id: 'cv',
-      label: 'nav.group.cv',
-      icon: DocumentIcon,
-      // CV analysis and the CV self-check
-      ai: true,
-      items: [{ to: paths.seeker.cv, label: 'nav.seeker.cv', ai: true }],
+      to: paths.seeker.cv,
+      label: 'm6.nav.aiCvAnalysis',
+      icon: UploadIcon,
+      match: (p) => under(p, paths.seeker.cv),
     },
     {
-      id: 'profile',
-      label: 'nav.group.profile',
-      icon: UserIcon,
-      items: [
-        { to: paths.seeker.preferences, label: 'nav.seeker.preferences' },
-        { to: paths.seeker.account, label: 'nav.seeker.account' },
-      ],
+      to: paths.seeker.offers,
+      label: 'm6.nav.offers',
+      icon: InboxIcon,
+      badge: 'offers',
+      match: (p) => under(p, paths.seeker.offers),
+    },
+    {
+      to: `${paths.seeker.interviews}?tab=history`,
+      label: 'm6.nav.aiInterviews',
+      icon: ClockIcon,
+      match: (p) => under(p, paths.seeker.interviews),
+    },
+    {
+      to: paths.seeker.settings,
+      label: 'm6.nav.settings',
+      icon: SettingsIcon,
+      match: (p) => under(p, paths.seeker.settings) || under(p, paths.seeker.account) || under(p, paths.seeker.preferences),
     },
   ],
   company: [
     {
-      id: 'jobs',
-      label: 'nav.group.jobs',
-      icon: BriefcaseIcon,
-      // Inside Jobs: Applicant ranking, Talent recommendations, the AI JD draft and criteria suggestions (in-page tabs and boxes)
-      ai: true,
-      items: [
-        { to: paths.company.jobs, label: 'nav.company.jobs' },
-        { to: paths.company.offers, label: 'nav.company.offers' },
-      ],
-      also: [paths.jobs, '/companies'],
+      to: paths.company.offers,
+      label: 'm6.nav.sentOffers',
+      icon: SendIcon,
+      match: (p) => under(p, paths.company.offers),
     },
     {
-      id: 'company',
-      label: 'nav.group.company',
-      icon: BuildingIcon,
-      items: [{ to: paths.company.profile, label: 'nav.company.profile' }],
+      to: paths.company.jobs,
+      label: 'm6.nav.dashboard',
+      icon: BriefcaseIcon,
+      match: (p) => p === paths.company.jobs,
+    },
+    {
+      to: paths.company.interviews,
+      label: 'm6.nav.aiInterviews',
+      icon: VideoIcon,
+      match: (p) => under(p, paths.company.interviews),
+    },
+    {
+      to: paths.company.criteria,
+      label: 'm6.nav.criteria',
+      icon: SlidersIcon,
+      match: (p) => under(p, paths.company.criteria),
+    },
+    {
+      to: paths.company.profile,
+      label: 'm6.nav.settings',
+      icon: SettingsIcon,
+      match: (p) => under(p, paths.company.profile),
     },
   ],
 };
 
-/**
- * After a pointer click, take focus off a rail or tab link. The shell is not re-rendered on navigation, so the clicked
- * link would stay focused on the new page, and the next key press (e.g. scrolling with the arrow keys) makes the
- * browser treat it as keyboard focus (:focus-visible) and draw the focus ring on the current item. Keyboard activation
- * (detail 0) keeps focus where it is.
- */
-const releasePointerFocus = (e: MouseEvent<HTMLElement>) => {
-  if (e.detail > 0) e.currentTarget.blur();
-};
-
-const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
-
-/** The group the current path belongs to (by its tabs first, then its other paths); the first group otherwise. */
-function currentGroup(groups: NavGroup[], pathname: string): NavGroup {
-  return (
-    groups.find((g) => g.items.some((i) => (i.end ? pathname === i.to : under(pathname, i.to)))) ??
-    groups.find((g) => g.also?.some((base) => under(pathname, base))) ??
-    groups[0]
-  );
-}
-
-/** What a page inside the shell can ask of it. */
 export interface ShellContext {
-  /** Count the pending offers again (after the seeker answered one). */
   refreshOffers: () => void;
 }
 
-/** The shell's context; undefined on the guest shell. */
 export function useShell(): ShellContext | undefined {
   return useOutletContext<ShellContext | undefined>();
 }
 
+const releasePointerFocus = (e: MouseEvent<HTMLElement>) => {
+  if (e.detail > 0) e.currentTarget.blur();
+};
+
 /**
- * Signed-in shell: a white icon rail with the role's groups and Log out; a header with the current group's name,
- * its pages as segmented tabs and who is signed in; the page on the gray content panel below.
+ * Signed-in M6 shell: sticky top bar (Logo + 5 pill tabs + global search + notifications + initials avatar)
+ * and floating circular quick-action rail at the bottom left.
  */
 export default function AppShell({ role }: { role: Role }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [pendingOffers, setPendingOffers] = useState(0);
-  const [companyName, setCompanyName] = useState<string | null>(null);
   const [offersRound, setOffersRound] = useState(0);
+  const [searchQuery, setSearchQuery] = useState('');
   const refreshOffers = useCallback(() => setOffersRound((n) => n + 1), []);
   useRouteFocus();
 
-  // The badge is a nicety: a failure leaves it empty
   useEffect(() => {
     if (role !== 'seeker') return;
     let current = true;
@@ -178,142 +205,147 @@ export default function AppShell({ role }: { role: Role }) {
     };
   }, [role, offersRound]);
 
-  useEffect(() => {
-    if (role !== 'company') return;
-    let current = true;
-    api.myCompany().then(
-      (company) => current && setCompanyName(company.name),
-      () => undefined,
-    );
-    return () => {
-      current = false;
-    };
-  }, [role]);
-
   if (!user) return null;
 
   const onLogout = () => {
     navigate(paths.login, { replace: true });
     logout();
   };
+
+  const onSearch = (e: FormEvent) => {
+    e.preventDefault();
+    const q = searchQuery.trim();
+    if (role === 'seeker') {
+      navigate(q ? `${paths.seeker.jobs}?q=${encodeURIComponent(q)}` : paths.seeker.jobs);
+    } else {
+      navigate(q ? `${paths.company.candidates}?q=${encodeURIComponent(q)}` : paths.company.candidates);
+    }
+  };
+
   const here = `${location.pathname}${location.search}`;
   const withdrawn = role === 'seeker' && aiConsentWithdrawn(user);
-  // Under the name: the company for a company account (once loaded), the email for a seeker
-  const detail = role === 'company' ? companyName : user.email;
-  const groups = GROUPS[role];
-  const group = currentGroup(groups, location.pathname);
-  const groupBadge = (g: NavGroup) => (g.items.some((i) => i.badge === 'offers') ? pendingOffers : 0);
+  const navItems = TOP_NAV[role];
+  const railItems = RAIL_ACTIONS[role];
+  const settingsPath = role === 'seeker' ? paths.seeker.settings : paths.company.profile;
+  const bellPath = role === 'seeker' ? paths.seeker.offers : paths.company.offers;
 
   return (
     <div className={s.shell} data-theme="app" data-role={role}>
       <SkipLink />
-      <header className={s.rail}>
-        <Link to={homeFor(role)} className={s.brand} aria-label={t('shell.home')}>
-          <LogoMark width={36} height={36} />
-          {role === 'company' && <span className={s.railBrandName}>{t('app.name')}</span>}
-        </Link>
-        <nav className={s.railNav} aria-label={t('shell.nav')}>
-          <ul className={s.railList}>
-            {groups.map((g) => {
-              const Icon = g.icon;
-              const badge = groupBadge(g);
+      <header className={s.topBar}>
+        <div className={s.topLeft}>
+          <Link to={homeFor(role)} className={s.brand} aria-label={t('shell.home')}>
+            <LogoMark width={38} height={38} />
+          </Link>
+          <nav className={s.topNav} aria-label={t('shell.nav')}>
+            {navItems.map((item) => {
+              const active = item.match ? item.match(location.pathname) : undefined;
               return (
-                <li key={g.id}>
-                  <Link
-                    to={g.items[0].to}
-                    className={s.railLink}
-                    aria-current={g === group ? 'true' : undefined}
-                    onClick={releasePointerFocus}
-                  >
-                    <span className={s.railIcon}>
-                      <Icon width={22} height={22} />
-                      {/* The section has AI features: an "AI" badge on the icon (the label is not renamed) */}
-                      {g.ai && <AiRailBadge />}
-                      {/* Read out on the Offers tab; here it is only a mark */}
-                      {badge > 0 && (
-                        <span className={s.railBadge} aria-hidden="true">
-                          {badge}
-                        </span>
-                      )}
-                    </span>
-                    {t(g.label)}
-                    {/* After the label, so it reads "Jobs, menu with AI features" and not as one phrase */}
-                    {g.ai && <AiSectionLabel />}
-                  </Link>
-                </li>
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.end}
+                  className={s.navPill}
+                  data-active={active ? 'true' : undefined}
+                  onClick={releasePointerFocus}
+                >
+                  {t(item.label)}
+                </NavLink>
               );
             })}
-          </ul>
-        </nav>
-        <button type="button" className={s.railLink} onClick={onLogout}>
-          <span className={s.railIcon}>
-            <LogOutIcon width={22} height={22} />
-          </span>
-          {t('shell.logout')}
-        </button>
+          </nav>
+        </div>
+
+        <div className={s.topRight}>
+          <form className={s.searchForm} onSubmit={onSearch} role="search">
+            <span className={s.searchIcon}>
+              <SearchIcon width={16} height={16} />
+            </span>
+            <input
+              type="search"
+              className={s.searchInput}
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              placeholder={t(role === 'seeker' ? 'm6.shell.searchSeeker' : 'm6.shell.searchCompany')}
+              aria-label={t(role === 'seeker' ? 'm6.shell.searchSeeker' : 'm6.shell.searchCompany')}
+            />
+          </form>
+
+          <Link to={bellPath} className={s.iconCircleBtn} aria-label={t('m6.shell.notifications')}>
+            <BellIcon width={18} height={18} />
+            {pendingOffers > 0 && <span className={s.bellDot} aria-hidden="true" />}
+          </Link>
+
+          <Link to={settingsPath} className={s.avatarBtn} aria-label={user.display_name} title={user.display_name}>
+            {initialsOf(user.display_name)}
+          </Link>
+        </div>
       </header>
 
-      <div className={s.body}>
-        <div className={s.top}>
-          <div className={s.trail}>
-            <span className={s.section}>
-              {/* A one-page section names its page here, so its AI pill sits here too */}
-              {group.items.length === 1 && group.items[0].ai && <AiMark />}
-              {t(group.label)}
-            </span>
-            {group.items.length > 1 && (
-              <>
-                <ChevronRightIcon className={s.trailChevron} width={22} height={22} />
-                <nav aria-label={t('shell.subNav', { section: t(group.label) })}>
-                  <ul className={s.tabs}>
-                    {group.items.map(({ to, label, end, badge, ai }) => (
-                      <li key={to}>
-                        <NavLink to={to} end={end} className={s.tab} onClick={releasePointerFocus}>
-                          {ai && <AiMark />}
-                          {t(label)}
-                          {badge === 'offers' && pendingOffers > 0 && (
-                            <>
-                              <span className={s.tabCount} aria-hidden="true">
-                                {pendingOffers}
-                              </span>
-                              <span className={ui.visuallyHidden}>{t('shell.offerBadge', { n: pendingOffers })}</span>
-                            </>
-                          )}
-                        </NavLink>
-                      </li>
-                    ))}
-                  </ul>
-                </nav>
-              </>
-            )}
-          </div>
-          <div className={s.user}>
-            <span className={s.userText}>
-              <span className={s.userName} title={user.display_name}>
-                {user.display_name}
-              </span>
-              {/* The line keeps its height while the company name loads, so the header does not shift */}
-              <span className={s.userDetail} title={detail ?? undefined}>
-                {detail ?? ' '}
-              </span>
-            </span>
-            <span className={s.avatar} aria-hidden="true">
-              {user.display_name.slice(0, 1)}
-            </span>
-          </div>
-        </div>
+      <div className={s.workspace}>
+        <aside className={s.floatingRail} aria-label={t('shell.nav')}>
+          {railItems.map((item) => {
+            const Icon = item.icon;
+            const active = item.match?.(location.pathname, location.search);
+            const count = item.badge === 'offers' ? pendingOffers : 0;
+            return (
+              <Link
+                key={item.to}
+                to={item.to}
+                className={s.railCircle}
+                data-active={active ? 'true' : undefined}
+                aria-label={t(item.label)}
+                title={t(item.label)}
+                onClick={releasePointerFocus}
+              >
+                <Icon width={18} height={18} />
+                {count > 0 && (
+                  <span className={s.railBadge} aria-hidden="true">
+                    {count}
+                  </span>
+                )}
+              </Link>
+            );
+          })}
+          <Link
+            to={paths.jobs}
+            className={s.railCircle}
+            aria-label={t('nav.seeker.jobs')}
+            title={t('nav.seeker.jobs')}
+            onClick={releasePointerFocus}
+          >
+            <DocumentIcon width={18} height={18} />
+          </Link>
+          <Link
+            to={paths.home}
+            className={s.railCircle}
+            aria-label={t('landing.business')}
+            title="CareerSync overview"
+            onClick={releasePointerFocus}
+          >
+            <HelpCircleIcon width={18} height={18} />
+          </Link>
+          <button
+            type="button"
+            className={s.railCircle}
+            onClick={onLogout}
+            aria-label={t('shell.logout')}
+            title={t('shell.logout')}
+          >
+            <LogOutIcon width={18} height={18} />
+          </button>
+        </aside>
 
         <main id={MAIN_ID} tabIndex={-1} className={s.main}>
           {withdrawn && location.pathname !== paths.consent && (
             <p className={s.banner} role="status">
-              {t('shell.withdrawn')}
+              <span>{t('shell.withdrawn')}</span>
               <Link to={consentPath(here)}>{t('shell.withdrawnAction')}</Link>
             </p>
           )}
           <div className={s.stage}>
-            {/* Keyed by path: a new page enters once; tab and query changes inside a page do not replay it */}
             <div key={location.pathname} className={s.page}>
-                <Outlet context={{ refreshOffers } satisfies ShellContext} />
+              <Outlet context={{ refreshOffers } satisfies ShellContext} />
             </div>
           </div>
         </main>
@@ -322,26 +354,28 @@ export default function AppShell({ role }: { role: Role }) {
   );
 }
 
-/** Guest shell: the same header with Sign up and Log in (jobs are public, D4). */
+/** Guest shell: matching light M6 top bar with public browse and auth actions. */
 export function GuestShell() {
   const location = useLocation();
   const next = encodeURIComponent(`${location.pathname}${location.search}`);
   useRouteFocus();
-  if (location.pathname === paths.jobs) return <Outlet />;
   return (
     <div className={s.guestShell} data-theme="app">
       <SkipLink />
-      <header className={s.header}>
+      <header className={s.guestHeader}>
         <Link to={paths.home} className={s.brandWide} aria-label={t('shell.home')}>
           <LogoMark width={36} height={36} />
           <span className={s.brandName}>{t('app.name')}</span>
         </Link>
-        <div className={s.end}>
-          <Link to={paths.register} className={s.quietLink}>
-            {t('shell.register')}
+        <div className={s.guestEnd}>
+          <Link to={paths.jobs} className={s.quietLink}>
+            {t('page.public.jobList.title')}
           </Link>
-          <Link to={`${paths.login}?next=${next}`} className={s.inkButton}>
+          <Link to={`${paths.login}?next=${next}`} className={s.quietLink}>
             {t('shell.login')}
+          </Link>
+          <Link to={paths.register} className={s.emeraldBtn}>
+            {t('shell.register')}
           </Link>
         </div>
       </header>

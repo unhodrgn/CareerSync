@@ -1,0 +1,507 @@
+/* Shared M6 workspace layouts: Dashboard, 2-column AI lists, Data tables, Settings split */
+
+.page {
+  display: grid;
+  gap: 20px;
+  min-width: 0;
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.title {
+  margin: 0;
+  font-size: clamp(26px, 2.8vw, 32px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.18;
+  color: var(--ds-ink);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.subtitle {
+  margin: 6px 0 0;
+  font-size: 13.5px;
+  color: var(--ds-muted);
+}
+
+.headActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+/* ── Pill Buttons ── */
+.btnInk {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ds-ink-btn);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 140ms var(--ease-out);
+}
+
+.btnInk:hover:not(:disabled) {
+  background: var(--ds-ink-btn-hover);
+}
+
+.btnEmerald {
+  composes: btnInk;
+  background: var(--ds-emerald);
+  color: #06251c;
+}
+
+.btnEmerald:hover:not(:disabled) {
+  background: var(--ds-emerald-hover);
+}
+
+.btnOutline {
+  composes: btnInk;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  border: 1px solid var(--ds-line-strong);
+}
+
+.btnOutline:hover:not(:disabled) {
+  background: var(--ds-sunken);
+}
+
+.btnInk:disabled,
+.btnEmerald:disabled,
+.btnOutline:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Cards ── */
+.card {
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  border-radius: 20px;
+  padding: 20px;
+  box-shadow: var(--ds-shadow-card);
+  min-width: 0;
+}
+
+.cardDark {
+  background: var(--ds-dark-card);
+  border: 1px solid #22292b;
+  border-radius: 20px;
+  padding: 20px;
+  color: #ffffff;
+  min-width: 0;
+}
+
+/* ── Dashboard Search Bar ── */
+.filterBar {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr 1fr auto;
+  gap: 12px;
+  align-items: end;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  border-radius: 20px;
+  padding: 16px 20px;
+}
+
+.filterField {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.filterLabel {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-ink-2);
+}
+
+.filterInput,
+.filterSelect {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ds-line);
+  background: var(--ds-sunken);
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--ds-ink);
+  width: 100%;
+  min-width: 0;
+}
+
+/* ── KPI Grid ── */
+.kpiGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.kpiCard {
+  composes: card;
+  padding: 18px 20px;
+  display: grid;
+  gap: 8px;
+}
+
+.kpiLabel {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ds-muted);
+}
+
+.kpiVal {
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--ds-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.kpiSub {
+  font-size: 12.5px;
+  color: var(--ds-muted);
+}
+
+.kpiSubGreen {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ds-emerald-text);
+}
+
+/* ── Dashboard Main Grid ── */
+.dashBody {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.dashSide {
+  display: grid;
+  gap: 16px;
+}
+
+.roleGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.roleCard {
+  composes: card;
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+  align-content: space-between;
+}
+
+.roleCardDark {
+  composes: cardDark;
+  padding: 18px;
+  display: grid;
+  gap: 12px;
+  align-content: space-between;
+}
+
+.dashBottom {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+/* ── Progress Stage Bars ── */
+.stageList {
+  display: grid;
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.stageRow {
+  display: grid;
+  gap: 5px;
+}
+
+.stageMeta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12.5px;
+  color: var(--ds-ink-2);
+  font-variant-numeric: tabular-nums;
+}
+
+.stageTrack {
+  height: 5px;
+  border-radius: 999px;
+  background: #ebeff3;
+  overflow: hidden;
+}
+
+.stageFill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--ds-emerald);
+}
+
+.stageFillInk {
+  composes: stageFill;
+  background: var(--ds-ink);
+}
+
+/* ── Two-Column AI Lists (AI Jobs / AI Candidates / Job Detail) ── */
+.twoCol {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 330px;
+  gap: 20px;
+  align-items: start;
+}
+
+.listSurface {
+  background: #e9edf1;
+  border-radius: 22px;
+  padding: 16px;
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+
+.twoPartCard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 172px;
+  gap: 12px;
+  background: var(--ds-surface);
+  border-radius: 20px;
+  padding: 14px;
+  border: 1px solid var(--ds-line);
+  box-shadow: var(--ds-shadow-card);
+  min-width: 0;
+}
+
+.cardLeft {
+  display: grid;
+  gap: 10px;
+  padding: 4px 6px;
+  min-width: 0;
+}
+
+.forestPanel {
+  border-radius: 16px;
+  background: linear-gradient(165deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%);
+  color: #ffffff;
+  padding: 16px 14px;
+  display: grid;
+  gap: 10px;
+  justify-items: center;
+  align-content: center;
+  text-align: center;
+}
+
+.forestChecklist {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+  font-size: 11.5px;
+  color: rgb(255 255 255 / 0.85);
+  text-align: left;
+  width: 100%;
+}
+
+.forestChecklist li {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+/* ── Filter Chips Row ── */
+.chipRow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.filterPill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ds-ink-2);
+  cursor: pointer;
+}
+
+.filterPill[data-active='true'] {
+  background: var(--ds-ink-btn);
+  border-color: var(--ds-ink-btn);
+  color: #ffffff;
+}
+
+.pillMetaTag {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  background: #e6f9f1;
+  color: #0b6e4f;
+}
+
+.pillMetaGray {
+  composes: pillMetaTag;
+  background: #eef2f5;
+  color: var(--ds-ink-2);
+}
+
+.pillMetaBlue {
+  composes: pillMetaTag;
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+/* ── Data Table (Applications & Candidates) ── */
+.tableCard {
+  composes: card;
+  padding: 18px 20px;
+  display: grid;
+  gap: 14px;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}
+
+.dataTable {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+.dataTable th {
+  padding: 10px 12px;
+  text-align: left;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-muted);
+  border-bottom: 1px solid var(--ds-line);
+  white-space: nowrap;
+}
+
+.dataTable td {
+  padding: 14px 12px;
+  border-bottom: 1px solid var(--ds-line-soft);
+  vertical-align: middle;
+}
+
+.dataTable tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dataTable tbody tr:hover {
+  background: #fafbfc;
+}
+
+/* ── Settings Split Layout ── */
+.settingsLayout {
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.settingsNav {
+  display: grid;
+  gap: 4px;
+}
+
+.settingsTab {
+  width: 100%;
+  padding: 10px 14px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--ds-ink-2);
+  cursor: pointer;
+}
+
+.settingsTab:hover {
+  background: rgb(255 255 255 / 0.6);
+}
+
+.settingsTab[data-active='true'] {
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-weight: 600;
+  box-shadow: var(--ds-shadow-card);
+}
+
+.settingRow {
+  padding: 18px 0;
+  border-bottom: 1px solid var(--ds-line-soft);
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.settingRow:last-child {
+  border-bottom: 0;
+}
+
+@media (max-width: 1120px) {
+  .filterBar {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .kpiGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .dashBody,
+  .twoCol,
+  .dashBottom,
+  .settingsLayout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .roleGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 720px) {
+  .filterBar,
+  .kpiGrid,
+  .roleGrid,
+  .twoPartCard,
+  .settingRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

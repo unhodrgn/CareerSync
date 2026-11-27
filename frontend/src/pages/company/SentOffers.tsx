@@ -21,6 +21,10 @@ const STALE = ['OFFER_NOT_PENDING', 'OFFER_EXPIRED', 'OFFER_NOT_FOUND'];
 
 /** Offers the company sent (D20): the contact (name and email only) appears only once the seeker accepted. */
 export default function SentOffers() {
+  return <SentOffersBoard showHeader />;
+}
+
+export function SentOffersBoard({ showHeader = false }: { showHeader?: boolean }) {
   const { state, setData, reload } = useApi(() => api.sentOffers(), []);
   const [notice, setNotice] = useState<string | null>(null);
   const noticeRef = useRef<HTMLDivElement>(null);
@@ -39,11 +43,13 @@ export default function SentOffers() {
 
   return (
     <div className={ui.page}>
-      <PageHead
-        title={t('page.company.sentOffers.title')}
-        count={state.status === 'ok' && state.data.length ? state.data.length : undefined}
-        lead={t('sent.lead')}
-      />
+      {showHeader && (
+        <PageHead
+          title={t('page.company.sentOffers.title')}
+          count={state.status === 'ok' && state.data.length ? state.data.length : undefined}
+          lead={t('sent.lead')}
+        />
+      )}
       {state.status === 'loading' && <Loading />}
       {state.status === 'error' && <ErrorPanel error={state.error} onRetry={reload} />}
       {state.status === 'ok' && (

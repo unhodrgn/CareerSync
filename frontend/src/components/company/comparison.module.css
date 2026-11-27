@@ -30,7 +30,7 @@
 .evidence { display: grid; gap: 8px; font-size: 13px; }
 .evidence strong { color: var(--ds-ink-2); font-size: 12px; }
 .evidence p { margin: 3px 0 0; }
-.quote { margin: 4px 0 0; padding: 7px 10px; border-left: 3px solid var(--ds-ring); background: var(--ds-accent-wash); overflow-wrap: anywhere; }
+.quote { margin: 4px 0 0; padding: 7px 11px; border: 1px solid #b7ebd6; border-radius: 8px; background: #e6f9f1; overflow-wrap: anywhere; }
 @media (max-width: 680px) {
   .people { grid-template-columns: minmax(0, 1fr); }
   .table, .table tbody, .table tbody tr { display: block; }
@@ -88,8 +88,8 @@
   gap: 10px 16px;
   margin-top: 10px;
   padding: 13px 16px;
-  border-left: 4px solid var(--ds-ring);
-  border-radius: 8px;
+  border: 1px solid #b7ebd6;
+  border-radius: 12px;
   background: var(--ds-accent-wash);
 }
 

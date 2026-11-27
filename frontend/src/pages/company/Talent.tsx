@@ -28,9 +28,13 @@ import type { TalentCandidate } from '@/types/talent';
 export default function Talent() {
   const { jobId } = useParams();
   const id = Number(jobId);
+  return <TalentBoard jobId={id} showHeader />;
+}
+
+export function TalentBoard({ jobId: id, showHeader = false }: { jobId: number; showHeader?: boolean }) {
   const job = useApi(() => api.job(id), [id]);
   const talent = useApi(() => api.talent(id), [id]);
-  useDocumentTitle(job.state.status === 'ok' ? job.state.data.title : null);
+  useDocumentTitle(showHeader && job.state.status === 'ok' ? job.state.data.title : null);
 
   if (job.state.status === 'loading') {
     return (
@@ -42,7 +46,7 @@ export default function Talent() {
   if (job.state.status === 'error') {
     return (
       <div className={ui.page}>
-        <PageHead title={t('page.company.talent.title')} back={{ to: paths.company.jobs, label: t('jobTabs.back') }} />
+        {showHeader && <PageHead title={t('page.company.talent.title')} back={{ to: paths.company.jobs, label: t('jobTabs.back') }} />}
         <ErrorPanel error={job.state.error} onRetry={job.reload} />
       </div>
     );
@@ -51,7 +55,7 @@ export default function Talent() {
   const minExperienceYears = job.state.data.min_experience_years;
   return (
     <div className={ui.page}>
-      <JobHeader job={job.state.data} />
+      {showHeader && <JobHeader job={job.state.data} />}
       <p className={ui.lead} style={{ margin: '0 0 12px' }}>
         {t('talent.lead')}
       </p>

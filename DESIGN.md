@@ -1,87 +1,87 @@
 ---
 name: CareerSync
-description: 기업 맞춤형 AI 채용 매칭 플랫폼. Shared Navy/Teal app theme in `frontend/src/styles/tokens.css` (D88; PR #26 redesign, responsive breakpoints, shared across roles). Planned M6 is a full frontend rebuild including the interview UI.
+description: Criteria-based AI hiring & job matching platform. M6 Design System (Cool Gray canvas, Deep Forest + Emerald accent, Jet Black ink pills, Dark Charcoal marketing surface) implemented in `frontend/src/styles/tokens.css` (D96).
 scope:
-  app: every page except legacy tokens reserved on `:root`
+  app: landing, seeker workspace, recruiter workspace, and auth surfaces
 colors:
   bg: "#ffffff"
-  panel: "#eef3f7"
+  panel: "#f1f3f5"
   surface: "#ffffff"
-  sunken: "#f7f8fa"
+  sunken: "#f5f7f9"
   chip: "#eceef1"
   chip-hover: "#e2e5e9"
-  tag: "#eef3f1"
-  ink: "#172c46"
-  ink-2: "#354d65"
-  muted: "#52677d"
-  line: "#dce5ee"
-  line-strong: "#c4d1de"
-  accent: "#193653"
-  accent-hover: "#254968"
+  tag: "#e6f9f1"
+  ink: "#111315"
+  ink-2: "#374151"
+  muted: "#666d76"
+  line: "#e5e8ec"
+  line-strong: "#cfd6de"
+  accent: "#111315"
+  accent-hover: "#24292e"
   on-accent: "#ffffff"
-  accent-soft: "#d5eeea"
-  accent-wash: "#eaf6f4"
-  ring: "#148577"
-  accent-text: "#11645d"
-  focus: "#13776e"
-  halo: "0 0 0 4px rgb(19 119 110 / 0.25)"
+  accent-soft: "#e6f9f1"
+  accent-wash: "#f2fbf7"
+  ring: "#19c38d"
+  accent-text: "#0b6e4f"
+  focus: "#19c38d"
+  halo: "0 0 0 4px rgb(25 195 141 / 0.25)"
   disabled: "#e7e9ec"
   on-disabled: "#8b9099"
-  ai: "#2563eb"
-  ai-text: "#1d4ed8"
-  ai-soft: "#eef4ff"
-  ai-line: "#c7d7fe"
-  ai-on-dark: "#bfdbfe"
-  ai-gradient: "linear-gradient(135deg, #3b82f6, #2563eb)"
-  match-from: "#142c48"
-  match-to: "#105b55"
+  ai: "#19c38d"
+  ai-text: "#093126"
+  ai-soft: "#e6f9f1"
+  ai-line: "#b7ebd6"
+  ai-on-dark: "#6ee7b7"
+  ai-gradient: "linear-gradient(165deg, #093126, #0d3e30)"
+  match-from: "#093126"
+  match-to: "#0d3e30"
   on-match: "#ffffff"
-  on-match-muted: "rgb(255 255 255 / 0.78)"
+  on-match-muted: "rgb(255 255 255 / 0.8)"
   danger: "#b42318"
   danger-soft: "#fef3f2"
   danger-line: "#f04438"
   gap: "#b45309"
   gap-strong: "#92400e"
-  gap-line: "#d97706"
-  gap-soft: "#fffbeb"
-  gap-badge: "#fef3c7"
+  gap-line: "#f3dba4"
+  gap-soft: "#fff9ec"
+  gap-badge: "#fef2d6"
 typography:
-  family: "'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif"
+  family: "'Inter', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif"
   weights: [400, 500, 700]
   section: { fontSize: "24px", fontWeight: 700 }
-  title: { fontSize: "clamp(24px, 3vw, 32px)", fontWeight: 700 }
-  card-title: { fontSize: "18px", fontWeight: 700 }
+  title: { fontSize: "clamp(26px, 2.8vw, 32px)", fontWeight: 700 }
+  card-title: { fontSize: "17px", fontWeight: 700 }
   heading: { fontSize: "18px", fontWeight: 700 }
   body: { fontSize: "15px", fontWeight: 400 }
-  meta: { fontSize: "14px", fontWeight: 400 }
-  caption: { fontSize: "13px", fontWeight: 400 }
-  tiny: { fontSize: "12px", fontWeight: 500 }
+  meta: { fontSize: "13.5px", fontWeight: 400 }
+  caption: { fontSize: "12.5px", fontWeight: 400 }
+  tiny: { fontSize: "11.5px", fontWeight: 500 }
 rounded:
-  sm: "8px"
+  sm: "6px"
   chip: "10px"
-  md: "12px"
-  card: "16px"
-  match: "20px"
-  panel: "24px"
+  md: "10px"
+  card: "20px"
+  match: "16px"
+  panel: "20px"
   pill: "999px"
 shadow:
   card: "0 1px 2px rgb(16 24 40 / 0.04)"
   pop: "0 8px 24px rgb(16 24 40 / 0.08)"
 spacing: [4, 8, 12, 14, 16, 20, 24, 32]
 layout:
-  breakpoints: ["1080px", "1050px", "1000px", "940px", "900px", "880px", "780px", "740px", "700px", "660px", "650px", "600px", "520px", "480px", "380px", "370px"]
-  rail-width: "88px"
-  header-height: "72px"
-  aside: "360px"
+  breakpoints: ["1120px", "980px", "720px"]
+  rail-width: "floating-bottom-left"
+  header-height: "68px"
+  aside: "330px"
 ---
 
 # Design System: CareerSync
 
-Tokens live in [`frontend/src/styles/tokens.css`](frontend/src/styles/tokens.css): the `--ds-*` variables are the current shared Navy/Teal system reflected in code (D88); `--color-*` / `--radius-*` legacy variables remain on `:root` above them.
+Tokens live in [`frontend/src/styles/tokens.css`](frontend/src/styles/tokens.css): the `--ds-*` and `--color-*` tokens power the M6 design system (D96), shared cleanly across the Seeker and Recruiter workspaces.
 
 ## Overview
 
-**Current codebase state (D87, D88):** App pages follow the redesigned shared Navy/Teal system shipped in PR #26 — white rail/header, cool gray content panel (`#eef3f7`), white cards, Navy primary actions (`#193653` with white text), Teal accent-wash/rings (`#148577`), dark Navy-to-Teal match gradient (`#142c48` → `#105b55`), responsive CSS media breakpoints across app modules, and shared public job discovery (`JobDiscovery`) on both `/` and `/jobs` with location/experience/employment filters. M6 is planned as a full frontend rebuild including the practice-interview UI.
+**Current codebase state (D87, D96):** All authenticated workspaces, marketing landing page (`#0e1110`), auth pages (`#093126` Deep Forest split-frame), and AI voice interview room follow the M6 design system — cool gray canvas (`#f1f3f5`), crisp white `20px` cards (`#ffffff`), Jet Black primary pills (`#111315`), Emerald highlights (`#19c38d`), Deep Forest match/evaluation panels (`#093126` → `#0d3e30`), Mint verbatim CV evidence callouts (`#e6f9f1`), Amber verification warnings (`#fff9ec`), and a 5-item pill top navigation bar paired with a floating bottom-left quick rail (`AppShell.tsx`).
 
 **Key characteristics:**
 - One palette for both roles. Seekers and companies share every color; the role shows in the navigation and wording only.

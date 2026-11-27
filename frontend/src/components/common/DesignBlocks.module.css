@@ -1,0 +1,316 @@
+/* Shared M6 visual building blocks matching ui-design/ mockups */
+
+.ringWrap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.ringSvg {
+  transform: rotate(-90deg);
+  display: block;
+}
+
+.ringValue {
+  position: absolute;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.ringUnit {
+  font-size: 0.48em;
+  font-weight: 500;
+  opacity: 0.78;
+  margin-left: 1px;
+}
+
+/* Mint verbatim CV evidence highlight */
+.evidence {
+  display: grid;
+  gap: 4px;
+}
+
+.evidenceLine {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ds-ink);
+}
+
+.evidenceHighlight {
+  display: inline;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--ds-emerald-highlight);
+  color: #093126;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+.evidenceCode {
+  margin-left: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #0b6e4f;
+  vertical-align: super;
+}
+
+.evidenceSource {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ds-muted);
+}
+
+/* Status Pill with colored dot */
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--ds-radius-pill);
+  border: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ds-ink-2);
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.statusPill[data-tone='emerald'] .statusDot {
+  background: var(--ds-emerald);
+}
+
+.statusPill[data-tone='blue'] .statusDot {
+  background: var(--ds-blue);
+}
+
+.statusPill[data-tone='amber'] {
+  border-color: var(--color-gap-line);
+  background: var(--color-gap-soft);
+  color: var(--color-gap-strong);
+}
+
+.statusPill[data-tone='amber'] .statusDot {
+  background: #d97706;
+}
+
+.statusPill[data-tone='red'] .statusDot {
+  background: var(--color-danger-line);
+}
+
+.statusPill[data-tone='neutral'] .statusDot {
+  background: #9ca3af;
+}
+
+/* Right-side AI Insights & Prep Panel (real API data, matching the right column of AI Jobs / Job Detail / AI Candidates) */
+.insightsPanel {
+  position: sticky;
+  top: calc(var(--ds-header-height) + 16px);
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+
+.insightsHeader {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.insightsBrand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.insightsOrb {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--ds-emerald);
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+.insightsTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ds-ink);
+  letter-spacing: -0.01em;
+}
+
+.insightsSub {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--ds-muted);
+}
+
+.insightsBubble {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #e9edf1;
+  color: var(--ds-ink-2);
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.insightsCard {
+  padding: 16px;
+  border-radius: 18px;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  box-shadow: var(--ds-shadow-card);
+  display: grid;
+  gap: 12px;
+}
+
+.insightsMintBubble {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #c8f3e1;
+  color: #093126;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.insightsChips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.insightsChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--ds-radius-pill);
+  border: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ds-ink-2);
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+}
+
+.insightsChip:hover {
+  background: var(--ds-sunken);
+  border-color: var(--ds-line-strong);
+}
+
+/* Segmented pills (tabs) */
+.segmented {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--ds-radius-pill);
+  background: #e5e9ee;
+}
+
+.segBtn {
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--ds-radius-pill);
+  background: transparent;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-muted);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+.segBtn:hover {
+  color: var(--ds-ink);
+}
+
+.segBtn[data-active='true'] {
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font-weight: 600;
+  box-shadow: 0 1px 2px rgb(16 24 40 / 0.08);
+}
+
+.segCount {
+  font-size: 12px;
+  color: var(--ds-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Avatar Circle (initials) */
+.initials {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  flex: none;
+  user-select: none;
+}
+
+.initials[data-tone='mint'] {
+  background: #dff3ea;
+  color: #0d4a38;
+}
+
+.initials[data-tone='slate'] {
+  background: #e7ecf2;
+  color: #2c3e50;
+}
+
+.initials[data-tone='sand'] {
+  background: #f3ece0;
+  color: #5b4827;
+}
+
+.initials[data-tone='lavender'] {
+  background: #ebe7f7;
+  color: #3f316d;
+}
+
+.initials[data-tone='rose'] {
+  background: #f7e6ea;
+  color: #6b2638;
+}
+
+/* Company square/rounded monogram badge */
+.monogram {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 12px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  flex: none;
+  user-select: none;
+  background: #f0f3f6;
+  color: #222930;
+}
+
+.monogram[data-dark='true'] {
+  background: #252b2d;
+  color: #ffffff;
+}
