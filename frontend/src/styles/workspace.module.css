@@ -14,29 +14,50 @@
   gap: 16px;
 }
 
+.head > :first-child {
+  min-width: 0;
+  flex: 1 1 260px;
+}
+
 .title {
   margin: 0;
-  font-size: clamp(26px, 2.8vw, 32px);
+  font-size: clamp(24px, 2.6vw, 32px);
   font-weight: 700;
   letter-spacing: -0.03em;
   line-height: 1.18;
   color: var(--ds-ink);
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 10px;
+  overflow-wrap: break-word;
 }
 
 .subtitle {
   margin: 6px 0 0;
   font-size: 13.5px;
   color: var(--ds-muted);
+  overflow-wrap: break-word;
 }
 
 .headActions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: flex-end;
   gap: 10px;
+  flex: 0 1 auto;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.pageToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  min-width: 0;
 }
 
 /* ── Pill Buttons ── */
@@ -45,12 +66,12 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  height: 38px;
+  min-height: 38px;
   padding: 0 18px;
   border: 0;
-  border-radius: 999px;
+  border-radius: var(--ds-radius-pill);
   background: var(--ds-ink-btn);
-  color: #ffffff;
+  color: var(--ds-on-match);
   font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;
@@ -66,7 +87,7 @@
 .btnEmerald {
   composes: btnInk;
   background: var(--ds-emerald);
-  color: #06251c;
+  color: var(--ds-emerald-on);
 }
 
 .btnEmerald:hover:not(:disabled) {
@@ -84,9 +105,33 @@
   background: var(--ds-sunken);
 }
 
+.btnDanger {
+  composes: btnInk;
+  background: var(--color-danger);
+  color: var(--ds-on-match);
+}
+
+.btnDanger:hover:not(:disabled) {
+  background: var(--color-danger-line);
+}
+
+.btnSm {
+  min-height: 34px;
+  padding: 0 14px;
+  font-size: 12.5px;
+}
+
+.btnIcon {
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 0;
+}
+
 .btnInk:disabled,
 .btnEmerald:disabled,
-.btnOutline:disabled {
+.btnOutline:disabled,
+.btnDanger:disabled {
   opacity: 0.5;
   cursor: not-allowed;
 }
@@ -103,10 +148,10 @@
 
 .cardDark {
   background: var(--ds-dark-card);
-  border: 1px solid #22292b;
+  border: 1px solid var(--ds-dark-card-soft);
   border-radius: 20px;
   padding: 20px;
-  color: #ffffff;
+  color: var(--ds-on-match);
   min-width: 0;
 }
 
@@ -145,13 +190,26 @@
   font-size: 13.5px;
   color: var(--ds-ink);
   width: 100%;
+  max-width: 100%;
   min-width: 0;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.jobSelect {
+  composes: filterSelect;
+  width: auto;
+  min-width: 220px;
+  max-width: min(100%, 320px);
+  background: var(--ds-surface);
+  border-color: var(--ds-line-strong);
 }
 
 /* ── KPI Grid ── */
 .kpiGrid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   gap: 14px;
 }
 
@@ -203,8 +261,20 @@
 
 .roleGrid {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
   gap: 14px;
+}
+
+.roleGridBalanced {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  gap: 14px;
+}
+
+@media (max-width: 520px) {
+  .roleGridBalanced {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .roleCard {
@@ -253,7 +323,7 @@
 .stageTrack {
   height: 5px;
   border-radius: 999px;
-  background: #ebeff3;
+  background: var(--ds-chip);
   overflow: hidden;
 }
 
@@ -277,7 +347,7 @@
 }
 
 .listSurface {
-  background: #e9edf1;
+  background: var(--ds-chip);
   border-radius: 22px;
   padding: 16px;
   display: grid;
@@ -307,7 +377,7 @@
 .forestPanel {
   border-radius: 16px;
   background: linear-gradient(165deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%);
-  color: #ffffff;
+  color: var(--ds-on-match);
   padding: 16px 14px;
   display: grid;
   gap: 10px;
@@ -343,6 +413,7 @@
 }
 
 .filterPill {
+  min-height: 34px;
   padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--ds-line);
@@ -356,7 +427,7 @@
 .filterPill[data-active='true'] {
   background: var(--ds-ink-btn);
   border-color: var(--ds-ink-btn);
-  color: #ffffff;
+  color: var(--ds-on-match);
 }
 
 .pillMetaTag {
@@ -366,20 +437,20 @@
   border-radius: 999px;
   font-size: 11.5px;
   font-weight: 600;
-  background: #e6f9f1;
-  color: #0b6e4f;
+  background: var(--ds-emerald-soft);
+  color: var(--ds-emerald-text);
 }
 
 .pillMetaGray {
   composes: pillMetaTag;
-  background: #eef2f5;
+  background: var(--ds-tag);
   color: var(--ds-ink-2);
 }
 
 .pillMetaBlue {
   composes: pillMetaTag;
-  background: #eff6ff;
-  color: #1d4ed8;
+  background: var(--ds-blue-soft);
+  color: var(--ds-blue-text);
 }
 
 /* ── Data Table (Applications & Candidates) ── */
@@ -415,6 +486,7 @@
   padding: 14px 12px;
   border-bottom: 1px solid var(--ds-line-soft);
   vertical-align: middle;
+  overflow-wrap: break-word;
 }
 
 .dataTable tbody tr:last-child td {
@@ -422,7 +494,680 @@
 }
 
 .dataTable tbody tr:hover {
-  background: #fafbfc;
+  background: var(--ds-sunken);
+}
+
+.dataTable tbody tr[data-selected='true'] {
+  background: var(--ds-accent-wash);
+}
+
+.dataTable tbody tr[data-selected='true'] td:first-child {
+  box-shadow: inset 3px 0 0 var(--ds-emerald);
+}
+
+/* ── Responsive Split & Workspace Layouts (eliminates inline gridTemplateColumns overrides) ── */
+.stackSm {
+  display: grid;
+  gap: 8px;
+}
+
+.stackMd {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+}
+
+.stackLg {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.rowBetween {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.flexRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.flexRowSm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.minW0 {
+  min-width: 0;
+}
+
+.sectionTitleSm {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+  color: var(--ds-ink);
+  overflow-wrap: break-word;
+}
+
+.sectionTitleMd {
+  margin: 0;
+  font-size: 16.5px;
+  font-weight: 700;
+  color: var(--ds-ink);
+  overflow-wrap: break-word;
+}
+
+.sectionTitleLg {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--ds-ink);
+  overflow-wrap: break-word;
+}
+
+.mutedText {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ds-muted);
+  line-height: 1.5;
+}
+
+.mutedCaption {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--ds-muted);
+}
+
+.cardCompact {
+  composes: card;
+  padding: 16px;
+  display: grid;
+  gap: 10px;
+}
+
+.cardFlush {
+  composes: card;
+  padding: 0;
+  overflow: hidden;
+}
+
+.shortlistBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 20px;
+  background: var(--ds-dark-card);
+  color: var(--ds-on-match);
+}
+
+.shortlistLabel {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ds-on-match-muted);
+}
+
+.shortlistBtn {
+  composes: btnOutline;
+  height: 28px;
+  width: 28px;
+  min-height: 28px;
+  padding: 0;
+  background: rgb(255 255 255 / 0.1);
+  color: var(--ds-on-match);
+  border-color: rgb(255 255 255 / 0.2);
+}
+
+.shortlistBtn:hover:not(:disabled) {
+  background: rgb(255 255 255 / 0.18);
+  border-color: rgb(255 255 255 / 0.34);
+}
+
+.detailHead {
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--ds-line);
+  display: grid;
+  gap: 14px;
+}
+
+.detailTabs {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  width: 100%;
+  gap: 4px;
+}
+
+.detailTabs > button {
+  justify-content: center;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 10px;
+  text-align: center;
+  white-space: normal;
+  line-height: 1.25;
+}
+
+@media (max-width: 640px) {
+  .detailTabs {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    border-radius: 16px;
+  }
+}
+
+.detailBody {
+  padding: 20px;
+  display: grid;
+  gap: 18px;
+}
+
+@media (min-width: 1441px) {
+  .applicantsSplit .detailBody {
+    max-height: clamp(320px, calc(100vh - 380px), 640px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+  }
+}
+
+.detailStatusFoot {
+  border-top: 1px solid var(--ds-line);
+  background: var(--ds-sunken);
+  padding: 14px 20px 8px;
+}
+
+.forestPanelLeft {
+  composes: forestPanel;
+  text-align: left;
+  justify-items: stretch;
+  padding: 20px;
+}
+
+.forestSummary {
+  border-top: 1px solid rgb(255 255 255 / 0.14);
+  padding-top: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  color: var(--ds-on-match);
+}
+
+.forestSummaryLabel {
+  display: block;
+  font-size: 12px;
+  color: var(--ds-ai-on-dark);
+  margin-bottom: 4px;
+}
+
+.studioHeroCard {
+  composes: card;
+  background: linear-gradient(135deg, var(--ds-emerald-soft) 0%, var(--ds-surface) 100%);
+  border-color: var(--ds-ai-line);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.studioBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ds-match-from);
+}
+
+.stageBarRow {
+  display: grid;
+  grid-template-columns: minmax(108px, max-content) minmax(0, 1fr) 36px;
+  gap: 10px;
+  align-items: center;
+  font-size: 13px;
+}
+
+.stageBarTrack {
+  height: 9px;
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-chip);
+  overflow: hidden;
+}
+
+.stageBarFill {
+  height: 100%;
+  border-radius: var(--ds-radius-pill);
+}
+
+.stageBarNum {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.activityList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  min-width: 0;
+}
+
+.activityItem {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.activityItem > :first-child {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.activityMeta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.chartCard {
+  composes: card;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.chartStats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ds-line);
+}
+
+.chartStats > :nth-child(2) {
+  text-align: center;
+}
+
+.chartStats > :nth-child(3) {
+  text-align: right;
+}
+
+.chartStatLabel {
+  font-size: 12px;
+  color: var(--ds-muted);
+}
+
+.chartStatVal {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ds-ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.activityLink {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ds-ink);
+  text-decoration: none;
+}
+
+.activityLink:hover {
+  text-decoration: underline;
+}
+
+.activitySub {
+  font-size: 12px;
+  color: var(--ds-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.accentLink {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ds-accent-text);
+  text-decoration: none;
+}
+
+.accentLink:hover {
+  text-decoration: underline;
+}
+
+.cardFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ds-line);
+}
+
+/* ── 2-Step Progressive Stepper (JobEditor) ── */
+.stepper {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-chip);
+  width: fit-content;
+  max-width: 100%;
+}
+
+.stepBtn {
+  min-height: 32px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: var(--ds-radius-pill);
+  background: transparent;
+  color: var(--ds-ink-2);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+.stepBtn:hover {
+  color: var(--ds-ink);
+}
+
+.stepBtnActive {
+  composes: stepBtn;
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  box-shadow: var(--ds-shadow-card);
+}
+
+.stepFoot {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.weightOverview {
+  composes: card;
+  padding: 16px 20px;
+  display: grid;
+  gap: 10px;
+}
+
+.weightTrackBar {
+  display: flex;
+  gap: 3px;
+  height: 10px;
+  border-radius: var(--ds-radius-pill);
+  overflow: hidden;
+  background: var(--ds-chip);
+}
+
+.weightRange {
+  width: 104px;
+  accent-color: var(--ds-emerald);
+}
+
+.autoGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 16px;
+}
+
+.autoGridLg {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 18px;
+}
+
+.applicantsFilterBar {
+  composes: filterBar;
+  grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr)) auto;
+}
+
+.filterCard {
+  composes: card;
+  padding: 16px 20px;
+  display: grid;
+  gap: 14px;
+}
+
+.filterCardHead {
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--ds-line-soft);
+}
+
+.filterCardChips {
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.filterCardChips .filterPill {
+  min-height: 32px;
+  padding: 4px 11px;
+  font-size: 12px;
+}
+
+.applicantsFilterGrid {
+  display: grid;
+  grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: end;
+}
+
+.applicantsFilterGrid[data-filtered='true'] {
+  grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr)) auto;
+}
+
+.talentFilterBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.talentJobSelect {
+  composes: jobSelect;
+  max-width: min(100%, 460px);
+}
+
+.filterCardFoot {
+  padding-top: 10px;
+  border-top: 1px solid var(--ds-line-soft);
+  font-size: 12.5px;
+  line-height: 1.45;
+  color: var(--ds-muted);
+}
+
+.applicantsSplit {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(380px, 0.85fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.applicantsSplit > aside,
+.applicantsSplit > div > aside {
+  position: sticky;
+  top: 80px;
+}
+
+.interviewGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.hubGrid {
+  display: grid;
+  grid-template-columns: minmax(260px, 320px) minmax(0, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+
+.dlList {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+}
+
+.dlValue {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+  color: var(--ds-ink);
+  word-break: break-word;
+}
+
+.onboardCard {
+  composes: card;
+  background: linear-gradient(135deg, var(--ds-emerald-soft) 0%, var(--ds-surface) 100%);
+  border-color: var(--ds-ai-line);
+  display: grid;
+  gap: 14px;
+}
+
+.onboardSteps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.onboardStep {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ds-ink);
+  text-decoration: none;
+}
+
+.onboardStep:hover {
+  border-color: var(--ds-emerald);
+}
+
+.studioCard {
+  composes: cardDark;
+  padding: 0;
+  overflow: hidden;
+  position: relative;
+  min-height: 380px;
+  display: grid;
+  grid-template-rows: 1fr auto;
+}
+
+.studioStage {
+  position: relative;
+  min-height: 320px;
+  display: grid;
+  place-items: center;
+  background: var(--mkt-bg);
+}
+
+.studioControls {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  background: var(--ds-dark-card);
+  border-top: 1px solid rgb(255 255 255 / 0.08);
+}
+
+.transcriptList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 10px;
+}
+
+.transcriptItem {
+  padding: 10px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ds-ink);
+}
+
+.transcriptAgent {
+  composes: transcriptItem;
+  background: var(--ds-sunken);
+}
+
+.transcriptUser {
+  composes: transcriptItem;
+  background: var(--ds-emerald-soft);
+}
+
+.candidateOption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+  text-align: left;
+  cursor: pointer;
+  width: 100%;
+}
+
+.candidateOption[data-active='true'] {
+  border: 1.5px solid var(--ds-match-from);
+  background: var(--ds-accent-wash);
+}
+
+.searchRel {
+  position: relative;
+  min-width: 0;
+}
+
+.searchIconInline {
+  position: absolute;
+  left: 11px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--ds-muted);
+  pointer-events: none;
+}
+
+.searchInputPadded {
+  composes: filterInput;
+  padding-left: 34px;
 }
 
 /* ── Settings Split Layout ── */
@@ -475,33 +1220,122 @@
   border-bottom: 0;
 }
 
-@media (max-width: 1120px) {
-  .filterBar {
-    grid-template-columns: 1fr 1fr;
+@media (max-width: 1440px) {
+  .applicantsSplit {
+    grid-template-columns: minmax(0, 1fr);
   }
 
-  .kpiGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .applicantsSplit > aside,
+  .applicantsSplit > div > aside {
+    position: static;
+  }
+}
+
+@media (max-width: 1240px) {
+  .filterBar,
+  .applicantsFilterBar,
+  .applicantsFilterGrid {
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   }
 
   .dashBody,
   .twoCol,
   .dashBottom,
-  .settingsLayout {
+  .settingsLayout,
+  .onboardSteps {
     grid-template-columns: minmax(0, 1fr);
   }
+}
 
-  .roleGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 960px) {
+  .interviewGrid,
+  .hubGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  .twoPartCard {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 
 @media (max-width: 720px) {
   .filterBar,
+  .applicantsFilterBar,
+  .applicantsFilterGrid,
+  .talentFilterBar,
   .kpiGrid,
   .roleGrid,
   .twoPartCard,
   .settingRow {
     grid-template-columns: minmax(0, 1fr);
   }
+
+  .btnInk,
+  .btnEmerald,
+  .btnOutline,
+  .btnDanger,
+  .filterPill,
+  .settingsTab {
+    min-height: 42px;
+  }
+
+  .btnIcon {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+
+  /* Responsive card-stack for data tables on narrow mobile viewports */
+  .responsiveTable thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .responsiveTable tbody {
+    display: grid;
+    gap: 12px;
+  }
+
+  .responsiveTable tbody tr {
+    display: grid;
+    gap: 8px;
+    padding: 14px;
+    border: 1px solid var(--ds-line);
+    border-radius: 16px;
+    background: var(--ds-surface);
+  }
+
+  .responsiveTable tbody tr td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 0;
+    border-bottom: 0;
+    text-align: right;
+  }
+
+  .responsiveTable tbody tr td[data-label]::before {
+    content: attr(data-label);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ds-muted);
+    text-align: left;
+  }
+}
+
+/* Dashboard greeting: large, regular weight */
+.welcome {
+  margin: 0;
+  font-size: clamp(28px, 3vw, 36px);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: var(--ds-ink);
+  overflow-wrap: break-word;
 }

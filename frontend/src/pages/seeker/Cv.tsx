@@ -128,38 +128,45 @@ export default function Cv() {
               <div style={{ minWidth: 0 }}>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
                   <h1 style={{ margin: 0, fontSize: 22, fontWeight: 700, letterSpacing: '-0.02em' }}>
-                    {user?.display_name ?? 'My CV'}
+                    {user?.display_name ?? t('page.seeker.cv.title')}
                   </h1>
-                  {openToWork && <StatusPill tone="emerald">Open to work</StatusPill>}
+                  {openToWork && <StatusPill tone="emerald">{t('m6.cv.openToWork')}</StatusPill>}
                   <StatusPill tone={cv.confirmed ? 'emerald' : 'amber'}>
-                    {cv.confirmed ? `Confirmed · v${cv.version}` : `Draft · v${cv.version}`}
+                    {cv.confirmed ? t('m6.cv.confirmedVer', { v: cv.version }) : t('m6.cv.draftVer', { v: cv.version })}
                   </StatusPill>
                 </div>
                 <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>
-                  {cv.file_name} ({cv.pages}p) · {monthsLabel(cv.total_experience_months)} · Uploaded {formatDate(cv.created_at)}
+                  {t('m6.cv.metaLine', {
+                    file: cv.file_name,
+                    pages: cv.pages,
+                    exp: monthsLabel(cv.total_experience_months),
+                    date: formatDate(cv.created_at),
+                  })}
                 </p>
               </div>
             </div>
             <div className={w.headActions}>
               <button type="button" className={w.btnEmerald} onClick={pick}>
                 <UploadIcon width={15} height={15} />
-                Upload new version
+                {t('m6.cv.uploadNew')}
               </button>
             </div>
           </section>
 
           {uploadError != null && <UploadError error={uploadError} />}
 
-          <div className={designStyles.segmented} style={{ justifySelf: 'start' }}>
+          <div className={designStyles.segmented} role="tablist" aria-label={t('page.seeker.cv.title')} style={{ justifySelf: 'start' }}>
             {([
-              ['evaluation', 'Evaluation'],
-              ['cv', 'CV'],
-              ['fixes', 'Suggested fixes'],
-              ['roles', `Matching roles (${recoList.length})`],
+              ['evaluation', t('m6.cv.tabEval')],
+              ['cv', t('m6.cv.tabCv')],
+              ['fixes', t('m6.cv.tabFixes')],
+              ['roles', t('m6.cv.tabRoles', { n: recoList.length })],
             ] as const).map(([key, label]) => (
               <button
                 key={key}
                 type="button"
+                role="tab"
+                aria-selected={tab === key}
                 className={designStyles.segBtn}
                 data-active={tab === key}
                 onClick={() => setTab(key)}
@@ -262,46 +269,46 @@ function CvWorkspace({
               className={w.forestPanel}
               style={{ padding: 24, borderRadius: 20, gap: 14 }}
             >
-              <div style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em', color: '#6ee7b7', fontWeight: 700 }}>
-                CV Readiness Summary
+              <div style={{ fontSize: 12, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ds-ai-on-dark)', fontWeight: 700 }}>
+                {t('m6.cv.readinessHeading')}
               </div>
-              <strong style={{ fontSize: 22 }}>{cv.confirmed ? 'Confirmed CV' : 'Draft CV'}</strong>
-              <span style={{ fontSize: 12.5, color: 'rgb(255 255 255 / 0.78)' }}>
-                Per D25, CareerSync reports factual CV findings and verified quotes (no numeric CV score).
+              <strong style={{ fontSize: 22 }}>{cv.confirmed ? t('m6.cv.confirmedLabel') : t('m6.cv.draftLabel')}</strong>
+              <span style={{ fontSize: 12.5, color: 'var(--ds-on-match-muted)' }}>
+                {t('m6.cv.factualNote')}
               </span>
               <ul className={w.forestChecklist} style={{ gap: 8, fontSize: 12.5 }}>
-                <li><CheckIcon width={13} height={13} /> {cv.profile.skills.length} extracted skills</li>
-                <li><CheckIcon width={13} height={13} /> {cv.profile.experiences.length} experience · {cv.profile.projects.length} projects</li>
-                <li><CheckIcon width={13} height={13} /> Matches {highMatches} open roles ≥ 80%</li>
-                {review && <li><CheckIcon width={13} height={13} /> {review.improvements.length} suggested fixes</li>}
+                <li><CheckIcon width={13} height={13} /> {t('m6.cv.extractedSkills', { n: cv.profile.skills.length })}</li>
+                <li><CheckIcon width={13} height={13} /> {t('m6.cv.expAndProjects', { exp: cv.profile.experiences.length, proj: cv.profile.projects.length })}</li>
+                <li><CheckIcon width={13} height={13} /> {t('m6.cv.matchesStrong', { n: highMatches })}</li>
+                {review && <li><CheckIcon width={13} height={13} /> {t('m6.cv.suggestedFixesCount', { n: review.improvements.length })}</li>}
               </ul>
               <button type="button" className={w.btnEmerald} style={{ width: '100%' }} disabled={reviewBusy} onClick={runReview}>
-                {reviewBusy ? t('cv.check.running') : review ? 'Re-run AI self-check' : t('cv.check.run')}
+                {reviewBusy ? t('cv.check.running') : review ? t('m6.cv.rerunCheck') : t('cv.check.run')}
               </button>
             </section>
 
             <section className={w.card} style={{ display: 'grid', gap: 10 }}>
-              <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>Why this summary</h2>
+              <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>{t('m6.cv.whySummary')}</h2>
               <p style={{ margin: 0, fontSize: 13, lineHeight: 1.55, color: 'var(--ds-ink-2)' }}>
-                Rule checks verify headings, employment periods, and project technologies directly against your masked PDF text so scoring stays transparent.
+                {t('m6.cv.whySummaryBody')}
               </p>
               <AiNotice notice={review?.notice ?? cv.notice} method={review?.method ?? cv.method} />
             </section>
           </aside>
 
           <section className={w.card} style={{ display: 'grid', gap: 16 }}>
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+            <div className={w.rowBetween}>
               <div>
-                <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Strengths and evidence</h2>
+                <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t('m6.cv.strengthsTitle')}</h2>
                 <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--ds-muted)' }}>
                   {cv.masked_kinds.length > 0
-                    ? `Masked PII before analysis: ${cv.masked_kinds.map((k) => (MASKED[k] ? t(MASKED[k]) : k)).join(', ')}`
-                    : 'Masked text ready'}
+                    ? t('m6.cv.maskedPii', { kinds: cv.masked_kinds.map((k) => (MASKED[k] ? t(MASKED[k]) : k)).join(', ') })
+                    : t('m6.cv.maskedReady')}
                 </p>
               </div>
               {!cv.confirmed && (
-                <button type="button" className={w.btnInk} disabled={saving} onClick={saveCv}>
-                  {saving ? t('cv.saving') : t('cv.confirm')}
+                <button type="button" className={w.btnOutline} onClick={() => setTab('cv')}>
+                  {t('m6.cv.reviewFirst')}
                 </button>
               )}
             </div>
@@ -316,9 +323,9 @@ function CvWorkspace({
 
             {!review && !reviewBusy && (
               <div style={{ padding: 20, borderRadius: 14, background: 'var(--ds-sunken)', display: 'grid', gap: 10 }}>
-                <strong style={{ fontSize: 14.5 }}>Run AI self-check to inspect strengths &amp; scoring improvements</strong>
+                <strong style={{ fontSize: 14.5 }}>{t('m6.cv.emptyCheckTitle')}</strong>
                 <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>
-                  Checks for missing headings, unreadable periods, unquantified bullets, and project tech gaps.
+                  {t('m6.cv.emptyCheckBody')}
                 </p>
               </div>
             )}
@@ -336,8 +343,10 @@ function CvWorkspace({
 
       {tab === 'cv' && (
         <div style={{ display: 'grid', gap: 16 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-            <AiNotice notice={cv.notice} method={cv.method} />
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 12 }}>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <AiNotice notice={cv.notice} method={cv.method} />
+            </div>
             {!editing && (
               <div className={w.headActions}>
                 <button
@@ -376,15 +385,15 @@ function CvWorkspace({
 
           {editing && (
             <div className={s.saveBar}>
-              <span className={s.saveBarText}>
-                {saveError != null ? <InlineError>{errorText(saveError)}</InlineError> : t('cv.newVersionHint', { v: cv.version + 1 })}
-              </span>
-              <button type="button" className={w.btnOutline} disabled={saving} onClick={() => (setEditing(false), setDraft(cv.profile))}>
-                {t('cv.cancelEdit')}
-              </button>
               <button type="button" className={w.btnEmerald} disabled={saving} onClick={saveCv}>
                 {saving ? t('cv.saving') : t('cv.saveEdit')}
               </button>
+              <button type="button" className={w.btnOutline} disabled={saving} onClick={() => (setEditing(false), setDraft(cv.profile))}>
+                {t('cv.cancelEdit')}
+              </button>
+              <span className={s.saveBarText} style={{ textAlign: 'right' }}>
+                {saveError != null ? <InlineError>{errorText(saveError)}</InlineError> : t('cv.newVersionHint', { v: cv.version + 1 })}
+              </span>
             </div>
           )}
         </div>
@@ -392,19 +401,19 @@ function CvWorkspace({
 
       {tab === 'fixes' && (
         <section className={w.card} style={{ display: 'grid', gap: 14 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <div className={w.rowBetween}>
             <div>
-              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Suggested fixes ({affectsCount} affect scoring)</h2>
+              <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t('m6.cv.fixesTitle', { n: affectsCount })}</h2>
               <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--ds-muted)' }}>
                 {t('prep.review.affectsNote')}
               </p>
             </div>
             <button type="button" className={w.btnInk} onClick={runReview} disabled={reviewBusy}>
-              {review ? 'Refresh fixes' : t('cv.check.run')}
+              {review ? t('m6.cv.refreshFixes') : t('cv.check.run')}
             </button>
           </div>
           {!review ? (
-            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ds-muted)' }}>Click "{t('cv.check.run')}" to generate fixes for this CV version.</p>
+            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ds-muted)' }}>{t('m6.cv.fixesEmpty')}</p>
           ) : (
             <div style={{ display: 'grid', gap: 12 }}>
               {[...review.improvements]
@@ -421,12 +430,12 @@ function CvWorkspace({
                       gap: 8,
                     }}
                   >
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+                    <div className={w.rowBetween}>
                       <strong style={{ fontSize: 14 }}>{item.title}</strong>
                       <div style={{ display: 'flex', gap: 8 }}>
                         {item.affects_scoring && <StatusPill tone="amber">{t('prep.review.affects')}</StatusPill>}
-                        <button type="button" className={w.btnOutline} style={{ height: 28, padding: '0 10px', fontSize: 12 }} onClick={() => setTab('cv')}>
-                          Edit CV
+                        <button type="button" className={`${w.btnOutline} ${w.btnSm}`} onClick={() => setTab('cv')}>
+                          {t('m6.cv.editCv')}
                         </button>
                       </div>
                     </div>
@@ -441,10 +450,10 @@ function CvWorkspace({
 
       {tab === 'roles' && (
         <section className={w.card} style={{ display: 'grid', gap: 14 }}>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>Matching roles</h2>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t('m6.cv.matchingRoles')}</h2>
           {recoList.length === 0 ? (
             <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ds-muted)' }}>
-              Confirm your CV and check AI Jobs to load matching roles.
+              {t('m6.cv.matchingRolesEmpty')}
             </p>
           ) : (
             <div style={{ display: 'grid', gap: 10 }}>
@@ -466,12 +475,12 @@ function CvWorkspace({
                     <div>
                       <div style={{ fontWeight: 700, fontSize: 14.5 }}>{r.title}</div>
                       <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>
-                        {r.company_name} · {Math.floor(r.match_score)}% ({bandLabel(r.match_level)})
+                        {r.company_name} · {Math.floor(r.match_score)}{t('match.points')} ({bandLabel(r.match_level)})
                       </div>
                     </div>
                   </div>
-                  <Link to={generatePath(paths.jobDetail, { jobId: String(r.job_id) })} className={w.btnOutline} style={{ height: 32, padding: '0 12px' }}>
-                    Open
+                  <Link to={generatePath(paths.jobDetail, { jobId: String(r.job_id) })} className={`${w.btnOutline} ${w.btnSm}`}>
+                    {t('m6.cv.openRole')}
                   </Link>
                 </div>
               ))}

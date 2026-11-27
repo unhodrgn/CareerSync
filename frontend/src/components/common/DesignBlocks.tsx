@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { AiMark } from '@/components/common/Ai';
 import s from './DesignBlocks.module.css';
 
 export function initialsOf(name: string): string {
@@ -49,13 +50,16 @@ export function CompanyMonogram({ name, size = 38, dark = false }: { name: strin
   );
 }
 
-/** Circular score gauge matching the dark forest score cards and light inline rings in ui-design/. */
+/** Shared threshold for "Strong fit" counts across recruiter overview and applicant views. */
+export const STRONG_FIT_THRESHOLD = 75;
+
+/** Circular score gauge matching the dark forest score cards and light inline rings. */
 export function ScoreRing({
   score,
   size = 44,
   stroke = 3.5,
   surface = 'light',
-  unit = '%',
+  unit,
   colorMode = 'auto',
 }: {
   score: number;
@@ -65,29 +69,34 @@ export function ScoreRing({
   unit?: string;
   colorMode?: 'auto' | 'emerald' | 'blue';
 }) {
-  const clamped = Math.max(0, Math.min(100, Math.round(score)));
+  const clamped = Math.max(0, Math.min(100, Math.floor(score)));
+  const resolvedUnit = unit ?? (size >= 56 ? 'pts' : '');
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
   const offset = circ * (1 - clamped / 100);
 
-  let strokeColor = '#19c38d';
+  let strokeColor = 'var(--ds-emerald)';
   if (surface === 'dark') {
-    strokeColor = '#20d39a';
+    strokeColor = 'var(--ds-emerald-ring)';
   } else if (colorMode === 'blue') {
-    strokeColor = '#2563eb';
+    strokeColor = 'var(--ds-blue)';
   } else if (colorMode === 'auto') {
-    if (clamped >= 88) strokeColor = '#2563eb';
-    else if (clamped >= 60) strokeColor = '#19c38d';
-    else if (clamped >= 45) strokeColor = '#d97706';
-    else strokeColor = '#dc2626';
+    if (clamped >= 88) strokeColor = 'var(--ds-blue)';
+    else if (clamped >= 60) strokeColor = 'var(--ds-emerald)';
+    else if (clamped >= 45) strokeColor = 'var(--color-gap)';
+    else strokeColor = 'var(--color-danger-line)';
   }
 
-  const trackColor = surface === 'dark' ? 'rgb(255 255 255 / 0.16)' : '#e6ebf0';
-  const textColor = surface === 'dark' ? '#ffffff' : '#111315';
-  const fontSize = size >= 90 ? Math.round(size * 0.3) : Math.max(11, Math.round(size * 0.31));
+  const trackColor = surface === 'dark' ? 'rgb(255 255 255 / 0.16)' : 'var(--ds-line)';
+  const textColor = surface === 'dark' ? 'var(--ds-on-match)' : 'var(--ds-ink)';
+  const fontSize = size >= 90 ? Math.round(size * 0.28) : Math.max(11, Math.round(size * 0.3));
 
   return (
-    <span className={s.ringWrap} style={{ width: size, height: size }} aria-label={`${clamped}${unit}`}>
+    <span
+      className={s.ringWrap}
+      style={{ width: size, height: size }}
+      aria-label={`${clamped}${resolvedUnit ? ` ${resolvedUnit.trim()}` : ' pts'}`}
+    >
       <svg className={s.ringSvg} width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={trackColor} strokeWidth={stroke} />
         <circle
@@ -102,9 +111,9 @@ export function ScoreRing({
           strokeDashoffset={offset}
         />
       </svg>
-      <span className={s.ringValue} style={{ color: textColor, fontSize }}>
+      <span className={s.ringValue} style={{ color: textColor, fontSize }} aria-hidden="true">
         {clamped}
-        {unit && <span className={s.ringUnit}>{unit}</span>}
+        {resolvedUnit && <span className={s.ringUnit}>{resolvedUnit}</span>}
       </span>
     </span>
   );
@@ -142,9 +151,9 @@ export function StatusPill({ tone = 'neutral', children }: { tone?: PillTone; ch
   );
 }
 
-/** Right-side AI Insights panel matching the two-column layout in AI Jobs, Job Detail, and AI Candidates. */
+/** Right-side contextual AI summary panel used in AI Jobs, Job Detail, and AI Candidates. */
 export function AiInsightsPanel({
-  title = 'AI Insights',
+  title = 'AI Summary',
   subtitle,
   headerAction,
   children,
@@ -158,25 +167,15 @@ export function AiInsightsPanel({
     <aside className={s.insightsPanel} aria-label={title}>
       <div className={s.insightsHeader}>
         <div className={s.insightsBrand}>
-          <span className={s.insightsOrb} aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none">
-              <path
-                d="M16.2 9.2A5.5 5.5 0 1 0 16.2 14.8"
-                stroke="#093126"
-                strokeWidth="2.4"
-                strokeLinecap="round"
-              />
-              <circle cx="16.2" cy="12" r="1.7" fill="#093126" />
-            </svg>
-          </span>
-          <div>
+          <div className={s.insightsTitleRow}>
+            <AiMark size="sm" />
             <h2 className={s.insightsTitle}>{title}</h2>
-            <p className={s.insightsSub}>{subtitle}</p>
           </div>
+          <p className={s.insightsSub}>{subtitle}</p>
         </div>
         {headerAction}
       </div>
-      {children}
+      <div className={s.insightsBody}>{children}</div>
     </aside>
   );
 }

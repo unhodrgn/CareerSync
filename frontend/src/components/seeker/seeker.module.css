@@ -380,8 +380,8 @@ a.jobTitle:hover {
 /* "+N" and the pencil are real controls: white tool chips */
 .prefTool {
   flex: none;
-  height: 32px;
-  min-width: 32px;
+  min-height: 36px;
+  min-width: 36px;
   padding: 0 10px;
   display: inline-flex;
   align-items: center;
@@ -606,9 +606,9 @@ a.jobTitle:hover {
 }
 
 .skillChip button {
-  width: 24px;
-  height: 24px;
-  margin-right: -8px;
+  width: 30px;
+  height: 30px;
+  margin-right: -6px;
   display: grid;
   place-items: center;
   border: 0;
@@ -616,6 +616,13 @@ a.jobTitle:hover {
   background: transparent;
   color: var(--ds-ink-2);
   cursor: pointer;
+}
+
+@media (pointer: coarse), (max-width: 720px) {
+  .skillChip button {
+    width: 36px;
+    height: 36px;
+  }
 }
 
 .skillChip button:hover {

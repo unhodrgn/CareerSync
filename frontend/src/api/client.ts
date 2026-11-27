@@ -15,7 +15,14 @@ import type {
   JoinOut,
   SessionOut,
 } from '@/types/interview';
-import type { CompanyOut, CompanyProjectIn, CompanyProjectOut, CompanyPublicOut, CompanyUpdate } from '@/types/company';
+import type {
+  CompanyOut,
+  CompanyOverviewOut,
+  CompanyProjectIn,
+  CompanyProjectOut,
+  CompanyPublicOut,
+  CompanyUpdate,
+} from '@/types/company';
 import type { CheckResult, CriteriaSetOut, CriteriaView, CriterionIn } from '@/types/criteria';
 import type { CvOut, CvReviewOut, CvUpdate } from '@/types/cv';
 import type { CriteriaPreviewIn, CriteriaPreviewOut, JdAnalysisOut, JdDraftIn, JdDraftOut, JobCreate, JobListItem, JobOut, JobPage, JobUpdate, PosterTextOut } from '@/types/job';
@@ -121,6 +128,7 @@ export const api = {
   // Companies
   company: (companyId: number) => request<CompanyPublicOut>('GET', `/companies/${companyId}`),
   myCompany: () => request<CompanyOut>('GET', '/companies/me'),
+  myCompanyOverview: () => request<CompanyOverviewOut>('GET', '/companies/me/overview'),
 
   // Seeker: CV
   myCv: () => request<CvOut>('GET', '/cv/me'),

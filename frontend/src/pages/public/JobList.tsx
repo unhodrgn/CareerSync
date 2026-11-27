@@ -108,9 +108,6 @@ export function JobDiscovery({ sidebar, editorial = false }: { sidebar?: ReactNo
             {EMPLOYMENT_TYPES.map(value => <option key={value} value={value}>{employmentLabel(value)}</option>)}
           </select>
         </label>
-        <button type="submit" className={cx(ui.btn, ui.primary)}>
-          <SearchIcon width={16} height={16} /> {t('jobs.submitSearch')}
-        </button>
       </form>
       <div className={sidebar ? h.discovery : undefined}>
         <div className={h.discoveryResults}>

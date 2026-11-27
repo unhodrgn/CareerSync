@@ -198,9 +198,6 @@ export default function ApplicantDetail({
 
   const openQuestionsTab = () => {
     setTab('questions');
-    if (!verification && !verificationBusy) {
-      void requestVerification();
-    }
   };
 
   const options = (labelKey: 'apl.detail.progress' | 'apl.detail.outcome', statuses: ApplicationStatus[]) => {
@@ -228,24 +225,11 @@ export default function ApplicantDetail({
   };
 
   return (
-    <aside className={w.card} style={{ padding: 0, overflow: 'hidden' }} aria-labelledby={headingId} onKeyDown={onKeyDown}>
+    <aside className={w.cardFlush} aria-labelledby={headingId} onKeyDown={onKeyDown}>
       {/* Shortlist navigation banner */}
-      <div
-        style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          gap: 12,
-          padding: '14px 20px',
-          background: '#141819',
-          color: '#ffffff',
-        }}
-        role="group"
-        aria-label={t('apl.nav.label')}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <span style={{ fontSize: 12.5, fontWeight: 600, color: '#a8b8b2' }}>
+      <div className={w.shortlistBar} role="group" aria-label={t('apl.nav.label')}>
+        <div className={w.flexRow}>
+          <span className={w.shortlistLabel}>
             Shortlist {position} of {total}
           </span>
           {headingAway && (
@@ -253,12 +237,11 @@ export default function ApplicantDetail({
               · {row.name}
             </span>
           )}
-          <div style={{ display: 'inline-flex', gap: 4 }}>
+          <div className={w.flexRowSm}>
             <button
               ref={prevRef}
               type="button"
-              className={w.btnOutline}
-              style={{ height: 28, width: 28, padding: 0, background: 'rgba(255,255,255,0.1)', color: '#fff', borderColor: 'rgba(255,255,255,0.2)' }}
+              className={w.shortlistBtn}
               aria-label={t('apl.nav.prev')}
               disabled={!onPrev}
               onClick={onPrev}
@@ -268,8 +251,7 @@ export default function ApplicantDetail({
             <button
               ref={nextRef}
               type="button"
-              className={w.btnOutline}
-              style={{ height: 28, width: 28, padding: 0, background: 'rgba(255,255,255,0.1)', color: '#fff', borderColor: 'rgba(255,255,255,0.2)' }}
+              className={w.shortlistBtn}
               aria-label={t('apl.nav.next')}
               disabled={!onNext}
               onClick={onNext}
@@ -279,24 +261,24 @@ export default function ApplicantDetail({
           </div>
         </div>
 
-        <button type="button" className={w.btnEmerald} style={{ height: 32, padding: '0 14px', fontSize: 12.5 }} onClick={openQuestionsTab}>
-          Open AI interview questions
+        <button type="button" className={`${w.btnEmerald} ${w.btnSm}`} onClick={openQuestionsTab}>
+          {t('m6.aplDetail.openQuestions')}
         </button>
       </div>
 
       {/* Candidate header + 4 tabs */}
-      <div style={{ padding: '18px 20px', borderBottom: '1px solid var(--ds-line)', display: 'grid', gap: 14 }}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
+      <div className={w.detailHead}>
+        <div className={w.rowBetween}>
+          <div className={w.flexRow}>
             <InitialsAvatar name={row.name} size={46} />
-            <div style={{ minWidth: 0 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                <h2 id={headingId} ref={headingRef} tabIndex={-1} style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>
+            <div className={w.minW0}>
+              <div className={w.flexRowSm}>
+                <h2 id={headingId} ref={headingRef} tabIndex={-1} className={w.sectionTitleLg}>
                   {row.name}
                 </h2>
                 <StatusPill tone={STATUS_TONE[row.status]}>{t(`appStatus.${row.status}`)}</StatusPill>
               </div>
-              <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>
+              <p className={w.mutedCaption}>
                 {row.email} · {t('apl.applied', { date: formatDate(row.applied_at) })}
                 {row.evaluation_status === 'done' && ` · ${applicantExperience(row.experience_months, gate)}`}
               </p>
@@ -304,13 +286,13 @@ export default function ApplicantDetail({
           </div>
         </div>
 
-        <div className={designStyles.tabs} role="tablist" aria-label="Candidate inspection tabs">
+        <div className={cx(designStyles.tabs, w.detailTabs)} role="tablist" aria-label={t('m6.aplDetail.tabAria')}>
           {(
             [
-              ['evaluation', 'Evaluation'],
-              ['resume', 'Resume'],
-              ['comparison', 'Comparison'],
-              ['questions', 'Interview questions'],
+              ['evaluation', t('m6.aplDetail.tabEval')],
+              ['resume', t('m6.aplDetail.tabResume')],
+              ['comparison', t('m6.aplDetail.tabComparison')],
+              ['questions', t('m6.aplDetail.tabQuestions')],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -319,7 +301,7 @@ export default function ApplicantDetail({
               role="tab"
               aria-selected={tab === id}
               className={tab === id ? designStyles.tabActive : designStyles.tab}
-              onClick={() => (id === 'questions' ? openQuestionsTab() : setTab(id))}
+              onClick={() => setTab(id)}
             >
               {label}
             </button>
@@ -328,36 +310,36 @@ export default function ApplicantDetail({
       </div>
 
       {/* Tab Body */}
-      <div style={{ padding: 20, display: 'grid', gap: 18 }}>
+      <div className={w.detailBody}>
         {tab === 'evaluation' && (
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 18, alignItems: 'start' }}>
-            {/* Left Deep Forest summary + Required Gate */}
-            <div style={{ display: 'grid', gap: 14 }}>
-              <div className={w.forestPanel} style={{ textAlign: 'left', justifyItems: 'stretch', padding: 20 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 16 }}>
+          <div className={w.stackMd}>
+            {/* Top Deep Forest summary + Required Gate */}
+            <div className={w.stackMd}>
+              <div className={w.forestPanelLeft}>
+                <div className={w.flexRow}>
                   {row.fit !== null ? (
-                    <ScoreRing score={row.fit} size={74} stroke={6} colorMode="emerald" surface="dark" />
+                    <ScoreRing score={row.fit} size={74} stroke={6} unit="pts" colorMode="emerald" surface="dark" />
                   ) : (
-                    <span style={{ fontSize: 13, color: '#cde8dd' }}>Pending</span>
+                    <span style={{ fontSize: 13, color: 'var(--ds-ai-on-dark)' }}>{t('m6.aplDetail.pending')}</span>
                   )}
                   <div>
-                    <div style={{ fontSize: 11.5, color: '#9ed2be', fontWeight: 600 }}>Overall AI Fit</div>
+                    <div style={{ fontSize: 11.5, color: 'var(--ds-ai-on-dark)', fontWeight: 600 }}>{t('m6.aplDetail.overallFit')}</div>
                     <div style={{ fontSize: 16, fontWeight: 700, marginTop: 2 }}>
                       {t('apl.detail.met', { total: criteriaCount, n: row.strong_count })}
                     </div>
                   </div>
                 </div>
                 {evaluation.state.status === 'ok' && evaluation.state.data.summary && (
-                  <div style={{ borderTop: '1px solid rgba(255,255,255,0.14)', paddingTop: 12, fontSize: 13, lineHeight: 1.55, color: '#e6f6ef' }}>
-                    <strong style={{ display: 'block', fontSize: 12, color: '#9ed2be', marginBottom: 4 }}>Why this score</strong>
+                  <div className={w.forestSummary}>
+                    <strong className={w.forestSummaryLabel}>{t('m6.aplDetail.whyScore')}</strong>
                     {evaluation.state.data.summary}
                   </div>
                 )}
               </div>
 
               {hasGate(gate) && (
-                <section className={w.card} style={{ padding: 16, display: 'grid', gap: 8 }} aria-labelledby={gateTitleId}>
-                  <h3 id={gateTitleId} style={{ margin: 0, fontSize: 14.5, fontWeight: 700 }}>
+                <section className={w.cardCompact} aria-labelledby={gateTitleId}>
+                  <h3 id={gateTitleId} className={w.sectionTitleSm}>
                     {t('gate.title')}
                   </h3>
                   <GateDetail gate={gate} audience="company" />
@@ -365,9 +347,24 @@ export default function ApplicantDetail({
               )}
             </div>
 
-            {/* Right criterion evidence cards */}
-            <div style={{ display: 'grid', gap: 12 }}>
-              <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 700 }}>{t('apl.detail.criteria')}</h3>
+            {/* Criterion evidence cards */}
+            <div className={w.stackMd}>
+              <div className={w.rowBetween}>
+                <h3 className={w.sectionTitleSm}>{t('apl.detail.criteria')}</h3>
+                {row.evaluation_status === 'done' && evaluation.state.status === 'ok' && evaluation.state.data.items.length > 0 && (() => {
+                  const items = evaluation.state.data.items;
+                  const allOpen = items.every((item) => expanded[item.criterion_id] ?? false);
+                  return (
+                    <button
+                      type="button"
+                      className={`${w.btnOutline} ${w.btnSm}`}
+                      onClick={() => setExpanded(Object.fromEntries(items.map((item) => [item.criterion_id, !allOpen])))}
+                    >
+                      {t(allOpen ? 'm6.aplDetail.collapseAll' : 'm6.aplDetail.expandAll')}
+                    </button>
+                  );
+                })()}
+              </div>
 
               {row.evaluation_status !== 'done' ? (
                 <div className={ui.stack} style={{ gap: 10 }}>
@@ -397,42 +394,35 @@ export default function ApplicantDetail({
                   )}
                   <div style={{ display: 'grid', gap: 10 }}>
                     {evaluation.state.data.items.map((item) => {
-                      const isOpen = expanded[item.criterion_id] ?? true;
+                      const isOpen = expanded[item.criterion_id] ?? false;
                       const needsReview = item.score < 60;
                       return (
                         <div key={item.criterion_id} className={w.card} style={{ padding: 14, display: 'grid', gap: 10 }}>
-                          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                              <ScoreRing score={item.score} size={40} stroke={3.5} colorMode={needsReview ? 'auto' : 'emerald'} />
+                          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+                            <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, minWidth: 0, flex: '1 1 200px' }}>
+                              <ScoreRing score={item.score} size={40} stroke={3.5} unit="" colorMode={needsReview ? 'auto' : 'emerald'} />
                               <div style={{ minWidth: 0 }}>
-                                <div style={{ fontSize: 14.5, fontWeight: 700 }}>{item.name}</div>
+                                <div style={{ fontSize: 14.5, fontWeight: 700, overflowWrap: 'break-word' }}>{item.name}</div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
                                   <CategoryTag category={asCategory(item.category)} quiet />
                                   <span className={ui.categoryText}>· {t('apl.detail.weight', { n: Math.round(item.weight) })}</span>
-                                  {needsReview && <StatusPill tone="amber">Needs verification</StatusPill>}
+                                  {needsReview && <StatusPill tone="amber">{t('m6.aplDetail.needsVerify')}</StatusPill>}
                                 </div>
                               </div>
                             </div>
                             <button
                               type="button"
-                              className={w.btnOutline}
-                              style={{ height: 28, padding: '0 10px', fontSize: 12 }}
+                              className={`${w.btnOutline} ${w.btnSm}`}
+                              style={{ flexShrink: 0 }}
                               aria-expanded={isOpen}
                               onClick={() => setExpanded((prev) => ({ ...prev, [item.criterion_id]: !isOpen }))}
                             >
-                              {isOpen ? 'Collapse' : 'Evidence'}
+                              {isOpen ? t('m6.aplDetail.collapse') : t('m6.aplDetail.evidence')}
                             </button>
                           </div>
 
                           {isOpen && (
                             <div style={{ display: 'grid', gap: 8, paddingTop: 6, borderTop: '1px solid var(--ds-line-soft)' }}>
-                              {item.evidence.some(Boolean) && (
-                                <div style={{ display: 'grid', gap: 6 }}>
-                                  {item.evidence.filter(Boolean).map((q, idx) => (
-                                    <EvidenceQuote key={idx} quote={q} />
-                                  ))}
-                                </div>
-                              )}
                               <CriterionEvidence item={item} />
                             </div>
                           )}
@@ -448,7 +438,7 @@ export default function ApplicantDetail({
 
         {tab === 'resume' && (
           <div style={{ display: 'grid', gap: 12 }}>
-            <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 700 }}>Masked candidate CV</h3>
+            <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 700 }}>{t('m6.aplDetail.maskedCv')}</h3>
             <CandidateCv
               applicationId={row.application_id}
               jobId={jobId}
@@ -459,14 +449,17 @@ export default function ApplicantDetail({
         )}
 
         {tab === 'comparison' && (
-          <div className={w.card} style={{ display: 'grid', gap: 10 }}>
-            <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 700 }}>{t('compare.title')}</h3>
-            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ds-muted)' }}>
-              Inspect side-by-side CV evidence, criterion weights, and score formulas between the top two ranked applicants for this role.
+          <div className={cx(w.card, w.stackSm)}>
+            <h3 className={w.sectionTitleSm}>{t('m6.aplDetail.tabComparison')}</h3>
+            <p className={w.mutedText}>
+              {t('m6.aplDetail.compareTop2Desc')}
             </p>
             <div>
-              <Link to={generatePath(paths.company.applicantComparison, { jobId: String(jobId) })} className={w.btnInk}>
-                Open side-by-side comparison
+              <Link
+                to={`${generatePath(paths.company.applicantComparison, { jobId: String(jobId) })}?a=${row.application_id}`}
+                className={w.btnInk}
+              >
+                {t('m6.aplDetail.compareTop2Btn')}
               </Link>
             </div>
           </div>
@@ -474,7 +467,7 @@ export default function ApplicantDetail({
 
         {tab === 'questions' && (
           <div style={{ display: 'grid', gap: 14 }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
+            <div className={w.rowBetween}>
               <div>
                 <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('verify.title')}</h3>
                 <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>{t('verify.lead')}</p>
@@ -485,7 +478,7 @@ export default function ApplicantDetail({
                 disabled={verificationBusy}
                 onClick={() => void requestVerification()}
               >
-                {verificationBusy ? t('verify.running') : verification ? 'Regenerate questions' : t('verify.run')}
+                {verificationBusy ? t('verify.running') : verification ? t('m6.aplDetail.regenQuestions') : t('verify.run')}
               </button>
             </div>
 
@@ -499,9 +492,9 @@ export default function ApplicantDetail({
                 ) : (
                   verification.questions.map((item, index) => (
                     <article key={`${item.criterion_id}-${index}`} className={w.card} style={{ padding: 16, display: 'grid', gap: 10 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                      <div className={w.rowBetween}>
                         <strong style={{ fontSize: 14.5 }}>{t('verify.question', { n: index + 1, criterion: item.criterion_name })}</strong>
-                        <StatusPill tone="amber">Verify quote</StatusPill>
+                        <StatusPill tone="amber">{t('m6.aplDetail.verifyQuoteBadge')}</StatusPill>
                       </div>
                       <p style={{ margin: 0, fontSize: 14.5, fontWeight: 600, color: 'var(--ds-ink)' }}>{item.question}</p>
                       <EvidenceQuote quote={item.cv_quote} source={item.reason} />
@@ -522,7 +515,7 @@ export default function ApplicantDetail({
       </div>
 
       {/* Recruiter Status Decision Footer */}
-      <section className={s.statusFoot} style={{ borderTop: '1px solid var(--ds-line)', background: '#f8fafc', padding: '16px 20px' }} aria-labelledby={statusTitleId}>
+      <section className={cx(s.statusFoot, w.detailStatusFoot)} aria-labelledby={statusTitleId}>
         <div className={s.statusHead}>
           <h3 id={statusTitleId} className={s.statusTitle}>
             {t('apl.detail.status')}

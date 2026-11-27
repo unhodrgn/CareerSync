@@ -47,12 +47,8 @@ export default function CompanyProfile() {
 
   return (
     <div className={w.page}>
-      <header className={w.head}>
-        <div>
-          <h1 className={w.title}>Settings</h1>
-          <p className={w.subtitle}>{t('cprof.lead')}</p>
-        </div>
-        {company.state.status === 'ok' && (
+      {company.state.status === 'ok' && (
+        <div className={w.pageToolbar}>
           <Link
             to={generatePath(paths.companyPublic, { companyId: String(company.state.data.id) })}
             state={{ back: 'companyProfile' }}
@@ -60,21 +56,23 @@ export default function CompanyProfile() {
           >
             {t('cprof.preview')}
           </Link>
-        )}
-      </header>
+        </div>
+      )}
 
       <div className={w.settingsLayout}>
-        <nav className={w.settingsNav} aria-label="Recruiter settings sections">
+        <div className={w.settingsNav} role="tablist" aria-label={t('m6.settings.navAria')}>
           {(
             [
-              ['account', 'Account & AI consent'],
-              ['company', 'Company profile'],
-              ['projects', 'Running projects'],
+              ['account', t('m6.cProf.tabAccount')],
+              ['company', t('m6.cProf.tabCompany')],
+              ['projects', t('m6.cProf.tabProjects')],
             ] as const
           ).map(([key, label]) => (
             <button
               key={key}
               type="button"
+              role="tab"
+              aria-selected={tab === key}
               className={w.settingsTab}
               data-active={tab === key}
               onClick={() => setTab(key)}
@@ -82,63 +80,61 @@ export default function CompanyProfile() {
               {label}
             </button>
           ))}
-        </nav>
+        </div>
 
         <div>
           {tab === 'account' && user && (
             <section className={w.card} style={{ padding: '24px 28px', display: 'grid', gap: 14 }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>Account & AI consent</h2>
+                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>{t('m6.cProf.tabAccount')}</h2>
                 <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>
-                  Recruiter account details and AI data processing consent.
+                  {t('m6.cProf.accountSub')}
                 </p>
               </div>
-              <div className={w.settingRow}>
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 600 }}>Display name</div>
-                  <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>Shown on hiring team views</div>
+              <dl className={w.dlList}>
+                <div className={w.settingRow}>
+                  <dt>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{t('account.name')}</div>
+                    <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>{t('m6.cProf.displayNameHint')}</div>
+                  </dt>
+                  <dd className={w.dlValue}>{user.display_name}</dd>
                 </div>
-                <div className={w.filterInput} style={{ display: 'flex', alignItems: 'center', background: '#ffffff' }}>
-                  {user.display_name}
+                <div className={w.settingRow}>
+                  <dt>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{t('account.email')}</div>
+                  </dt>
+                  <dd className={w.dlValue}>{user.email}</dd>
                 </div>
-              </div>
-              <div className={w.settingRow}>
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 600 }}>Email</div>
-                </div>
-                <div className={w.filterInput} style={{ display: 'flex', alignItems: 'center', background: '#ffffff' }}>
-                  {user.email}
-                </div>
-              </div>
-              <div className={w.settingRow}>
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 600 }}>AI consent</div>
-                  <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>
-                    {withdrawn ? 'Consent currently withdrawn. AI criteria drafting and verification are paused.' : 'Active for JD analysis, candidate fit, and verification questions.'}
-                  </div>
-                </div>
-                <div>
-                  {withdrawn ? (
-                    <Link to={consentPath(paths.company.profile)} className={w.btnEmerald}>
-                      Grant AI consent
-                    </Link>
-                  ) : !confirmWithdraw ? (
-                    <button type="button" className={w.btnOutline} onClick={() => setConfirmWithdraw(true)}>
-                      Withdraw AI consent
-                    </button>
-                  ) : (
-                    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-                      <button type="button" className={w.btnInk} disabled={withdrawBusy} onClick={withdrawConsent}>
-                        Confirm withdrawal
-                      </button>
-                      <button type="button" className={w.btnOutline} disabled={withdrawBusy} onClick={() => setConfirmWithdraw(false)}>
-                        Cancel
-                      </button>
+                <div className={w.settingRow}>
+                  <dt>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{t('m6.cProf.aiConsent')}</div>
+                    <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>
+                      {withdrawn ? t('m6.cProf.consentWithdrawn') : t('m6.cProf.consentActive')}
                     </div>
-                  )}
-                  {withdrawError != null && <InlineError>{errorText(withdrawError)}</InlineError>}
+                  </dt>
+                  <dd style={{ margin: 0 }}>
+                    {withdrawn ? (
+                      <Link to={consentPath(paths.company.profile)} className={w.btnEmerald}>
+                        {t('m6.cProf.grantConsent')}
+                      </Link>
+                    ) : !confirmWithdraw ? (
+                      <button type="button" className={w.btnOutline} onClick={() => setConfirmWithdraw(true)}>
+                        {t('m6.cProf.withdrawConsent')}
+                      </button>
+                    ) : (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
+                        <button type="button" className={w.btnInk} disabled={withdrawBusy} onClick={withdrawConsent}>
+                          {t('m6.cProf.confirmWithdraw')}
+                        </button>
+                        <button type="button" className={w.btnOutline} disabled={withdrawBusy} onClick={() => setConfirmWithdraw(false)}>
+                          {t('common.cancel')}
+                        </button>
+                      </div>
+                    )}
+                    {withdrawError != null && <InlineError>{errorText(withdrawError)}</InlineError>}
+                  </dd>
                 </div>
-              </div>
+              </dl>
             </section>
           )}
 

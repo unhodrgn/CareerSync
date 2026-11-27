@@ -1,42 +1,30 @@
-import { useEffect, useState } from 'react';
+﻿import { useState } from 'react';
 import { generatePath, Link } from 'react-router';
 import { api } from '@/api/client';
 import { useApi } from '@/api/useApi';
+import { useAuth } from '@/auth/AuthContext';
 import { AiMark } from '@/components/common/Ai';
-import { CompanyMonogram, InitialsAvatar, ScoreRing, StatusPill, type PillTone } from '@/components/common/DesignBlocks';
+import { InitialsAvatar, ScoreRing, StatusPill, STRONG_FIT_THRESHOLD, type PillTone } from '@/components/common/DesignBlocks';
 import { deadlineLabel, experienceLabel, formatDate } from '@/components/common/format';
-import { ArrowRightIcon, CalendarIcon, ClockIcon, MapPinIcon, PlusIcon, TrendingUpIcon, UsersIcon } from '@/components/common/icons';
+import { ArrowRightIcon, CalendarIcon, CheckIcon, ClockIcon, MapPinIcon, PlusIcon, TrendingUpIcon, UsersIcon } from '@/components/common/icons';
 import { employmentLabel } from '@/components/common/Labels';
-import { ErrorPanel, Loading } from '@/components/common/States';
+import { Empty, ErrorPanel, Loading } from '@/components/common/States';
+import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
 import w from '@/styles/workspace.module.css';
-import type { ApplicantList, ApplicantRow, ApplicationStatus } from '@/types/application';
-import type { JobListItem } from '@/types/job';
+import type { ApplicationStatus } from '@/types/application';
+import type { CompanyJobSummary, WeeklyApplicationBucket } from '@/types/company';
 
-interface DashboardData {
-  jobs: JobListItem[];
-  lists: { job: JobListItem; data: ApplicantList }[];
-}
-
-async function loadRecruiterOverview(): Promise<DashboardData> {
-  const jobs = await api.myJobs();
-  const active = jobs.filter((j) => j.status === 'published' || j.status === 'closed').slice(0, 12);
-  const settled = await Promise.all(
-    active.map(async (job) => {
-      try {
-        return { job, data: await api.applicants(job.id) };
-      } catch {
-        return null;
-      }
-    }),
-  );
-  return { jobs, lists: settled.filter((x): x is { job: JobListItem; data: ApplicantList } => x !== null) };
-}
-
-const JOB_TONE: Record<JobListItem['status'], PillTone> = {
+const JOB_TONE: Record<CompanyJobSummary['status'], PillTone> = {
   published: 'emerald',
   draft: 'amber',
   closed: 'neutral',
+};
+
+const STATUS_ORDER: Record<CompanyJobSummary['status'], number> = {
+  published: 0,
+  draft: 1,
+  closed: 2,
 };
 
 const APP_TONE: Record<ApplicationStatus, PillTone> = {
@@ -49,11 +37,12 @@ const APP_TONE: Record<ApplicationStatus, PillTone> = {
 };
 
 /**
- * Recruiter Dashboard matching ui-design/Recruiter · Dashboard.png.
- * Aggregates real metrics strictly from api.myJobs() and api.applicants().
+ * Recruiter Dashboard matching ui-design/Recruiter 쨌 Dashboard.png.
+ * Powered by the single-request GET /api/companies/me/overview summary API.
  */
 export default function JobList() {
-  const { state, reload } = useApi(loadRecruiterOverview, []);
+  const { user } = useAuth();
+  const { state, reload } = useApi(() => api.myCompanyOverview(), []);
   const [statusFilter, setStatusFilter] = useState<'all' | 'published' | 'draft' | 'closed'>('all');
 
   if (state.status === 'loading') {
@@ -72,132 +61,111 @@ export default function JobList() {
     );
   }
 
-  const { jobs, lists } = state.data;
-  const allApplicants: { job: JobListItem; row: ApplicantRow }[] = [];
-  for (const l of lists) {
-    for (const r of l.data.items) allApplicants.push({ job: l.job, row: r });
-  }
-
-  const publishedJobs = jobs.filter((j) => j.status === 'published');
-  const draftJobs = jobs.filter((j) => j.status === 'draft');
-  const strongFits = allApplicants.filter((a) => a.row.fit !== null && a.row.fit >= 70).length;
-  const pendingEvals = allApplicants.filter((a) => a.row.evaluation_status === 'pending').length;
-
-  const filteredJobs = statusFilter === 'all' ? jobs : jobs.filter((j) => j.status === statusFilter);
-  const featuredJob = filteredJobs.find((j) => j.status === 'published') ?? filteredJobs[0];
-  const restJobs = filteredJobs.filter((j) => j.id !== featuredJob?.id);
-
-  // Real stage breakdown
-  const stageCounts = {
-    submitted: allApplicants.filter((x) => x.row.status === 'submitted').length,
-    reviewing: allApplicants.filter((x) => x.row.status === 'reviewing').length,
-    interview: allApplicants.filter((x) => x.row.status === 'interview').length,
-    passed: allApplicants.filter((x) => x.row.status === 'passed').length,
-  };
-  const stageTotal = Math.max(1, allApplicants.length);
-
-  // Recent activity sorted by applied_at desc
-  const recent = [...allApplicants]
-    .sort((a, b) => new Date(b.row.applied_at).getTime() - new Date(a.row.applied_at).getTime())
-    .slice(0, 6);
+  const overview = state.data;
+  const { jobs, stage_counts: stageCounts, recent_applications: recent, weekly_counts: weeklyCounts } = overview;
+  const filteredJobs = (statusFilter === 'all' ? jobs : jobs.filter((j) => j.status === statusFilter))
+    .slice()
+    .sort((a, b) => STATUS_ORDER[a.status] - STATUS_ORDER[b.status]);
+  const stageTotal = Math.max(1, overview.total_applicants);
 
   return (
     <div className={w.page}>
-      <div className={w.head}>
-        <div>
-          <h1 className={w.title}>Hiring overview</h1>
-          <p className={w.subtitle}>Live pipeline across open roles, AI screening scores, and verification readiness.</p>
-        </div>
-        <div className={w.headActions}>
-          <Link to={paths.company.candidatesList} className={w.btnOutline}>
-            <UsersIcon width={15} height={15} />
-            View candidates
-          </Link>
-          <Link to={paths.company.jobNew} className={w.btnInk}>
-            <PlusIcon width={15} height={15} />
-            Create new job
-          </Link>
-        </div>
-      </div>
+      {user && <h2 className={w.welcome}>{t('m6.dash.welcome', { name: user.display_name })}</h2>}
+      {jobs.length === 0 && (
+        <section className={w.onboardCard} aria-label={t('m6.cJobs.onboardTitle')}>
+          <div>
+            <h2 className={w.sectionTitleMd}>{t('m6.cJobs.onboardTitle')}</h2>
+            <p className={w.mutedCaption}>{t('m6.cJobs.onboardLead')}</p>
+          </div>
+          <ol className={w.onboardSteps}>
+            <li>
+              <Link to={paths.company.profile} className={w.onboardStep}>
+                <span>1. {t('m6.cJobs.onboardStep1')}</span>
+                <ArrowRightIcon width={15} height={15} />
+              </Link>
+            </li>
+            <li>
+              <Link to={paths.company.jobNew} className={w.onboardStep}>
+                <span>2. {t('m6.cJobs.onboardStep2')}</span>
+                <ArrowRightIcon width={15} height={15} />
+              </Link>
+            </li>
+            <li>
+              <Link to={paths.company.candidatesList} className={w.onboardStep}>
+                <span>3. {t('m6.cJobs.onboardStep3')}</span>
+                {overview.published_count > 0 ? <CheckIcon width={16} height={16} style={{ color: 'var(--ds-emerald-text)' }} /> : <ArrowRightIcon width={15} height={15} />}
+              </Link>
+            </li>
+          </ol>
+        </section>
+      )}
 
       {/* 4 KPI cards */}
       <div className={w.kpiGrid}>
         <div className={w.kpiCard}>
-          <span className={w.kpiLabel}>Open roles</span>
-          <span className={w.kpiVal}>{publishedJobs.length}</span>
+          <span className={w.kpiLabel}>{t('m6.cJobs.openRoles')}</span>
+          <span className={w.kpiVal}>{overview.published_count}</span>
           <span className={w.kpiSub}>
-            {draftJobs.length > 0 ? `${draftJobs.length} draft in progress` : `${jobs.length} total postings`}
+            {overview.draft_count > 0 ? t('m6.cJobs.draftsInProgress', { n: overview.draft_count }) : t('m6.cJobs.totalPostings', { n: jobs.length })}
           </span>
         </div>
         <div className={w.kpiCard}>
-          <span className={w.kpiLabel}>Total applicants</span>
-          <span className={w.kpiVal}>{allApplicants.length}</span>
-          <span className={w.kpiSub}>Across {lists.length} active role pipelines</span>
+          <span className={w.kpiLabel}>{t('m6.cJobs.totalApplicants')}</span>
+          <span className={w.kpiVal}>{overview.total_applicants}</span>
+          <span className={w.kpiSub}>{t('m6.cJobs.acrossPipelines', { n: overview.active_pipeline_count })}</span>
         </div>
         <div className={w.kpiCard}>
-          <span className={w.kpiLabel}>Strong AI fits (70+)</span>
-          <span className={w.kpiVal} style={{ color: 'var(--ds-emerald-text)' }}>{strongFits}</span>
-          <span className={w.kpiSub}>Evaluated with CV evidence</span>
+          <span className={w.kpiLabel}>{t('m6.cJobs.strongFits', { n: STRONG_FIT_THRESHOLD })}</span>
+          <span className={w.kpiVal} style={{ color: 'var(--ds-emerald-text)' }}>{overview.strong_fit_count}</span>
+          <span className={w.kpiSub}>{t('m6.cJobs.evaluatedEvidence')}</span>
         </div>
         <div className={w.kpiCard}>
-          <span className={w.kpiLabel}>Pending evaluations</span>
-          <span className={w.kpiVal}>{pendingEvals}</span>
-          <span className={w.kpiSub}>{pendingEvals === 0 ? 'All applicants scored' : 'Queued for AI scoring'}</span>
+          <span className={w.kpiLabel}>{t('m6.cJobs.pendingEvals')}</span>
+          <span className={w.kpiVal}>{overview.pending_evaluations}</span>
+          <span className={w.kpiSub}>{overview.pending_evaluations === 0 ? t('m6.cJobs.allScored') : t('m6.cJobs.queuedScoring')}</span>
         </div>
       </div>
 
       {/* Turn a JD into criteria + Pipeline by stage */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 18 }}>
-        <section
-          className={w.card}
-          style={{
-            background: 'linear-gradient(135deg, #f3faf7 0%, #e7f6f0 100%)',
-            borderColor: '#cde8dd',
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'space-between',
-            gap: 14,
-          }}
-        >
-          <div style={{ display: 'grid', gap: 8 }}>
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 12.5, fontWeight: 700, color: '#093126' }}>
-              <AiMark size="sm" /> Criteria studio
+      <div className={w.autoGridLg}>
+        <section className={w.studioHeroCard}>
+          <div className={w.stackSm}>
+            <div className={w.studioBadge}>
+              <AiMark size="sm" /> {t('m6.cJobs.studioLabel')}
             </div>
-            <h2 style={{ margin: 0, fontSize: 20, fontWeight: 700, letterSpacing: '-0.02em' }}>Turn a JD into weighted criteria</h2>
-            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ds-ink-2)', lineHeight: 1.55 }}>
-              Upload a job poster or draft from scratch. CareerSync suggests weighted criteria summing to 100% and checks legal hiring guardrails automatically.
-            </p>
+            <h2 className={w.sectionTitleLg}>{t('m6.cJobs.studioTitle')}</h2>
+            <p className={w.mutedText}>{t('m6.cJobs.studioDesc')}</p>
           </div>
-          <div className={w.headActions}>
+          <div className={w.flexRowSm}>
             <Link to={paths.company.criteria} className={w.btnEmerald}>
-              Open Criteria studio
-            </Link>
-            <Link to={paths.company.jobNew} className={w.btnOutline}>
-              New job draft
+              {t('m6.cJobs.openStudio')}
+              <ArrowRightIcon width={15} height={15} />
             </Link>
           </div>
         </section>
 
-        <section className={w.card} style={{ display: 'grid', gap: 14 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Pipeline by stage</h2>
-            <Link to={paths.company.candidatesList} style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ds-blue-text)', textDecoration: 'none' }}>
-              Review applicants
+        <section className={`${w.card} ${w.stackMd}`}>
+          <div className={w.rowBetween}>
+            <h2 className={w.sectionTitleMd}>{t('m6.cJobs.pipelineStage')}</h2>
+            <Link to={paths.company.candidatesList} className={w.accentLink}>
+              {t('m6.cJobs.reviewApplicants')}
             </Link>
           </div>
-          <div style={{ display: 'grid', gap: 10 }}>
+          <div className={w.stackSm}>
             {[
-              { label: 'Submitted', count: stageCounts.submitted, color: '#2563eb' },
-              { label: 'Reviewing', count: stageCounts.reviewing, color: '#d97706' },
-              { label: 'Interview', count: stageCounts.interview, color: '#19c38d' },
-              { label: 'Passed', count: stageCounts.passed, color: '#093126' },
+              { label: t('appStatus.submitted'), count: stageCounts.submitted, color: 'var(--ds-blue)' },
+              { label: t('appStatus.reviewing'), count: stageCounts.reviewing, color: 'var(--ds-amber-dot)' },
+              { label: t('appStatus.interview'), count: stageCounts.interview, color: 'var(--ds-emerald)' },
+              { label: t('appStatus.on_hold'), count: stageCounts.on_hold, color: 'var(--ds-muted)' },
+              { label: t('appStatus.passed'), count: stageCounts.passed, color: 'var(--ds-match-from)' },
+              { label: t('appStatus.rejected'), count: stageCounts.rejected, color: 'var(--color-danger)' },
             ].map((row) => (
-              <div key={row.label} style={{ display: 'grid', gridTemplateColumns: '88px minmax(0, 1fr) 36px', gap: 10, alignItems: 'center', fontSize: 13 }}>
-                <span style={{ color: 'var(--ds-ink-2)', fontWeight: 500 }}>{row.label}</span>
-                <div style={{ height: 8, borderRadius: 999, background: '#eef2f5', overflow: 'hidden' }}>
-                  <div style={{ width: `${Math.round((row.count / stageTotal) * 100)}%`, height: '100%', background: row.color, borderRadius: 999 }} />
+              <div key={row.label} className={w.stageBarRow}>
+                <span>{row.label}</span>
+                <div className={w.stageBarTrack}>
+                  <div className={w.stageBarFill} style={{ width: `${Math.round((row.count / stageTotal) * 100)}%`, background: row.color }} />
                 </div>
-                <strong style={{ textAlign: 'right', fontVariantNumeric: 'tabular-nums' }}>{row.count}</strong>
+                <strong className={w.stageBarNum}>{row.count}</strong>
               </div>
             ))}
           </div>
@@ -205,10 +173,10 @@ export default function JobList() {
       </div>
 
       {/* Open roles section */}
-      <section style={{ display: 'grid', gap: 14 }}>
+      <section className={w.stackMd}>
         <div className={w.head}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-            <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>Open & draft roles</h2>
+          <div className={w.flexRow}>
+            <h2 className={w.sectionTitleLg}>{t('m6.cJobs.rolesHeading')}</h2>
             <span className={w.pillMetaGray}>{filteredJobs.length}</span>
           </div>
           <div className={w.chipRow}>
@@ -216,68 +184,72 @@ export default function JobList() {
               <button
                 key={st}
                 type="button"
-                className={statusFilter === st ? w.btnInk : w.btnOutline}
-                style={{ height: 30, padding: '0 12px', fontSize: 12.5 }}
+                className={statusFilter === st ? `${w.btnInk} ${w.btnSm}` : `${w.btnOutline} ${w.btnSm}`}
                 onClick={() => setStatusFilter(st)}
               >
-                {st === 'all' ? 'All' : st.charAt(0).toUpperCase() + st.slice(1)}
+                {st === 'all' ? t('m6.cJobs.filterAll') : t(`jobStatus.${st}`)}
               </button>
             ))}
+            <Link to={paths.company.jobNew} className={`${w.btnEmerald} ${w.btnSm}`}>
+              <PlusIcon width={14} height={14} />
+              {t('m6.cJobs.createJob')}
+            </Link>
           </div>
         </div>
 
         {filteredJobs.length === 0 ? (
-          <div className={w.card} style={{ textAlign: 'center', padding: '40px 24px', display: 'grid', gap: 12, justifyItems: 'center' }}>
-            <strong style={{ fontSize: 16 }}>No roles in this view yet</strong>
-            <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ds-muted)' }}>Create a job draft and configure its AI screening criteria to start evaluating candidates.</p>
-            <Link to={paths.company.jobNew} className={w.btnInk}>
-              <PlusIcon width={15} height={15} /> Create new job
-            </Link>
-          </div>
+          <Empty
+            title={t('m6.cJobs.emptyTitle')}
+            body={t('m6.cJobs.emptyBody')}
+            action={
+              <Link to={paths.company.jobNew} className={w.btnInk}>
+                <PlusIcon width={15} height={15} /> {t('m6.cJobs.createJob')}
+              </Link>
+            }
+          />
         ) : (
-          <div className={w.roleGrid}>
-            {featuredJob && <RoleCard job={featuredJob} featured lists={lists} />}
-            {restJobs.map((job) => (
-              <RoleCard key={job.id} job={job} lists={lists} />
+          <div className={w.roleGridBalanced}>
+            {filteredJobs.map((job) => (
+              <RoleCard key={job.id} job={job} />
             ))}
           </div>
         )}
       </section>
 
       {/* Applications trend SVG + Recent activity */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: 18 }}>
-        <ApplicationsChart applicants={allApplicants} />
+      <div className={w.autoGridLg}>
+        <ApplicationsChart weeklyCounts={weeklyCounts} />
 
-        <section className={w.card} style={{ display: 'grid', gap: 12, alignContent: 'start' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Recent activity</h2>
-            <Link to={paths.company.candidates} style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ds-blue-text)', textDecoration: 'none' }}>
-              AI rankings
+        <section className={`${w.card} ${w.stackMd}`}>
+          <div className={w.rowBetween}>
+            <h2 className={w.sectionTitleMd}>{t('m6.cJobs.recentActivity')}</h2>
+            <Link to={paths.company.candidatesList} className={w.accentLink}>
+              {t('m6.cJobs.aiRankings')}
             </Link>
           </div>
           {recent.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>No candidate applications received yet.</p>
+            <p className={w.mutedText}>{t('m6.cJobs.noActivity')}</p>
           ) : (
-            <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 12 }}>
-              {recent.map(({ job, row }) => (
-                <li key={row.application_id} style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
-                    <InitialsAvatar name={row.name} size={32} />
-                    <div style={{ minWidth: 0 }}>
+            <ul className={w.activityList}>
+              {recent.map((item) => (
+                <li key={item.application_id} className={w.activityItem}>
+                  <div className={w.flexRow}>
+                    <InitialsAvatar name={item.name} size={32} />
+                    <div className={w.minW0}>
                       <Link
-                        to={`${generatePath(paths.company.applicants, { jobId: String(job.id) })}?selected=${row.application_id}`}
-                        style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ds-ink)', textDecoration: 'none' }}
+                        to={`${generatePath(paths.company.applicants, { jobId: String(item.job_id) })}?selected=${item.application_id}`}
+                        className={w.activityLink}
                       >
-                        {row.name}
+                        {item.name}
                       </Link>
-                      <div style={{ fontSize: 12, color: 'var(--ds-muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        Applied to {job.title} · {formatDate(row.applied_at)}
+                      <div className={w.activitySub}>
+                        {t('m6.cJobs.appliedTo', { title: item.job_title, date: formatDate(item.applied_at) })}
                       </div>
                     </div>
                   </div>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, flex: 'none' }}>
-                    <StatusPill tone={APP_TONE[row.status]}>{row.status.replace('_', ' ')}</StatusPill>
-                    {row.fit !== null && <ScoreRing score={row.fit} size={34} stroke={3} colorMode="emerald" />}
+                  <div className={w.activityMeta}>
+                    <StatusPill tone={APP_TONE[item.status]}>{t(`appStatus.${item.status}`)}</StatusPill>
+                    {item.fit !== null && <ScoreRing score={item.fit} size={34} stroke={3} unit="" colorMode="emerald" />}
                   </div>
                 </li>
               ))}
@@ -289,60 +261,50 @@ export default function JobList() {
   );
 }
 
-function RoleCard({ job, featured = false, lists }: { job: JobListItem; featured?: boolean; lists: { job: JobListItem; data: ApplicantList }[] }) {
-  const applicantList = lists.find((x) => x.job.id === job.id)?.data;
-  const count = applicantList?.items.length ?? 0;
+function RoleCard({ job }: { job: CompanyJobSummary }) {
+  const count = job.applicant_count;
+  const isPublished = job.status === 'published';
+  const isClosed = job.status === 'closed';
   const applicantsUrl = generatePath(paths.company.applicants, { jobId: String(job.id) });
   const editUrl = generatePath(paths.company.jobEdit, { jobId: String(job.id) });
 
   return (
-    <article className={featured ? w.roleCardDark : w.roleCard} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14 }}>
-      <div style={{ display: 'grid', gap: 10 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
-          <CompanyMonogram name={job.company_name} size={38} />
-          <StatusPill tone={JOB_TONE[job.status]}>{job.status}</StatusPill>
-        </div>
-        <div>
-          <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, color: featured ? '#ffffff' : 'var(--ds-ink)' }}>
-            {job.title}
-          </h3>
-          <p style={{ margin: '4px 0 0', fontSize: 12.5, color: featured ? '#9fb3ac' : 'var(--ds-muted)' }}>
-            {job.criteria_count} weighted criteria · {deadlineLabel(job)}
-          </p>
-        </div>
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', fontSize: 12.5, color: featured ? '#c9dbd4' : 'var(--ds-ink-2)' }}>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-            <MapPinIcon width={13} height={13} /> {job.location || 'Remote'}
+    <article className={w.roleCard} style={isClosed ? { opacity: 0.84 } : undefined}>
+      <div className={w.stackSm}>
+        <div className={w.rowBetween}>
+          <StatusPill tone={JOB_TONE[job.status]}>{t(`jobStatus.${job.status}`)}</StatusPill>
+          <span className={w.mutedCaption} style={{ margin: 0 }}>
+            {t('m6.apl.criteriaCount', { n: job.criteria_count })} 쨌 {deadlineLabel(job)}
           </span>
-          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
+        </div>
+        <h3 className={w.sectionTitleMd}>{job.title}</h3>
+        <div className={w.flexRowSm} style={{ fontSize: 12.5, color: 'var(--ds-ink-2)' }}>
+          <span className={w.flexRowSm}>
+            <MapPinIcon width={13} height={13} /> {job.location || t('m6.dash.anywhere')}
+          </span>
+          <span className={w.flexRowSm}>
             <ClockIcon width={13} height={13} /> {employmentLabel(job.employment_type)}
           </span>
           <span>{experienceLabel(job.min_experience_years)}</span>
         </div>
       </div>
 
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, paddingTop: 10, borderTop: featured ? '1px solid rgba(255,255,255,0.1)' : '1px solid var(--ds-line)' }}>
-        <span style={{ fontSize: 12.5, fontWeight: 600, color: featured ? '#d4efe5' : 'var(--ds-ink-2)' }}>
-          {job.status === 'draft' ? 'Draft — not published' : `${count} applicant${count === 1 ? '' : 's'}`}
+      <div className={w.cardFoot}>
+        <span className={isPublished && count > 0 ? w.pillMetaTag : w.pillMetaGray} style={{ fontSize: 12.5 }}>
+          <UsersIcon width={13} height={13} style={{ marginRight: 5 }} />
+          {job.status === 'draft'
+            ? t('m6.cJobs.draftStatus')
+            : count === 1
+              ? t('m6.cJobs.applicantCountOne')
+              : t('m6.cJobs.applicantCount', { n: count })}
         </span>
-        <div style={{ display: 'flex', gap: 6 }}>
-          <Link
-            to={editUrl}
-            className={featured ? w.btnOutline : w.btnOutline}
-            style={{
-              height: 30,
-              padding: '0 10px',
-              fontSize: 12,
-              background: featured ? 'rgba(255,255,255,0.08)' : '#ffffff',
-              color: featured ? '#ffffff' : 'var(--ds-ink)',
-              borderColor: featured ? 'rgba(255,255,255,0.16)' : 'var(--ds-line-strong)',
-            }}
-          >
-            {job.status === 'draft' ? 'Edit draft' : 'Criteria'}
+        <div className={w.flexRowSm}>
+          <Link to={editUrl} className={`${w.btnOutline} ${w.btnSm}`}>
+            {job.status === 'draft' ? t('m6.cJobs.editDraft') : t('m6.cJobs.criteriaBtn')}
           </Link>
           {job.status !== 'draft' && (
-            <Link to={applicantsUrl} className={w.btnEmerald} style={{ height: 30, padding: '0 12px', fontSize: 12 }}>
-              Applicants <ArrowRightIcon width={13} height={13} />
+            <Link to={applicantsUrl} className={`${isPublished ? w.btnEmerald : w.btnOutline} ${w.btnSm}`}>
+              {t('m6.cJobs.applicantsBtn')} <ArrowRightIcon width={13} height={13} />
             </Link>
           )}
         </div>
@@ -351,80 +313,100 @@ function RoleCard({ job, featured = false, lists }: { job: JobListItem; featured
   );
 }
 
-function ApplicationsChart({ applicants }: { applicants: { job: JobListItem; row: ApplicantRow }[] }) {
-  const [buckets, setBuckets] = useState<{ label: string; count: number }[]>([]);
-
-  useEffect(() => {
-    // Group real applied_at into the last 6 weekly buckets (no synthetic counts)
-    const now = new Date();
-    const weeks: { start: number; label: string; count: number }[] = [];
-    for (let i = 5; i >= 0; i--) {
-      const startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - i * 7 - 6);
-      const label = startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-      weeks.push({ start: startDate.getTime(), label, count: 0 });
-    }
-    for (const { row } of applicants) {
-      const ts = new Date(row.applied_at).getTime();
-      if (Number.isNaN(ts)) continue;
-      for (let i = weeks.length - 1; i >= 0; i--) {
-        if (ts >= weeks[i].start) {
-          weeks[i].count += 1;
-          break;
-        }
-      }
-    }
-    setBuckets(weeks.map(({ label, count }) => ({ label, count })));
-  }, [applicants]);
+function ApplicationsChart({ weeklyCounts }: { weeklyCounts: WeeklyApplicationBucket[] }) {
+  const buckets = weeklyCounts.map((b) => {
+    const dt = new Date(`${b.start_date}T00:00:00`);
+    const label = Number.isNaN(dt.getTime())
+      ? b.start_date
+      : dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    return { label, count: b.count };
+  });
 
   const maxCount = Math.max(4, ...buckets.map((b) => b.count));
   const width = 440;
-  const height = 130;
-  const padX = 24;
-  const padY = 16;
-  const stepX = buckets.length > 1 ? (width - padX * 2) / (buckets.length - 1) : 0;
+  const height = 186;
+  const padL = 22;
+  const padR = 14;
+  const padTop = 24;
+  const padBottom = 20;
+  const plotW = width - padL - padR;
+  const plotH = height - padTop - padBottom;
+  const stepX = buckets.length > 1 ? plotW / (buckets.length - 1) : 0;
+
+  const thisWeek = buckets[buckets.length - 1]?.count ?? 0;
+  const sixWeekTotal = buckets.reduce((sum, b) => sum + b.count, 0);
+  const weeklyAvg = buckets.length > 0 ? (sixWeekTotal / buckets.length).toFixed(1) : '0.0';
 
   const points = buckets.map((b, i) => {
-    const x = padX + i * stepX;
-    const y = height - padY - (b.count / maxCount) * (height - padY * 2);
+    const x = padL + i * stepX;
+    const y = height - padBottom - (b.count / maxCount) * plotH;
     return { x, y, ...b };
   });
   const polyline = points.map((p) => `${p.x},${p.y}`).join(' ');
-  const area = points.length > 0 ? `M ${points[0].x},${height - padY} L ${points.map((p) => `${p.x},${p.y}`).join(' L ')} L ${points[points.length - 1].x},${height - padY} Z` : '';
+  const area = points.length > 0 ? `M ${points[0].x},${height - padBottom} L ${points.map((p) => `${p.x},${p.y}`).join(' L ')} L ${points[points.length - 1].x},${height - padBottom} Z` : '';
 
   return (
-    <section className={w.card} style={{ display: 'grid', gap: 12, alignContent: 'start' }}>
-      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+    <section className={w.chartCard}>
+      <div className={w.rowBetween}>
+        <div className={w.flexRow}>
           <TrendingUpIcon width={16} height={16} />
-          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Applications per week</h2>
+          <h2 className={w.sectionTitleMd}>{t('m6.cJobs.weeklyTitle')}</h2>
         </div>
-        <span style={{ fontSize: 12, color: 'var(--ds-muted)', display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-          <CalendarIcon width={13} height={13} /> Last 6 weeks
+        <span className={w.flexRowSm} style={{ fontSize: 12, color: 'var(--ds-muted)' }}>
+          <CalendarIcon width={13} height={13} /> {t('m6.cJobs.last6Weeks')}
         </span>
       </div>
 
-      <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: 150, overflow: 'visible' }} role="img" aria-label="Applications per week chart">
+      <svg viewBox={`0 0 ${width} ${height}`} style={{ width: '100%', height: 'auto', display: 'block', overflow: 'visible' }} role="img" aria-label={t('m6.cJobs.weeklyTitle')}>
         <defs>
           <linearGradient id="m6AppsGrad" x1="0" x2="0" y1="0" y2="1">
-            <stop offset="0%" stopColor="#19c38d" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#19c38d" stopOpacity="0.02" />
+            <stop offset="0%" stopColor="var(--ds-emerald)" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="var(--ds-emerald)" stopOpacity="0.02" />
           </linearGradient>
         </defs>
         {[0, 0.5, 1].map((ratio) => {
-          const y = height - padY - ratio * (height - padY * 2);
-          return <line key={ratio} x1={padX} y1={y} x2={width - padX} y2={y} stroke="#eef1f4" strokeWidth="1" />;
+          const y = height - padBottom - ratio * plotH;
+          const tickVal = Math.round(maxCount * ratio);
+          return (
+            <g key={ratio}>
+              <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="var(--color-line-soft)" strokeWidth="1" />
+              <text x={padL - 8} y={y + 3} textAnchor="end" fontSize="10" fill="var(--ds-muted)">
+                {tickVal}
+              </text>
+            </g>
+          );
         })}
         {area && <path d={area} fill="url(#m6AppsGrad)" />}
-        {polyline && <polyline fill="none" stroke="#19c38d" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={polyline} />}
+        {polyline && <polyline fill="none" stroke="var(--ds-emerald)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" points={polyline} />}
         {points.map((p) => (
           <g key={p.label}>
-            <circle cx={p.x} cy={p.y} r="4" fill="#093126" stroke="#ffffff" strokeWidth="1.5" />
-            <text x={p.x} y={height} textAnchor="middle" fontSize="10" fill="#6b7280">
+            <circle cx={p.x} cy={p.y} r="4" fill="var(--ds-match-from)" stroke="var(--ds-surface)" strokeWidth="1.5" />
+            {p.count > 0 && (
+              <text x={p.x} y={p.y - 9} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ds-ink)">
+                {p.count}
+              </text>
+            )}
+            <text x={p.x} y={height - 3} textAnchor="middle" fontSize="10" fill="var(--ds-muted)">
               {p.label}
             </text>
           </g>
         ))}
       </svg>
+
+      <div className={w.chartStats}>
+        <div>
+          <div className={w.chartStatLabel}>{t('m6.cJobs.thisWeek')}</div>
+          <div className={w.chartStatVal}>{thisWeek}</div>
+        </div>
+        <div>
+          <div className={w.chartStatLabel}>{t('m6.cJobs.sixWeekTotal')}</div>
+          <div className={w.chartStatVal}>{sixWeekTotal}</div>
+        </div>
+        <div>
+          <div className={w.chartStatLabel}>{t('m6.cJobs.weeklyAvg')}</div>
+          <div className={w.chartStatVal}>{weeklyAvg}</div>
+        </div>
+      </div>
     </section>
   );
 }

@@ -9,7 +9,7 @@ import { AiNotice } from '@/components/common/AiNotice';
 import { AiInsightsPanel, CompanyMonogram, designStyles, ScoreRing, StatusPill } from '@/components/common/DesignBlocks';
 import { deadlineLabel, experienceLabel, formatDate } from '@/components/common/format';
 import { matchView } from '@/components/common/gateDisplay';
-import { AlertIcon, ArrowRightIcon, BookmarkFilledIcon, BookmarkIcon, CheckIcon, ChevronLeftIcon, ClockIcon, MapPinIcon } from '@/components/common/icons';
+import { AlertIcon, BookmarkFilledIcon, BookmarkIcon, CheckIcon, ChevronLeftIcon, ClockIcon, MapPinIcon } from '@/components/common/icons';
 import { ApplicationStatusTag, bandLabel, employmentLabel, ImportanceTag } from '@/components/common/Labels';
 import { GateDetail, hasGate } from '@/components/common/RequiredGate';
 import { useSavedJobs } from '@/components/common/savedJobs';
@@ -28,6 +28,7 @@ import w from '@/styles/workspace.module.css';
 import type { ApplicationOut } from '@/types/application';
 import type { CvOut } from '@/types/cv';
 import type { JobOut } from '@/types/job';
+import type { RoadmapOut } from '@/types/career';
 import type { JobMatch } from '@/types/recommendation';
 
 /**
@@ -80,19 +81,19 @@ export default function JobDetail() {
           <h1 className={w.title}>{data.title}</h1>
           <p className={w.subtitle}>
             {data.company_name} · {data.location}
-            {view === 'score' && done && m ? ` · ${Math.floor(m.match_score!)}% match with your CV` : ''}
+            {view === 'score' && done && m ? ` · ${t('m6.jobDetail.matchWithCv', { n: Math.floor(m.match_score!) })}` : ''}
           </p>
         </div>
         <div className={w.headActions}>
           <Link to={backPath} className={w.btnOutline}>
             <ChevronLeftIcon width={15} height={15} />
-            Back to {seeker ? 'AI Jobs' : 'Jobs'}
+            {seeker ? t('m6.jobDetail.backToAiJobs') : t('m6.jobDetail.backToJobs')}
           </Link>
         </div>
       </header>
 
-      <div className={seeker ? w.twoCol : undefined} style={!seeker ? { display: 'grid', gap: 18 } : undefined}>
-        <div style={{ display: 'grid', gap: 16, minWidth: 0 }}>
+      <div className={seeker ? w.twoCol : w.stackLg}>
+        <div className={w.stackMd}>
           {/* Hero 2-part job card */}
           <section className={w.twoPartCard} style={{ padding: 18 }}>
             <div className={w.cardLeft}>
@@ -102,12 +103,11 @@ export default function JobDetail() {
                   <div className={w.chipRow} style={{ gap: 6, marginBottom: 6 }}>
                     <span className={w.pillMetaTag}>{deadlineLabel(data)}</span>
                     <span className={w.pillMetaGray}>{experienceLabel(data.min_experience_years)}</span>
-                    {matchData?.applied && <span className={w.pillMetaBlue}>Applied</span>}
+                    {matchData?.applied && <span className={w.pillMetaBlue}>{t('job.applied')}</span>}
                   </div>
-                  <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700 }}>{data.title}</h2>
-                  <p style={{ margin: '3px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ds-ink)' }}>
                     {data.company_name} · {employmentLabel(data.employment_type)}
-                  </p>
+                  </div>
                 </div>
               </div>
 
@@ -121,28 +121,17 @@ export default function JobDetail() {
                 <span>{data.salary_note || t('job.salaryNone')}</span>
               </div>
 
-              <div
-                style={{
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 10,
-                  borderTop: '1px solid var(--ds-line-soft)',
-                  paddingTop: 12,
-                }}
-              >
+              <div className={w.rowBetween} style={{ borderTop: '1px solid var(--ds-line-soft)', paddingTop: 12 }}>
                 <span style={{ fontSize: 12, color: 'var(--ds-muted)' }}>
-                  {data.deadline ? `Closes ${formatDate(data.deadline)}` : t('common.always')}
+                  {data.deadline ? t('m6.jobs.closesOn', { date: formatDate(data.deadline) }) : t('common.always')}
                 </span>
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                   {seeker && (
                     <button
                       type="button"
-                      className={w.btnOutline}
-                      style={{ width: 36, height: 36, padding: 0 }}
+                      className={`${w.btnOutline} ${w.btnIcon}`}
                       onClick={() => toggleSave(data.id)}
-                      aria-label={saved ? 'Remove bookmark' : 'Save job'}
+                      aria-label={saved ? t('m6.jobs.removeBookmark') : t('m6.jobs.saveBookmark')}
                     >
                       {saved ? <BookmarkFilledIcon width={15} height={15} /> : <BookmarkIcon width={15} height={15} />}
                     </button>
@@ -158,23 +147,23 @@ export default function JobDetail() {
             <div className={w.forestPanel}>
               {seeker && view === 'score' && done && m ? (
                 <>
-                  <ScoreRing score={m.match_score!} size={84} stroke={5} surface="dark" colorMode="emerald" />
-                  <strong style={{ fontSize: 14 }}>{m.match_level ? bandLabel(m.match_level) : 'Scored'}</strong>
+                  <ScoreRing score={m.match_score!} size={84} stroke={5} unit="pts" surface="dark" colorMode="emerald" />
+                  <strong style={{ fontSize: 14 }}>{m.match_level ? bandLabel(m.match_level) : t('match.heading')}</strong>
                   <ul className={w.forestChecklist}>
                     <li>
                       <CheckIcon width={12} height={12} />
-                      {m.categories.length} category scores
+                      {t('m6.jobDetail.categoryScores', { n: m.categories.length })}
                     </li>
                     <li>
                       <CheckIcon width={12} height={12} />
-                      {m.criteria.length} criteria evaluated
+                      {t('m6.jobDetail.criteriaEvaluated', { n: m.criteria.length })}
                     </li>
                   </ul>
                 </>
               ) : view === 'applied' ? (
                 <>
-                  <strong style={{ fontSize: 14 }}>Applied</strong>
-                  <span style={{ fontSize: 12, color: 'rgb(255 255 255 / 0.78)' }}>{t('match.applied')}</span>
+                  <strong style={{ fontSize: 14 }}>{t('job.applied')}</strong>
+                  <span style={{ fontSize: 12, color: 'var(--ds-on-match-muted)' }}>{t('match.applied')}</span>
                 </>
               ) : view === 'pending' ? (
                 <span style={{ fontSize: 12.5 }}>{t('match.pending')}</span>
@@ -182,9 +171,9 @@ export default function JobDetail() {
                 <span style={{ fontSize: 12.5 }}>{t('match.gateFail')}</span>
               ) : (
                 <>
-                  <strong style={{ fontSize: 14 }}>{data.criteria_count} criteria</strong>
-                  <span style={{ fontSize: 12, color: 'rgb(255 255 255 / 0.78)' }}>
-                    {user ? 'Criteria-based scoring' : 'Log in as seeker to view match'}
+                  <strong style={{ fontSize: 14 }}>{t('m6.dash.criteriaCount', { n: data.criteria_count })}</strong>
+                  <span style={{ fontSize: 12, color: 'var(--ds-on-match-muted)' }}>
+                    {user ? t('m6.jobDetail.criteriaScoring') : t('m6.jobDetail.loginToMatch')}
                   </span>
                 </>
               )}
@@ -197,7 +186,7 @@ export default function JobDetail() {
           {/* Where your CV fits / Criteria list */}
           {seeker && view === 'score' && m && m.criteria.length > 0 ? (
             <section className={w.card} style={{ display: 'grid', gap: 14 }}>
-              <h2 style={{ margin: 0, fontSize: 16.5, fontWeight: 700 }}>Where your CV fits</h2>
+              <h2 style={{ margin: 0, fontSize: 16.5, fontWeight: 700 }}>{t('m6.jobDetail.whereFits')}</h2>
               <div style={{ display: 'grid', gap: 12 }}>
                 {m.criteria.map((c) => {
                   const strong = c.score >= 60;
@@ -219,8 +208,8 @@ export default function JobDetail() {
                             width: 28,
                             height: 28,
                             borderRadius: '50%',
-                            background: strong ? '#e6f9f1' : '#fff9ec',
-                            color: strong ? '#0b6e4f' : '#b45309',
+                            background: strong ? 'var(--ds-emerald-soft)' : 'var(--color-gap-soft)',
+                            color: strong ? 'var(--ds-emerald-text)' : 'var(--color-gap)',
                             display: 'grid',
                             placeItems: 'center',
                             flex: 'none',
@@ -231,7 +220,7 @@ export default function JobDetail() {
                         <div style={{ minWidth: 0 }}>
                           <div style={{ fontSize: 14, fontWeight: 600 }}>{c.name}</div>
                           <div style={{ fontSize: 12, color: 'var(--ds-muted)' }}>
-                            {t(`category.${c.category}`)} · {strong ? 'Matched in CV' : 'Low or missing evidence in CV'}
+                            {t(`category.${c.category}`)} · {strong ? t('m6.jobDetail.matchedInCv') : t('m6.jobDetail.lowEvidence')}
                           </div>
                         </div>
                       </div>
@@ -241,7 +230,7 @@ export default function JobDetail() {
                 })}
               </div>
               <p style={{ margin: 0, fontSize: 12, color: 'var(--ds-muted)' }}>
-                Per D42, importance labels and unweighted criterion signals are shown; company weights remain private.
+                {t('m6.jobDetail.weightsPrivateNote')}
               </p>
             </section>
           ) : (
@@ -250,7 +239,7 @@ export default function JobDetail() {
 
           {/* About the role */}
           <section className={w.card} style={{ display: 'grid', gap: 14 }}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>About the role</h2>
+            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t('m6.jobDetail.aboutRole')}</h2>
             <JdText text={data.description} />
             {user && <CompanySection companyId={data.company_id} />}
           </section>
@@ -266,53 +255,75 @@ function SeekerJobInsights({ jobId, cvState }: { jobId: number; cvState: CvState
   const { user } = useAuth();
   const consentOff = !!user && aiConsentWithdrawn(user);
   const canPrep = !consentOff && cvState !== 'none' && cvState !== 'unconfirmed';
-  const roadmap = useApi(() => (canPrep ? api.roadmap(jobId) : Promise.resolve(null)), [jobId, canPrep]);
-  const gaps = roadmap.state.status === 'ok' && roadmap.state.data ? roadmap.state.data.gaps : [];
+  const [roadmapData, setRoadmapData] = useState<RoadmapOut | null>(null);
+  const [roadmapBusy, setRoadmapBusy] = useState(false);
+  const [roadmapError, setRoadmapError] = useState<unknown>(null);
+
+  const checkGaps = async () => {
+    if (!canPrep || roadmapBusy) return;
+    setRoadmapBusy(true);
+    setRoadmapError(null);
+    try {
+      setRoadmapData(await api.roadmap(jobId));
+    } catch (e) {
+      setRoadmapError(e);
+    } finally {
+      setRoadmapBusy(false);
+    }
+  };
+
+  const gaps = roadmapData?.gaps ?? [];
 
   return (
     <AiInsightsPanel
-      title="AI Insights"
-      subtitle="Answers from this job and your CV"
-      headerAction={
-        <Link to={generatePath(paths.seeker.jobPrep, { jobId: String(jobId) })} className={w.btnOutline} style={{ height: 30, padding: '0 12px', fontSize: 12 }}>
-          Full prep
-        </Link>
-      }
+      title={t('m6.jobDetail.readinessTitle')}
+      subtitle={t('m6.jobDetail.readinessSub')}
     >
-      <div className={designStyles.insightsBubble}>
-        I compare the job’s skills and requirements against your masked CV so you can prepare before applying.
-      </div>
-
-      <div className={designStyles.insightsCard}>
-        {consentOff ? (
-          <p style={{ margin: 0, fontSize: 13 }}>{t('match.noConsent')}</p>
-        ) : !canPrep ? (
-          <p style={{ margin: 0, fontSize: 13 }}>Confirm your CV in AI CV Analysis to see missing skills for this role.</p>
-        ) : roadmap.state.status === 'loading' ? (
-          <Loading rows={3} panel={false} />
-        ) : gaps.length === 0 ? (
-          <div className={designStyles.insightsMintBubble}>
-            All required skills and certificates listed for this role were detected in your CV.
+      {consentOff ? (
+        <p className={designStyles.insightsNote}>{t('match.noConsent')}</p>
+      ) : !canPrep ? (
+        <div className={designStyles.insightsSection}>
+          <p className={designStyles.insightsNote}>
+            {t('m6.jobDetail.confirmCvForGaps')}
+          </p>
+          <Link to={paths.seeker.cv} className={w.btnEmerald}>
+            {t('m6.jobDetail.goToCvAnalysis')}
+          </Link>
+        </div>
+      ) : roadmapBusy ? (
+        <Loading rows={3} panel={false} />
+      ) : roadmapError != null ? (
+        <ErrorPanel error={roadmapError} onRetry={checkGaps} panel={false} />
+      ) : !roadmapData ? (
+        <div className={designStyles.insightsSection}>
+          <p className={designStyles.insightsNote}>{t('prep.gaps.lead')}</p>
+          <button type="button" className={w.btnOutline} onClick={checkGaps}>
+            {t('prep.tab.gaps')}
+          </button>
+        </div>
+      ) : gaps.length === 0 ? (
+        <div className={designStyles.insightsMintCallout}>
+          {t('m6.jobDetail.allSkillsPresent')}
+        </div>
+      ) : (
+        <div className={designStyles.insightsSection}>
+          <h3 className={designStyles.insightsSectionTitle}>{t('m6.jobDetail.missingFromCv')}</h3>
+          <div className={w.chipRow}>
+            {gaps.map((g) => (
+              <StatusPill key={`${g.kind}-${g.name}`} tone="amber">{g.name}</StatusPill>
+            ))}
           </div>
-        ) : (
-          <>
-            <strong style={{ fontSize: 13 }}>Skills the JD asks for that your CV lacks:</strong>
-            <div className={w.chipRow}>
-              {gaps.map((g) => (
-                <StatusPill key={`${g.kind}-${g.name}`} tone="amber">{g.name}</StatusPill>
-              ))}
-            </div>
-          </>
-        )}
-        {roadmap.state.status === 'ok' && roadmap.state.data?.notice && <AiNotice notice={roadmap.state.data.notice} />}
-      </div>
+        </div>
+      )}
 
-      <div className={designStyles.insightsChips}>
-        <Link to={generatePath(paths.seeker.jobPrep, { jobId: String(jobId) })} className={designStyles.insightsChip}>
-          How should I prepare?
+      {roadmapData?.notice && <AiNotice notice={roadmapData.notice} />}
+
+      <div className={designStyles.insightsActions}>
+        <Link to={generatePath(paths.seeker.jobPrep, { jobId: String(jobId) })} className={w.btnInk}>
+          {t('job.prep')}
         </Link>
-        <Link to={`${paths.seeker.interviews}?jobId=${jobId}`} className={designStyles.insightsChip}>
-          Practice AI interview
+        <Link to={`${paths.seeker.interviews}?jobId=${jobId}`} className={w.btnOutline}>
+          {t('m6.jobDetail.practiceInterview')}
         </Link>
       </div>
     </AiInsightsPanel>
@@ -361,7 +372,7 @@ function MatchSection({ data }: { data: MatchContext }) {
     <section className={w.card} style={{ display: 'grid', gap: 14 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <AiMark />
-        <h2 style={{ margin: 0, fontSize: 16.5, fontWeight: 700 }}>Why this job is a match</h2>
+        <h2 style={{ margin: 0, fontSize: 16.5, fontWeight: 700 }}>{t('m6.jobDetail.whyMatch')}</h2>
       </div>
       {view === 'score' && done ? (
         <>
@@ -549,17 +560,10 @@ function ApplyPanel({ job, onApplied }: { job: JobOut; onApplied: () => void }) 
           ref={focus.triggerRef}
           type="button"
           className={w.btnEmerald}
-          style={{ height: 36, padding: '0 20px' }}
           onClick={() => (setConfirming(true), setError(null))}
         >
           {t('job.apply')}
         </button>
-        {!job.expired && (
-          <Link to={generatePath(paths.seeker.jobPrep, { jobId: String(job.id) })} className={w.btnOutline} style={{ height: 36 }}>
-            {t('job.prep')}
-            <ArrowRightIcon width={14} height={14} />
-          </Link>
-        )}
       </div>
     );
   }

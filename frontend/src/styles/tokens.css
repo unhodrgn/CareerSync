@@ -23,11 +23,20 @@
 
   /* Marketing dark surface */
   --mkt-bg: #0e1110;
+  --mkt-bg-deep: #070908;
+  --mkt-bg-cta: #090c0b;
+  --mkt-bg-nav: #101413;
   --mkt-surface: #151918;
   --mkt-surface-2: #1c2220;
   --mkt-line: rgb(255 255 255 / 0.1);
   --mkt-ink: #f9fafb;
+  --mkt-ink-soft: #d1d5db;
+  --mkt-ink-mid: #b4bcc4;
   --mkt-muted: #9ca3af;
+  --mkt-browser-bar: #ebeff3;
+  --mkt-browser-line: #dfe5ec;
+  --mkt-emerald-bright: #24d69e;
+  --mkt-ink-body: #4b5563;
 
   /* Seeker / Employer aliases */
   --color-seeker: #093126;
@@ -61,7 +70,7 @@
   --color-logo-blue: #ffffff;
   --color-logo-green: #19c38d;
 
-  --font-sans: 'Inter', 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+  --font-sans: 'Pretendard Variable', Pretendard, -apple-system, BlinkMacSystemFont, 'Segoe UI',
     system-ui, sans-serif;
 
   /* Radii */
@@ -111,7 +120,7 @@
 
   --ds-accent: #19c38d;
   --ds-accent-hover: #14aa7a;
-  --ds-on-accent: #ffffff;
+  --ds-on-accent: #06251c;
   --ds-accent-soft: #d8f6ea;
   --ds-accent-wash: #e6f9f1;
   --ds-ring: #19c38d;
@@ -183,4 +192,21 @@
   --ds-ai-line: #b7ebd6;
   --ds-ai-on-dark: #a7f3d0;
   --ds-ai-gradient: linear-gradient(135deg, #19c38d, #0d8a64);
+
+  /* Avatar & status accent tokens */
+  --ds-amber-dot: #d97706;
+  --ds-neutral-dot: #9ca3af;
+  --ds-avatar-mint-bg: #dff3ea;
+  --ds-avatar-mint-fg: #0d4a38;
+  --ds-avatar-slate-bg: #e7ecf2;
+  --ds-avatar-slate-fg: #2c3e50;
+  --ds-avatar-sand-bg: #f3ece0;
+  --ds-avatar-sand-fg: #5b4827;
+  --ds-avatar-lavender-bg: #ebe7f7;
+  --ds-avatar-lavender-fg: #3f316d;
+  --ds-avatar-rose-bg: #f7e6ea;
+  --ds-avatar-rose-fg: #6b2638;
+  --ds-monogram-bg: #f0f3f6;
+  --ds-monogram-fg: #222930;
+  --ds-monogram-dark-bg: #252b2d;
 }

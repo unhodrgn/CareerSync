@@ -41,22 +41,14 @@ export default function Applications() {
 
   return (
     <div className={w.page}>
-      <header className={w.head}>
-        <div>
-          <h1 className={w.title}>Applications</h1>
-          <p className={w.subtitle}>
-            {items.length} applications sent · {items.filter((a) => a.status === 'interview').length} in interview stage
-          </p>
-        </div>
-        <div className={w.headActions}>
-          <Link to={paths.seeker.offers} className={w.btnOutline}>
-            Received offers
-          </Link>
-          <Link to={paths.seeker.jobs} className={w.btnOutline}>
-            AI Jobs
-          </Link>
-        </div>
-      </header>
+      <div className={w.pageToolbar}>
+        <Link to={paths.seeker.offers} className={w.btnOutline}>
+          {t('m6.nav.offers')}
+        </Link>
+        <Link to={paths.seeker.jobs} className={w.btnOutline}>
+          {t('m6.nav.aiJobs')}
+        </Link>
+      </div>
 
       {state.status === 'loading' && <Loading rows={5} />}
       {state.status === 'error' && <ErrorPanel error={state.error} onRetry={reload} />}
@@ -73,14 +65,15 @@ export default function Applications() {
           />
         ) : (
           <section className={w.tableCard}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
-              <div style={{ position: 'relative', width: 280 }}>
-                <SearchIcon width={15} height={15} style={{ position: 'absolute', left: 12, top: 11, color: 'var(--ds-muted)' }} />
+            <div style={{ display: 'grid', gap: 12 }}>
+              <div className={w.searchRel} style={{ width: 'min(100%, 320px)' }}>
+                <SearchIcon width={15} height={15} className={w.searchIconInline} />
                 <input
                   type="search"
-                  className={w.filterInput}
-                  style={{ paddingLeft: 34, borderRadius: 999, background: '#ffffff' }}
-                  placeholder="Search applications"
+                  className={w.searchInputPadded}
+                  style={{ borderRadius: 999, background: 'var(--ds-surface)' }}
+                  placeholder={t('m6.apps.searchPlaceholder')}
+                  aria-label={t('m6.apps.searchPlaceholder')}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
@@ -93,7 +86,7 @@ export default function Applications() {
                   data-active={statusFilter === ''}
                   onClick={() => setStatusFilter('')}
                 >
-                  All ({items.length})
+                  {t('m6.apps.all', { n: items.length })}
                 </button>
                 {APPLICATION_STATUSES.map((st) => {
                   const count = items.filter((a) => a.status === st).length;
@@ -114,14 +107,14 @@ export default function Applications() {
             </div>
 
             <div className={w.tableWrap}>
-              <table className={w.dataTable}>
+              <table className={`${w.dataTable} ${w.responsiveTable}`}>
                 <thead>
                   <tr>
-                    <th>Jobs</th>
-                    <th>Status</th>
-                    <th>Applied On</th>
-                    <th>Next Step</th>
-                    <th>Actions</th>
+                    <th>{t('apps.col.job')}</th>
+                    <th>{t('apps.col.status')}</th>
+                    <th>{t('m6.apps.colAppliedOn')}</th>
+                    <th>{t('m6.apps.colNextStep')}</th>
+                    <th>{t('m6.apps.colActions')}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -131,7 +124,7 @@ export default function Applications() {
                     const interviewUrl = `${paths.seeker.interviews}?jobId=${a.job_id}`;
                     return (
                       <tr key={a.id}>
-                        <td>
+                        <td data-label={t('apps.col.job')}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
                             <CompanyMonogram name={a.company_name} size={36} />
                             <div>
@@ -142,29 +135,29 @@ export default function Applications() {
                             </div>
                           </div>
                         </td>
-                        <td>
+                        <td data-label={t('apps.col.status')}>
                           <StatusPill tone={STATUS_TONE[a.status]}>{t(`appStatus.${a.status}`)}</StatusPill>
                         </td>
-                        <td>{formatDate(a.created_at)}</td>
-                        <td>
+                        <td data-label={t('m6.apps.colAppliedOn')}>{formatDate(a.created_at)}</td>
+                        <td data-label={t('m6.apps.colNextStep')}>
                           <Link
                             to={a.status === 'interview' ? interviewUrl : prepUrl}
-                            className={w.btnOutline}
-                            style={{ height: 32, padding: '0 12px', fontSize: 12.5, color: 'var(--ds-blue-text)' }}
+                            className={`${w.btnOutline} ${w.btnSm}`}
+                            style={{ color: 'var(--ds-accent-text)' }}
                           >
                             <CalendarIcon width={13} height={13} />
-                            {a.status === 'interview' ? 'Practice interview' : 'Prepare'}
+                            {a.status === 'interview' ? t('m6.apps.practiceInterview') : t('m6.apps.prepare')}
                           </Link>
                         </td>
-                        <td>
+                        <td data-label={t('m6.apps.colActions')}>
                           <div style={{ display: 'flex', alignItems: 'center', gap: 10, color: 'var(--ds-muted)' }}>
-                            <Link to={jobUrl} aria-label="View job" title="View job">
+                            <Link to={jobUrl} aria-label={t('m6.apps.viewJob')} title={t('m6.apps.viewJob')}>
                               <EyeIcon width={16} height={16} />
                             </Link>
-                            <Link to={prepUrl} aria-label="Open prep" title="Skill roadmap & questions">
+                            <Link to={prepUrl} aria-label={t('m6.apps.openPrep')} title={t('m6.apps.openPrep')}>
                               <DocumentIcon width={16} height={16} />
                             </Link>
-                            <Link to={interviewUrl} aria-label="Practice interview" title="Practice AI interview">
+                            <Link to={interviewUrl} aria-label={t('m6.apps.practiceInterview')} title={t('m6.apps.practiceInterview')}>
                               <MessageIcon width={16} height={16} />
                             </Link>
                           </div>
@@ -177,7 +170,7 @@ export default function Applications() {
             </div>
 
             <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>
-              Showing {filtered.length} of {items.length} · Status changes only when a recruiter updates it (D43: no match scores on applied roles)
+              {t('m6.apps.footerNote', { shown: filtered.length, total: items.length })}
             </div>
           </section>
         )

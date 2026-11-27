@@ -3,11 +3,11 @@
 Status changes are recruiter actions only; the AI never accepts or rejects anyone (CLAUDE.md AI rule 5).
 """
 from dataclasses import asdict
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from ai.parsing.extract import verified_experience
 from ai.scoring.fit import RankItem, rank, summary_comment
@@ -16,6 +16,7 @@ from ai.scoring.types import Criterion, CriterionResult
 from app.core.errors import AppError
 from app.models import Application, Evaluation, JobPosting, User
 from app.models.application import EvaluationStatus
+from app.models.job import JobStatus
 from app.schemas.application import (
     ApplicantList,
     ApplicantRow,
@@ -27,7 +28,16 @@ from app.schemas.application import (
     ExcludedBrief,
     ScoreBrief,
 )
+from app.schemas.company import (
+    CompanyJobSummary,
+    CompanyOverviewOut,
+    CompanyStageCounts,
+    RecentApplicationSummary,
+    WeeklyApplicationBucket,
+)
 from app.services import ai_runtime, criteria_service, cv_service, evaluation_service, gate_service, job_service
+
+STRONG_FIT_THRESHOLD = 75.0
 
 
 def _not_found() -> AppError:
@@ -277,3 +287,128 @@ def retry(db: Session, user: User, application_id: int) -> tuple[Evaluation, dat
         raise AppError(409, "EVALUATION_IN_PROGRESS", "The evaluation is in progress. Please try again shortly.")
     db.commit()
     return ev, token
+
+
+def company_overview(db: Session, user: User) -> CompanyOverviewOut:
+    """Single-request recruiter dashboard overview across all of the company's jobs."""
+    jobs = job_service.list_mine(db, user)
+    job_ids = [j.id for j in jobs]
+    crit_counts = job_service.criteria_counts(db, job_ids)
+    jobs_by_id = {j.id: j for j in jobs}
+
+    apps = (
+        list(
+            db.scalars(
+                select(Application)
+                .options(selectinload(Application.seeker))
+                .where(Application.job_id.in_(job_ids))
+                .order_by(Application.created_at.desc(), Application.id.desc())
+            )
+        )
+        if job_ids
+        else []
+    )
+
+    apps_job_ids = sorted({a.job_id for a in apps})
+    cv_ids = sorted({a.cv_profile_id for a in apps})
+    evs: dict[tuple[int, int], Evaluation] = {}
+    if apps_job_ids and cv_ids:
+        for ev in db.scalars(
+            select(Evaluation)
+            .options(selectinload(Evaluation.scores))
+            .where(Evaluation.job_id.in_(apps_job_ids), Evaluation.cv_profile_id.in_(cv_ids))
+        ):
+            evs[(ev.job_id, ev.cv_profile_id)] = ev
+
+    weights_by_job: dict[int, dict[int, float]] = {}
+    for jid in apps_job_ids:
+        loaded = criteria_service.load_for_scoring(db, jid)
+        weights_by_job[jid] = {c.id: c.effective_weight for c in loaded.items}
+
+    app_counts: dict[int, int] = {}
+    stage_counts: dict[str, int] = {
+        "submitted": 0,
+        "reviewing": 0,
+        "interview": 0,
+        "on_hold": 0,
+        "passed": 0,
+        "rejected": 0,
+    }
+    strong_fit_count = 0
+    pending_evaluations = 0
+
+    today = date.today()
+    week_starts = [today - timedelta(days=i * 7 + 6) for i in range(5, -1, -1)]
+    week_totals = [0] * len(week_starts)
+    recent: list[RecentApplicationSummary] = []
+
+    for a in apps:
+        app_counts[a.job_id] = app_counts.get(a.job_id, 0) + 1
+        if a.status in stage_counts:
+            stage_counts[a.status] += 1
+
+        ev = evs.get((a.job_id, a.cv_profile_id))
+        ev_status = ev.status if ev else EvaluationStatus.PENDING
+        if ev_status == EvaluationStatus.PENDING:
+            pending_evaluations += 1
+        fit, _ = evaluation_service.fit_of(ev, weights_by_job.get(a.job_id, {}))
+        if fit is not None and fit >= STRONG_FIT_THRESHOLD:
+            strong_fit_count += 1
+
+        applied_day = a.created_at.date()
+        for idx in range(len(week_starts) - 1, -1, -1):
+            if applied_day >= week_starts[idx]:
+                week_totals[idx] += 1
+                break
+
+        if len(recent) < 6:
+            job = jobs_by_id[a.job_id]
+            recent.append(
+                RecentApplicationSummary(
+                    application_id=a.id,
+                    job_id=a.job_id,
+                    job_title=job.title,
+                    name=a.seeker.display_name or "(No name)",
+                    status=a.status,
+                    evaluation_status=ev_status,
+                    fit=fit,
+                    applied_at=a.created_at,
+                )
+            )
+
+    job_summaries = [
+        CompanyJobSummary(
+            id=j.id,
+            company_id=j.company_id,
+            company_name=j.company.name,
+            title=j.title,
+            employment_type=j.employment_type,
+            min_experience_years=j.min_experience_years,
+            location=j.location,
+            deadline=j.deadline,
+            status=j.status,
+            expired=j.deadline is not None and j.deadline < today,
+            criteria_count=crit_counts.get(j.id, 0),
+            published_at=j.published_at,
+            applicant_count=app_counts.get(j.id, 0),
+        )
+        for j in jobs
+    ]
+
+    published_count = sum(1 for j in jobs if j.status == JobStatus.PUBLISHED)
+    draft_count = sum(1 for j in jobs if j.status == JobStatus.DRAFT)
+    closed_count = sum(1 for j in jobs if j.status == JobStatus.CLOSED)
+
+    return CompanyOverviewOut(
+        jobs=job_summaries,
+        published_count=published_count,
+        draft_count=draft_count,
+        closed_count=closed_count,
+        active_pipeline_count=published_count + closed_count,
+        total_applicants=len(apps),
+        strong_fit_count=strong_fit_count,
+        pending_evaluations=pending_evaluations,
+        stage_counts=CompanyStageCounts(**stage_counts),
+        weekly_counts=[WeeklyApplicationBucket(start_date=d, count=c) for d, c in zip(week_starts, week_totals)],
+        recent_applications=recent,
+    )

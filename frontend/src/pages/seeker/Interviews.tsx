@@ -9,8 +9,10 @@ import { AiMark } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
 import { designStyles, EvidenceQuote, StatusPill, type PillTone } from '@/components/common/DesignBlocks';
 import { formatDate } from '@/components/common/format';
-import { CheckIcon, ExternalIcon, MicIcon, TrashIcon, VideoIcon } from '@/components/common/icons';
+import { CheckIcon, ExternalIcon, MicIcon, MicOffIcon, TrashIcon, VideoIcon } from '@/components/common/icons';
 import { Blocked, Empty, ErrorPanel, InlineError, Loading } from '@/components/common/States';
+import { useConfirmFocus } from '@/components/common/useConfirmFocus';
+import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
 import w from '@/styles/workspace.module.css';
 import type { FeedbackOut, SessionOut, SessionSummaryOut } from '@/types/interview';
@@ -23,10 +25,10 @@ const PUBLISH_ON_BEHALF = 'lk.publish_on_behalf';
 const POLL_MS = 2000;
 const AGENT_JOIN_TIMEOUT_MS = 20000;
 
-const DEPTH_OPTIONS: { value: 1 | 2 | 3; label: string; hint: string }[] = [
-  { value: 1, label: 'Quick (~3 topics)', hint: 'Core skills check' },
-  { value: 2, label: 'Balanced (~5 topics)', hint: 'Standard practice' },
-  { value: 3, label: 'Deep (~7 topics)', hint: 'Thorough coverage' },
+const DEPTH_KEYS: { value: 1 | 2 | 3; labelKey: 'm6.sInt.depth1' | 'm6.sInt.depth2' | 'm6.sInt.depth3' }[] = [
+  { value: 1, labelKey: 'm6.sInt.depth1' },
+  { value: 2, labelKey: 'm6.sInt.depth2' },
+  { value: 3, labelKey: 'm6.sInt.depth3' },
 ];
 
 const TOPIC_TONE: Record<string, PillTone> = {
@@ -72,7 +74,11 @@ export default function SeekerInterviews() {
   const [roomError, setRoomError] = useState<string | null>(null);
   const [hasAvatarVideo, setHasAvatarVideo] = useState(false);
   const [hasLocalPreview, setHasLocalPreview] = useState(false);
+  const [micMuted, setMicMuted] = useState(false);
   const [busyAction, setBusyAction] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<number | null>(null);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const deleteFocus = useConfirmFocus<HTMLButtonElement, HTMLDivElement>(confirmDeleteId !== null);
 
   const avatarVideoRef = useRef<HTMLVideoElement | null>(null);
   const previewVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -116,6 +122,7 @@ export default function SeekerInterviews() {
     allowedAgentsRef.current.clear();
     agentJoinedRef.current = false;
     setHasAvatarVideo(false);
+    setMicMuted(false);
   }, [stopPreview]);
 
   useEffect(() => {
@@ -132,15 +139,15 @@ export default function SeekerInterviews() {
       <div className={w.page}>
         <div className={w.head}>
           <div>
-            <h1 className={w.title}>AI Interviews</h1>
-            <p className={w.subtitle}>Voice & Anam AI avatar practice backed by your role’s criteria.</p>
+            <h1 className={w.title}>{t('page.seeker.interviews.title')}</h1>
+            <p className={w.subtitle}>{t('m6.sInt.subtitle')}</p>
           </div>
         </div>
         <Blocked
-          title="AI consent required"
-          body="You have withdrawn AI consent. Agree again to practice voice & avatar interviews."
+          title={t('m6.sInt.consentTitle')}
+          body={t('m6.sInt.consentBody')}
           to={consentPath(paths.seeker.interviews)}
-          action="Review AI consent"
+          action={t('m6.sInt.consentAction')}
         />
       </div>
     );
@@ -344,16 +351,32 @@ export default function SeekerInterviews() {
     }
   };
 
+  const toggleMic = async () => {
+    const room = roomRef.current;
+    if (!room) return;
+    const nextMuted = !micMuted;
+    try {
+      await room.localParticipant.setMicrophoneEnabled(!nextMuted);
+      setMicMuted(nextMuted);
+    } catch (e) {
+      setRoomError(errorText(e));
+    }
+  };
+
   const removeHistory = async (id: number) => {
+    setDeleteBusy(true);
     try {
       await api.deleteInterviewSession(id);
       if (feedbackId === id) {
         setFeedbackId(null);
         setFeedback(null);
       }
+      setConfirmDeleteId(null);
       history.reload();
     } catch (e) {
       setRoomError(errorText(e));
+    } finally {
+      setDeleteBusy(false);
     }
   };
 
@@ -361,17 +384,13 @@ export default function SeekerInterviews() {
 
   return (
     <div className={w.page}>
-      <div className={w.head}>
-        <div>
-          <h1 className={w.title}>AI Interviews</h1>
-          <p className={w.subtitle}>Live voice & Anam AI avatar mock interviews with masked transcripts and rubric-backed feedback.</p>
-        </div>
-        <div className={designStyles.tabs} role="tablist" aria-label="AI interview sections">
+      <div className={w.rowBetween}>
+        <div className={designStyles.tabs} role="tablist" aria-label={t('page.seeker.interviews.title')}>
           {(
             [
-              ['room', 'Interview room'],
-              ['history', `History${history.state.status === 'ok' ? ` (${history.state.data.total})` : ''}`],
-              ['feedback', 'Feedback'],
+              ['room', t('m6.sInt.tabRoom')],
+              ['history', `${t('m6.sInt.tabHistory')}${history.state.status === 'ok' ? ` (${history.state.data.total})` : ''}`],
+              ['feedback', t('m6.sInt.tabFeedback')],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -386,24 +405,38 @@ export default function SeekerInterviews() {
             </button>
           ))}
         </div>
+        {tab === 'room' && (roomState === 'idle' || roomState === 'ended') && jobs.state.status === 'ok' && (
+          <select
+            className={w.talentJobSelect}
+            aria-label={t('m6.sInt.roleLabel')}
+            value={effectiveJobId ?? ''}
+            onChange={(e) => setJobId(Number(e.target.value))}
+          >
+            {jobs.state.data.items.map((j) => (
+              <option key={j.id} value={j.id}>
+                {j.title} — {j.company_name}
+              </option>
+            ))}
+          </select>
+        )}
       </div>
 
       {/* Hidden container for remote WebRTC audio tracks */}
       <div ref={audioContainerRef} style={{ display: 'none' }} aria-hidden="true" />
 
       {tab === 'room' && (
-        <div style={{ display: 'grid', gap: 18 }}>
+        <div className={w.stackLg}>
           {/* Active session recovery banner */}
           {activeServerSession && roomState === 'idle' && (
-            <div className={w.card} style={{ background: '#f2fbf7', borderColor: '#bfe6d6', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+            <div className={w.card} style={{ background: 'var(--ds-accent-wash)', borderColor: 'var(--ds-ai-line)', display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
               <div>
-                <strong style={{ fontSize: 14.5 }}>Active interview session in progress</strong>
+                <strong style={{ fontSize: 14.5 }}>{t('m6.sInt.activeBannerTitle')}</strong>
                 <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--ds-ink-2)' }}>
-                  {activeServerSession.job_title ?? `Job #${activeServerSession.job_id}`} · Started {formatDate(activeServerSession.started_at)} ({activeServerSession.turn_count} turns)
+                  {activeServerSession.job_title ?? `Job #${activeServerSession.job_id}`} · {formatDate(activeServerSession.started_at)} ({activeServerSession.turn_count})
                 </p>
               </div>
               <button type="button" className={w.btnEmerald} disabled={busyAction} onClick={() => void startInterview(activeServerSession.id)}>
-                Rejoin interview room
+                {t('m6.sInt.rejoin')}
               </button>
             </div>
           )}
@@ -411,30 +444,11 @@ export default function SeekerInterviews() {
           {/* Setup controls when idle / ended */}
           {(roomState === 'idle' || roomState === 'ended') && (
             <section className={w.card} style={{ display: 'grid', gap: 16 }}>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))', gap: 16 }}>
-                <label className={w.filterField}>
-                  <span className={w.filterLabel}>Role to practice</span>
-                  {jobs.state.status === 'ok' ? (
-                    <select
-                      className={w.filterSelect}
-                      value={effectiveJobId ?? ''}
-                      onChange={(e) => setJobId(Number(e.target.value))}
-                    >
-                      {jobs.state.data.items.map((j) => (
-                        <option key={j.id} value={j.id}>
-                          {j.title} — {j.company_name}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <span style={{ fontSize: 13, color: 'var(--ds-muted)' }}>Loading open jobs...</span>
-                  )}
-                </label>
-
+              <div className={w.autoGrid}>
                 <div className={w.filterField}>
-                  <span className={w.filterLabel}>Interview depth</span>
+                  <span className={w.filterLabel}>{t('m6.sInt.depthLabel')}</span>
                   <div className={w.chipRow}>
-                    {DEPTH_OPTIONS.map((opt) => (
+                    {DEPTH_KEYS.map((opt) => (
                       <button
                         key={opt.value}
                         type="button"
@@ -442,7 +456,7 @@ export default function SeekerInterviews() {
                         data-active={depth === opt.value}
                         onClick={() => setDepth(opt.value)}
                       >
-                        {opt.label}
+                        {t(opt.labelKey)}
                       </button>
                     ))}
                   </div>
@@ -450,7 +464,7 @@ export default function SeekerInterviews() {
               </div>
 
               {consent.state.status === 'ok' && (
-                <div style={{ background: '#f8fafb', borderRadius: 14, padding: '14px 16px', border: '1px solid var(--ds-line)', display: 'grid', gap: 8 }}>
+                <div style={{ background: 'var(--ds-sunken)', borderRadius: 14, padding: '14px 16px', border: '1px solid var(--ds-line)', display: 'grid', gap: 8 }}>
                   <strong style={{ fontSize: 13.5 }}>
                     {consent.state.data.title} (v{consent.state.data.version})
                   </strong>
@@ -461,17 +475,17 @@ export default function SeekerInterviews() {
                   </ul>
                   <label style={{ display: 'inline-flex', alignItems: 'center', gap: 8, fontSize: 13, fontWeight: 600, marginTop: 4, cursor: 'pointer' }}>
                     <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} />
-                    I agree to masked transcript processing for this mock interview session.
+                    {t('m6.sInt.agreeLabel')}
                   </label>
                 </div>
               )}
 
-              <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+              <div className={w.rowBetween}>
                 <span style={{ fontSize: 13, color: 'var(--ds-muted)' }}>{statusMsg}</span>
-                <div style={{ display: 'flex', gap: 10 }}>
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                   {feedbackId && roomState === 'ended' && (
                     <button type="button" className={w.btnOutline} onClick={() => void loadFeedback(feedbackId)}>
-                      View session feedback
+                      {t('m6.sInt.viewFeedback')}
                     </button>
                   )}
                   <button
@@ -480,7 +494,7 @@ export default function SeekerInterviews() {
                     disabled={!effectiveJobId || !agreed || busyAction || consent.state.status !== 'ok'}
                     onClick={() => void startInterview()}
                   >
-                    <VideoIcon width={16} height={16} /> Start voice & avatar interview
+                    <VideoIcon width={16} height={16} /> {t('m6.sInt.startBtn')}
                   </button>
                 </div>
               </div>
@@ -489,10 +503,10 @@ export default function SeekerInterviews() {
           )}
 
           {/* Live Avatar Stage + Transcript Grid */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0, 1.35fr) minmax(300px, 1fr)', gap: 18, alignItems: 'start' }}>
+          <div className={w.interviewGrid}>
             {/* Avatar Video Stage */}
-            <section className={w.cardDark} style={{ padding: 0, overflow: 'hidden', position: 'relative', minHeight: 380, display: 'grid', gridTemplateRows: '1fr auto' }}>
-              <div style={{ position: 'relative', minHeight: 320, display: 'grid', placeItems: 'center', background: '#0e1110' }}>
+            <section className={w.studioCard}>
+              <div className={w.studioStage}>
                 <video
                   ref={avatarVideoRef}
                   autoPlay
@@ -501,11 +515,11 @@ export default function SeekerInterviews() {
                 />
                 {!hasAvatarVideo && (
                   <div style={{ textAlign: 'center', padding: 28, display: 'grid', gap: 10, justifyItems: 'center', maxWidth: 400 }}>
-                    <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgba(25,195,141,0.16)', display: 'grid', placeItems: 'center', color: '#19c38d' }}>
+                    <div style={{ width: 56, height: 56, borderRadius: '50%', background: 'rgb(25 195 141 / 0.16)', display: 'grid', placeItems: 'center', color: 'var(--ds-emerald)' }}>
                       <MicIcon width={26} height={26} />
                     </div>
-                    <strong style={{ fontSize: 16 }}>AI Interviewer Studio</strong>
-                    <p style={{ margin: 0, fontSize: 13, color: '#9fb3ac', lineHeight: 1.5 }}>{statusMsg}</p>
+                    <strong style={{ fontSize: 16 }}>{t('m6.sInt.studioTitle')}</strong>
+                    <p style={{ margin: 0, fontSize: 13, color: 'var(--mkt-muted)', lineHeight: 1.5 }}>{statusMsg}</p>
                   </div>
                 )}
 
@@ -523,29 +537,52 @@ export default function SeekerInterviews() {
                     height: 100,
                     objectFit: 'cover',
                     borderRadius: 12,
-                    border: '1.5px solid rgba(255,255,255,0.25)',
-                    background: '#181e1c',
+                    border: '1.5px solid rgb(255 255 255 / 0.25)',
+                    background: 'var(--ds-dark-card-soft)',
                     display: hasLocalPreview ? 'block' : 'none',
                   }}
                 />
               </div>
 
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12, padding: '12px 16px', background: '#141819', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: '#c8e4d8' }}>
-                  <span style={{ width: 8, height: 8, borderRadius: '50%', background: roomState === 'live' ? '#19c38d' : '#6b7280' }} />
-                  {roomState === 'live' ? 'Microphone live (local video never uploaded)' : 'Microphone off'}
+              <div className={w.studioControls}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 8, fontSize: 12.5, color: 'var(--ds-ai-on-dark)' }}>
+                  <span
+                    style={{
+                      width: 8,
+                      height: 8,
+                      borderRadius: '50%',
+                      background: roomState === 'live' ? (micMuted ? 'var(--color-gap)' : 'var(--ds-emerald)') : 'var(--ds-muted)',
+                    }}
+                  />
+                  {roomState === 'live'
+                    ? micMuted
+                      ? t('m6.sInt.micMuted')
+                      : t('m6.sInt.micLive')
+                    : t('m6.sInt.micOff')}
                 </div>
-                {roomState === 'live' || roomState === 'connecting' ? (
-                  <button
-                    type="button"
-                    className={w.btnOutline}
-                    style={{ height: 34, padding: '0 14px', fontSize: 12.5, background: '#dc2626', color: '#fff', borderColor: '#dc2626' }}
-                    disabled={busyAction}
-                    onClick={() => void endInterview()}
-                  >
-                    End interview
-                  </button>
-                ) : null}
+                {(roomState === 'live' || roomState === 'connecting') && (
+                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                    {roomState === 'live' && (
+                      <button
+                        type="button"
+                        className={`${w.btnOutline} ${w.btnSm}`}
+                        aria-pressed={micMuted}
+                        onClick={() => void toggleMic()}
+                      >
+                        {micMuted ? <MicOffIcon width={14} height={14} /> : <MicIcon width={14} height={14} />}
+                        {micMuted ? t('m6.sInt.unmuteMic') : t('m6.sInt.muteMic')}
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      className={`${w.btnDanger} ${w.btnSm}`}
+                      disabled={busyAction}
+                      onClick={() => void endInterview()}
+                    >
+                      {t('m6.sInt.endBtn')}
+                    </button>
+                  </div>
+                )}
               </div>
               {roomError && roomState !== 'idle' && roomState !== 'ended' && (
                 <div style={{ padding: '0 16px 12px' }}>
@@ -556,8 +593,8 @@ export default function SeekerInterviews() {
 
             {/* Topics + Live Masked Transcript */}
             <aside className={w.card} style={{ display: 'grid', gap: 14, alignContent: 'start', maxHeight: 460, overflowY: 'auto' }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <h2 style={{ margin: 0, fontSize: 15.5, fontWeight: 700 }}>Topics & live transcript</h2>
+              <div className={w.rowBetween}>
+                <h2 style={{ margin: 0, fontSize: 15.5, fontWeight: 700 }}>{t('m6.sInt.topicsTitle')}</h2>
                 {session && <StatusPill tone={session.status === 'active' ? 'emerald' : 'neutral'}>{session.status}</StatusPill>}
               </div>
 
@@ -573,26 +610,19 @@ export default function SeekerInterviews() {
 
               {!session || session.turns.length === 0 ? (
                 <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>
-                  Masked conversation turns appear here automatically every two seconds once the interview begins.
+                  {t('m6.sInt.transcriptEmpty')}
                 </p>
               ) : (
-                <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 10 }}>
+                <ul className={w.transcriptList}>
                   {session.turns.map((turn) => {
                     const isAgent = turn.role === 'agent';
                     return (
                       <li
                         key={turn.turn_index}
-                        style={{
-                          padding: '10px 12px',
-                          borderRadius: 12,
-                          background: isAgent ? '#f3f6f8' : '#e8f9f1',
-                          fontSize: 13,
-                          lineHeight: 1.5,
-                          color: 'var(--ds-ink)',
-                        }}
+                        className={isAgent ? w.transcriptAgent : w.transcriptUser}
                       >
-                        <strong style={{ display: 'block', fontSize: 11.5, color: isAgent ? 'var(--ds-muted)' : '#093126', marginBottom: 2 }}>
-                          {isAgent ? 'AI Interviewer' : 'You'}
+                        <strong style={{ display: 'block', fontSize: 11.5, color: isAgent ? 'var(--ds-muted)' : 'var(--ds-match-from)', marginBottom: 2 }}>
+                          {isAgent ? t('m6.sInt.roleAgent') : t('m6.sInt.roleYou')}
                         </strong>
                         {turn.text}
                       </li>
@@ -612,56 +642,97 @@ export default function SeekerInterviews() {
           {history.state.status === 'ok' && (
             <>
               <AiNotice notice={history.state.data.notice} />
+              {confirmDeleteId !== null && (
+                <div
+                  ref={deleteFocus.regionRef}
+                  tabIndex={-1}
+                  role="group"
+                  aria-label={t('m6.sInt.deleteConfirmTitle')}
+                  style={{
+                    padding: 14,
+                    borderRadius: 14,
+                    border: '1px solid var(--color-danger-line)',
+                    background: 'var(--color-danger-soft)',
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    justifyContent: 'space-between',
+                    alignItems: 'center',
+                    gap: 12,
+                  }}
+                >
+                  <div>
+                    <strong style={{ fontSize: 14, color: 'var(--color-danger)' }}>{t('m6.sInt.deleteConfirmTitle')}</strong>
+                    <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--ds-ink-2)' }}>{t('m6.sInt.deleteConfirmBody')}</p>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button
+                      type="button"
+                      className={`${w.btnDanger} ${w.btnSm}`}
+                      disabled={deleteBusy}
+                      onClick={() => void removeHistory(confirmDeleteId)}
+                    >
+                      {t('m6.sInt.deleteConfirmDo')}
+                    </button>
+                    <button
+                      type="button"
+                      className={`${w.btnOutline} ${w.btnSm}`}
+                      disabled={deleteBusy}
+                      onClick={() => setConfirmDeleteId(null)}
+                    >
+                      {t('common.cancel')}
+                    </button>
+                  </div>
+                </div>
+              )}
               {history.state.data.items.length === 0 ? (
                 <Empty
-                  title="No interview sessions yet"
-                  body="Start a voice & avatar mock interview in the Interview room tab."
-                  action={<button type="button" className={w.btnInk} onClick={() => setTab('room')}>Open interview room</button>}
+                  title={t('m6.sInt.historyEmptyTitle')}
+                  body={t('m6.sInt.historyEmptyBody')}
+                  action={<button type="button" className={w.btnInk} onClick={() => setTab('room')}>{t('m6.sInt.openRoom')}</button>}
                 />
               ) : (
                 <div className={w.tableWrap}>
-                  <table className={w.dataTable}>
+                  <table className={`${w.dataTable} ${w.responsiveTable}`}>
                     <thead>
                       <tr>
-                        <th>Role</th>
-                        <th>Date</th>
-                        <th>Turns</th>
-                        <th>Status</th>
-                        <th>Feedback</th>
+                        <th>{t('m6.sInt.colRole')}</th>
+                        <th>{t('m6.sInt.colDate')}</th>
+                        <th>{t('m6.sInt.colTurns')}</th>
+                        <th>{t('m6.sInt.colStatus')}</th>
+                        <th>{t('m6.sInt.colFeedback')}</th>
                         <th />
                       </tr>
                     </thead>
                     <tbody>
                       {history.state.data.items.map((item) => (
                         <tr key={item.id}>
-                          <td>
+                          <td data-label={t('m6.sInt.colRole')}>
                             <div style={{ fontWeight: 600 }}>{item.job_title ?? `Job #${item.job_id}`}</div>
                             {item.job_location && <div style={{ fontSize: 12, color: 'var(--ds-muted)' }}>{item.job_location}</div>}
                           </td>
-                          <td>{formatDate(item.started_at)}</td>
-                          <td>{item.turn_count}</td>
-                          <td>
+                          <td data-label={t('m6.sInt.colDate')}>{formatDate(item.started_at)}</td>
+                          <td data-label={t('m6.sInt.colTurns')}>{item.turn_count}</td>
+                          <td data-label={t('m6.sInt.colStatus')}>
                             <StatusPill tone={item.status === 'completed' ? 'emerald' : item.status === 'active' ? 'blue' : 'neutral'}>
                               {item.status}
                             </StatusPill>
                           </td>
-                          <td>{item.has_feedback ? <CheckIcon width={15} height={15} /> : '—'}</td>
+                          <td data-label={t('m6.sInt.colFeedback')}>{item.has_feedback ? <CheckIcon width={15} height={15} /> : '—'}</td>
                           <td style={{ textAlign: 'right' }}>
                             <div style={{ display: 'inline-flex', gap: 6 }}>
                               <button
                                 type="button"
-                                className={w.btnOutline}
-                                style={{ height: 30, padding: '0 12px', fontSize: 12 }}
+                                className={`${w.btnOutline} ${w.btnSm}`}
                                 onClick={() => void inspectHistorySession(item)}
                               >
-                                {item.status === 'active' ? 'Open room' : 'Feedback'}
+                                {item.status === 'active' ? t('m6.sInt.openRoom') : t('m6.sInt.tabFeedback')}
                               </button>
                               <button
+                                ref={confirmDeleteId === item.id ? deleteFocus.triggerRef : undefined}
                                 type="button"
-                                className={w.btnOutline}
-                                style={{ height: 30, width: 30, padding: 0 }}
-                                aria-label="Delete interview session"
-                                onClick={() => void removeHistory(item.id)}
+                                className={`${w.btnOutline} ${w.btnIcon}`}
+                                aria-label={t('m6.sInt.deleteLabel')}
+                                onClick={() => setConfirmDeleteId(item.id)}
                               >
                                 <TrashIcon width={14} height={14} />
                               </button>
@@ -679,21 +750,21 @@ export default function SeekerInterviews() {
       )}
 
       {tab === 'feedback' && (
-        <div style={{ display: 'grid', gap: 16 }}>
+        <div className={w.stackLg}>
           {feedbackBusy && <Loading rows={6} />}
           {feedbackError != null && <ErrorPanel error={feedbackError} onRetry={() => feedbackId && void loadFeedback(feedbackId)} />}
           {!feedbackBusy && !feedback && feedbackId && (
             <Empty
-              title="Generate post-interview feedback"
-              body="Review strengths backed by exact transcript quotes, uncovered topics, and learning resources (no scores or verdicts, per D63)."
-              action={<button type="button" className={w.btnEmerald} onClick={() => void loadFeedback(feedbackId)}>Load feedback report</button>}
+              title={t('m6.sInt.feedbackReadyTitle')}
+              body={t('m6.sInt.feedbackReadyBody')}
+              action={<button type="button" className={w.btnEmerald} onClick={() => void loadFeedback(feedbackId)}>{t('m6.sInt.feedbackLoadBtn')}</button>}
             />
           )}
           {!feedbackBusy && !feedback && !feedbackId && (
             <Empty
-              title="Select a completed interview session"
-              body="Complete an interview or pick one from History to inspect rubric-based strengths and improvement pointers."
-              action={<button type="button" className={w.btnInk} onClick={() => setTab('history')}>View history</button>}
+              title={t('m6.sInt.feedbackEmptyTitle')}
+              body={t('m6.sInt.feedbackEmptyBody')}
+              action={<button type="button" className={w.btnInk} onClick={() => setTab('history')}>{t('m6.sInt.viewHistory')}</button>}
             />
           )}
           {feedback && <FeedbackReportView data={feedback} />}
@@ -706,7 +777,7 @@ export default function SeekerInterviews() {
 function FeedbackReportView({ data }: { data: FeedbackOut }) {
   const { report } = data;
   return (
-    <div style={{ display: 'grid', gap: 16 }}>
+    <div className={w.stackLg}>
       <AiNotice notice={data.notice} method={report.method} />
       {report.rubric_notice && (
         <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ds-muted)' }}>
@@ -714,9 +785,9 @@ function FeedbackReportView({ data }: { data: FeedbackOut }) {
         </p>
       )}
 
-      {/* Topic coverage (no scores or verdicts, D63) */}
+      {/* Topic coverage (practice feedback carries no scores or verdicts) */}
       <section className={w.card} style={{ display: 'grid', gap: 12 }}>
-        <h2 style={{ margin: 0, fontSize: 16.5, fontWeight: 700 }}>Topic coverage</h2>
+        <h2 style={{ margin: 0, fontSize: 16.5, fontWeight: 700 }}>{t('m6.sInt.topicCoverage')}</h2>
         <div className={w.chipRow}>
           {report.topics.map((tp) => (
             <StatusPill key={tp.topic_id} tone={TOPIC_TONE[tp.status] ?? 'neutral'}>
@@ -726,11 +797,11 @@ function FeedbackReportView({ data }: { data: FeedbackOut }) {
         </div>
       </section>
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+      <div className={w.autoGridLg}>
         <section className={w.card} style={{ display: 'grid', gap: 12, alignContent: 'start' }}>
-          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Demonstrated strengths</h2>
+          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('m6.sInt.strengths')}</h2>
           {report.strengths.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>No strengths recorded yet.</p>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>{t('m6.sInt.noStrengths')}</p>
           ) : (
             <div style={{ display: 'grid', gap: 12 }}>
               {report.strengths.map((s, idx) => (
@@ -746,9 +817,9 @@ function FeedbackReportView({ data }: { data: FeedbackOut }) {
         </section>
 
         <section className={w.card} style={{ display: 'grid', gap: 12, alignContent: 'start' }}>
-          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Gaps & improvements</h2>
+          <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('m6.sInt.gaps')}</h2>
           {report.gaps.length === 0 && report.improvements.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>No specific gaps flagged.</p>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>{t('m6.sInt.noGaps')}</p>
           ) : (
             <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, display: 'grid', gap: 8 }}>
               {report.gaps.map((g, idx) => (
@@ -763,10 +834,10 @@ function FeedbackReportView({ data }: { data: FeedbackOut }) {
       </div>
 
       {(report.practice_questions.length > 0 || report.resources.length > 0) && (
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))', gap: 16 }}>
+        <div className={w.autoGridLg}>
           {report.practice_questions.length > 0 && (
             <section className={w.card} style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
-              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Follow-up practice questions</h2>
+              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('m6.sInt.practiceQuestions')}</h2>
               <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, display: 'grid', gap: 8 }}>
                 {report.practice_questions.map((pq, idx) => (
                   <li key={`${pq.topic_id}-${idx}`}>{pq.question}</li>
@@ -776,7 +847,7 @@ function FeedbackReportView({ data }: { data: FeedbackOut }) {
           )}
           {report.resources.length > 0 && (
             <section className={w.card} style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
-              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Curated learning resources</h2>
+              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('m6.sInt.resources')}</h2>
               <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 8 }}>
                 {report.resources.map((res, idx) => (
                   <li key={`${res.topic_id}-${idx}`}>
@@ -798,7 +869,7 @@ function FeedbackReportView({ data }: { data: FeedbackOut }) {
 
       <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
         <Link to={paths.seeker.jobs} className={w.btnOutline}>
-          Browse matching roles
+          {t('m6.sInt.backToJobs')}
         </Link>
       </div>
     </div>

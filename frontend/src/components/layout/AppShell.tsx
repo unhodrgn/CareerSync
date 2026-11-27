@@ -1,32 +1,135 @@
-import { useCallback, useEffect, useState, type ComponentType, type FormEvent, type MouseEvent, type SVGProps } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type FormEvent,
+  type MouseEvent,
+  type SVGProps,
+} from 'react';
+import { generatePath, Link, matchPath, NavLink, Outlet, useLocation, useNavigate, useOutletContext } from 'react-router';
 import { api } from '@/api/client';
 import { aiConsentWithdrawn, consentPath, homeFor, useAuth } from '@/auth/AuthContext';
 import { initialsOf } from '@/components/common/DesignBlocks';
+import { formatDate } from '@/components/common/format';
 import {
   BellIcon,
-  BookmarkIcon,
   BriefcaseIcon,
-  ClockIcon,
+  BuildingIcon,
+  ChevronLeftIcon,
+  ChevronRightIcon,
+  ClipboardCheckIcon,
   DocumentIcon,
-  HelpCircleIcon,
+  GridIcon,
   InboxIcon,
+  ListIcon,
   LogoMark,
   LogOutIcon,
   SearchIcon,
-  SendIcon,
   SettingsIcon,
   SlidersIcon,
-  UploadIcon,
+  SparkleIcon,
+  UsersIcon,
   VideoIcon,
+  XIcon,
 } from '@/components/common/icons';
 import { t, type MessageKey } from '@/i18n';
 import { paths } from '@/routes/paths';
 import type { Role } from '@/types/common';
+import type { RecentApplicationSummary } from '@/types/company';
+import type { SeekerOffer } from '@/types/talent';
 import s from './AppShell.module.css';
 import { useRouteFocus } from './useRouteFocus';
 
 const MAIN_ID = 'main-content';
+const SIDEBAR_STORAGE_KEY = 'careersync.sidebar.collapsed';
+
+function headerMetaFor(role: Role, pathname: string): { title: string; subtitle?: string } {
+  // Public browsing pages share the shell; name the page itself instead of the dashboard fallback
+  if (pathname === paths.jobs) return { title: t('jobs.title') };
+  if (under(pathname, '/jobs')) return { title: t('page.public.jobDetail.title') };
+  if (under(pathname, '/companies')) return { title: t('page.public.companyPublic.title') };
+  if (role === 'company') {
+    if (pathname === paths.company.jobs) {
+      return { title: t('m6.nav.dashboard'), subtitle: t('m6.cJobs.subtitle') };
+    }
+    if (under(pathname, paths.company.candidatesList) || pathname.includes('/applicants')) {
+      if (pathname.includes('/compare')) {
+        return { title: t('compare.title') };
+      }
+      return { title: t('m6.nav.candidates'), subtitle: t('m6.apl.subtitle') };
+    }
+    if (under(pathname, paths.company.candidates) || under(pathname, paths.company.offers) || pathname.endsWith('/talent')) {
+      return { title: t('m6.talentPool.title'), subtitle: t('m6.talentPool.subtitle') };
+    }
+    if (under(pathname, paths.company.interviews)) {
+      return { title: t('m6.cInt.title'), subtitle: t('m6.cInt.subtitle') };
+    }
+    if (under(pathname, paths.company.criteria)) {
+      return {
+        title: t('page.company.criteria.title'),
+        subtitle: 'Configure AI screening criteria weights, legal guardrails, and JD requirements per role.',
+      };
+    }
+    if (pathname === paths.company.jobNew) {
+      return { title: t('editor.newTitle') };
+    }
+    if (pathname.startsWith('/company/jobs/') && pathname.endsWith('/edit')) {
+      return { title: t('page.company.jobEditor.title') };
+    }
+    if (under(pathname, paths.company.profile)) {
+      return { title: t('m6.sidebar.companyProfile'), subtitle: t('cprof.lead') };
+    }
+    return { title: t('m6.nav.dashboard') };
+  }
+
+  if (pathname === paths.seeker.recommended) {
+    return { title: t('m6.nav.dashboard') };
+  }
+  if (matchPath(paths.seeker.jobPrep, pathname)) {
+    return { title: t('page.seeker.jobPrep.title') };
+  }
+  if (under(pathname, paths.seeker.jobs)) {
+    return { title: t('m6.jobs.title') };
+  }
+  if (under(pathname, paths.seeker.cv)) {
+    return { title: t('page.seeker.cv.title') };
+  }
+  if (under(pathname, paths.seeker.applications)) {
+    return { title: t('apps.title'), subtitle: t('apps.lead') };
+  }
+  if (under(pathname, paths.seeker.offers)) {
+    return { title: t('m6.nav.offers'), subtitle: t('offers.lead') };
+  }
+  if (under(pathname, paths.seeker.interviews)) {
+    return { title: t('page.seeker.interviews.title'), subtitle: t('m6.sInt.subtitle') };
+  }
+  if (
+    under(pathname, paths.seeker.settings) ||
+    under(pathname, paths.seeker.account) ||
+    under(pathname, paths.seeker.preferences)
+  ) {
+    return { title: t('page.seeker.settings.title'), subtitle: t('m6.settings.subtitle') };
+  }
+  return { title: t('m6.nav.dashboard') };
+}
+
+function readCollapsedPreference(): boolean {
+  try {
+    return window.localStorage.getItem(SIDEBAR_STORAGE_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function writeCollapsedPreference(collapsed: boolean) {
+  try {
+    window.localStorage.setItem(SIDEBAR_STORAGE_KEY, collapsed ? '1' : '0');
+  } catch {
+    // Ignore storage errors in restricted contexts
+  }
+}
 
 function SkipLink() {
   const skip = (e: MouseEvent<HTMLAnchorElement>) => {
@@ -40,129 +143,132 @@ function SkipLink() {
   );
 }
 
-interface TopNavItem {
-  to: string;
-  label: MessageKey;
-  end?: boolean;
-  match?: (pathname: string) => boolean;
-}
-
-interface RailAction {
+interface SidebarItem {
   to: string;
   label: MessageKey;
   icon: ComponentType<SVGProps<SVGSVGElement>>;
+  end?: boolean;
   badge?: 'offers';
   match?: (pathname: string, search: string) => boolean;
 }
 
+interface SidebarGroup {
+  id: string;
+  label: MessageKey;
+  items: SidebarItem[];
+}
+
 const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
 
-const TOP_NAV: Record<Role, TopNavItem[]> = {
-  seeker: [
-    { to: paths.seeker.recommended, label: 'm6.nav.dashboard', end: true },
-    {
-      to: paths.seeker.jobs,
-      label: 'm6.nav.aiJobs',
-      match: (p) => under(p, paths.seeker.jobs) || under(p, '/jobs') || under(p, '/companies'),
-    },
-    { to: paths.seeker.interviews, label: 'm6.nav.aiInterviews', match: (p) => under(p, paths.seeker.interviews) },
-    {
-      to: paths.seeker.applications,
-      label: 'm6.nav.applications',
-      match: (p) => under(p, paths.seeker.applications) || under(p, paths.seeker.offers),
-    },
-    { to: paths.seeker.cv, label: 'm6.nav.aiCvAnalysis', match: (p) => under(p, paths.seeker.cv) },
-  ],
-  company: [
-    {
-      to: paths.company.jobs,
-      label: 'm6.nav.dashboard',
-      end: true,
-      match: (p) => p === paths.company.jobs || p === paths.company.jobNew,
-    },
-    {
-      to: paths.company.candidates,
-      label: 'm6.nav.aiCandidates',
-      match: (p) => under(p, paths.company.candidates) || under(p, paths.company.offers) || p.endsWith('/talent'),
-    },
-    { to: paths.company.interviews, label: 'm6.nav.aiInterviews', match: (p) => under(p, paths.company.interviews) },
-    {
-      to: paths.company.candidatesList,
-      label: 'm6.nav.candidates',
-      match: (p) => under(p, paths.company.candidatesList) || p.includes('/applicants'),
-    },
-    {
-      to: paths.company.criteria,
-      label: 'm6.nav.criteria',
-      match: (p) => under(p, paths.company.criteria) || (p.startsWith('/company/jobs/') && p.endsWith('/edit')),
-    },
-  ],
-};
-
-const RAIL_ACTIONS: Record<Role, RailAction[]> = {
+const SIDEBAR_GROUPS: Record<Role, SidebarGroup[]> = {
   seeker: [
     {
-      to: `${paths.seeker.jobs}?tab=saved`,
-      label: 'm6.nav.saved',
-      icon: BookmarkIcon,
-      match: (p, q) => p === paths.seeker.jobs && q.includes('tab=saved'),
+      id: 'overview',
+      label: 'm6.sidebar.groupOverview',
+      items: [
+        {
+          to: paths.seeker.recommended,
+          label: 'm6.nav.dashboard',
+          icon: GridIcon,
+          end: true,
+        },
+      ],
     },
     {
-      to: paths.seeker.cv,
-      label: 'm6.nav.aiCvAnalysis',
-      icon: UploadIcon,
-      match: (p) => under(p, paths.seeker.cv),
+      id: 'jobs',
+      label: 'm6.sidebar.groupJobs',
+      items: [
+        {
+          to: paths.seeker.jobs,
+          label: 'm6.nav.aiJobs',
+          icon: SparkleIcon,
+          match: (p) => p === paths.seeker.jobs,
+        },
+        {
+          to: paths.jobs,
+          label: 'm6.sidebar.browseJobs',
+          icon: BriefcaseIcon,
+          match: (p) => under(p, '/jobs') || under(p, '/companies'),
+        },
+        {
+          to: paths.seeker.applications,
+          label: 'm6.nav.applications',
+          icon: ClipboardCheckIcon,
+          match: (p) => under(p, paths.seeker.applications),
+        },
+        {
+          to: paths.seeker.offers,
+          label: 'm6.nav.offers',
+          icon: InboxIcon,
+          badge: 'offers',
+          match: (p) => under(p, paths.seeker.offers),
+        },
+      ],
     },
     {
-      to: paths.seeker.offers,
-      label: 'm6.nav.offers',
-      icon: InboxIcon,
-      badge: 'offers',
-      match: (p) => under(p, paths.seeker.offers),
-    },
-    {
-      to: `${paths.seeker.interviews}?tab=history`,
-      label: 'm6.nav.aiInterviews',
-      icon: ClockIcon,
-      match: (p) => under(p, paths.seeker.interviews),
-    },
-    {
-      to: paths.seeker.settings,
-      label: 'm6.nav.settings',
-      icon: SettingsIcon,
-      match: (p) => under(p, paths.seeker.settings) || under(p, paths.seeker.account) || under(p, paths.seeker.preferences),
+      id: 'ai',
+      label: 'm6.sidebar.groupAiPrep',
+      items: [
+        {
+          to: paths.seeker.cv,
+          label: 'm6.nav.aiCvAnalysis',
+          icon: DocumentIcon,
+          match: (p) => under(p, paths.seeker.cv),
+        },
+        {
+          to: paths.seeker.interviews,
+          label: 'm6.nav.aiInterviews',
+          icon: VideoIcon,
+          match: (p) => under(p, paths.seeker.interviews),
+        },
+      ],
     },
   ],
   company: [
     {
-      to: paths.company.offers,
-      label: 'm6.nav.sentOffers',
-      icon: SendIcon,
-      match: (p) => under(p, paths.company.offers),
+      id: 'overview',
+      label: 'm6.sidebar.groupOverview',
+      items: [
+        {
+          to: paths.company.jobs,
+          label: 'm6.nav.dashboard',
+          icon: GridIcon,
+          match: (p) => p === paths.company.jobs,
+        },
+      ],
     },
     {
-      to: paths.company.jobs,
-      label: 'm6.nav.dashboard',
-      icon: BriefcaseIcon,
-      match: (p) => p === paths.company.jobs,
-    },
-    {
-      to: paths.company.interviews,
-      label: 'm6.nav.aiInterviews',
-      icon: VideoIcon,
-      match: (p) => under(p, paths.company.interviews),
-    },
-    {
-      to: paths.company.criteria,
-      label: 'm6.nav.criteria',
-      icon: SlidersIcon,
-      match: (p) => under(p, paths.company.criteria),
-    },
-    {
-      to: paths.company.profile,
-      label: 'm6.nav.settings',
-      icon: SettingsIcon,
-      match: (p) => under(p, paths.company.profile),
+      id: 'hiring',
+      label: 'm6.sidebar.groupHiring',
+      items: [
+        {
+          to: paths.company.candidatesList,
+          label: 'm6.nav.candidates',
+          icon: UsersIcon,
+          match: (p) => under(p, paths.company.candidatesList) || p.includes('/applicants'),
+        },
+        {
+          to: paths.company.candidates,
+          label: 'm6.nav.talentPool',
+          icon: SparkleIcon,
+          match: (p) => under(p, paths.company.candidates) || under(p, paths.company.offers) || p.endsWith('/talent'),
+        },
+        {
+          to: paths.company.interviews,
+          label: 'm6.nav.aiInterviews',
+          icon: VideoIcon,
+          match: (p) => under(p, paths.company.interviews),
+        },
+        {
+          to: paths.company.criteria,
+          label: 'm6.nav.criteriaJobs',
+          icon: SlidersIcon,
+          match: (p) =>
+            under(p, paths.company.criteria) ||
+            (p.startsWith('/company/jobs/') && p.endsWith('/edit')) ||
+            p === paths.company.jobNew,
+        },
+      ],
     },
   ],
 };
@@ -180,36 +286,166 @@ const releasePointerFocus = (e: MouseEvent<HTMLElement>) => {
 };
 
 /**
- * Signed-in M6 shell: sticky top bar (Logo + 5 pill tabs + global search + notifications + initials avatar)
- * and floating circular quick-action rail at the bottom left.
+ * Signed-in M6 shell: unified collapsible left SaaS sidebar (grouped role navigation + user account footer)
+ * paired with a clean top utility bar (mobile drawer toggle, global search, quick action CTA, notifications).
  */
 export default function AppShell({ role }: { role: Role }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [pendingOffers, setPendingOffers] = useState(0);
+  const [pendingOfferItems, setPendingOfferItems] = useState<SeekerOffer[]>([]);
+  const [companyAlerts, setCompanyAlerts] = useState(0);
+  const [recentApps, setRecentApps] = useState<RecentApplicationSummary[]>([]);
   const [offersRound, setOffersRound] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
+  const [collapsed, setCollapsed] = useState<boolean>(readCollapsedPreference);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+  const [notifOpen, setNotifOpen] = useState(false);
+  const [accountOpen, setAccountOpen] = useState(false);
+  const accountRef = useRef<HTMLDivElement>(null);
+  const sidebarRef = useRef<HTMLElement>(null);
+  const drawerCloseRef = useRef<HTMLButtonElement>(null);
+  const mobileMenuBtnRef = useRef<HTMLButtonElement>(null);
+  const notifRef = useRef<HTMLDivElement>(null);
+  const wasDrawerOpen = useRef(false);
+
   const refreshOffers = useCallback(() => setOffersRound((n) => n + 1), []);
   useRouteFocus();
 
   useEffect(() => {
-    if (role !== 'seeker') return;
     let current = true;
-    api.myOffers().then(
-      (offers) => current && setPendingOffers(offers.filter((o) => o.status === 'pending').length),
-      () => current && setPendingOffers(0),
-    );
+    if (role === 'seeker') {
+      api.myOffers().then(
+        (offers) => {
+          if (!current) return;
+          const pending = offers.filter((o) => o.status === 'pending');
+          setPendingOffers(pending.length);
+          setPendingOfferItems(pending.slice(0, 6));
+        },
+        () => {
+          if (!current) return;
+          setPendingOffers(0);
+          setPendingOfferItems([]);
+        },
+      );
+    } else {
+      api.myCompanyOverview().then(
+        (ov) => {
+          if (!current) return;
+          setCompanyAlerts(ov.stage_counts.submitted);
+          setRecentApps(ov.recent_applications);
+        },
+        () => {
+          if (!current) return;
+          setCompanyAlerts(0);
+          setRecentApps([]);
+        },
+      );
+    }
     return () => {
       current = false;
     };
   }, [role, offersRound]);
 
+  // Close mobile drawer & notification popover whenever route changes
+  useEffect(() => {
+    setDrawerOpen(false);
+    setNotifOpen(false);
+    setAccountOpen(false);
+  }, [location.pathname, location.search]);
+
+  // Close account menu on outside click or Escape
+  useEffect(() => {
+    if (!accountOpen) return;
+    const onPointerDown = (e: globalThis.MouseEvent) => {
+      if (accountRef.current && !accountRef.current.contains(e.target as Node)) {
+        setAccountOpen(false);
+      }
+    };
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setAccountOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [accountOpen]);
+
+  // Close notification popover on outside click or Escape
+  useEffect(() => {
+    if (!notifOpen) return;
+    const onPointerDown = (e: globalThis.MouseEvent) => {
+      if (notifRef.current && !notifRef.current.contains(e.target as Node)) {
+        setNotifOpen(false);
+      }
+    };
+    const onKeyDown = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') setNotifOpen(false);
+    };
+    document.addEventListener('mousedown', onPointerDown);
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('mousedown', onPointerDown);
+      window.removeEventListener('keydown', onKeyDown);
+    };
+  }, [notifOpen]);
+
+  // Focus management + focus trap for mobile navigation drawer
+  useEffect(() => {
+    if (drawerOpen) {
+      wasDrawerOpen.current = true;
+      drawerCloseRef.current?.focus();
+    } else if (wasDrawerOpen.current) {
+      wasDrawerOpen.current = false;
+      mobileMenuBtnRef.current?.focus();
+    }
+  }, [drawerOpen]);
+
+  useEffect(() => {
+    if (!drawerOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setDrawerOpen(false);
+        return;
+      }
+      if (e.key !== 'Tab' || !sidebarRef.current) return;
+      const focusables = Array.from(
+        sidebarRef.current.querySelectorAll<HTMLElement>(
+          'a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])',
+        ),
+      ).filter((el) => el.offsetParent !== null);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first.focus();
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [drawerOpen]);
+
   if (!user) return null;
 
   const onLogout = () => {
+    setDrawerOpen(false);
     navigate(paths.login, { replace: true });
     logout();
+  };
+
+  const toggleCollapsed = () => {
+    setCollapsed((prev) => {
+      const next = !prev;
+      writeCollapsedPreference(next);
+      return next;
+    });
   };
 
   const onSearch = (e: FormEvent) => {
@@ -218,123 +454,334 @@ export default function AppShell({ role }: { role: Role }) {
     if (role === 'seeker') {
       navigate(q ? `${paths.seeker.jobs}?q=${encodeURIComponent(q)}` : paths.seeker.jobs);
     } else {
-      navigate(q ? `${paths.company.candidates}?q=${encodeURIComponent(q)}` : paths.company.candidates);
+      navigate(q ? `${paths.company.candidatesList}?q=${encodeURIComponent(q)}` : paths.company.candidatesList);
     }
   };
 
   const here = `${location.pathname}${location.search}`;
   const withdrawn = role === 'seeker' && aiConsentWithdrawn(user);
-  const navItems = TOP_NAV[role];
-  const railItems = RAIL_ACTIONS[role];
+  const groups = SIDEBAR_GROUPS[role];
   const settingsPath = role === 'seeker' ? paths.seeker.settings : paths.company.profile;
-  const bellPath = role === 'seeker' ? paths.seeker.offers : paths.company.offers;
+  const settingsLabelKey: MessageKey =
+    role === 'seeker' ? 'm6.nav.settings' : 'm6.sidebar.companyProfile';
+  const SettingsItemIcon = role === 'seeker' ? SettingsIcon : BuildingIcon;
+  const settingsActive =
+    role === 'seeker'
+      ? under(location.pathname, paths.seeker.settings) ||
+        under(location.pathname, paths.seeker.account) ||
+        under(location.pathname, paths.seeker.preferences)
+      : under(location.pathname, paths.company.profile);
+
+  const bellPath = role === 'seeker' ? paths.seeker.offers : paths.company.candidatesList;
+  const bellCount = role === 'seeker' ? pendingOffers : companyAlerts;
+  const bellLabel =
+    bellCount > 0
+      ? t(role === 'seeker' ? 'm6.shell.seekerNotifAria' : 'm6.shell.companyNotifAria', { n: bellCount })
+      : t('m6.shell.notifications');
+  const headerMeta = headerMetaFor(role, location.pathname);
+  const roleLabel =
+    role === 'seeker' ? t('m6.sidebar.roleSeeker') : t('m6.sidebar.roleCompany');
 
   return (
-    <div className={s.shell} data-theme="app" data-role={role}>
+    <div
+      className={s.shell}
+      data-theme="app"
+      data-role={role}
+      data-collapsed={collapsed ? 'true' : 'false'}
+    >
       <SkipLink />
-      <header className={s.topBar}>
-        <div className={s.topLeft}>
-          <Link to={homeFor(role)} className={s.brand} aria-label={t('shell.home')}>
-            <LogoMark width={38} height={38} />
-          </Link>
-          <nav className={s.topNav} aria-label={t('shell.nav')}>
-            {navItems.map((item) => {
-              const active = item.match ? item.match(location.pathname) : undefined;
-              return (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.end}
-                  className={s.navPill}
-                  data-active={active ? 'true' : undefined}
-                  onClick={releasePointerFocus}
-                >
-                  {t(item.label)}
-                </NavLink>
-              );
-            })}
-          </nav>
-        </div>
 
-        <div className={s.topRight}>
-          <form className={s.searchForm} onSubmit={onSearch} role="search">
-            <span className={s.searchIcon}>
-              <SearchIcon width={16} height={16} />
+      {drawerOpen && (
+        <div
+          className={s.drawerBackdrop}
+          onClick={() => setDrawerOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      <aside
+        id="app-sidebar"
+        ref={sidebarRef}
+        className={s.sidebar}
+        data-open={drawerOpen ? 'true' : 'false'}
+      >
+        <div className={s.sidebarHead}>
+          <Link
+            to={homeFor(role)}
+            className={s.sidebarBrand}
+            aria-label={t('shell.home')}
+            onClick={() => setDrawerOpen(false)}
+          >
+            <LogoMark width={32} height={32} />
+            <span className={s.brandTextCol}>
+              <span className={s.brandName}>{t('app.name')}</span>
+              <span className={s.roleTag}>{roleLabel}</span>
             </span>
-            <input
-              type="search"
-              className={s.searchInput}
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={t(role === 'seeker' ? 'm6.shell.searchSeeker' : 'm6.shell.searchCompany')}
-              aria-label={t(role === 'seeker' ? 'm6.shell.searchSeeker' : 'm6.shell.searchCompany')}
-            />
-          </form>
-
-          <Link to={bellPath} className={s.iconCircleBtn} aria-label={t('m6.shell.notifications')}>
-            <BellIcon width={18} height={18} />
-            {pendingOffers > 0 && <span className={s.bellDot} aria-hidden="true" />}
           </Link>
 
-          <Link to={settingsPath} className={s.avatarBtn} aria-label={user.display_name} title={user.display_name}>
-            {initialsOf(user.display_name)}
-          </Link>
-        </div>
-      </header>
-
-      <div className={s.workspace}>
-        <aside className={s.floatingRail} aria-label={t('shell.nav')}>
-          {railItems.map((item) => {
-            const Icon = item.icon;
-            const active = item.match?.(location.pathname, location.search);
-            const count = item.badge === 'offers' ? pendingOffers : 0;
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                className={s.railCircle}
-                data-active={active ? 'true' : undefined}
-                aria-label={t(item.label)}
-                title={t(item.label)}
-                onClick={releasePointerFocus}
-              >
-                <Icon width={18} height={18} />
-                {count > 0 && (
-                  <span className={s.railBadge} aria-hidden="true">
-                    {count}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-          <Link
-            to={paths.jobs}
-            className={s.railCircle}
-            aria-label={t('nav.seeker.jobs')}
-            title={t('nav.seeker.jobs')}
-            onClick={releasePointerFocus}
-          >
-            <DocumentIcon width={18} height={18} />
-          </Link>
-          <Link
-            to={paths.home}
-            className={s.railCircle}
-            aria-label={t('landing.business')}
-            title="CareerSync overview"
-            onClick={releasePointerFocus}
-          >
-            <HelpCircleIcon width={18} height={18} />
-          </Link>
           <button
             type="button"
-            className={s.railCircle}
-            onClick={onLogout}
-            aria-label={t('shell.logout')}
-            title={t('shell.logout')}
+            className={s.collapseBtn}
+            onClick={toggleCollapsed}
+            aria-label={collapsed ? t('m6.sidebar.expand') : t('m6.sidebar.collapse')}
+            aria-expanded={!collapsed}
+            title={collapsed ? t('m6.sidebar.expand') : t('m6.sidebar.collapse')}
           >
-            <LogOutIcon width={18} height={18} />
+            {collapsed ? (
+              <ChevronRightIcon width={16} height={16} />
+            ) : (
+              <ChevronLeftIcon width={16} height={16} />
+            )}
           </button>
-        </aside>
+
+          <button
+            ref={drawerCloseRef}
+            type="button"
+            className={s.drawerCloseBtn}
+            onClick={() => setDrawerOpen(false)}
+            aria-label={t('m6.sidebar.closeMenu')}
+          >
+            <XIcon width={18} height={18} />
+          </button>
+        </div>
+
+        <nav className={s.sidebarNav} aria-label={t('shell.nav')}>
+          {groups.map((group) => (
+            <div key={group.id} className={s.navGroup}>
+              <div className={s.groupLabel}>{t(group.label)}</div>
+              <div className={s.groupList}>
+                {group.items.map((item) => {
+                  const Icon = item.icon;
+                  const customActive = item.match?.(location.pathname, location.search);
+                  const count = item.badge === 'offers' ? pendingOffers : 0;
+                  const labelText = t(item.label);
+                  return (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.end}
+                      className={({ isActive }) => {
+                        const active = item.match ? Boolean(customActive) : isActive;
+                        return active ? s.navItemActive : s.navItem;
+                      }}
+                      data-active={
+                        item.match ? (customActive ? 'true' : 'false') : undefined
+                      }
+                      data-tooltip={labelText}
+                      title={collapsed ? labelText : undefined}
+                      onClick={(e) => {
+                        releasePointerFocus(e);
+                        setDrawerOpen(false);
+                      }}
+                    >
+                      <Icon width={18} height={18} className={s.navItemIcon} />
+                      <span className={s.navItemLabel}>{labelText}</span>
+                      {count > 0 && (
+                        <span className={s.navBadge} aria-label={`${count}`}>
+                          {count}
+                        </span>
+                      )}
+                    </NavLink>
+                  );
+                })}
+              </div>
+            </div>
+          ))}
+        </nav>
+
+        <div className={s.sidebarFooter}>
+          <Link
+            to={settingsPath}
+            className={settingsActive ? s.navItemActive : s.navItem}
+            data-tooltip={t(settingsLabelKey)}
+            title={collapsed ? t(settingsLabelKey) : undefined}
+            onClick={(e) => {
+              releasePointerFocus(e);
+              setDrawerOpen(false);
+            }}
+          >
+            <SettingsItemIcon width={18} height={18} className={s.navItemIcon} />
+            <span className={s.navItemLabel}>{t(settingsLabelKey)}</span>
+          </Link>
+        </div>
+      </aside>
+
+      <div className={s.contentCol}>
+        <header className={s.topBar} aria-label={t('m6.sidebar.utilityAria')}>
+          <div className={s.topLeft}>
+            <button
+              ref={mobileMenuBtnRef}
+              type="button"
+              className={s.mobileMenuBtn}
+              onClick={() => setDrawerOpen(true)}
+              aria-label={t('m6.sidebar.openMenu')}
+              aria-controls="app-sidebar"
+              aria-expanded={drawerOpen}
+            >
+              <ListIcon width={18} height={18} />
+            </button>
+
+            <div className={s.topTitleCol}>
+              <h1 className={s.topTitle}>{headerMeta.title}</h1>
+            </div>
+          </div>
+
+          <div className={s.topRight}>
+            <form className={s.searchForm} onSubmit={onSearch} role="search">
+              <span className={s.searchIcon}>
+                <SearchIcon width={16} height={16} />
+              </span>
+              <input
+                type="search"
+                className={s.searchInput}
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder={t(
+                  role === 'seeker' ? 'm6.shell.searchSeeker' : 'm6.shell.searchCompany',
+                )}
+                aria-label={t(
+                  role === 'seeker' ? 'm6.shell.searchSeeker' : 'm6.shell.searchCompany',
+                )}
+              />
+            </form>
+
+            <div ref={notifRef} className={s.notifWrap}>
+              <button
+                type="button"
+                className={s.iconCircleBtn}
+                aria-label={bellLabel}
+                title={bellLabel}
+                aria-expanded={notifOpen}
+                aria-haspopup="dialog"
+                onClick={() => (setAccountOpen(false), setNotifOpen((v) => !v))}
+              >
+                <BellIcon width={18} height={18} />
+                {bellCount > 0 && <span className={s.bellDot} aria-hidden="true" />}
+              </button>
+
+              {notifOpen && (
+                <div className={s.notifPopover} role="dialog" aria-label={t('m6.shell.notifTitle')}>
+                  <div className={s.notifHead}>
+                    <h2 className={s.notifTitle}>{t('m6.shell.notifTitle')}</h2>
+                    {bellCount > 0 && <span className={s.navBadge}>{bellCount}</span>}
+                  </div>
+
+                  {role === 'company' ? (
+                    <>
+                      {companyAlerts > 0 && (
+                        <div className={s.notifSummary}>
+                          {t('m6.shell.notifCompanySummary', { n: companyAlerts })}
+                        </div>
+                      )}
+                      {recentApps.length === 0 ? (
+                        <div className={s.notifEmpty}>{t('m6.shell.notifEmpty')}</div>
+                      ) : (
+                        <ul className={s.notifList}>
+                          {recentApps.map((item) => (
+                            <li key={item.application_id}>
+                              <Link
+                                to={`${generatePath(paths.company.applicants, { jobId: String(item.job_id) })}?selected=${item.application_id}`}
+                                className={s.notifItem}
+                                onClick={() => setNotifOpen(false)}
+                              >
+                                <div className={s.notifItemMeta}>
+                                  <div className={s.notifItemTitle}>{item.name}</div>
+                                  <div className={s.notifItemSub}>
+                                    {item.job_title} · {formatDate(item.applied_at)}
+                                  </div>
+                                </div>
+                                {item.fit !== null && (
+                                  <span className={s.notifFit}>{Math.round(item.fit)} pts</span>
+                                )}
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <div className={s.notifFoot}>
+                        <Link
+                          to={bellPath}
+                          className={s.notifFootLink}
+                          onClick={() => setNotifOpen(false)}
+                        >
+                          {t('m6.shell.notifCompanyAll')} →
+                        </Link>
+                      </div>
+                    </>
+                  ) : (
+                    <>
+                      {pendingOffers > 0 && (
+                        <div className={s.notifSummary}>
+                          {t('m6.shell.notifSeekerSummary', { n: pendingOffers })}
+                        </div>
+                      )}
+                      {pendingOfferItems.length === 0 ? (
+                        <div className={s.notifEmpty}>{t('m6.shell.notifEmpty')}</div>
+                      ) : (
+                        <ul className={s.notifList}>
+                          {pendingOfferItems.map((offer) => (
+                            <li key={offer.offer_id}>
+                              <Link
+                                to={paths.seeker.offers}
+                                className={s.notifItem}
+                                onClick={() => setNotifOpen(false)}
+                              >
+                                <div className={s.notifItemMeta}>
+                                  <div className={s.notifItemTitle}>
+                                    {t('m6.shell.notifOfferFrom', { company: offer.company_name })}
+                                  </div>
+                                  <div className={s.notifItemSub}>
+                                    {offer.job?.title ?? ''} · {formatDate(offer.created_at)}
+                                  </div>
+                                </div>
+                              </Link>
+                            </li>
+                          ))}
+                        </ul>
+                      )}
+                      <div className={s.notifFoot}>
+                        <Link
+                          to={bellPath}
+                          className={s.notifFootLink}
+                          onClick={() => setNotifOpen(false)}
+                        >
+                          {t('m6.shell.notifSeekerAll')} →
+                        </Link>
+                      </div>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div ref={accountRef} className={s.notifWrap}>
+              <button
+                type="button"
+                className={s.avatarBtn}
+                aria-label={user.display_name}
+                title={user.display_name}
+                aria-expanded={accountOpen}
+                aria-haspopup="menu"
+                onClick={() => (setNotifOpen(false), setAccountOpen((v) => !v))}
+              >
+                {initialsOf(user.display_name)}
+              </button>
+
+              {accountOpen && (
+                <div className={s.accountPopover} role="menu" aria-label={user.display_name}>
+                  <div className={s.accountInfo}>
+                    <span className={s.userName}>{user.display_name}</span>
+                    <span className={s.userEmail}>{user.email}</span>
+                  </div>
+                  <button type="button" role="menuitem" className={s.accountItem} onClick={onLogout}>
+                    <LogOutIcon width={16} height={16} />
+                    {t('shell.logout')}
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        </header>
 
         <main id={MAIN_ID} tabIndex={-1} className={s.main}>
           {withdrawn && location.pathname !== paths.consent && (
@@ -368,9 +815,15 @@ export function GuestShell() {
           <span className={s.brandName}>{t('app.name')}</span>
         </Link>
         <div className={s.guestEnd}>
-          <Link to={paths.jobs} className={s.quietLink}>
-            {t('page.public.jobList.title')}
-          </Link>
+          {location.pathname === paths.jobs ? (
+            <Link to={paths.home} className={s.quietLink}>
+              {t('shell.homeLink')}
+            </Link>
+          ) : (
+            <Link to={paths.jobs} className={s.quietLink}>
+              {t('page.public.jobList.title')}
+            </Link>
+          )}
           <Link to={`${paths.login}?next=${next}`} className={s.quietLink}>
             {t('shell.login')}
           </Link>

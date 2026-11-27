@@ -1,7 +1,7 @@
 # CareerSync — Project Progress Tracker
 
 > **Mục đích:** Theo dõi các phase, milestone, task, kết quả kiểm thử, quyết định và blockers của dự án CareerSync.  
-> **Last updated:** 27/11/2026 (KST)  
+> **Last updated:** 28/11/2026 (KST)  
 > **Repository:** `D:\dev\project\CareerSync`  
 > **Branch (last reported):** `before_m6`  
 > **Product:** CareerSync — Criteria-Based Hiring & Job Matching Platform
@@ -39,7 +39,8 @@
 - [x] M5 — realtime interview agent *(S0–S5 done; Linux lock frozen and live checklist C1–C8 closed on Compose; not production-ready: Q24, Q35 open)*
 - [x] Full English conversion before M6 (D94 PR 2/3 & PR 3/3, D95) *(11 `v2` English prompts, English PII tokens, rules outputs, blocklists/resources, `interview_agent/` default `en` + spoken PII + `devclient/`, English `demo_cv.pdf` + `scripts/seed.py`, and synced docs; verified offline via `scripts/run_all_tests.py` + `frontend` build)*
 - [ ] Anam Avatar integration on `interview_agent/` + `devclient/` with audio-only fallback (D90) *(implemented, offline tests + Compose Case 1 audio-only + Case 2 error fallback + Case 3 live Anam video/audio session 14 verified; pending user's visual lip-sync & live English voice check on `devclient/`)*
-- [x] M6 — full frontend rebuild including AI Interview UI (D88, D96) *(implemented and locally verified offline; browser visual QA and live voice room run pending user verification)*
+- [x] M6 — full frontend rebuild including AI Interview UI (D88, D96) *(implemented and locally verified offline)*
+- [x] M6.1 — SaaS UI/UX standardization & Recruiter Overview API *(WCAG AAA emerald contrast `#06251c` on `#19c38d`, streamlined Company nav, mobile drawer focus trap & search toggle, `pts` + `Math.floor` seeker scores, 100% `en.ts`/`ko.ts` i18n parity, `React.lazy` code-splitting, 2-step `JobEditor` stepper, any-2 `ApplicantComparison`, `GET /api/companies/me/overview` eliminating dashboard N+1 fan-out, 0 CSS hardcoded hexes outside `tokens.css`, synced `DESIGN.md` & `.impeccable/design.json`; verified with Vite build, 16/16 Node unit tests, 93/93 doc/i18n/frontend guard tests, 5/5 Company API tests, and static + live Chrome runtime UI detector)*
 - [ ] Final integration, end-to-end testing and release readiness
 
 ### Latest Local Verification
