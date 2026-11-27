@@ -115,16 +115,17 @@ function ChipList({
 }
 
 /** Preferences (D15) and the talent-pool opt-in (profile_public, D3, D19), each saved on its own. */
-export default function Preferences() {
+export default function Preferences({ embedded = false }: { embedded?: boolean }) {
   const { state, setData, reload } = useApi(() => api.myPreferences(), []);
-  return (
-    <div className={ui.page}>
-      <PageHead title={t('pref.title')} lead={t('pref.lead')} />
+  const content = (
+    <>
+      {!embedded && <PageHead title={t('pref.title')} lead={t('pref.lead')} />}
       {state.status === 'loading' && <Loading />}
       {state.status === 'error' && <ErrorPanel error={state.error} onRetry={reload} />}
       {state.status === 'ok' && <Form saved={state.data} onSaved={setData} />}
-    </div>
+    </>
   );
+  return embedded ? content : <div className={ui.page}>{content}</div>;
 }
 
 function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: PreferenceOut) => void }) {
@@ -138,6 +139,24 @@ function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: Preferenc
   const [done, setDone] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const dirty = () => setDone(false);
+  const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().every((x, i) => x === [...b].sort()[i]);
+  const changed =
+    !same(locations, saved.locations) ||
+    !same(types, saved.employment_types) ||
+    !same(keywords, saved.job_keywords) ||
+    locationDraft.draft.trim() !== '' ||
+    keywordDraft.draft.trim() !== '';
+  const discard = () => {
+    setLocations(saved.locations);
+    setTypes(saved.employment_types);
+    setKeywords(saved.job_keywords);
+    locationDraft.setDraft('');
+    locationDraft.setError(null);
+    keywordDraft.setDraft('');
+    keywordDraft.setError(null);
+    setError(null);
+    setDone(false);
+  };
 
   // The talent switch saves by itself; turning it on asks first, with what companies will and will not see
   const [confirming, setConfirming] = useState(false);
@@ -270,8 +289,11 @@ function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: Preferenc
           />
         </div>
         <div className={s.saveRow}>
-          <button type="button" className={cx(ui.btn, ui.primary)} disabled={busy || publicBusy} onClick={save}>
+          <button type="button" className={cx(ui.btn, ui.primary)} disabled={busy || publicBusy || !changed} onClick={save}>
             {busy ? t('pref.saving') : t('pref.save')}
+          </button>
+          <button type="button" className={cx(ui.btn, ui.secondary)} disabled={busy || !changed} onClick={discard}>
+            {t('common.cancel')}
           </button>
           {done && !busy && (
             <span className={ui.done} role="status">

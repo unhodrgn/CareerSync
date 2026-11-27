@@ -9,11 +9,13 @@
 .jobTitle {
   margin: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
-  font-size: 24px;
+  font-size: clamp(20px, 2.2vw, 24px);
   font-weight: var(--ds-weight-bold);
   letter-spacing: -0.03em;
+  overflow-wrap: break-word;
 }
 
 .jobMeta {
@@ -80,9 +82,9 @@
 /* Job editor: the form on the left, the two-way preview on the right */
 .editor {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(340px, 0.46fr);
+  grid-template-columns: minmax(0, 1fr) minmax(300px, 360px);
   align-items: start;
-  gap: 24px;
+  gap: 20px;
 }
 
 .grid3 {
@@ -98,9 +100,51 @@
 .sectionHead {
   margin-bottom: 14px;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px 16px;
+}
+
+.lockBanner {
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--ds-line);
+  background: var(--ds-sunken);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-ink-2);
+}
+
+.lockBanner svg {
+  flex-shrink: 0;
+  color: var(--ds-muted);
+}
+
+.critHeader {
+  padding: 0 0 8px;
+  display: grid;
+  grid-template-columns: 36px minmax(180px, 1fr) 136px 196px 36px;
+  align-items: center;
+  gap: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ds-muted);
+  border-bottom: 1px solid var(--ds-line);
+}
+
+.critHeader[data-locked='true'] {
+  grid-template-columns: 36px minmax(180px, 1fr) 136px 196px;
+}
+
+.critHeaderWeight {
+  text-align: right;
 }
 
 .critList {
@@ -110,45 +154,145 @@
 }
 
 .crit {
-  padding: 14px 0;
+  padding: 13px 0;
   display: grid;
-  grid-template-columns: 24px minmax(0, 1fr) 180px 96px 32px;
-  align-items: start;
+  grid-template-columns: 36px minmax(180px, 1fr) 136px 196px 36px;
+  align-items: center;
   gap: 10px;
 }
 
+.crit[data-locked='true'] {
+  grid-template-columns: 36px minmax(180px, 1fr) 136px 196px;
+}
+
+.crit input[readonly],
+.crit select:disabled {
+  background-image: none;
+  padding-right: 12px;
+}
+
 .crit + .crit {
-  border-top: 1px solid var(--ds-line);
+  border-top: 1px solid var(--ds-line-soft);
+}
+
+.critIdxCol {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.critDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .critIndex {
-  padding-top: 10px;
   font-size: 13px;
   font-weight: var(--ds-weight-bold);
   color: var(--ds-muted);
   font-variant-numeric: tabular-nums;
 }
 
+.critReadOnlyName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ds-ink);
+  overflow-wrap: break-word;
+  line-height: 1.4;
+}
+
+.critReadOnlyBar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+}
+
+.critReadOnlyTrack {
+  flex: 1;
+  height: 8px;
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-chip);
+  overflow: hidden;
+}
+
+.critReadOnlyFill {
+  height: 100%;
+  border-radius: var(--ds-radius-pill);
+}
+
+.critReadOnlyPct {
+  min-width: 40px;
+  text-align: right;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-ink);
+}
+
 .critWide {
   grid-column: 2 / -1;
 }
 
-.weight {
-  position: relative;
+.critLockedInfo {
+  grid-column: 2 / 4;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
 }
 
-.weight input {
-  padding-right: 30px;
+.critLockedName {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ds-ink);
+  overflow-wrap: break-word;
+}
+
+.critLockedWeight {
+  grid-column: 4;
+  justify-self: end;
+  font-size: 13.5px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--ds-ink);
+  padding: 4px 12px;
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-sunken);
+  border: 1px solid var(--ds-line);
+}
+
+.weight {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.weightInputWrap {
+  position: relative;
+  width: 78px;
+  flex-shrink: 0;
+}
+
+.weightInputWrap input[type='number'] {
+  width: 100%;
+  padding-right: 26px;
   text-align: right;
   font-variant-numeric: tabular-nums;
+  background-image: none;
 }
 
-.weight span {
+.weightInputWrap > span[aria-hidden='true'] {
   position: absolute;
-  top: 10px;
-  right: 12px;
+  top: 50%;
+  right: 10px;
+  transform: translateY(-50%);
   font-size: 13px;
   color: var(--ds-muted);
+  pointer-events: none;
 }
 
 .critFoot {
@@ -351,7 +495,7 @@
 
 .ranking th {
   padding: 11px 12px;
-  background: #f1f5f9;
+  background: var(--ds-sunken);
 }
 
 .board .ranking :is(th, td):first-child { padding-left: 12px; }
@@ -375,10 +519,6 @@
   height: 39px;
   border-radius: inherit;
   background: var(--ds-surface);
-}
-
-.score {
-  gap: 4px;
 }
 
 .score {
@@ -578,15 +718,25 @@
 /* A row label, then three options: Progress (where the application is) and Decision (the outcome) */
 .statusRow {
   display: grid;
-  grid-template-columns: 34px repeat(3, minmax(0, 1fr));
+  grid-template-columns: minmax(72px, max-content) repeat(3, minmax(0, 1fr));
   align-items: center;
-  gap: 6px;
+  gap: 8px;
 }
 
 .statusRowLabel {
   font-size: var(--ds-text-tiny);
   font-weight: var(--ds-weight-bold);
   color: var(--ds-muted);
+  padding-right: 4px;
+}
+
+@media (max-width: 560px) {
+  .statusRow {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .statusRowLabel {
+    grid-column: 1 / -1;
+  }
 }
 
 .statusConfirm {
@@ -598,12 +748,18 @@
 }
 
 .statusResult {
-  min-height: 32px;
+  margin: 0;
+  min-height: 0;
   display: flex;
   align-items: center;
   gap: 4px;
   font-size: var(--ds-text-meta);
   color: var(--ds-ink-2);
+}
+
+.statusResult:not(:empty) {
+  min-height: 28px;
+  padding-top: 4px;
 }
 
 .statusResult[hidden] {
@@ -667,17 +823,25 @@
 
 .statusOption {
   min-width: 0;
-  height: 32px;
-  padding: 0 4px;
+  min-height: 36px;
+  padding: 4px 10px;
   border: 1px solid var(--ds-line-strong);
   border-radius: var(--ds-radius-md);
   background: var(--ds-surface);
   color: var(--ds-ink-2);
   font: inherit;
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: var(--ds-weight-bold);
+  line-height: 1.25;
+  text-align: center;
   cursor: pointer;
   transition: transform 150ms var(--ease-out);
+}
+
+@media (pointer: coarse), (max-width: 720px) {
+  .statusOption {
+    min-height: 44px;
+  }
 }
 
 .statusOption:hover {
@@ -720,16 +884,74 @@
   gap: 8px;
 }
 
-/* Talent: one list, each candidate a row with facts, scores and the offer action */
-.talentRow {
-  padding: 20px 0;
+/* Talent: standalone M6 cards with 2-col facts and centered score/offer panel */
+.talentList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 200px;
-  gap: 16px 24px;
+  gap: 14px;
 }
 
-.talentRow + .talentRow {
-  border-top: 1px solid var(--ds-line);
+.talentRow {
+  padding: 18px 20px;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  border-radius: 20px;
+  box-shadow: var(--ds-shadow-card);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 216px;
+  gap: 16px 20px;
+  align-items: stretch;
+}
+
+.factsGrid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px 18px;
+}
+
+.factsSpan {
+  grid-column: 1 / -1;
+}
+
+.factCell {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  align-content: start;
+}
+
+.factLabel {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ds-muted);
+}
+
+.factVal {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--ds-ink);
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 960px) {
+  .factsGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 820px) {
+  .talentRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 560px) {
+  .factsGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .anonId {
@@ -746,21 +968,36 @@
   margin: 10px 0 14px;
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 16px;
+  gap: 6px;
   font-size: 12.5px;
-  color: var(--ds-muted);
+  color: var(--ds-ink-2);
 }
 
 .critScores .score {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--ds-sunken);
+  border: 1px solid var(--ds-line);
   font-size: inherit;
 }
 
 .talentSide {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  text-align: center;
+}
+
+.talentSideActions {
   display: grid;
-  justify-items: end;
-  align-content: start;
   gap: 8px;
-  text-align: right;
+  width: 100%;
+  justify-items: center;
 }
 
 .composer {
@@ -1071,9 +1308,37 @@
   margin-left: auto;
 }
 
-@media (max-width: 1080px) {
+@media (max-width: 1360px) {
+  .crit {
+    grid-template-columns: 24px minmax(0, 1fr) 150px 168px 36px;
+  }
+  .crit > :nth-child(2) {
+    grid-column: 2 / -2;
+  }
+  .crit > :nth-child(5) {
+    grid-column: 5;
+    grid-row: 1;
+  }
+  .crit > :nth-child(3) {
+    grid-column: 2 / 4;
+  }
+  .crit > :nth-child(4) {
+    grid-column: 4 / 6;
+  }
+}
+
+@media (max-width: 1240px) {
   .editor, .profileGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .preview {
+    position: static;
+  }
+}
+
+@media (max-width: 1080px) {
+  .offerRow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   }
 }
 

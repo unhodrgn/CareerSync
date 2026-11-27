@@ -53,23 +53,19 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
 
   return (
     <div className={w.page}>
-      <header className={w.head}>
-        <div>
-          <h1 className={w.title}>Settings</h1>
-          <p className={w.subtitle}>Your account, preferences, and what employers can see</p>
-        </div>
-      </header>
 
       <div className={w.settingsLayout}>
-        <nav className={w.settingsNav} aria-label="Settings sections">
+        <div className={w.settingsNav} role="tablist" aria-label={t('m6.settings.navAria')}>
           {([
-            ['account', 'Account'],
-            ['preferences', 'Job preferences'],
-            ['privacy', 'Privacy & AI consent'],
+            ['account', t('m6.settings.tabAccount')],
+            ['preferences', t('m6.settings.tabPreferences')],
+            ['privacy', t('m6.settings.tabPrivacy')],
           ] as const).map(([key, label]) => (
             <button
               key={key}
               type="button"
+              role="tab"
+              aria-selected={tab === key}
               className={w.settingsTab}
               data-active={tab === key}
               onClick={() => setTab(key)}
@@ -77,60 +73,54 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
               {label}
             </button>
           ))}
-        </nav>
+        </div>
 
         <div>
           {tab === 'account' && (
             <section className={w.card} style={{ padding: '24px 28px' }}>
-              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>Account</h2>
+              <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>{t('account.profile')}</h2>
               <p style={{ margin: '4px 0 12px', fontSize: 13, color: 'var(--ds-muted)' }}>
-                Sign-in and profile details
+                {t('m6.settings.accountSub')}
               </p>
 
-              <div className={w.settingRow}>
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 600 }}>Display name</div>
-                  <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>Masked automatically before any AI call</div>
+              <dl className={w.dlList}>
+                <div className={w.settingRow}>
+                  <dt>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{t('account.name')}</div>
+                    <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>{t('m6.settings.displayNameHint')}</div>
+                  </dt>
+                  <dd className={w.dlValue}>{user.display_name}</dd>
                 </div>
-                <div className={w.filterInput} style={{ display: 'flex', alignItems: 'center', background: '#ffffff' }}>
-                  {user.display_name}
-                </div>
-              </div>
 
-              <div className={w.settingRow}>
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 600 }}>Email</div>
-                  <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>Used to sign in and receive accepted offer contacts</div>
+                <div className={w.settingRow}>
+                  <dt>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{t('account.email')}</div>
+                    <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>{t('m6.settings.emailHint')}</div>
+                  </dt>
+                  <dd className={w.dlValue}>{user.email}</dd>
                 </div>
-                <div className={w.filterInput} style={{ display: 'flex', alignItems: 'center', background: '#ffffff' }}>
-                  {user.email}
-                </div>
-              </div>
 
-              <div className={w.settingRow}>
-                <div>
-                  <div style={{ fontSize: 14, fontWeight: 600 }}>Account role &amp; joined</div>
-                  <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>Seeker workspace</div>
+                <div className={w.settingRow}>
+                  <dt>
+                    <div style={{ fontSize: 14, fontWeight: 600 }}>{t('m6.settings.roleAndJoined')}</div>
+                    <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>{t('m6.settings.workspaceLabel')}</div>
+                  </dt>
+                  <dd className={w.dlValue} style={{ color: 'var(--ds-ink-2)' }}>
+                    {t('m6.settings.joinedOn', { role: t('account.roleSeeker'), date: formatDate(user.created_at) })}
+                  </dd>
                 </div>
-                <div style={{ fontSize: 14, color: 'var(--ds-ink-2)' }}>
-                  {t('account.roleSeeker')} · Joined {formatDate(user.created_at)}
-                </div>
-              </div>
+              </dl>
             </section>
           )}
 
-          {tab === 'preferences' && (
-            <div className={w.card}>
-              <Preferences />
-            </div>
-          )}
+          {tab === 'preferences' && <Preferences embedded />}
 
           {tab === 'privacy' && (
             <section className={w.card} style={{ padding: '24px 28px', display: 'grid', gap: 16 }}>
               <div>
                 <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>{t('account.consent')}</h2>
                 <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>
-                  AI consent version {user.consent_version ?? '—'} ·{' '}
+                  {t('m6.settings.consentVersion', { v: user.consent_version ?? '—' })} ·{' '}
                   {withdrawn ? t('account.withdrawn') : t('account.aiAgreed')}
                 </p>
               </div>
@@ -183,8 +173,14 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
                   </div>
                 </div>
               ) : (
-                <div>
-                  <button ref={focus.triggerRef} type="button" className={w.btnOutline} onClick={() => setConfirmWithdraw(true)}>
+                <div style={{ borderTop: '1px solid var(--ds-line)', paddingTop: 16, display: 'flex', justifyContent: 'flex-end' }}>
+                  <button
+                    ref={focus.triggerRef}
+                    type="button"
+                    className={w.btnOutline}
+                    style={{ color: 'var(--color-danger)', borderColor: 'var(--color-danger)' }}
+                    onClick={() => setConfirmWithdraw(true)}
+                  >
                     {t('account.withdraw')}
                   </button>
                 </div>

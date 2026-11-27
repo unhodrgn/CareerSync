@@ -5,9 +5,8 @@ import { useApi } from '@/api/useApi';
 import { AiBusy } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
 import { InitialsAvatar, ScoreRing, StatusPill, type PillTone } from '@/components/common/DesignBlocks';
-import { formatDate } from '@/components/common/format';
-import { RefreshIcon, SearchIcon } from '@/components/common/icons';
-import { applicantExperience, GateTag, hasGate } from '@/components/common/RequiredGate';
+import { ArrowRightIcon, ChevronRightIcon, RefreshIcon, SearchIcon, UsersIcon } from '@/components/common/icons';
+import { applicantExperience } from '@/components/common/RequiredGate';
 import { PageHead } from '@/components/common/Page';
 import { Empty, ErrorPanel, Loading } from '@/components/common/States';
 import ui from '@/components/common/ui.module.css';
@@ -75,14 +74,14 @@ export default function Applicants() {
       <div className={w.page}>
         <div className={w.head}>
           <div>
-            <h1 className={w.title}>Candidates</h1>
-            <p className={w.subtitle}>Review applications and inspect AI evaluations.</p>
+            <h1 className={w.title}>{t('m6.nav.candidates')}</h1>
+            <p className={w.subtitle}>{t('m6.apl.subtitle')}</p>
           </div>
         </div>
         <Empty
-          title="No published role yet"
-          body="Publish a job posting first so candidates can apply and appear in your screening table."
-          action={<Link to={paths.company.jobNew} className={w.btnInk}>Create new job</Link>}
+          title={t('m6.apl.noRoleTitle')}
+          body={t('m6.apl.noRoleBody')}
+          action={<Link to={paths.company.jobNew} className={w.btnInk}>{t('m6.cJobs.createJob')}</Link>}
         />
       </div>
     );
@@ -114,18 +113,32 @@ function ApplicantsForJob({
   onSwitchJob: (nextId: number) => void;
 }) {
   const job = useApi(() => api.job(id), [id]);
-  const [query, setQuery] = useState('');
+  const [params, setParams] = useSearchParams();
+  const [query, setQuery] = useState(() => params.get('q') ?? '');
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus[]>([]);
   const [minFit, setMinFit] = useState<number | undefined>(undefined);
   const [evalFilter, setEvalFilter] = useState<EvaluationStatus | undefined>(undefined);
   // Required criteria gate (D50): filters the shown list on the server only; never removed or sorted client-side
   const [gateFilter, setGateFilter] = useState<GateStatusT | undefined>(undefined);
+
+  useEffect(() => {
+    const q = params.get('q');
+    if (q !== null) setQuery(q);
+  }, [params]);
+
+  const clearQueryParam = () => {
+    setQuery('');
+    if (params.has('q')) {
+      const next = new URLSearchParams(params);
+      next.delete('q');
+      setParams(next, { replace: true });
+    }
+  };
   const list = useApi(
     () => api.applicants(id, { status: statusFilter, min_fit: minFit, evaluation_status: evalFilter, required_gate: gateFilter }),
     [id, statusFilter.join(','), minFit, evalFilter, gateFilter],
   );
   const comparisonList = useApi(() => api.applicants(id), [id]);
-  const [params, setParams] = useSearchParams();
   const selected = Number(params.get('selected')) || null;
   const select = (applicationId: number) => {
     const next = new URLSearchParams(params);
@@ -150,72 +163,67 @@ function ApplicantsForJob({
   }
 
   const gated = (job.state.data.min_experience_years ?? 0) > 0;
-  const filtered = statusFilter.length > 0 || minFit !== undefined || evalFilter !== undefined || gateFilter !== undefined;
+  const filtered =
+    query.trim().length > 0 || statusFilter.length > 0 || minFit !== undefined || evalFilter !== undefined || gateFilter !== undefined;
 
   return (
     <div className={w.page}>
-      {standalone ? (
-        <div className={w.head}>
-          <div>
-            <h1 className={w.title}>Candidates</h1>
-            <p className={w.subtitle}>Review applicants ranked by AI Fit, inspect CV quotes, and decide shortlist stage.</p>
-          </div>
-          <div className={w.headActions}>
-            {activeJobs.length > 0 && (
-              <select
-                className={w.filterSelect}
-                style={{ minWidth: 220 }}
-                aria-label="Select job"
-                value={id}
-                onChange={(e) => onSwitchJob(Number(e.target.value))}
-              >
-                {activeJobs.map((j) => (
-                  <option key={j.id} value={j.id}>
-                    {j.title}
-                  </option>
-                ))}
-              </select>
-            )}
-            <Link to={paths.company.criteria} className={w.btnOutline}>
-              Edit criteria
-            </Link>
-          </div>
-        </div>
-      ) : (
-        <JobHeader job={job.state.data} />
-      )}
+      {!standalone && <JobHeader job={job.state.data} />}
 
-      {/* Compare banner + Refresh */}
-      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{job.state.data.title}</h2>
-          <span className={w.pillMetaGray}>{job.state.data.criteria_count} criteria</span>
-        </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {comparisonList.state.status === 'ok' && comparisonList.state.data.job_id === id && topRankedPair(comparisonList.state.data) ? (
-            <Link className={w.btnInk} style={{ height: 34, padding: '0 14px', fontSize: 12.5 }} to={generatePath(paths.company.applicantComparison, { jobId: String(id) })}>
-              {t('compare.title')}
-            </Link>
-          ) : (
-            <span style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>
-              {t(comparisonList.state.status === 'loading' ? 'compare.checking' : comparisonList.state.status === 'error' ? 'compare.unavailable' : 'compare.notEnough')}
-            </span>
+      {/* Unified Job Switcher + Stage Pills + M6 Filter Card */}
+      <div className={w.filterCard}>
+        <div className={`${w.rowBetween} ${w.filterCardHead}`}>
+          {standalone && activeJobs.length > 0 && (
+            <select
+              className={w.jobSelect}
+              aria-label={t('m6.apl.selectJob')}
+              value={id}
+              onChange={(e) => onSwitchJob(Number(e.target.value))}
+            >
+              {activeJobs.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.title}
+                </option>
+              ))}
+            </select>
           )}
-        </div>
-      </div>
 
-      {/* M6 Filter Bar */}
-      <div className={w.filterBar} style={{ gridTemplateColumns: '1.3fr repeat(3, minmax(0, 1fr)) auto' }}>
+          {/* Stage status pills */}
+          <div className={`${w.chipRow} ${w.filterCardChips}`} role="group" aria-label={t('apl.filter.status')}>
+            {APPLICATION_STATUSES.map((x) => {
+              const active = statusFilter.includes(x);
+              return (
+                <button
+                  key={x}
+                  type="button"
+                  className={w.filterPill}
+                  data-active={active}
+                  aria-pressed={active}
+                  onClick={() => setStatusFilter((f) => (f.includes(x) ? f.filter((y) => y !== x) : [...f, x]))}
+                >
+                  {t(`appStatus.${x}`)}
+                </button>
+              );
+            })}
+            {query.trim() && (
+              <button type="button" className={w.filterPill} data-active="true" onClick={clearQueryParam} aria-label={t('m6.apl.clearSearch')}>
+                {t('m6.apl.activeSearchChip', { q: query.trim() })} ×
+              </button>
+            )}
+          </div>
+        </div>
+
+        <div className={w.applicantsFilterGrid} data-filtered={filtered ? 'true' : undefined}>
         <div className={w.filterField}>
-          <span className={w.filterLabel}>Search candidate</span>
-          <div style={{ position: 'relative' }}>
-            <SearchIcon width={14} height={14} style={{ position: 'absolute', left: 11, top: 12, color: 'var(--ds-muted)' }} />
+          <span className={w.filterLabel}>{t('m6.apl.searchLabel')}</span>
+          <div className={w.searchRel}>
+            <SearchIcon width={14} height={14} className={w.searchIconInline} />
             <input
               type="search"
-              className={w.filterInput}
-              style={{ paddingLeft: 32 }}
+              className={w.searchInputPadded}
               value={query}
-              placeholder="Name or email..."
+              placeholder={t('m6.apl.searchPlaceholder')}
+              aria-label={t('m6.apl.searchLabel')}
               onChange={(e) => setQuery(e.target.value)}
             />
           </div>
@@ -264,32 +272,19 @@ function ApplicantsForJob({
         {filtered && (
           <button
             type="button"
-            className={w.btnOutline}
-            style={{ height: 38, padding: '0 14px', fontSize: 12.5 }}
-            onClick={() => (setStatusFilter([]), setMinFit(undefined), setEvalFilter(undefined), setGateFilter(undefined), setQuery(''))}
+            className={`${w.btnOutline} ${w.btnSm}`}
+            onClick={() => {
+              setStatusFilter([]);
+              setMinFit(undefined);
+              setEvalFilter(undefined);
+              setGateFilter(undefined);
+              clearQueryParam();
+            }}
           >
             {t('apl.filter.reset')}
           </button>
         )}
-      </div>
-
-      {/* Stage status pills */}
-      <div className={w.chipRow} role="group" aria-label={t('apl.filter.status')}>
-        {APPLICATION_STATUSES.map((x) => {
-          const active = statusFilter.includes(x);
-          return (
-            <button
-              key={x}
-              type="button"
-              className={w.filterPill}
-              data-active={active}
-              aria-pressed={active}
-              onClick={() => setStatusFilter((f) => (f.includes(x) ? f.filter((y) => y !== x) : [...f, x]))}
-            >
-              {t(`appStatus.${x}`)}
-            </button>
-          );
-        })}
+        </div>
       </div>
 
       {list.state.status === 'loading' && <Loading rows={6} />}
@@ -297,6 +292,9 @@ function ApplicantsForJob({
       {list.state.status === 'ok' && (
         <Board
           data={list.state.data}
+          criteriaCount={job.state.data.criteria_count}
+          canCompare={comparisonList.state.status === 'ok' && comparisonList.state.data.job_id === id && Boolean(topRankedPair(comparisonList.state.data))}
+          compareStatus={comparisonList.state.status}
           query={query}
           selected={selected}
           onSelect={select}
@@ -306,7 +304,6 @@ function ApplicantsForJob({
           }}
           setData={list.setData}
           filtered={filtered}
-          gated={gated}
         />
       )}
     </div>
@@ -315,22 +312,26 @@ function ApplicantsForJob({
 
 function Board({
   data,
+  criteriaCount,
+  canCompare,
+  compareStatus,
   query,
   selected,
   onSelect,
   onRefresh,
   setData,
   filtered,
-  gated,
 }: {
   data: ApplicantList;
+  criteriaCount: number;
+  canCompare: boolean;
+  compareStatus: 'loading' | 'error' | 'ok';
   query: string;
   selected: number | null;
   onSelect: (id: number) => void;
   onRefresh: () => void;
   setData: (d: ApplicantList) => void;
   filtered: boolean;
-  gated: boolean;
 }) {
   const q = query.trim().toLowerCase();
   const items = q
@@ -341,6 +342,7 @@ function Board({
   const current = index >= 0 ? items[index] : null;
   useDocumentTitle(current?.name, 'page.company.applicantDetail.title');
   const rowRefs = useRef(new Map<number, HTMLTableRowElement>());
+  const detailAnchorRef = useRef<HTMLDivElement>(null);
   const requests = useRef(0);
   const [focusRequest, setFocusRequest] = useState<(DetailFocus & { id: number }) | null>(null);
   const [announce, setAnnounce] = useState('');
@@ -355,6 +357,9 @@ function Board({
   const openRow = (applicationId: number) => {
     onSelect(applicationId);
     setFocusRequest({ id: applicationId, target: 'heading', n: ++requests.current });
+    if (window.innerWidth <= 1440) {
+      detailAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
   };
 
   const step = (to: number, via: 'prev' | 'next') => {
@@ -385,49 +390,64 @@ function Board({
   const pendingCount = data.items.filter((x) => x.evaluation_status === 'pending').length;
 
   return (
-    <div style={{ display: 'grid', gap: 18 }}>
+    <div className={w.applicantsSplit}>
       <section className={w.tableCard} aria-label={t('page.company.applicants.title')}>
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 10 }}>
+        <div className={w.rowBetween}>
           <div>
-            <strong style={{ fontSize: 15 }}>
-              {filtered ? t('apl.total', { shown: items.length, total: data.total_count }) : `${items.length} applicants`}
-            </strong>
+            <div className={w.flexRowSm}>
+              <strong style={{ fontSize: 15 }}>
+                {filtered ? t('apl.total', { shown: items.length, total: data.total_count }) : t('m6.apl.totalCount', { n: items.length })}
+              </strong>
+              <span className={w.pillMetaGray}>{t('m6.apl.criteriaCount', { n: criteriaCount })}</span>
+            </div>
             <div style={{ marginTop: 4 }}>
               <AiNotice notice={data.notice} />
             </div>
           </div>
-          {pendingCount > 0 && (
-            <div style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-              <AiBusy as="span">
-                {pendingCount} analysis in progress
-              </AiBusy>
-              <button type="button" className={w.btnOutline} style={{ height: 32, padding: '0 12px', fontSize: 12 }} onClick={onRefresh}>
-                <RefreshIcon width={14} height={14} /> {t('common.refresh')}
-              </button>
-            </div>
-          )}
+          <div className={w.flexRowSm}>
+            {pendingCount > 0 && (
+              <>
+                <AiBusy as="span">
+                  {t('m6.apl.inProgress', { n: pendingCount })}
+                </AiBusy>
+                <button type="button" className={`${w.btnOutline} ${w.btnSm}`} onClick={onRefresh}>
+                  <RefreshIcon width={14} height={14} /> {t('common.refresh')}
+                </button>
+              </>
+            )}
+            {canCompare ? (
+              <Link className={`${w.btnEmerald} ${w.btnSm}`} to={generatePath(paths.company.applicantComparison, { jobId: String(data.job_id) })}>
+                <UsersIcon width={14} height={14} />
+                {t('compare.title')}
+                <ArrowRightIcon width={14} height={14} />
+              </Link>
+            ) : (
+              <span style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>
+                {t(compareStatus === 'loading' ? 'compare.checking' : compareStatus === 'error' ? 'compare.unavailable' : 'compare.notEnough')}
+              </span>
+            )}
+          </div>
         </div>
 
         {items.length === 0 ? (
           <Empty title={t('apl.noMatch')} />
         ) : (
           <div className={w.tableWrap}>
-            <table className={w.dataTable}>
+            <table className={`${w.dataTable} ${w.responsiveTable}`}>
               <thead>
                 <tr>
                   <th>{t('apl.col.rank')}</th>
                   <th>{t('apl.col.name')}</th>
-                  <th>Experience</th>
+                  <th>{t('m6.apl.colExperience')}</th>
                   <th>{t('apl.col.status')}</th>
-                  <th>{t('apl.col.date')}</th>
                   <th>{t('apl.col.fit')}</th>
-                  {gated && <th>{t('gate.col')}</th>}
                   <th />
                 </tr>
               </thead>
               <tbody>
                 {items.map((a, i) => {
                   const active = current?.application_id === a.application_id;
+                  const rowLabel = a.rank !== null ? t('apl.row.ranked', { rank: a.rank, name: a.name }) : a.name;
                   return (
                     <tr
                       key={a.application_id}
@@ -436,57 +456,49 @@ function Board({
                         else rowRefs.current.delete(a.application_id);
                       }}
                       tabIndex={0}
-                      aria-selected={active}
-                      style={{
-                        background: active ? '#f2fbf7' : undefined,
-                        cursor: 'pointer',
-                      }}
+                      data-selected={active ? 'true' : undefined}
+                      aria-label={active ? t('apl.row.selected', { label: rowLabel }) : rowLabel}
+                      style={{ cursor: 'pointer' }}
                       onClick={() => openRow(a.application_id)}
                       onKeyDown={(e) => onRowKey(e, i, a.application_id)}
                     >
-                      <td style={{ fontWeight: 700, color: 'var(--ds-muted)' }}>#{a.rank ?? '—'}</td>
-                      <td>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+                      <td data-label={t('apl.col.rank')} style={{ fontWeight: 700, color: 'var(--ds-muted)', whiteSpace: 'nowrap' }}>#{a.rank ?? '—'}</td>
+                      <td data-label={t('apl.col.name')}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                           <InitialsAvatar name={a.name} size={34} />
-                          <div>
-                            <div style={{ fontWeight: 600 }}>{a.name}</div>
-                            <div style={{ fontSize: 12, color: 'var(--ds-muted)' }}>{a.email}</div>
+                          <div style={{ minWidth: 0 }}>
+                            <div style={{ fontWeight: 600, overflowWrap: 'break-word' }}>{a.name}</div>
+                            <div style={{ fontSize: 12, color: 'var(--ds-muted)', overflowWrap: 'break-word' }}>{a.email}</div>
                           </div>
                         </div>
                       </td>
-                      <td>
+                      <td data-label={t('m6.apl.colExperience')}>
                         {a.evaluation_status === 'done' ? applicantExperience(a.experience_months, a.required_gate) : '—'}
                       </td>
-                      <td>
+                      <td data-label={t('apl.col.status')} style={{ whiteSpace: 'nowrap' }}>
                         <StatusPill tone={APP_TONE[a.status]}>{t(`appStatus.${a.status}`)}</StatusPill>
                       </td>
-                      <td style={{ color: 'var(--ds-muted)' }}>{a.applied_at ? formatDate(a.applied_at) : '—'}</td>
-                      <td>
+                      <td data-label={t('apl.col.fit')} style={{ whiteSpace: 'nowrap' }}>
                         {a.fit !== null ? (
-                          <ScoreRing score={a.fit} size={38} stroke={3.5} colorMode="emerald" />
+                          <ScoreRing score={a.fit} size={38} stroke={3.5} unit="" colorMode="emerald" />
                         ) : a.evaluation_status === 'pending' ? (
                           <AiBusy as="span">{t('evalStatus.pending')}</AiBusy>
                         ) : (
                           <span className={ui.caption}>{t(`evalStatus.${a.evaluation_status}`)}</span>
                         )}
                       </td>
-                      {gated && (
-                        <td>
-                          {hasGate(a.required_gate) ? <GateTag status={a.required_gate.status} short /> : <span className={ui.muted}>—</span>}
-                        </td>
-                      )}
-                      <td style={{ textAlign: 'right' }}>
+                      <td style={{ textAlign: 'right', whiteSpace: 'nowrap' }}>
                         <button
                           type="button"
-                          className={active ? w.btnEmerald : w.btnOutline}
-                          style={{ height: 30, padding: '0 12px', fontSize: 12 }}
+                          className={`${active ? w.btnEmerald : w.btnOutline} ${w.btnIcon}`}
                           aria-label={t('apl.openFor', { name: a.name })}
+                          title={t('apl.open')}
                           onClick={(event) => {
                             event.stopPropagation();
                             openRow(a.application_id);
                           }}
                         >
-                          {t('apl.open')}
+                          <ChevronRightIcon width={16} height={16} />
                         </button>
                       </td>
                     </tr>
@@ -503,28 +515,30 @@ function Board({
         )}
       </section>
 
-      {current ? (
-        <ApplicantDetail
-          key={current.application_id}
-          row={current}
-          jobId={data.job_id}
-          criteriaCount={data.criteria.length}
-          position={index + 1}
-          total={items.length}
-          onPrev={index > 0 ? () => step(index - 1, 'prev') : undefined}
-          onNext={index < items.length - 1 ? () => step(index + 1, 'next') : undefined}
-          focusRequest={focusRequest?.id === current.application_id ? focusRequest : null}
-          onEscape={() => rowRefs.current.get(current.application_id)?.focus()}
-          onStatusChanged={(status) =>
-            setData({ ...data, items: data.items.map((r) => (r.application_id === current.application_id ? { ...r, status } : r)) })
-          }
-          onEvaluationChanged={onRefresh}
-        />
-      ) : (
-        <aside className={w.card} style={{ textAlign: 'center', color: 'var(--ds-muted)' }}>
-          <p style={{ margin: 0 }}>{t('apl.select')}</p>
-        </aside>
-      )}
+      <div ref={detailAnchorRef} style={{ minWidth: 0 }}>
+        {current ? (
+          <ApplicantDetail
+            key={current.application_id}
+            row={current}
+            jobId={data.job_id}
+            criteriaCount={data.criteria.length}
+            position={index + 1}
+            total={items.length}
+            onPrev={index > 0 ? () => step(index - 1, 'prev') : undefined}
+            onNext={index < items.length - 1 ? () => step(index + 1, 'next') : undefined}
+            focusRequest={focusRequest?.id === current.application_id ? focusRequest : null}
+            onEscape={() => rowRefs.current.get(current.application_id)?.focus()}
+            onStatusChanged={(status) =>
+              setData({ ...data, items: data.items.map((r) => (r.application_id === current.application_id ? { ...r, status } : r)) })
+            }
+            onEvaluationChanged={onRefresh}
+          />
+        ) : (
+          <aside className={w.card} style={{ textAlign: 'center', color: 'var(--ds-muted)' }}>
+            <p style={{ margin: 0 }}>{t('apl.select')}</p>
+          </aside>
+        )}
+      </div>
       <p className={ui.visuallyHidden} role="status">
         {announce}
       </p>

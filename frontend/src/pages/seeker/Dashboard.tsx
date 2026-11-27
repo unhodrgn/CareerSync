@@ -1,4 +1,4 @@
-import { useMemo, useState, type FormEvent } from 'react';
+﻿import { useMemo, useState, type FormEvent } from 'react';
 import { generatePath, Link, useNavigate } from 'react-router';
 import { api } from '@/api/client';
 import { errorCode } from '@/api/errors';
@@ -7,10 +7,12 @@ import { useAuth } from '@/auth/AuthContext';
 import { AiNotice } from '@/components/common/AiNotice';
 import { CompanyMonogram, designStyles } from '@/components/common/DesignBlocks';
 import { formatDate } from '@/components/common/format';
-import { BookmarkFilledIcon, BookmarkIcon, DocumentIcon, SearchIcon } from '@/components/common/icons';
+import { ArrowRightIcon, BookmarkFilledIcon, BookmarkIcon, CheckIcon, DocumentIcon, SearchIcon } from '@/components/common/icons';
 import { ApplicationStatusTag, employmentLabel } from '@/components/common/Labels';
 import { useSavedJobs } from '@/components/common/savedJobs';
 import { ErrorPanel, Loading } from '@/components/common/States';
+import { ScoreGuide } from '@/components/seeker/Match';
+import { t } from '@/i18n';
 import { APPLICATION_STATUSES, type ApplicationOut } from '@/types/application';
 import type { CvOut } from '@/types/cv';
 import type { JobListItem } from '@/types/job';
@@ -38,7 +40,7 @@ async function loadDashboard(): Promise<DashboardData> {
   return { jobs: jobPage.items, applications, cv, offers, recos };
 }
 
-/** Seeker Dashboard matching ui-design/Job seeker · Dashboard.png using 100% live API data. */
+/** Seeker Dashboard matching ui-design/Job seeker 쨌 Dashboard.png using 100% live API data. */
 export default function Dashboard() {
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -100,102 +102,140 @@ export default function Dashboard() {
     navigate(qs ? `${paths.seeker.jobs}?${qs}` : paths.seeker.jobs);
   };
 
+  const cvStatus = data.cv
+    ? data.cv.confirmed
+      ? t('m6.dash.cvConfirmed', { v: data.cv.version })
+      : t('m6.dash.cvDraft', { v: data.cv.version })
+    : t('m6.dash.cvNoneShort');
+  const needsOnboarding = !data.cv || !data.cv.confirmed;
+
   return (
     <div className={w.page}>
-      <header className={w.head}>
+      <div className={w.rowBetween}>
         <div>
-          <h1 className={w.title}>Job search overview</h1>
-          <p className={w.subtitle}>
-            {recos.length} recommended matches · {data.cv ? (data.cv.confirmed ? `CV v${data.cv.version} confirmed` : `CV v${data.cv.version} draft`) : 'No CV uploaded yet'} · {data.applications.length} applications
+          {user && <h2 className={w.welcome}>{t('m6.dash.welcome', { name: user.display_name })}</h2>}
+          <p className={w.subtitle} style={{ margin: user ? '4px 0 0' : 0 }}>
+            {t('m6.dash.subtitle', { recos: recos.length, cvStatus, apps: data.applications.length })}
           </p>
         </div>
         <div className={w.headActions}>
           <Link to={paths.seeker.applications} className={w.btnOutline}>
-            Review applications
+            {t('m6.dash.reviewApps')}
           </Link>
           <Link to={paths.seeker.jobs} className={w.btnInk}>
             <SearchIcon width={15} height={15} />
-            Find jobs
+            {t('m6.dash.findJobs')}
           </Link>
         </div>
-      </header>
+      </div>
+
+      {needsOnboarding && (
+        <section className={w.onboardCard} aria-label={t('m6.dash.onboardTitle')}>
+          <div className={w.rowBetween}>
+            <div>
+              <h2 className={w.sectionTitleMd}>{t('m6.dash.onboardTitle')}</h2>
+              <p className={w.mutedCaption}>{t('m6.dash.onboardLead')}</p>
+            </div>
+          </div>
+          <ol className={w.onboardSteps}>
+            <li>
+              <Link to={paths.seeker.cv} className={w.onboardStep}>
+                <span>1. {t('m6.dash.onboardStep1')}</span>
+                {data.cv ? <CheckIcon width={16} height={16} style={{ color: 'var(--ds-emerald-text)' }} /> : <ArrowRightIcon width={15} height={15} />}
+              </Link>
+            </li>
+            <li>
+              <Link to={paths.seeker.cv} className={w.onboardStep}>
+                <span>2. {t('m6.dash.onboardStep2')}</span>
+                {data.cv?.confirmed ? <CheckIcon width={16} height={16} style={{ color: 'var(--ds-emerald-text)' }} /> : <ArrowRightIcon width={15} height={15} />}
+              </Link>
+            </li>
+            <li>
+              <Link to={paths.seeker.preferences} className={w.onboardStep}>
+                <span>3. {t('m6.dash.onboardStep3')}</span>
+                <ArrowRightIcon width={15} height={15} />
+              </Link>
+            </li>
+          </ol>
+        </section>
+      )}
 
       <form className={w.filterBar} onSubmit={onSearch} role="search">
         <label className={w.filterField}>
-          <span className={w.filterLabel}>Job title or keywords</span>
+          <span className={w.filterLabel}>{t('m6.dash.keywordLabel')}</span>
           <input
             type="search"
             className={w.filterInput}
-            placeholder="e.g. Backend, Java, Spring"
+            placeholder={t('m6.dash.keywordPlaceholder')}
             value={q}
             onChange={(e) => setQ(e.target.value)}
           />
         </label>
         <label className={w.filterField}>
-          <span className={w.filterLabel}>Location</span>
+          <span className={w.filterLabel}>{t('m6.dash.location')}</span>
           <select className={w.filterSelect} value={loc} onChange={(e) => setLoc(e.target.value)}>
-            <option value="">Anywhere</option>
+            <option value="">{t('m6.dash.anywhere')}</option>
             {locations.map((l) => (
               <option key={l} value={l}>{l}</option>
             ))}
           </select>
         </label>
         <label className={w.filterField}>
-          <span className={w.filterLabel}>Experience level</span>
+          <span className={w.filterLabel}>{t('m6.dash.experience')}</span>
           <select className={w.filterSelect} value={exp} onChange={(e) => setExp(e.target.value)}>
-            <option value="">Any level</option>
-            <option value="entry">Entry level</option>
-            <option value="experienced">Experienced</option>
+            <option value="">{t('m6.dash.anyLevel')}</option>
+            <option value="entry">{t('common.newcomer')}</option>
+            <option value="experienced">{t('jobs.filter.experienced')}</option>
           </select>
         </label>
         <label className={w.filterField}>
-          <span className={w.filterLabel}>Job type</span>
+          <span className={w.filterLabel}>{t('m6.dash.jobType')}</span>
           <select className={w.filterSelect} value={emp} onChange={(e) => setEmp(e.target.value)}>
-            <option value="">All types</option>
-            <option value="full_time">Full-time</option>
-            <option value="contract">Contract</option>
-            <option value="intern">Internship</option>
+            <option value="">{t('m6.dash.allTypes')}</option>
+            <option value="full_time">{t('employment.full_time')}</option>
+            <option value="contract">{t('employment.contract')}</option>
+            <option value="intern">{t('employment.intern')}</option>
           </select>
         </label>
         <button type="submit" className={w.btnInk}>
           <SearchIcon width={15} height={15} />
-          Search
+          {t('m6.dash.search')}
         </button>
       </form>
 
-      <section className={w.kpiGrid} aria-label="Job search metrics">
+      <section className={w.kpiGrid} aria-label={t('m6.dash.title')}>
         <div className={w.kpiCard}>
-          <span className={w.kpiLabel}>Active applications</span>
+          <span className={w.kpiLabel}>{t('m6.dash.kpiActiveApps')}</span>
           <strong className={w.kpiVal}>{data.applications.length}</strong>
-          <span className={w.kpiSub}>{data.applications.filter((a) => a.status === 'reviewing').length} currently in review</span>
+          <span className={w.kpiSub}>{t('m6.dash.kpiInReview', { n: data.applications.filter((a) => a.status === 'reviewing').length })}</span>
         </div>
         <div className={w.kpiCard}>
-          <span className={w.kpiLabel}>Matches above 80%</span>
+          <span className={w.kpiLabel}>{t('m6.dash.kpiStrongMatches')}</span>
           <strong className={w.kpiVal}>{highMatches}</strong>
-          <span className={w.kpiSubGreen}>{recos.length} total matched roles</span>
+          <span className={w.kpiSubGreen}>{t('m6.dash.kpiTotalMatched', { n: recos.length })}</span>
         </div>
         <div className={w.kpiCard}>
-          <span className={w.kpiLabel}>Interview stage</span>
+          <span className={w.kpiLabel}>{t('m6.dash.kpiInterviewStage')}</span>
           <strong className={w.kpiVal}>{interviewApps}</strong>
           <span className={w.kpiSub}>
-            <Link to={paths.seeker.interviews} style={{ color: 'var(--ds-emerald-text)', fontWeight: 600 }}>
-              Open AI practice room →
+            <Link to={paths.seeker.interviews} className={w.accentLink}>
+              {t('m6.dash.kpiPracticeRoom')}
             </Link>
           </span>
         </div>
         <div className={w.kpiCard}>
-          <span className={w.kpiLabel}>Pending offers</span>
+          <span className={w.kpiLabel}>{t('m6.dash.kpiPendingOffers')}</span>
           <strong className={w.kpiVal}>{pendingOffers}</strong>
-          <span className={w.kpiSub}>{data.offers.length} total offers received</span>
+          <span className={w.kpiSub}>{t('m6.dash.kpiTotalOffers', { n: data.offers.length })}</span>
         </div>
       </section>
 
       <div className={w.dashBody}>
         <aside className={w.dashSide}>
           <section className={w.card} style={{ display: 'grid', gap: 12, textAlign: 'center' }}>
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Let AI match your CV</h2>
+            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('m6.dash.cvCardTitle')}</h2>
             <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ds-muted)' }}>
-              Upload or update a version and matches are recalculated cleanly
+              {t('m6.dash.cvCardDesc')}
             </p>
             <div
               style={{
@@ -209,23 +249,23 @@ export default function Dashboard() {
             >
               <DocumentIcon width={24} height={24} style={{ color: 'var(--ds-muted)' }} />
               <span style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ds-ink)' }}>
-                {data.cv ? data.cv.file_name : 'No CV uploaded yet'}
+                {data.cv ? data.cv.file_name : t('m6.dash.cvNoneShort')}
               </span>
               <span style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>
                 {data.cv
-                  ? `v${data.cv.version} · ${data.cv.profile.skills.length} skills extracted`
-                  : 'PDF up to 5 pages, 5 MB'}
+                  ? t('m6.dash.cvSkills', { v: data.cv.version, n: data.cv.profile.skills.length })
+                  : t('m6.dash.cvLimits')}
               </span>
             </div>
             <Link to={paths.seeker.cv} className={w.btnInk} style={{ width: '100%' }}>
-              {data.cv ? 'Analyze CV' : 'Upload CV'}
+              {data.cv ? t('m6.dash.cvAnalyze') : t('m6.dash.cvUpload')}
             </Link>
           </section>
 
           <section className={w.card}>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline' }}>
-              <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>Applications by stage</h2>
-              <span style={{ fontSize: 12, color: 'var(--ds-muted)' }}>{data.applications.length} total</span>
+              <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>{t('m6.dash.stageTitle')}</h2>
+              <span style={{ fontSize: 12, color: 'var(--ds-muted)' }}>{t('m6.dash.totalCount', { n: data.applications.length })}</span>
             </div>
             <div className={w.stageList}>
               {APPLICATION_STATUSES.map((st) => {
@@ -234,7 +274,7 @@ export default function Dashboard() {
                 return (
                   <div key={st} className={w.stageRow}>
                     <div className={w.stageMeta}>
-                      <span>{st === 'submitted' ? 'Submitted' : st === 'reviewing' ? 'In review' : st === 'interview' ? 'Interview' : st === 'on_hold' ? 'On hold' : st === 'passed' ? 'Passed' : 'Rejected'}</span>
+                      <span>{t(`appStatus.${st}`)}</span>
                       <strong>{count}</strong>
                     </div>
                     <div className={w.stageTrack}>
@@ -247,21 +287,23 @@ export default function Dashboard() {
           </section>
         </aside>
 
-        <section style={{ display: 'grid', gap: 14, minWidth: 0 }}>
-          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+        <section className={w.stackMd}>
+          <div className={w.rowBetween}>
             <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>
-              {recos.length > 0 ? 'Recommended roles' : 'Open roles'}
+              {recos.length > 0 ? t('m6.dash.recommendedRoles') : t('m6.dash.openRoles')}
             </h2>
-            <div className={designStyles.segmented}>
+            <div className={designStyles.segmented} role="tablist" aria-label={t('m6.dash.jobType')}>
               {(['all', 'full_time', 'contract', 'intern'] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
+                  role="tab"
+                  aria-selected={modeFilter === m}
                   className={designStyles.segBtn}
                   data-active={modeFilter === m}
                   onClick={() => setModeFilter(m)}
                 >
-                  {m === 'all' ? 'All' : employmentLabel(m)}
+                  {m === 'all' ? t('m6.dash.all') : employmentLabel(m)}
                 </button>
               ))}
             </div>
@@ -270,67 +312,44 @@ export default function Dashboard() {
           {filteredRecos.length > 0 ? (
             <>
               <div className={w.roleGrid}>
-                {filteredRecos.map((job, idx) => {
-                  const dark = idx === 0;
+                {filteredRecos.map((job) => {
                   const saved = isSaved(job.job_id);
                   const detailUrl = generatePath(paths.jobDetail, { jobId: String(job.job_id) });
                   return (
-                    <article key={job.job_id} className={dark ? w.roleCardDark : w.roleCard}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                        <CompanyMonogram name={job.company_name} size={34} dark={dark} />
-                        <span
-                          style={{
-                            padding: '4px 10px',
-                            borderRadius: 999,
-                            fontSize: 11.5,
-                            background: dark ? '#252b2d' : '#f1f3f5',
-                            color: dark ? '#d1d5db' : 'var(--ds-muted)',
-                          }}
-                        >
-                          {job.deadline ? formatDate(job.deadline) : 'Open'}
+                    <article key={job.job_id} className={w.roleCard}>
+                      <div className={w.rowBetween} style={{ gap: 8 }}>
+                        <CompanyMonogram name={job.company_name} size={34} />
+                        <span className={w.pillMetaGray}>
+                          {job.deadline ? formatDate(job.deadline) : t('m6.dash.open')}
                         </span>
                         <button
                           type="button"
                           onClick={() => toggleSave(job.job_id)}
-                          aria-label={saved ? 'Remove bookmark' : 'Save job'}
-                          style={{
-                            width: 32,
-                            height: 32,
-                            borderRadius: '50%',
-                            border: 'none',
-                            background: dark ? '#252b2d' : '#f5f7f9',
-                            color: dark ? '#ffffff' : 'var(--ds-ink)',
-                            display: 'grid',
-                            placeItems: 'center',
-                            cursor: 'pointer',
-                          }}
+                          aria-label={saved ? t('m6.jobs.removeBookmark') : t('m6.jobs.saveBookmark')}
+                          className={`${w.btnOutline} ${w.btnIcon}`}
                         >
                           {saved ? <BookmarkFilledIcon width={14} height={14} /> : <BookmarkIcon width={14} height={14} />}
                         </button>
                       </div>
 
                       <div>
-                        <p style={{ margin: '6px 0 4px', fontSize: 12, color: dark ? '#9ca3af' : 'var(--ds-muted)' }}>
-                          {job.company_name} · <span style={{ color: dark ? '#6ee7b7' : 'var(--ds-emerald-text)' }}>Not applied</span>
+                        <p style={{ margin: '6px 0 4px', fontSize: 12, color: 'var(--ds-muted)' }}>
+                          {job.company_name} 쨌 <span style={{ color: 'var(--ds-emerald-text)' }}>{t('m6.dash.notApplied')}</span>
                         </p>
                         <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, lineHeight: 1.25 }}>
                           {job.title}
                         </h3>
-                        <p style={{ margin: '6px 0 0', fontSize: 12.5, color: dark ? '#9ca3af' : 'var(--ds-muted)' }}>
-                          {employmentLabel(job.employment_type)} · {job.location}
+                        <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--ds-muted)' }}>
+                          {employmentLabel(job.employment_type)} 쨌 {job.location}
                         </p>
                       </div>
 
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 10, paddingTop: 6 }}>
-                        <span style={{ fontSize: 13.5, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: dark ? '#a7f3d0' : 'var(--ds-ink)' }}>
-                          ◎ {Math.floor(job.match_score)} %
+                      <div className={w.rowBetween} style={{ paddingTop: 6 }}>
+                        <span style={{ fontSize: 13.5, fontWeight: 700, fontVariantNumeric: 'tabular-nums', color: 'var(--ds-ink)' }}>
+                          {Math.floor(job.match_score)}{t('match.points')}
                         </span>
-                        <Link
-                          to={detailUrl}
-                          className={w.btnInk}
-                          style={dark ? { background: '#ffffff', color: '#111315', height: 32, padding: '0 14px' } : { height: 32, padding: '0 14px' }}
-                        >
-                          Details
+                        <Link to={detailUrl} className={`${w.btnInk} ${w.btnSm}`}>
+                          {t('m6.dash.details')}
                         </Link>
                       </div>
                     </article>
@@ -338,56 +357,42 @@ export default function Dashboard() {
                 })}
               </div>
               {data.recos?.notice && <AiNotice notice={data.recos.notice} />}
+              <ScoreGuide />
             </>
           ) : (
             <div className={w.roleGrid}>
-              {fallbackJobs.map((job, idx) => {
-                const dark = idx === 0;
+              {fallbackJobs.map((job) => {
                 const applied = appliedIds.has(job.id);
                 const saved = isSaved(job.id);
                 const detailUrl = generatePath(paths.jobDetail, { jobId: String(job.id) });
                 return (
-                  <article key={job.id} className={dark ? w.roleCardDark : w.roleCard}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
-                      <CompanyMonogram name={job.company_name} size={34} dark={dark} />
+                  <article key={job.id} className={w.roleCard}>
+                    <div className={w.rowBetween} style={{ gap: 8 }}>
+                      <CompanyMonogram name={job.company_name} size={34} />
                       <button
                         type="button"
                         onClick={() => toggleSave(job.id)}
-                        aria-label={saved ? 'Remove bookmark' : 'Save job'}
-                        style={{
-                          width: 32,
-                          height: 32,
-                          borderRadius: '50%',
-                          border: 'none',
-                          background: dark ? '#252b2d' : '#f5f7f9',
-                          color: dark ? '#ffffff' : 'var(--ds-ink)',
-                          display: 'grid',
-                          placeItems: 'center',
-                          cursor: 'pointer',
-                        }}
+                        aria-label={saved ? t('m6.jobs.removeBookmark') : t('m6.jobs.saveBookmark')}
+                        className={`${w.btnOutline} ${w.btnIcon}`}
                       >
                         {saved ? <BookmarkFilledIcon width={14} height={14} /> : <BookmarkIcon width={14} height={14} />}
                       </button>
                     </div>
                     <div>
-                      <p style={{ margin: '6px 0 4px', fontSize: 12, color: dark ? '#9ca3af' : 'var(--ds-muted)' }}>
-                        {job.company_name} · {applied ? 'Applied' : 'Not applied'}
+                      <p style={{ margin: '6px 0 4px', fontSize: 12, color: 'var(--ds-muted)' }}>
+                        {job.company_name} 쨌 {applied ? t('m6.dash.applied') : t('m6.dash.notApplied')}
                       </p>
                       <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 700, lineHeight: 1.25 }}>{job.title}</h3>
-                      <p style={{ margin: '6px 0 0', fontSize: 12.5, color: dark ? '#9ca3af' : 'var(--ds-muted)' }}>
-                        {employmentLabel(job.employment_type)} · {job.location}
+                      <p style={{ margin: '6px 0 0', fontSize: 12.5, color: 'var(--ds-muted)' }}>
+                        {employmentLabel(job.employment_type)} 쨌 {job.location}
                       </p>
                     </div>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', paddingTop: 6 }}>
-                      <span style={{ fontSize: 12.5, color: dark ? '#9ca3af' : 'var(--ds-muted)' }}>
-                        {job.criteria_count} criteria
+                    <div className={w.rowBetween} style={{ paddingTop: 6 }}>
+                      <span style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>
+                        {t('m6.dash.criteriaCount', { n: job.criteria_count })}
                       </span>
-                      <Link
-                        to={detailUrl}
-                        className={w.btnInk}
-                        style={dark ? { background: '#ffffff', color: '#111315', height: 32, padding: '0 14px' } : { height: 32, padding: '0 14px' }}
-                      >
-                        Details
+                      <Link to={detailUrl} className={`${w.btnInk} ${w.btnSm}`}>
+                        {t('m6.dash.details')}
                       </Link>
                     </div>
                   </article>
@@ -400,27 +405,27 @@ export default function Dashboard() {
 
       <div className={w.dashBottom}>
         <section className={w.card} style={{ display: 'grid', gap: 12 }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+          <div className={w.rowBetween}>
             <div>
-              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Applications &amp; activity</h2>
+              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('m6.dash.activityTitle')}</h2>
               <p style={{ margin: '3px 0 0', fontSize: 12.5, color: 'var(--ds-muted)' }}>
-                {data.applications.length} applications tracked · {recos.length} scored recommendations
+                {t('m6.dash.activitySub', { apps: data.applications.length, recos: recos.length })}
               </p>
             </div>
-            <Link to={paths.seeker.jobs} className={w.btnOutline} style={{ height: 32, padding: '0 12px', fontSize: 12.5 }}>
-              View matches
+            <Link to={paths.seeker.jobs} className={`${w.btnOutline} ${w.btnSm}`}>
+              {t('m6.dash.viewMatches')}
             </Link>
           </div>
           {weeklyTrend.length > 0 ? (
-            <svg viewBox="0 0 600 150" width="100%" height="150" aria-label="Application activity trend">
+            <svg viewBox="0 0 600 150" width="100%" height="150" aria-label={t('m6.dash.activityTitle')}>
               <defs>
                 <linearGradient id="seekerChartFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#19c38d" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="#19c38d" stopOpacity="0" />
+                  <stop offset="0%" stopColor="var(--ds-emerald)" stopOpacity="0.22" />
+                  <stop offset="100%" stopColor="var(--ds-emerald)" stopOpacity="0" />
                 </linearGradient>
               </defs>
               {[30, 70, 110].map((y) => (
-                <line key={y} x1="20" y1={y} x2="580" y2={y} stroke="#eff2f5" strokeWidth="1" />
+                <line key={y} x1="20" y1={y} x2="580" y2={y} stroke="var(--color-line-soft)" strokeWidth="1" />
               ))}
               {(() => {
                 const maxVal = Math.max(2, ...weeklyTrend.map(([, c]) => c));
@@ -434,11 +439,11 @@ export default function Dashboard() {
                 return (
                   <>
                     <path d={areaD} fill="url(#seekerChartFill)" />
-                    <path d={lineD} fill="none" stroke="#19c38d" strokeWidth="2.5" strokeLinecap="round" />
+                    <path d={lineD} fill="none" stroke="var(--ds-emerald)" strokeWidth="2.5" strokeLinecap="round" />
                     {pts.map(([x, y], idx) => (
                       <g key={weeklyTrend[idx][0]}>
-                        <circle cx={x} cy={y} r="4.5" fill="#ffffff" stroke="#19c38d" strokeWidth="2.2" />
-                        <text x={x} y="140" textAnchor="middle" fontSize="11" fill="#666d76">
+                        <circle cx={x} cy={y} r="4.5" fill="var(--ds-surface)" stroke="var(--ds-emerald)" strokeWidth="2.2" />
+                        <text x={x} y="140" textAnchor="middle" fontSize="11" fill="var(--ds-muted)">
                           {weeklyTrend[idx][0]}
                         </text>
                       </g>
@@ -448,29 +453,34 @@ export default function Dashboard() {
               })()}
             </svg>
           ) : (
-            <p style={{ margin: '18px 0', fontSize: 13, color: 'var(--ds-muted)' }}>
-              Apply to an open role or confirm your CV to see your application activity over time.
-            </p>
+            <div style={{ display: 'grid', gap: 10, justifyItems: 'start', padding: '12px 0' }}>
+              <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>
+                {t('m6.dash.noActivity')}
+              </p>
+              <Link to={paths.seeker.jobs} className={`${w.btnOutline} ${w.btnSm}`}>
+                {t('m6.dash.noActivityBtn')}
+              </Link>
+            </div>
           )}
         </section>
 
         <section className={w.card} style={{ display: 'grid', gap: 12, alignContent: 'start' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>Recent activity</h2>
-            <Link to={paths.seeker.applications} style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ds-blue-text)', textDecoration: 'none' }}>
-              View all
+          <div className={w.rowBetween}>
+            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('m6.cJobs.recentActivity')}</h2>
+            <Link to={paths.seeker.applications} style={{ fontSize: 12.5, fontWeight: 600, color: 'var(--ds-accent-text)', textDecoration: 'none' }}>
+              {t('m6.dash.reviewApps')}
             </Link>
           </div>
           {data.applications.length === 0 && data.offers.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>No applications or offers yet.</p>
+            <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>{t('m6.dash.noActivity')}</p>
           ) : (
             <ul style={{ margin: 0, padding: 0, listStyle: 'none', display: 'grid', gap: 12 }}>
               {data.offers.slice(0, 2).map((o) => (
                 <li key={`offer-${o.offer_id}`} style={{ display: 'flex', gap: 10, alignItems: 'flex-start' }}>
-                  <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#19c38d', marginTop: 6, flex: 'none' }} />
+                  <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--ds-emerald)', marginTop: 6, flex: 'none' }} />
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 13, fontWeight: 600 }}>
-                      Offer from {o.company_name}{o.job ? ` · ${o.job.title}` : ''}
+                      {o.company_name}{o.job ? ` 쨌 ${o.job.title}` : ''}
                     </div>
                     <div style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>{formatDate(o.created_at)}</div>
                   </div>
@@ -479,10 +489,10 @@ export default function Dashboard() {
               {data.applications.slice(0, 4).map((a) => (
                 <li key={a.id} style={{ display: 'flex', gap: 10, alignItems: 'flex-start', justifyContent: 'space-between' }}>
                   <div style={{ display: 'flex', gap: 10, alignItems: 'flex-start', minWidth: 0 }}>
-                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: '#2563eb', marginTop: 6, flex: 'none' }} />
+                    <span style={{ width: 7, height: 7, borderRadius: '50%', background: 'var(--ds-blue)', marginTop: 6, flex: 'none' }} />
                     <div style={{ minWidth: 0 }}>
                       <div style={{ fontSize: 13, fontWeight: 500 }}>
-                        {a.company_name} · {a.job_title}
+                        {a.company_name} 쨌 {a.job_title}
                       </div>
                       <div style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>{formatDate(a.created_at)}</div>
                     </div>

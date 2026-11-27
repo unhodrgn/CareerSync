@@ -3,17 +3,23 @@
    --tone (ink) and --focus-color; everything here reads the --ds-* tokens. */
 
 .page {
-  /* One content width on every page: the whole content panel, close to its edge */
-  padding: var(--ds-space-6) var(--ds-space-6) 40px;
+  /* Flush with AppShell .main padding so M5 and M6 pages share identical outer margins */
+  padding: 0 0 32px;
   min-width: 0;
 }
 
 .head {
   margin-bottom: 20px;
   display: flex;
+  flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: var(--ds-space-6);
+  gap: var(--ds-space-4) var(--ds-space-6);
+}
+
+.head > :first-child {
+  min-width: 0;
+  flex: 1 1 260px;
 }
 
 .back {
@@ -34,6 +40,7 @@
 .title {
   margin: 0;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-space-3);
   font-size: var(--ds-text-title);
@@ -41,6 +48,7 @@
   line-height: 1.25;
   letter-spacing: -0.03em;
   color: var(--ds-ink);
+  overflow-wrap: break-word;
 }
 
 .lead {
@@ -65,11 +73,11 @@
   min-width: 0;
 }
 
-/* A white card on the gray panel; nearly flat (one hairline shadow), no border */
+/* A white card on the gray panel; crisp M6 border & hairline shadow */
 .panel {
   min-width: 0;
   padding: var(--ds-space-6);
-  border-radius: calc(var(--ds-radius-card) + 4px);
+  border-radius: var(--ds-radius-card);
   border: 1px solid var(--ds-line);
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow-card);
@@ -237,8 +245,16 @@
 }
 
 .iconOnly {
-  width: 32px;
+  width: 36px;
+  min-height: 36px;
   padding: 0;
+}
+
+@media (pointer: coarse), (max-width: 720px) {
+  .iconOnly {
+    width: 44px;
+    min-height: 44px;
+  }
 }
 
 .linkTone {
@@ -390,7 +406,7 @@
   align-items: center;
   border-radius: var(--ds-radius-pill);
   background: var(--ds-ai);
-  color: #fff;
+  color: var(--ds-on-match);
   font-size: 11px;
   font-weight: var(--ds-weight-bold);
   line-height: 1;
@@ -761,8 +777,8 @@
 }
 
 .chip button {
-  width: 26px;
-  height: 26px;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
   border: 0;
@@ -770,6 +786,13 @@
   background: transparent;
   color: var(--ds-ink-2);
   cursor: pointer;
+}
+
+@media (pointer: coarse), (max-width: 720px) {
+  .chip button {
+    width: 36px;
+    height: 36px;
+  }
 }
 
 .chip button:hover {
@@ -850,7 +873,7 @@
   min-height: 42px;
   padding: 10px 0;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--ds-space-3);
   font-size: var(--ds-text-meta);
@@ -864,9 +887,8 @@
   min-width: 0;
   font-weight: var(--ds-weight-bold);
   color: var(--ds-ink);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: break-word;
+  line-height: 1.4;
 }
 
 .listEnd {
@@ -1323,8 +1345,9 @@
 .facts {
   margin: 0;
   display: grid;
-  grid-template-columns: 120px minmax(0, 1fr);
+  grid-template-columns: minmax(140px, max-content) minmax(0, 1fr);
   gap: 10px 16px;
+  align-items: baseline;
   font-size: var(--ds-text-meta);
 }
 
@@ -1336,6 +1359,14 @@
   margin: 0;
   min-width: 0;
   color: var(--ds-ink);
+  overflow-wrap: break-word;
+}
+
+@media (max-width: 560px) {
+  .facts {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
 }
 
 /* ── Action bar: the page's save / publish actions, kept in view at the bottom of a long form ── */
@@ -1343,11 +1374,12 @@
   position: sticky;
   bottom: var(--ds-space-4);
   z-index: 10;
-  padding: 10px 10px 10px 24px;
+  padding: 10px 12px 10px 20px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--ds-space-2);
-  border-radius: var(--ds-radius-pill);
+  border-radius: 22px;
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow-pop), 0 0 0 1px var(--ds-line);
 }

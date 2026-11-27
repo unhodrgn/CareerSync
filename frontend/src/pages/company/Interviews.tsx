@@ -40,17 +40,12 @@ export default function CompanyInterviews() {
 
   return (
     <div className={w.page}>
-      <div className={w.head}>
-        <div>
-          <h1 className={w.title}>AI Interviews & Verification Hub</h1>
-          <p className={w.subtitle}>Generate targeted interview verification questions backed strictly by each applicant’s masked CV quotes.</p>
-        </div>
-        {activeJobs.length > 0 && (
-          <div className={w.headActions}>
+      {activeJobs.length > 0 && (
+        <div className={w.card} style={{ padding: '12px 18px' }}>
+          <div className={w.rowBetween}>
             <select
-              className={w.filterSelect}
-              style={{ minWidth: 230 }}
-              aria-label="Select open role"
+              className={w.jobSelect}
+              aria-label={t('m6.cInt.selectRole')}
               value={jobId ?? ''}
               onChange={(e) => setSelectedJobId(Number(e.target.value))}
             >
@@ -60,17 +55,20 @@ export default function CompanyInterviews() {
                 </option>
               ))}
             </select>
+            <Link to={paths.company.candidatesList} className={w.btnOutline}>
+              {t('m6.talentPool.openApplicants')}
+            </Link>
           </div>
-        )}
-      </div>
+        </div>
+      )}
 
       {jobs.state.status === 'loading' && <Loading rows={5} />}
       {jobs.state.status === 'error' && <ErrorPanel error={jobs.state.error} onRetry={jobs.reload} />}
       {jobs.state.status === 'ok' && jobId === null && (
         <Empty
-          title="No published role yet"
-          body="Publish a job posting first so applicants can apply and unlock AI verification questions."
-          action={<Link to={paths.company.jobNew} className={w.btnInk}>Create new job</Link>}
+          title={t('m6.cInt.noRoleTitle')}
+          body={t('m6.cInt.noRoleBody')}
+          action={<Link to={paths.company.jobNew} className={w.btnInk}>{t('m6.cJobs.createJob')}</Link>}
         />
       )}
       {jobs.state.status === 'ok' && jobId !== null && (
@@ -115,9 +113,9 @@ function RoleVerificationHub({ job }: { job: JobListItem }) {
   if (items.length === 0) {
     return (
       <Empty
-        title="No applicants for this role yet"
-        body="When job seekers apply and finish AI evaluation, you can generate tailored verification questions here."
-        action={<Link to={paths.company.jobs} className={w.btnOutline}>Back to overview</Link>}
+        title={t('m6.cInt.noApplicantsTitle')}
+        body={t('m6.cInt.noApplicantsBody')}
+        action={<Link to={paths.company.jobs} className={w.btnOutline}>{t('m6.cInt.backOverview')}</Link>}
       />
     );
   }
@@ -125,33 +123,23 @@ function RoleVerificationHub({ job }: { job: JobListItem }) {
   const verification = current ? cache[current.application_id] ?? null : null;
 
   return (
-    <div style={{ display: 'grid', gridTemplateColumns: 'minmax(260px, 320px) minmax(0, 1fr)', gap: 18, alignItems: 'start' }}>
+    <div className={w.hubGrid}>
       {/* Candidate selector rail */}
       <aside className={w.card} style={{ padding: 14, display: 'grid', gap: 10 }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-          <strong style={{ fontSize: 13.5 }}>Applicants ({items.length})</strong>
-          <span className={w.pillMetaGray}>{data.criteria.length} criteria</span>
+        <div className={w.rowBetween}>
+          <strong style={{ fontSize: 13.5 }}>{t('m6.cInt.applicantsCount', { n: items.length })}</strong>
+          <span className={w.pillMetaGray}>{t('m6.apl.criteriaCount', { n: data.criteria.length })}</span>
         </div>
-        <div style={{ display: 'grid', gap: 8 }}>
+        <div className={w.stackSm}>
           {items.map((row) => {
             const active = current?.application_id === row.application_id;
             return (
               <button
                 key={row.application_id}
                 type="button"
+                className={w.candidateOption}
+                data-active={active ? 'true' : undefined}
                 onClick={() => (setSelectedAppId(row.application_id), setError(null))}
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 10,
-                  padding: '10px 12px',
-                  borderRadius: 14,
-                  border: active ? '1.5px solid #093126' : '1px solid var(--ds-line)',
-                  background: active ? '#f2fbf7' : '#ffffff',
-                  textAlign: 'left',
-                  cursor: 'pointer',
-                }}
               >
                 <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                   <InitialsAvatar name={row.name} size={34} />
@@ -164,7 +152,7 @@ function RoleVerificationHub({ job }: { job: JobListItem }) {
                     </div>
                   </div>
                 </div>
-                {row.fit !== null && <ScoreRing score={row.fit} size={34} stroke={3} colorMode="emerald" />}
+                {row.fit !== null && <ScoreRing score={row.fit} size={34} stroke={3} unit="" colorMode="emerald" />}
               </button>
             );
           })}
@@ -173,7 +161,7 @@ function RoleVerificationHub({ job }: { job: JobListItem }) {
 
       {/* Main Verification Panel */}
       {current && (
-        <div style={{ display: 'grid', gap: 16 }}>
+        <div className={w.stackMd}>
           <section className={w.twoPartCard}>
             <div className={w.cardLeft}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
@@ -192,29 +180,28 @@ function RoleVerificationHub({ job }: { job: JobListItem }) {
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 <Link
                   to={`${generatePath(paths.company.applicants, { jobId: String(job.id) })}?selected=${current.application_id}`}
-                  className={w.btnOutline}
-                  style={{ height: 34, padding: '0 14px', fontSize: 12.5 }}
+                  className={`${w.btnOutline} ${w.btnSm}`}
                 >
-                  Open full evaluation
+                  {t('m6.cInt.openFullEval')}
                 </Link>
               </div>
             </div>
 
             <div className={w.forestPanel}>
-              <span style={{ fontSize: 11.5, color: '#9ed2be', fontWeight: 600 }}>AI Fit Score</span>
+              <span style={{ fontSize: 11.5, color: 'var(--ds-ai-on-dark)', fontWeight: 600 }}>{t('m6.cInt.aiFitScore')}</span>
               {current.fit !== null ? (
-                <ScoreRing score={current.fit} size={64} stroke={5} colorMode="emerald" surface="dark" />
+                <ScoreRing score={current.fit} size={64} stroke={5} unit="pts" colorMode="emerald" surface="dark" />
               ) : (
-                <span style={{ fontSize: 13, color: '#cde8dd' }}>Pending evaluation</span>
+                <span style={{ fontSize: 13, color: 'var(--ds-ai-on-dark)' }}>{t('m6.cInt.pendingEval')}</span>
               )}
-              <span style={{ fontSize: 12, color: '#cde8dd' }}>
-                {current.strong_count}/{data.criteria.length} criteria strong
+              <span style={{ fontSize: 12, color: 'var(--ds-on-match-muted)' }}>
+                {t('m6.cInt.criteriaStrong', { n: current.strong_count, total: data.criteria.length })}
               </span>
             </div>
           </section>
 
           <section className={w.card} style={{ display: 'grid', gap: 14 }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12 }}>
+            <div className={w.rowBetween}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <AiMark />
                 <div>
@@ -228,13 +215,13 @@ function RoleVerificationHub({ job }: { job: JobListItem }) {
                 disabled={busyId === current.application_id || current.evaluation_status !== 'done'}
                 onClick={() => void generate(current.application_id)}
               >
-                {busyId === current.application_id ? t('verify.running') : verification ? 'Regenerate questions' : t('verify.run')}
+                {busyId === current.application_id ? t('verify.running') : verification ? t('m6.aplDetail.regenQuestions') : t('verify.run')}
               </button>
             </div>
 
             {current.evaluation_status !== 'done' && (
               <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>
-                Verification questions become available once this candidate’s AI CV evaluation completes.
+                {t('m6.cInt.waitEval')}
               </p>
             )}
             {error != null && <InlineError>{errorText(error)}</InlineError>}
@@ -246,16 +233,16 @@ function RoleVerificationHub({ job }: { job: JobListItem }) {
                   <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>{t('verify.none')}</p>
                 ) : (
                   verification.questions.map((item, idx) => (
-                    <article key={`${item.criterion_id}-${idx}`} className={w.card} style={{ padding: 16, background: '#fafbfc', display: 'grid', gap: 10 }}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
+                    <article key={`${item.criterion_id}-${idx}`} className={w.card} style={{ padding: 16, background: 'var(--ds-sunken)', display: 'grid', gap: 10 }}>
+                      <div className={w.rowBetween}>
                         <strong style={{ fontSize: 14.5 }}>{t('verify.question', { n: idx + 1, criterion: item.criterion_name })}</strong>
-                        <StatusPill tone="amber">CV Quote Check</StatusPill>
+                        <StatusPill tone="amber">{t('m6.cInt.cvQuoteCheck')}</StatusPill>
                       </div>
                       <p style={{ margin: 0, fontSize: 14.5, fontWeight: 600, color: 'var(--ds-ink)' }}>{item.question}</p>
                       <EvidenceQuote quote={item.cv_quote} source={item.reason} />
                       {item.check_points.length > 0 && (
                         <div>
-                          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ds-muted)', marginBottom: 4 }}>What to listen for</div>
+                          <div style={{ fontSize: 12, fontWeight: 600, color: 'var(--ds-muted)', marginBottom: 4 }}>{t('m6.cInt.listenFor')}</div>
                           <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: 'var(--ds-ink-2)', display: 'grid', gap: 4 }}>
                             {item.check_points.map((pt) => (
                               <li key={pt}>{pt}</li>
