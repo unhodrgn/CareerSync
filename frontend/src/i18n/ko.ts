@@ -1241,6 +1241,47 @@ export default {
   'landingSaas.footer.trust3': '최종 채용 결정은 담당자만 수행',
   'landingSaas.footer.copyright': '© 2026 CareerSync · 숭실대학교 캡스톤 프로젝트',
 
+  // 밝은 랜딩 (템플릿형 레이아웃): 헤드라인 단어, 섹션 라벨, 워크스페이스, 제품 규칙
+  'landingSaas.hero.word1': '채용',
+  'landingSaas.hero.word2': '매칭',
+  'landingSaas.hero.aiTile': 'AI',
+  'landingSaas.label.compare': '왜 CareerSync인가',
+  'landingSaas.label.features': '핵심 기능',
+  'landingSaas.label.workspaces': '두 개의 워크스페이스',
+  'landingSaas.label.trust': '개인정보와 신뢰',
+  'landingSaas.label.rules': '제품 규칙',
+  'landingSaas.motion.pause': '자동 재생 일시정지',
+  'landingSaas.motion.play': '자동 재생 다시 시작',
+  'landingSaas.depth.intro': '입문',
+  'landingSaas.depth.applied': '실무',
+  'landingSaas.depth.deep': '심화',
+  'landingSaas.compare.toggleAria': 'CareerSync 도입 전후의 서류 심사 비교',
+  'landingSaas.workspaces.heading': '두 개의 워크스페이스, 하나의 평가 기준',
+  'landingSaas.workspaces.sub':
+    '채용 담당자는 모든 점수의 근거가 되는 이력서 문장과 함께 지원자 순위를 확인합니다. 구직자는 같은 기준으로 적합도, 부족한 역량, 준비 계획을 봅니다.',
+  'landingSaas.workspaces.teamsDesc':
+    '회사가 직접 정한 가중치 기준으로 지원자 순위를 매기고, 지원자마다 AI 적합도 요약과 이력서 근거를 보여 줍니다.',
+  'landingSaas.workspaces.seekersDesc':
+    '추천 공고를 점수(pts)와 적합도 구간, 가중치 없는 카테고리 점수, 이력서에 없는 역량과 함께 보여 줍니다.',
+  'landingSaas.trustSection.heading': '모든 점수에 담긴 개인정보 보호',
+  'landingSaas.trustSection.sub':
+    'AI가 이력서를 읽기 전에 개인정보를 가리고, 모든 인용문을 마스킹된 원문과 대조하며, 지원 상태는 사람만 바꿉니다.',
+  'landingSaas.rules.heading': '직접 확인할 수 있는 제품 규칙',
+  'landingSaas.rules.sub': '여기 있는 숫자는 마케팅 주장이 아니라 제품의 규칙입니다.',
+  'landingSaas.rules.r1Val': '10',
+  'landingSaas.rules.r1Label': '공고당 최대 평가 기준 수, 가중치 합계는 항상 100%',
+  'landingSaas.rules.r2Val': '3',
+  'landingSaas.rules.r2Label': '구직자 적합도 구간: 매우 적합, 적합, 참고',
+  'landingSaas.rules.r3Val': '0',
+  'landingSaas.rules.r3Label': 'AI가 내리는 채용 결정 수, 지원 상태는 채용 담당자만 변경',
+  'landingSaas.rules.r4Val': '3',
+  'landingSaas.rules.r4Label': '모의 면접 난이도: 입문, 실무, 심화',
+  'landingSaas.shot.ranking': '채용 담당자 워크스페이스의 지원자 순위와 AI 적합도 점수',
+  'landingSaas.shot.evidence': '검증된 경력과 이력서 근거가 담긴 지원자 평가',
+  'landingSaas.shot.match': '구직자용 공고 상세 화면의 적합도 점수와 카테고리 점수',
+  'landingSaas.shot.recruiter': 'CareerSync 채용 담당자 워크스페이스: 공고별 지원자 순위',
+  'landingSaas.shot.seeker': 'CareerSync 구직자 워크스페이스: 적합도 점수가 있는 추천 공고',
+
   // Unified collapsible sidebar & utility bar
   'm6.sidebar.groupOverview': '개요',
   'm6.sidebar.groupJobs': '채용 및 지원',

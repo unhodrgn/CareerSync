@@ -72,7 +72,7 @@ Company: applicants ranked by Fit → per-criterion score + evidence → change 
 
 | Part        | Technology                                                                                                                                | Location                                  |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
-| Frontend    | React 19, TypeScript, Vite, React Router. English UI (D94), desktop-first                                                                        | `frontend/`                               |
+| Frontend    | React 19, TypeScript, Vite, React Router; `motion` for the landing only (D97). English UI (D94), desktop-first                                    | `frontend/`                               |
 | Backend     | Python 3.11+, FastAPI, SQLAlchemy 2, Alembic, Pydantic 2                                                                                  | `backend/app/`                            |
 | Database    | PostgreSQL 16 (tests: in-memory SQLite, or a disposable local PostgreSQL via `TEST_DATABASE_URL`)                                                            | `backend/migrations/`                     |
 | AI          | Groq (`openai/gpt-oss-120b`, demo default) or Anthropic Claude via `LLMClient` (`LLM_PROVIDER`, D91), sentence-transformers `intfloat/multilingual-e5-base` (fallback `hashing-ngram-v1`), PyMuPDF, Tesseract (local poster OCR) | `ai/`                                     |
@@ -691,6 +691,7 @@ CareerSync/
         ├── App.tsx, main.tsx
         ├── api/                 # Fetch client and error texts
         ├── assets/fonts/        # Pretendard (with its license)
+        ├── assets/landing/      # Landing screenshots of the running app (synthetic seed data, WebP)
         ├── auth/                # Login state and role guard
         ├── components/
         │   └── common/, layout/, seeker/, company/   # Shared UI, app shell and layouts, per-role UI

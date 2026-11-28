@@ -1,6 +1,6 @@
 ---
 name: CareerSync
-description: Criteria-based AI hiring & job matching platform. M6 Design System (Cool Gray canvas, Deep Forest + Emerald accent, Jet Black ink pills, Dark Charcoal marketing surface) implemented in `frontend/src/styles/tokens.css` (D96).
+description: Criteria-based AI hiring & job matching platform. M6 Design System (Cool Gray canvas, Deep Forest + Emerald accent, Jet Black ink pills; light sky-gradient marketing landing per D97) implemented in `frontend/src/styles/tokens.css` (D96).
 scope:
   app: landing, seeker workspace, recruiter workspace, and auth surfaces
 colors:
@@ -83,13 +83,13 @@ Tokens live in [`frontend/src/styles/tokens.css`](frontend/src/styles/tokens.css
 
 ## Overview
 
-**Current codebase state (D87, D96):** All authenticated workspaces, marketing landing page (`#0e1110`), auth pages (`#093126` Deep Forest split-frame), and AI voice interview room follow the M6 design system — cool gray canvas (`#f1f3f5`), crisp white `18px–20px` cards (`#ffffff`), Jet Black primary pills (`#111315`), Emerald highlights (`#19c38d` with `#06251c` dark forest ink for WCAG AAA 7.16:1 contrast), Deep Forest match/evaluation panels (`#093126` → `#0d3e30`), Mint verbatim CV evidence callouts (`#d8f6ea`), Amber verification warnings (`#fff9ec`), and a collapsible left SaaS sidebar (`248px` / `72px`) paired with a `64px` top utility bar (`AppShell.tsx`).
+**Current codebase state (D87, D96; landing per D97):** The marketing landing page (`pages/public/Home.tsx`) is light: a sky-gradient stage (`--mkt-sky-top` / `--mkt-sky-mid` / `--mkt-sky-low`), a floating pill navigation, white sections with `22px–32px` rounded cards on `--mkt-light-card`, Jet Black and Emerald pill buttons, Motion effects (`motion/react` through `pages/public/landingMotion.tsx`: word-by-word entrances, scroll-filled headings, a scroll-linked rising preview, parallax screenshots, count-ups, an auto-advancing Before/After card and steps with a pause control, sticky stacked rule cards) inside `MotionConfig reducedMotion="user"`, and real product screenshots from the seeded demo in `frontend/src/assets/landing/` next to the interactive `LandingPreview`. All authenticated workspaces, auth pages (`#093126` Deep Forest split-frame), and AI voice interview room follow the M6 design system — cool gray canvas (`#f1f3f5`), crisp white `18px–20px` cards (`#ffffff`), Jet Black primary pills (`#111315`), Emerald highlights (`#19c38d` with `#06251c` dark forest ink for WCAG AAA 7.16:1 contrast), Deep Forest match/evaluation panels (`#093126` → `#0d3e30`), Mint verbatim CV evidence callouts (`#d8f6ea`), Amber verification warnings (`#fff9ec`), and a collapsible left SaaS sidebar (`248px` / `72px`) paired with a `64px` top utility bar (`AppShell.tsx`).
 
 **Key characteristics:**
 - One palette for both roles. Seekers and companies share every color; the role shows in the navigation and wording only.
 - Responsive web: CSS `@media` rules (`1200px`, `1120px`, `960px`, `720px`, `640px`) collapse multi-column grids, switch data tables into stacked mobile cards, and provide mobile search + focus-trapped drawer navigation.
 - UI copy is English (`en.ts`, D94) with full key parity in `ko.ts`.
-- Motion is feedback: page enters, press scale, and loading shimmers; all transitions and animations honor `prefers-reduced-motion: reduce`.
+- Motion is feedback: page enters, press scale, and loading shimmers; all transitions and animations honor `prefers-reduced-motion: reduce`. Only the landing uses the `motion` package (D97); app pages use CSS transitions.
 
 ## Colors
 
