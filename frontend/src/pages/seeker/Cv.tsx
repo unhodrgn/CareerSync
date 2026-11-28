@@ -547,7 +547,7 @@ function ReviewAccordion({
                     width: 28,
                     height: 28,
                     borderRadius: 8,
-                    background: '#f1f3f5',
+                    background: 'var(--ds-sunken)',
                     fontSize: 11.5,
                     fontWeight: 700,
                     display: 'grid',

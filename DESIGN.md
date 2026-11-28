@@ -1,22 +1,26 @@
 ---
 name: CareerSync
-description: Criteria-based AI hiring & job matching platform. M6 Design System (Cool Gray canvas, Deep Forest + Emerald accent, Jet Black ink pills; light sky-gradient marketing landing per D97) implemented in `frontend/src/styles/tokens.css` (D96).
+description: Criteria-based AI hiring & job matching platform. Unified light sky-stage, Deep Forest, Emerald, and Jet Black palette (landing per D97, inner UI scoped via `[data-theme='app']` in `frontend/src/styles/app.css` over `tokens.css`).
 scope:
   app: landing, seeker workspace, recruiter workspace, and auth surfaces
 colors:
-  bg: "#f1f3f5"
-  panel: "#f1f3f5"
+  bg: "#f4f9fc"
+  panel: "#f3f6f8"
   surface: "#ffffff"
-  sunken: "#f5f7f9"
+  sunken: "#f3f6f8"
   chip: "#ebeff3"
-  chip-hover: "#e1e6ec"
-  tag: "#eef2f5"
+  chip-hover: "#dfe5ec"
+  tag: "#e6f2fa"
+  sky-top: "#cfe6f5"
+  sky-mid: "#e6f2fa"
+  sky-low: "#f4f9fc"
   ink: "#111315"
   ink-2: "#343a40"
-  muted: "#666d76"
-  line: "#e5e8ec"
-  line-strong: "#cfd6de"
+  muted: "#4b5563"
+  line: "#dfe5ec"
+  line-strong: "#c5d6e3"
   accent: "#19c38d"
+  accent-bright: "#24d69e"
   accent-hover: "#14aa7a"
   on-accent: "#06251c"
   accent-soft: "#d8f6ea"
@@ -35,8 +39,12 @@ colors:
   ai-gradient: "linear-gradient(135deg, #19c38d, #0d8a64)"
   match-from: "#093126"
   match-to: "#0d3e30"
+  match-deep: "#070908"
   on-match: "#ffffff"
   on-match-muted: "rgb(255 255 255 / 0.78)"
+  blue: "#0e7490"
+  blue-soft: "#e6f2fa"
+  blue-text: "#0c4a6e"
   danger: "#b42318"
   danger-soft: "#fef3f2"
   danger-line: "#f04438"
@@ -65,9 +73,9 @@ rounded:
   panel: "24px"
   pill: "999px"
 shadow:
-  card: "0 1px 2px rgb(16 24 40 / 0.04)"
-  float: "0 4px 14px rgb(16 24 40 / 0.08)"
-  pop: "0 12px 28px rgb(16 24 40 / 0.12)"
+  card: "0 2px 8px rgb(16 24 40 / 0.04), 0 1px 2px rgb(16 24 40 / 0.02)"
+  float: "0 10px 30px rgb(16 24 40 / 0.08)"
+  pop: "0 24px 60px rgb(16 24 40 / 0.1)"
 spacing: [4, 8, 12, 14, 16, 20, 24, 32]
 layout:
   breakpoints: ["1200px", "1120px", "960px", "720px", "640px"]
@@ -79,11 +87,11 @@ layout:
 
 # Design System: CareerSync
 
-Tokens live in [`frontend/src/styles/tokens.css`](frontend/src/styles/tokens.css): the `--ds-*` and `--color-*` tokens power the M6 design system (D96), shared cleanly across the Seeker and Recruiter workspaces.
+Base tokens live in [`frontend/src/styles/tokens.css`](frontend/src/styles/tokens.css); the inner app palette overrides live under `[data-theme='app']` in [`frontend/src/styles/app.css`](frontend/src/styles/app.css), bringing the landing page's full light sky-stage, Emerald, Deep Forest, and Jet Black palette across the Seeker and Recruiter workspaces without altering the landing page.
 
 ## Overview
 
-**Current codebase state (D87, D96; landing per D97):** The marketing landing page (`pages/public/Home.tsx`) is light: a sky-gradient stage (`--mkt-sky-top` / `--mkt-sky-mid` / `--mkt-sky-low`), a floating pill navigation, white sections with `22px–32px` rounded cards on `--mkt-light-card`, Jet Black and Emerald pill buttons, Motion effects (`motion/react` through `pages/public/landingMotion.tsx`: word-by-word entrances, scroll-filled headings, a scroll-linked rising preview, parallax screenshots, count-ups, an auto-advancing Before/After card and steps with a pause control, sticky stacked rule cards) inside `MotionConfig reducedMotion="user"`, and real product screenshots from the seeded demo in `frontend/src/assets/landing/` next to the interactive `LandingPreview`. All authenticated workspaces, auth pages (`#093126` Deep Forest split-frame), and AI voice interview room follow the M6 design system — cool gray canvas (`#f1f3f5`), crisp white `18px–20px` cards (`#ffffff`), Jet Black primary pills (`#111315`), Emerald highlights (`#19c38d` with `#06251c` dark forest ink for WCAG AAA 7.16:1 contrast), Deep Forest match/evaluation panels (`#093126` → `#0d3e30`), Mint verbatim CV evidence callouts (`#d8f6ea`), Amber verification warnings (`#fff9ec`), and a collapsible left SaaS sidebar (`248px` / `72px`) paired with a `64px` top utility bar (`AppShell.tsx`).
+**Current codebase state (D87, D96; landing per D97):** The marketing landing page (`pages/public/Home.tsx`) is light: a sky-gradient stage (`--mkt-sky-top` / `--mkt-sky-mid` / `--mkt-sky-low`), a floating pill navigation, white sections with `22px–32px` rounded cards on `--mkt-light-card`, Jet Black and Emerald pill buttons, Motion effects (`motion/react` through `pages/public/landingMotion.tsx`) inside `MotionConfig reducedMotion="user"`, and real product screenshots next to the interactive `LandingPreview`. All authenticated workspaces, auth pages (sky-stage backdrop with Deep Forest split-frame), and AI voice interview rooms inherit this exact landing palette via `[data-theme='app']` — airy sky-tinted canvas (`#f4f9fc` with a subtle `#e6f2fa` top wash), frosted glass sidebar and `64px` top utility bar (`AppShell.tsx`), crisp white `18px–20px` cards (`#ffffff`) on sky-cool hairlines (`#dfe5ec`), Jet Black primary pills (`#111315`), luminous Emerald gradient CTAs (`#24d69e` → `#19c38d` → `#14aa7a` with `#06251c` dark forest ink for WCAG AAA 7.16:1 contrast), Deep Forest match/evaluation panels (`#0d3e30` → `#093126` → `#070908` with emerald radial glow), Mint verbatim CV evidence callouts (`#d8f6ea`), and Amber verification warnings (`#fff9ec`).
 
 **Key characteristics:**
 - One palette for both roles. Seekers and companies share every color; the role shows in the navigation and wording only.
@@ -93,15 +101,15 @@ Tokens live in [`frontend/src/styles/tokens.css`](frontend/src/styles/tokens.css
 
 ## Colors
 
-- **Canvas (`--ds-bg`, `#f1f3f5`):** the cool gray workspace backdrop behind cards and panels.
-- **Surface (`--ds-surface`, `#ffffff`) & Sunken (`--ds-sunken`, `#f5f7f9`):** crisp cards and recessed inputs/wells.
-- **Chips (`--ds-chip`, `#ebeff3`, hover `#e1e6ec`):** segmented pill tracks, neutral chips, and quiet hover states.
-- **Ink (`--ds-ink`, `#111315`), ink-2 (`#343a40`), muted (`#666d76`):** headings and selected pills; body copy; metadata and placeholders.
-- **Lines (`--ds-line`, `#e5e8ec`, strong `#cfd6de`):** hairlines inside cards and control borders.
-- **Emerald Accent (`--ds-accent`, `#19c38d`, hover `#14aa7a`, `--ds-on-accent`, `#06251c`):** primary emerald CTAs, score rings, and checked toggles. Never pairs bright emerald with white text.
-- **Jet Black Ink Action (`--ds-ink-btn`, `#111315`, hover `#252a2e`):** primary workspace action pills and active navigation items.
+- **Airy Sky Canvas (`--ds-bg`, `#f4f9fc`) & Sky Wash (`#cfe6f5` → `#e6f2fa` → `#f4f9fc`):** the light sky-tinted workspace backdrop derived from the landing stage (`--mkt-sky-*`), paired with frosted glass navigation (`rgb(255 255 255 / 0.78–0.84)`).
+- **Surface (`--ds-surface`, `#ffffff`) & Cool Sky Wells (`--ds-panel` / `--ds-sunken`, `#f3f6f8`):** crisp white cards over soft sky-tinted recessed inputs and list surfaces (`--mkt-light-card`).
+- **Chips (`--ds-chip`, `#ebeff3`, hover `#dfe5ec`) & Sky Tags (`--ds-tag` / `--ds-blue-soft`, `#e6f2fa`):** segmented pill tracks, neutral chips, and sky-harmonized info badges (`#0c4a6e` text on `#e6f2fa`).
+- **Ink (`--ds-ink`, `#111315`), ink-2 (`#343a40`), muted (`#4b5563`):** headings and selected pills; body copy; metadata and placeholders.
+- **Lines (`--ds-line`, `#dfe5ec`, strong `#c5d6e3`):** sky-cool hairlines inside cards and control borders.
+- **Emerald Accent (`--ds-accent`, `#19c38d`, bright `#24d69e`, hover `#14aa7a`, `--ds-on-accent`, `#06251c`):** luminous vertical-gradient primary CTAs, score rings, and checked toggles. Never pairs bright emerald with white text.
+- **Jet Black Ink Action (`--ds-ink-btn`, `#111315`, hover `#252a2e`):** primary workspace action pills and active navigation items with crisp dark pill elevation.
 - **Focus (`--ds-focus`, `#0f766e`) & Halo (`0 0 0 3px rgb(25 195 141 / 0.28)`):** keyboard-only `:focus-visible` outlines.
-- **Deep Forest Match Gradient (`#093126` → `#0d3e30`):** match score cards, AI fit summaries, and auth split panels. White text with `#a7f3d0` / `rgb(255 255 255 / 0.78)` secondary text.
+- **Deep Forest Match Gradient (`#0d3e30` → `#093126` → `#070908` with radial `rgb(25 195 141 / 0.22)` glow):** match score cards, AI fit summaries, and auth split panels. White text with `#a7f3d0` / `rgb(255 255 255 / 0.78)` secondary text.
 
 ### Named rules
 **The Dark Ink On Mint Rule.** Emerald (`#19c38d`) carries dark forest ink (`#06251c`, 7.16:1 WCAG AAA), never white text.

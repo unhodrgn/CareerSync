@@ -1,4 +1,4 @@
-/* Auth shell (login, register, consent) styled in the M6 Deep Forest + Emerald + Cool Gray system. */
+/* Auth shell (login, register, consent) styled in the landing sky-stage + Deep Forest + Emerald palette. */
 
 .page {
   --auth-header: 72px;
@@ -11,13 +11,17 @@
   min-height: 100vh;
   display: flex;
   flex-direction: column;
-  background: var(--ds-bg);
+  background:
+    radial-gradient(ellipse 60% 40% at 18% 8%, rgb(255 255 255 / 0.8), transparent 70%),
+    radial-gradient(ellipse 50% 36% at 85% 18%, rgb(255 255 255 / 0.65), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, rgb(25 195 141 / 0.12), transparent 70%),
+    linear-gradient(180deg, var(--mkt-sky-top) 0%, var(--mkt-sky-mid) 46%, var(--mkt-sky-low) 100%);
   color: var(--ds-ink);
 }
 
 .page ::selection {
-  background: var(--ds-emerald-highlight);
-  color: var(--color-seeker);
+  background: rgb(25 195 141 / 0.28);
+  color: var(--ds-ink);
 }
 
 .header {
@@ -29,8 +33,10 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  background: var(--ds-bg);
-  border-bottom: 1px solid var(--ds-line);
+  background: var(--ds-glass);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--ds-glass-border);
+  box-shadow: 0 1px 0 var(--ds-line);
 }
 
 .brand {
@@ -79,8 +85,9 @@
   flex-direction: column;
   justify-content: center;
   border-radius: 22px;
-  background: linear-gradient(165deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%);
+  background: var(--ds-forest-gradient, linear-gradient(165deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%));
   color: var(--ds-on-match);
+  box-shadow: var(--ds-shadow-pop);
 }
 
 .fieldInner {
