@@ -3,7 +3,8 @@
 .card {
   width: min(480px, 100%);
   padding: 32px 32px 28px;
-  border-radius: calc(var(--ds-radius-card) + 4px);
+  border-radius: 22px;
+  border: 1px solid var(--ds-line);
   background: var(--ds-surface);
   box-shadow: var(--ds-shadow-card);
 }

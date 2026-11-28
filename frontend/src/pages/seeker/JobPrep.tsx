@@ -4,6 +4,7 @@ import { api } from '@/api/client';
 import { errorCode } from '@/api/errors';
 import { useApi } from '@/api/useApi';
 import { AiBox, AiBusy, AiMark } from '@/components/common/Ai';
+import { SlidingPill } from '@/components/common/appMotion';
 import { AiNotice } from '@/components/common/AiNotice';
 import { AlertIcon, BookIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, ExternalIcon, MessageIcon } from '@/components/common/icons';
 import { cx, PageHead } from '@/components/common/Page';
@@ -124,7 +125,8 @@ export default function JobPrep() {
               <Icon width={16} height={16} />
               {/* Every tab here is an AI feature */}
               <AiMark />
-              {t(`prep.tab.${tabId}`)}
+              <span>{t(`prep.tab.${tabId}`)}</span>
+              {tab === tabId && <SlidingPill layoutId="seeker-job-prep-tabs" className={ui.tabPillBg} />}
             </button>
           ))}
         </div>
@@ -177,7 +179,6 @@ function Roadmap({ data, compact }: { data: RoadmapOut; compact?: boolean }) {
   if (data.gaps.length === 0) {
     return (
       <div className={ui.stack}>
-        <AiNotice notice={data.notice} method={data.method} />
         <AiBox card>
           <div className={ui.empty}>
             <span className={ui.done}>
@@ -187,13 +188,15 @@ function Roadmap({ data, compact }: { data: RoadmapOut; compact?: boolean }) {
             <p className={ui.emptyBody}>{t('prep.none.body')}</p>
           </div>
         </AiBox>
+        <footer style={{ paddingTop: 14, borderTop: '1px solid var(--ds-line)' }}>
+          <AiNotice notice={data.notice} method={data.method} />
+        </footer>
       </div>
     );
   }
 
   return (
     <div className={ui.stack}>
-      <AiNotice notice={data.notice} method={data.method} />
       {data.limited && <p className={ui.caption}>{t('common.limited')}</p>}
       <div className={compact ? ui.stack : s.prepGrid}>
         {/* Skill gaps: what the AI pipeline found missing in the CV text */}
@@ -272,6 +275,9 @@ function Roadmap({ data, compact }: { data: RoadmapOut; compact?: boolean }) {
           </section>
         </AiBox>
       </div>
+      <footer style={{ paddingTop: 14, borderTop: '1px solid var(--ds-line)' }}>
+        <AiNotice notice={data.notice} method={data.method} />
+      </footer>
     </div>
   );
 }
@@ -288,7 +294,6 @@ function Interview({ jobId, onGate }: { jobId: number; onGate: (e: unknown) => v
 function Questions({ data }: { data: InterviewOut }) {
   return (
     <div className={ui.stack}>
-      <AiNotice notice={data.notice} method={data.method} />
       {data.limited && <p className={ui.caption}>{t('common.limited')}</p>}
       <AiBox card kind="generated">
         <section aria-labelledby="questions-title">
@@ -336,6 +341,9 @@ function Questions({ data }: { data: InterviewOut }) {
           </ol>
         </section>
       </AiBox>
+      <footer style={{ paddingTop: 14, borderTop: '1px solid var(--ds-line)' }}>
+        <AiNotice notice={data.notice} method={data.method} />
+      </footer>
     </div>
   );
 }

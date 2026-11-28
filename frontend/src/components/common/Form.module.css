@@ -283,28 +283,33 @@
   gap: 10px;
   border: 0;
   border-radius: var(--ds-radius-pill);
-  background: var(--ds-accent);
+  background: var(--ds-emerald-gradient, var(--ds-accent));
   color: var(--ds-on-accent);
+  box-shadow: var(--ds-emerald-shadow, none);
   font: inherit;
   font-size: 16px;
   font-weight: var(--ds-weight-bold);
   cursor: pointer;
   transition:
     transform 150ms var(--ease-out),
-    background-color 150ms var(--ease-out);
+    box-shadow 150ms var(--ease-out),
+    filter 150ms var(--ease-out);
 }
 
 .submit:hover {
-  background: var(--ds-accent-hover);
+  transform: translateY(-1px);
+  box-shadow: var(--ds-emerald-shadow-hover, none);
+  filter: brightness(0.98);
 }
 
 .submit:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .submit:disabled {
   background: var(--ds-disabled);
   color: var(--ds-on-disabled);
+  box-shadow: none;
   cursor: progress;
 }
 

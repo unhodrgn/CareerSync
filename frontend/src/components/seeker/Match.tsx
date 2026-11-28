@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import type { ApiState } from '@/api/useApi';
 import { Band, bandLabel, isMatchLevel } from '@/components/common/Labels';
@@ -65,6 +66,7 @@ export function ScoreRing({ score, size = 56, tone = 'light' }: { score: unknown
   const stroke = size >= 80 ? 5 : 4;
   const r = (size - stroke) / 2;
   const length = 2 * Math.PI * r;
+  const offset = length * (1 - score / 100);
   return (
     <span className={m.ring} data-tone={tone} style={{ width: size, height: size }}>
       <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true" focusable="false">
@@ -76,7 +78,8 @@ export function ScoreRing({ score, size = 56, tone = 'light' }: { score: unknown
           r={r}
           strokeWidth={stroke}
           strokeDasharray={length}
-          strokeDashoffset={length * (1 - score / 100)}
+          strokeDashoffset={offset}
+          style={{ '--ring-circ': length, '--ring-offset': offset } as CSSProperties}
         />
       </svg>
       {size >= 80 ? (
@@ -118,7 +121,17 @@ export function MatchPanel({ score, level, compact = false }: { score: unknown; 
  * The score per criterion category and the preference score, as a row of small rings (D42). Parts without valid
  * data are left out; with nothing left the breakdown is not shown at all.
  */
-export function ScoreBreakdown({ categories, preference, prefs }: { categories: unknown; preference: unknown; prefs: PreferenceStatus }) {
+export function ScoreBreakdown({
+  categories,
+  preference,
+  prefs,
+  hideTitle = false,
+}: {
+  categories: unknown;
+  preference: unknown;
+  prefs: PreferenceStatus;
+  hideTitle?: boolean;
+}) {
   const items = validCategories(categories);
   // A number only when the seeker has preferences; otherwise Not set, a loading mark or Unavailable (D46)
   const showNumber = prefs === 'set' && isScore(preference);
@@ -126,10 +139,12 @@ export function ScoreBreakdown({ categories, preference, prefs }: { categories: 
   if (items.length === 0 && !hasPreference) return null;
   return (
     <div className={m.breakdown}>
-      <p className={m.breakdownTitle}>
-        <AiMark />
-        {t('match.breakdown')}
-      </p>
+      {!hideTitle && (
+        <p className={m.breakdownTitle}>
+          <AiMark />
+          {t('match.breakdown')}
+        </p>
+      )}
       <ul className={m.breakdownList}>
         {items.map((c) => (
           <li key={c.category} className={m.breakdownItem}>

@@ -150,6 +150,7 @@ def to_out(p: CvProfile) -> CvOut:
         confirmed=p.confirmed_at is not None,
         confirmed_at=p.confirmed_at,
         masked_kinds=list(p.document.masked_kinds or []),
+        masked_text=p.document.masked_text or "",
         total_experience_months=total_experience_months(data.experiences, date.today().strftime("%Y-%m")),
         created_at=p.created_at,
     )

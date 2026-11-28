@@ -4,10 +4,22 @@ from fastapi import APIRouter, status
 from app.core.deps import CompanyUser, CurrentUser, DbSession
 from app.core.errors import AppError
 from app.models import Company
-from app.schemas.company import CompanyOut, CompanyProjectIn, CompanyProjectOut, CompanyPublicOut, CompanyUpdate
-from app.services import company_project_service as projects
+from app.schemas.company import (
+    CompanyOut,
+    CompanyOverviewOut,
+    CompanyProjectIn,
+    CompanyProjectOut,
+    CompanyPublicOut,
+    CompanyUpdate,
+)
+from app.services import application_service, company_project_service as projects
 
 router = APIRouter(prefix="/companies", tags=["companies"])
+
+
+@router.get("/me/overview", response_model=CompanyOverviewOut, summary="Recruiter dashboard summary")
+def get_my_overview(db: DbSession, user: CompanyUser):
+    return application_service.company_overview(db, user)
 
 
 @router.get("/me", response_model=CompanyOut, summary="Own company profile")

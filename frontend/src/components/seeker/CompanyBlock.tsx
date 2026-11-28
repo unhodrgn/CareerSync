@@ -4,9 +4,13 @@ import type { CompanyPublicOut } from '@/types/company';
 import s from './seeker.module.css';
 
 /** Company intro, Who we look for and running projects (D23), under a job's description. */
-export default function CompanyBlock({ company }: { company: CompanyPublicOut }) {
+export default function CompanyBlock({ company, standalone = false }: { company: CompanyPublicOut; standalone?: boolean }) {
   return (
-    <section className={s.companyBlock} aria-labelledby="job-company">
+    <section
+      className={s.companyBlock}
+      aria-labelledby="job-company"
+      style={standalone ? { marginTop: 0, paddingTop: 0, borderTop: 'none' } : undefined}
+    >
       <div>
         <h2 id="job-company" className={s.companyHead}>
           {t('job.company')} · {company.name}

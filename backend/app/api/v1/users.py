@@ -1,9 +1,9 @@
-"""Current user and consent."""
-from fastapi import APIRouter
+"""Current user, account settings, and consent."""
+from fastapi import APIRouter, status
 
 from app.core.deps import CurrentUser, DbSession
-from app.schemas.auth import ConsentIn, UserOut
-from app.services import consent_service
+from app.schemas.auth import AccountUpdateIn, ConsentIn, PasswordChangeIn, UserOut
+from app.services import auth_service, consent_service
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -11,6 +11,16 @@ router = APIRouter(prefix="/users", tags=["users"])
 @router.get("/me", response_model=UserOut, summary="Get the current user (consent_required: show the consent screen)")
 def me(user: CurrentUser):
     return user
+
+
+@router.patch("/me", response_model=UserOut, summary="Update current user's display name or avatar")
+def update_me(body: AccountUpdateIn, db: DbSession, user: CurrentUser):
+    return auth_service.update_account(db, user, body)
+
+
+@router.post("/me/password", status_code=status.HTTP_204_NO_CONTENT, summary="Change current user's password")
+def change_password(body: PasswordChangeIn, db: DbSession, user: CurrentUser):
+    auth_service.change_password(db, user, body)
 
 
 @router.post("/me/consent", response_model=UserOut, summary="Consent (again) to the current consent text version")

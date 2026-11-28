@@ -1,4 +1,5 @@
 import ui from '@/components/common/ui.module.css';
+import s from '@/components/company/company.module.css';
 import { t } from '@/i18n';
 import type { EmploymentType } from '@/types/job';
 import type { AnonymousProfile } from '@/types/talent';
@@ -29,33 +30,59 @@ export default function AnonymousFacts({ profile }: { profile: AnonymousProfile 
     ...profile.desired.job_keywords,
   ];
   return (
-    <dl className={ui.facts}>
-      <dt>{t('talent.skills')}</dt>
-      <dd>
-        <Tags items={profile.skills} />
-      </dd>
-      <dt>{t('talent.experience')}</dt>
-      <dd>{t('talent.experienceValue', { n: profile.experience_years })}</dd>
-      <dt>{t('talent.roles')}</dt>
-      <dd>{profile.roles.length ? profile.roles.join(', ') : <span className={ui.muted}>{t('talent.none')}</span>}</dd>
-      <dt>{t('talent.projectTechs')}</dt>
-      <dd>
-        <Tags items={profile.project_techs} />
-      </dd>
-      <dt>{t('talent.education')}</dt>
-      <dd>
-        {profile.education.length ? (
-          profile.education.map((e) => [e.degree, e.major].filter(Boolean).join(' · ')).join(', ')
-        ) : (
-          <span className={ui.muted}>{t('talent.none')}</span>
-        )}
-      </dd>
-      <dt>{t('talent.certificates')}</dt>
-      <dd>
-        <Tags items={profile.certificates} />
-      </dd>
-      <dt>{t('talent.desired')}</dt>
-      <dd>{desired.length ? desired.join(' · ') : <span className={ui.muted}>{t('talent.none')}</span>}</dd>
+    <dl className={s.factsGrid}>
+      {profile.skills.length > 0 && (
+        <div className={`${s.factCell} ${s.factsSpan}`}>
+          <dt className={s.factLabel}>{t('talent.skills')}</dt>
+          <dd className={s.factVal}>
+            <Tags items={profile.skills} />
+          </dd>
+        </div>
+      )}
+      <div className={s.factCell}>
+        <dt className={s.factLabel}>{t('talent.experience')}</dt>
+        <dd className={s.factVal}>
+          {profile.experience_years > 0 ? (
+            t('talent.experienceValue', { n: profile.experience_years })
+          ) : (
+            <span className={ui.muted}>{t('talent.experienceUnverified')}</span>
+          )}
+        </dd>
+      </div>
+      {profile.education.length > 0 && (
+        <div className={s.factCell}>
+          <dt className={s.factLabel}>{t('talent.education')}</dt>
+          <dd className={s.factVal}>{profile.education.map((e) => [e.degree, e.major].filter(Boolean).join(' · ')).join(', ')}</dd>
+        </div>
+      )}
+      {desired.length > 0 && (
+        <div className={s.factCell}>
+          <dt className={s.factLabel}>{t('talent.desired')}</dt>
+          <dd className={s.factVal}>{desired.join(' · ')}</dd>
+        </div>
+      )}
+      {profile.project_techs.length > 0 && (
+        <div className={s.factCell}>
+          <dt className={s.factLabel}>{t('talent.projectTechs')}</dt>
+          <dd className={s.factVal}>
+            <Tags items={profile.project_techs} />
+          </dd>
+        </div>
+      )}
+      {profile.roles.length > 0 && (
+        <div className={s.factCell}>
+          <dt className={s.factLabel}>{t('talent.roles')}</dt>
+          <dd className={s.factVal}>{profile.roles.join(', ')}</dd>
+        </div>
+      )}
+      {profile.certificates.length > 0 && (
+        <div className={s.factCell}>
+          <dt className={s.factLabel}>{t('talent.certificates')}</dt>
+          <dd className={s.factVal}>
+            <Tags items={profile.certificates} />
+          </dd>
+        </div>
+      )}
     </dl>
   );
 }
