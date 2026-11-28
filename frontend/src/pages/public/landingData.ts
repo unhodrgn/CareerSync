@@ -74,6 +74,33 @@ export const SEEKER_PREVIEW_CATEGORIES: SeekerCategoryScore[] = [
 
 export const SEEKER_PREVIEW_MATCH_SCORE = 89;
 
+export const COMPARE_ITEMS: Record<'before' | 'after', MessageKey[]> = {
+  before: [
+    'landingSaas.compare.before1',
+    'landingSaas.compare.before2',
+    'landingSaas.compare.before3',
+  ],
+  after: [
+    'landingSaas.compare.after1',
+    'landingSaas.compare.after2',
+    'landingSaas.compare.after3',
+  ],
+};
+
+export const WALKTHROUGH_METRICS: { valKey: MessageKey; labelKey: MessageKey }[] = [
+  { valKey: 'landingSaas.walkthrough.m1Val', labelKey: 'landingSaas.walkthrough.m1Label' },
+  { valKey: 'landingSaas.walkthrough.m2Val', labelKey: 'landingSaas.walkthrough.m2Label' },
+  { valKey: 'landingSaas.walkthrough.m3Val', labelKey: 'landingSaas.walkthrough.m3Label' },
+  { valKey: 'landingSaas.walkthrough.m4Val', labelKey: 'landingSaas.walkthrough.m4Label' },
+];
+
+export const PRODUCT_RULES: { valKey: MessageKey; labelKey: MessageKey }[] = [
+  { valKey: 'landingSaas.rules.r1Val', labelKey: 'landingSaas.rules.r1Label' },
+  { valKey: 'landingSaas.rules.r2Val', labelKey: 'landingSaas.rules.r2Label' },
+  { valKey: 'landingSaas.rules.r3Val', labelKey: 'landingSaas.rules.r3Label' },
+  { valKey: 'landingSaas.rules.r4Val', labelKey: 'landingSaas.rules.r4Label' },
+];
+
 export const LANDING_FAQS: { qKey: MessageKey; aKey: MessageKey }[] = [
   { qKey: 'landingSaas.faq.q1', aKey: 'landingSaas.faq.a1' },
   { qKey: 'landingSaas.faq.q2', aKey: 'landingSaas.faq.a2' },

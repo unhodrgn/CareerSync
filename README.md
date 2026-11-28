@@ -105,7 +105,7 @@ Rule-based scorers grade each company-defined criterion on the PII-masked CV tex
 
 | Layer | Technologies |
 | --- | --- |
-| Frontend | React 19 · TypeScript · Vite · React Router (English UI, desktop-first) |
+| Frontend | React 19 · TypeScript · Vite · React Router · Motion (landing only) (English UI, desktop-first) |
 | Backend | Python 3.11+ · FastAPI · SQLAlchemy 2 · Alembic · Pydantic 2 |
 | AI | Groq (`openai/gpt-oss-120b`, demo default) or Anthropic API behind `LLMClient` (`LLM_PROVIDER`, D91) · sentence-transformers (multilingual-e5-base) · PyMuPDF · Tesseract (local poster OCR) |
 | Database | PostgreSQL 16 (tests use in-memory SQLite) |

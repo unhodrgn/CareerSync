@@ -38,6 +38,13 @@
   --mkt-emerald-bright: #24d69e;
   --mkt-ink-body: #4b5563;
 
+  /* Marketing light surface (landing): sky stage gradient stops and soft card shadow */
+  --mkt-sky-top: #cfe6f5;
+  --mkt-sky-mid: #e6f2fa;
+  --mkt-sky-low: #f4f9fc;
+  --mkt-light-card: #f3f6f8;
+  --mkt-light-shadow: 0 24px 60px rgb(16 24 40 / 0.1);
+
   /* Seeker / Employer aliases */
   --color-seeker: #093126;
   --color-seeker-badge: #0f4c3a;

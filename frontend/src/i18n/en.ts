@@ -1210,6 +1210,47 @@ export default {
   'landingSaas.footer.trust3': 'Recruiters make final decisions',
   'landingSaas.footer.copyright': '© 2026 CareerSync · Soongsil University Capstone',
 
+  // Light landing (template-style layout): headline words, section labels, workspaces, rules
+  'landingSaas.hero.word1': 'Hiring',
+  'landingSaas.hero.word2': 'Matching',
+  'landingSaas.hero.aiTile': 'AI',
+  'landingSaas.label.compare': 'Why CareerSync',
+  'landingSaas.label.features': 'Core features',
+  'landingSaas.label.workspaces': 'Two workspaces',
+  'landingSaas.label.trust': 'Privacy & trust',
+  'landingSaas.label.rules': 'Product rules',
+  'landingSaas.motion.pause': 'Pause auto-play',
+  'landingSaas.motion.play': 'Resume auto-play',
+  'landingSaas.depth.intro': 'Introductory',
+  'landingSaas.depth.applied': 'Applied',
+  'landingSaas.depth.deep': 'Deep-dive',
+  'landingSaas.compare.toggleAria': 'Compare screening without and with CareerSync',
+  'landingSaas.workspaces.heading': 'Two workspaces, one set of criteria',
+  'landingSaas.workspaces.sub':
+    'Recruiters review ranked applicants with the CV line behind every point. Job seekers see their match, gaps and prep plan on the same criteria.',
+  'landingSaas.workspaces.teamsDesc':
+    'Applicants ranked by your own weighted criteria, with an AI Fit summary and CV evidence for every applicant.',
+  'landingSaas.workspaces.seekersDesc':
+    'Recommended roles with a match score in points and a band, unweighted category scores and what your CV is missing.',
+  'landingSaas.trustSection.heading': 'Privacy built into every score',
+  'landingSaas.trustSection.sub':
+    'Personal data is masked before any AI reads a CV, every quote is checked against the masked text, and only people change an application’s status.',
+  'landingSaas.rules.heading': 'Product rules you can check',
+  'landingSaas.rules.sub': 'Every number here is a rule of the product, not a marketing claim.',
+  'landingSaas.rules.r1Val': '10',
+  'landingSaas.rules.r1Label': 'Weighted criteria per job at most, always totaling 100%',
+  'landingSaas.rules.r2Val': '3',
+  'landingSaas.rules.r2Label': 'Match bands for job seekers: Strong, Good and Possible',
+  'landingSaas.rules.r3Val': '0',
+  'landingSaas.rules.r3Label': 'Hiring decisions made by AI; only recruiters change a status',
+  'landingSaas.rules.r4Val': '3',
+  'landingSaas.rules.r4Label': 'Practice interview depths: Introductory, Applied, Deep-dive',
+  'landingSaas.shot.ranking': 'Applicant ranking in the recruiter workspace, with an AI Fit score in points',
+  'landingSaas.shot.evidence': 'Applicant evaluation with verified experience and CV evidence',
+  'landingSaas.shot.match': 'Job detail for a job seeker, with a match score in points and category scores',
+  'landingSaas.shot.recruiter': 'CareerSync recruiter workspace: candidates ranked for a job',
+  'landingSaas.shot.seeker': 'CareerSync job seeker workspace: recommended roles with match scores',
+
   // Unified collapsible sidebar & utility bar
   'm6.sidebar.groupOverview': 'Overview',
   'm6.sidebar.groupJobs': 'Jobs & tracking',
