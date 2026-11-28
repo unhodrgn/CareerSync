@@ -44,6 +44,25 @@ export default function CriteriaSuggestions({
       </div>
       <AiBox kind="generated">
         <AiNotice notice={result.notice} method={result.method} inBox />
+        {result.analysis.requirement_schema && (
+          <details>
+            <summary>{t('editor.requirements.title', { n: result.analysis.requirements?.length ?? 0 })}</summary>
+            <p className={ui.caption}>{t('editor.requirements.notice')}</p>
+            <ul>
+              {result.analysis.requirements?.map((r) => (
+                <li key={r.requirement_id}>
+                  <strong>{r.text}</strong> — {r.category} · {t(`editor.requirements.kind.${r.kind}`)}
+                  {r.condition && <p>{r.condition}</p>}
+                  {r.alternatives.length > 0 && <p>{r.logic}: {r.alternatives.join(' / ')}</p>}
+                  <blockquote>{r.source}</blockquote>
+                </li>
+              ))}
+            </ul>
+          </details>
+        )}
+        {!!result.analysis.warnings?.length && (
+          <p role="status">{t('editor.requirements.review')}: {result.analysis.warnings.join(' / ')}</p>
+        )}
         {result.analysis.criteria.length === 0 ? (
           <p className={ui.caption}>{t('editor.suggest.none')}</p>
         ) : (
