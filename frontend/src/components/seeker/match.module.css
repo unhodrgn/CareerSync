@@ -27,6 +27,8 @@
 .ringArc {
   stroke: var(--ds-ring);
   stroke-linecap: round;
+  animation: appRingDraw 560ms var(--motion-ease, var(--ease-out)) both;
+  transition: stroke-dashoffset 420ms var(--motion-ease, var(--ease-out));
 }
 
 .ring[data-tone='dark'] .ringTrack {
@@ -77,9 +79,10 @@
   justify-content: center;
   gap: var(--ds-space-2);
   border-radius: var(--ds-radius-match);
-  background: linear-gradient(180deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%);
+  background: var(--ds-forest-gradient, linear-gradient(180deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%));
   color: var(--ds-on-match);
   text-align: center;
+  animation: appPaneEnter 260ms var(--motion-ease, var(--ease-out)) both;
 }
 
 .panel[data-compact] {
@@ -110,21 +113,25 @@
   color: var(--ds-ink);
 }
 
-/* Two columns of equal 44 px rows, so a fourth item starts a new row in line instead of wrapping on its own */
+/* Four compact horizontal tiles on desktop, wrapping neatly on narrow viewports */
 .breakdownList {
   margin: 0;
   padding: 0;
   list-style: none;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--ds-space-2) var(--ds-space-4);
+  grid-template-columns: repeat(auto-fit, minmax(132px, 1fr));
+  gap: 10px;
 }
 
 .breakdownItem {
   min-height: 44px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ds-sunken);
+  border: 1px solid var(--ds-line-soft);
   display: flex;
   align-items: center;
-  gap: var(--ds-space-2);
+  gap: 10px;
 }
 
 /* Not set / Unavailable in the ring's place: at least as wide as a ring, centred in it */
@@ -135,8 +142,8 @@
 }
 
 .breakdownLabel {
-  max-width: 7em;
-  font-size: var(--ds-text-caption);
+  min-width: 0;
+  font-size: 12.5px;
   font-weight: var(--ds-weight-medium);
   line-height: 1.3;
   color: var(--ds-ink-2);
@@ -187,11 +194,16 @@
   border-radius: 4px;
 }
 
-/* The score note and the guide under it */
+/* The score note and the guide side-by-side as a page footnote */
 .noteBlock {
-  display: grid;
-  gap: 2px;
-  justify-items: start;
+  width: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px 20px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ds-line);
 }
 
 /* "How to read the scores": a native disclosure in the link tone, closed by default */
@@ -380,4 +392,15 @@
   inset: 0 auto 0 0;
   border-radius: inherit;
   background: var(--ds-ring);
+  transform-origin: left center;
+  animation: appBarGrow 460ms var(--motion-ease, var(--ease-out)) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringArc,
+  .panel,
+  .meterFill {
+    animation: none;
+    transition: none;
+  }
 }

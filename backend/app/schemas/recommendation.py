@@ -33,6 +33,7 @@ class RecommendedJob(BaseModel):
     match_level: MatchLevel
     preference_score: int
     categories: list[CategoryScore]
+    applicant_count: int = 0
     # Required criteria gate (D50): PASS or REVIEW here (FAIL jobs are not recommended); the seeker's own CV lines
     required_gate: RequiredGateOut | None = None
 

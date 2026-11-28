@@ -20,6 +20,7 @@ class CvOut(BaseModel):
     confirmed_at: datetime | None
     # Personal data found and masked before analysis, e.g. ["email", "phone"]
     masked_kinds: list[str]
+    masked_text: str = ""
     total_experience_months: int
     created_at: datetime
     notice: str = AI_NOTICE

@@ -41,7 +41,9 @@ def _out(job: JobPosting) -> JobOut:
 
 
 def _items(db, jobs: list[JobPosting]) -> list[JobListItem]:
-    counts = job_service.criteria_counts(db, [j.id for j in jobs])
+    job_ids = [j.id for j in jobs]
+    counts = job_service.criteria_counts(db, job_ids)
+    app_counts = job_service.applicant_counts(db, job_ids)
     return [
         JobListItem(
             id=j.id,
@@ -55,6 +57,7 @@ def _items(db, jobs: list[JobPosting]) -> list[JobListItem]:
             status=j.status,
             expired=_expired(j),
             criteria_count=counts.get(j.id, 0),
+            applicant_count=app_counts.get(j.id, 0),
             published_at=j.published_at,
         )
         for j in jobs

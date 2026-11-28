@@ -1,0 +1,434 @@
+/* Shared M6 visual building blocks matching ui-design/ mockups */
+
+.ringWrap {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  font-variant-numeric: tabular-nums;
+}
+
+.ringSvg {
+  transform: rotate(-90deg);
+  display: block;
+}
+
+.ringArc {
+  animation: appRingDraw 560ms var(--motion-ease, var(--ease-out)) both;
+  transition: stroke-dashoffset 420ms var(--motion-ease, var(--ease-out));
+}
+
+.ringValue {
+  position: absolute;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.ringUnit {
+  font-size: 0.48em;
+  font-weight: 500;
+  opacity: 0.78;
+  margin-left: 1px;
+}
+
+/* Mint verbatim CV evidence highlight */
+.evidence {
+  display: grid;
+  gap: 4px;
+}
+
+.evidenceLine {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ds-ink);
+}
+
+.evidenceHighlight {
+  display: inline;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--ds-emerald-highlight);
+  color: var(--ds-match-from);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  animation: appEvidenceSweep 520ms var(--motion-ease, var(--ease-out)) both;
+}
+
+.evidenceCode {
+  margin-left: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--ds-emerald-text);
+  vertical-align: super;
+}
+
+.evidenceSource {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ds-muted);
+}
+
+/* Status Pill with colored dot */
+.statusPill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: var(--ds-radius-pill);
+  border: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--ds-ink-2);
+  white-space: nowrap;
+}
+
+.statusDot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.statusPill[data-tone='emerald'] {
+  border-color: var(--ds-ai-line);
+  background: var(--ds-emerald-soft);
+  color: var(--ds-emerald-text);
+}
+
+.statusPill[data-tone='emerald'] .statusDot {
+  background: var(--ds-emerald);
+}
+
+.statusPill[data-tone='blue'] {
+  border-color: var(--mkt-sky-top);
+  background: var(--ds-blue-soft);
+  color: var(--ds-blue-text);
+}
+
+.statusPill[data-tone='blue'] .statusDot {
+  background: var(--ds-blue);
+}
+
+.statusPill[data-tone='amber'] {
+  border-color: var(--color-gap-line);
+  background: var(--color-gap-soft);
+  color: var(--color-gap-strong);
+}
+
+.statusPill[data-tone='amber'] .statusDot {
+  background: var(--ds-amber-dot);
+}
+
+.statusPill[data-tone='red'] {
+  border-color: var(--color-danger-line);
+  background: var(--color-danger-soft);
+  color: var(--color-danger);
+}
+
+.statusPill[data-tone='red'] .statusDot {
+  background: var(--color-danger-line);
+}
+
+.statusPill[data-tone='neutral'] {
+  border-color: var(--ds-line);
+  background: var(--ds-sunken);
+  color: var(--ds-ink-2);
+}
+
+.statusPill[data-tone='neutral'] .statusDot {
+  background: var(--ds-neutral-dot);
+}
+
+/* Right-side Contextual AI Summary Panel (real API data, used in AI Jobs / Job Detail / AI Candidates) */
+.insightsPanel {
+  position: sticky;
+  top: 16px;
+  display: grid;
+  gap: 14px;
+  align-content: start;
+  min-width: 0;
+  padding: 18px;
+  border-radius: 20px;
+  background: var(--ds-surface);
+  border: 1px solid var(--ds-line);
+  box-shadow: var(--ds-shadow-card);
+}
+
+.insightsHeader {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.insightsBrand {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.insightsTitleRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.insightsTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--ds-ink);
+  letter-spacing: -0.01em;
+}
+
+.insightsSub {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ds-muted);
+}
+
+.insightsBody {
+  display: grid;
+  gap: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--ds-line);
+}
+
+.insightsMetrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.insightsMetric {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ds-sunken);
+  display: grid;
+  gap: 2px;
+}
+
+.insightsMetricLabel {
+  font-size: 11.5px;
+  color: var(--ds-muted);
+}
+
+.insightsMetricVal {
+  font-size: 20px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--ds-ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.insightsMetricValEmerald {
+  composes: insightsMetricVal;
+  color: var(--ds-emerald-text);
+}
+
+.insightsSection {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ds-line);
+}
+
+.insightsSectionTitle {
+  margin: 0;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ds-ink);
+}
+
+.insightsNote {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--ds-muted);
+}
+
+.insightsMintCallout {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--ds-emerald-soft);
+  border: 1px solid var(--ds-ai-line);
+  color: var(--ds-match-from);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+}
+
+.insightsActions {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ds-line);
+}
+
+@media (max-width: 960px) {
+  .insightsPanel {
+    position: static;
+  }
+}
+
+/* Segmented pills (tabs) */
+.segmented,
+.tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-chip);
+  max-width: 100%;
+}
+
+.segBtn,
+.tab {
+  position: relative;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--ds-radius-pill);
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-ink-2);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  transition: background-color 140ms var(--motion-ease, var(--ease-out)), color 140ms var(--motion-ease, var(--ease-out));
+}
+
+.segBtn:hover,
+.tab:hover {
+  color: var(--ds-ink);
+}
+
+.segBtn:focus-visible,
+.tab:focus-visible,
+.tabActive:focus-visible {
+  outline: 2px solid var(--ds-focus);
+  outline-offset: 2px;
+}
+
+.segBtn[data-active='true'],
+.tabActive {
+  position: relative;
+  min-height: 36px;
+  padding: 6px 14px;
+  border: 0;
+  border-radius: var(--ds-radius-pill);
+  background: var(--ds-surface);
+  color: var(--ds-ink);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px rgb(16 24 40 / 0.08);
+}
+
+.segBtn:has(.segPillBg),
+.tabActive:has(.segPillBg) {
+  background: transparent;
+  box-shadow: none;
+}
+
+.segPillBg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ds-surface);
+  box-shadow: 0 2px 6px rgb(16 24 40 / 0.08), 0 0 0 1px rgb(16 24 40 / 0.03);
+  z-index: 0;
+}
+
+.segLabel {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringArc,
+  .evidenceHighlight {
+    animation: none;
+    transition: none;
+  }
+}
+
+.segCount {
+  font-size: 12px;
+  color: var(--ds-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Avatar Circle (initials) */
+.initials {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  flex: none;
+  user-select: none;
+}
+
+.initials[data-tone='mint'] {
+  background: var(--ds-avatar-mint-bg);
+  color: var(--ds-avatar-mint-fg);
+}
+
+.initials[data-tone='slate'] {
+  background: var(--ds-avatar-slate-bg);
+  color: var(--ds-avatar-slate-fg);
+}
+
+.initials[data-tone='sand'] {
+  background: var(--ds-avatar-sand-bg);
+  color: var(--ds-avatar-sand-fg);
+}
+
+.initials[data-tone='lavender'] {
+  background: var(--ds-avatar-lavender-bg);
+  color: var(--ds-avatar-lavender-fg);
+}
+
+.initials[data-tone='rose'] {
+  background: var(--ds-avatar-rose-bg);
+  color: var(--ds-avatar-rose-fg);
+}
+
+/* Company square/rounded monogram badge */
+.monogram {
+  display: inline-grid;
+  place-items: center;
+  border-radius: 12px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  flex: none;
+  user-select: none;
+  background: var(--ds-monogram-bg);
+  color: var(--ds-monogram-fg);
+}
+
+.monogram[data-dark='true'] {
+  background: var(--ds-monogram-dark-bg);
+  color: var(--ds-on-match);
+}

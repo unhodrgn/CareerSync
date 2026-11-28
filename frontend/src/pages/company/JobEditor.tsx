@@ -1,8 +1,9 @@
 import { cloneElement, useEffect, useId, useRef, useState, type KeyboardEvent, type ReactElement, type RefObject } from 'react';
-import { generatePath, Link, useLocation, useNavigate, useParams } from 'react-router';
+import { generatePath, Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router';
 import { ApiError, api } from '@/api/client';
 import { errorCode, errorText } from '@/api/errors';
-import { AlertIcon, CheckIcon, PlusIcon, TrashIcon } from '@/components/common/icons';
+import { useApi } from '@/api/useApi';
+import { AlertIcon, ArrowRightIcon, CheckIcon, ChevronLeftIcon, PlusIcon, ShieldLockIcon, TrashIcon } from '@/components/common/icons';
 import { CategoryTag, ImportanceTag } from '@/components/common/Labels';
 import { cx, PageHead } from '@/components/common/Page';
 import { ErrorPanel, InlineError, Loading } from '@/components/common/States';
@@ -17,8 +18,9 @@ import s from '@/components/company/company.module.css';
 import { t, type MessageKey } from '@/i18n';
 import { paths } from '@/routes/paths';
 import { useDocumentTitle } from '@/routes/title';
+import w from '@/styles/workspace.module.css';
 import { CATEGORIES, type Category, type CriteriaSetOut, type GuardrailHit, type Importance } from '@/types/criteria';
-import { EMPLOYMENT_TYPES, type EmploymentType, type CriteriaPreviewOut, type JobCreate, type JobOut } from '@/types/job';
+import { EMPLOYMENT_TYPES, type EmploymentType, type CriteriaPreviewOut, type JobCreate, type JobListItem, type JobOut } from '@/types/job';
 
 const MAX_CRITERIA = 10;
 const WEIGHT_TOTAL = 100;
@@ -82,13 +84,58 @@ const bodyOf = (f: Form): JobCreate => ({
 const sameRows = (a: Row[], b: Row[]) =>
   JSON.stringify(a.map(({ key: _k, ...r }) => r)) === JSON.stringify(b.map(({ key: _k, ...r }) => r));
 
-/** Job editor for /company/jobs/new and /company/jobs/:jobId/edit; remounts per job. */
+const SEGMENT_COLORS = ['#19c38d', '#093126', '#2563eb', '#d97706', '#0ea5e9', '#8b5cf6', '#ec4899', '#14b8a6', '#f59e0b', '#64748b'];
+
+/** Job editor for /company/criteria, /company/jobs/new, and /company/jobs/:jobId/edit; remounts per job. */
 export default function JobEditor() {
   const { jobId } = useParams();
+  const location = useLocation();
+  const [params, setParams] = useSearchParams();
+  const isStudio = location.pathname === paths.company.criteria && !jobId;
+  const jobs = useApi(() => (isStudio ? api.myJobs() : Promise.resolve(null)), [isStudio]);
+
+  if (isStudio) {
+    if (jobs.state.status === 'loading') {
+      return (
+        <div className={w.page}>
+          <Loading rows={6} />
+        </div>
+      );
+    }
+    if (jobs.state.status === 'error') {
+      return (
+        <div className={w.page}>
+          <ErrorPanel error={jobs.state.error} onRetry={jobs.reload} />
+        </div>
+      );
+    }
+    const items = jobs.state.data ?? [];
+    const paramId = Number(params.get('jobId')) || null;
+    const selectedId = items.some((j) => j.id === paramId) ? paramId : (items[0]?.id ?? null);
+    return (
+      <Loader
+        key={selectedId ?? 'new'}
+        jobId={selectedId}
+        inStudio
+        studioBar={{
+          items,
+          selectedId,
+          onSelect: (nextId) => setParams({ jobId: String(nextId) }, { replace: true }),
+        }}
+      />
+    );
+  }
+
   return <Loader key={jobId ?? 'new'} jobId={jobId ? Number(jobId) : null} />;
 }
 
-function Loader({ jobId }: { jobId: number | null }) {
+interface StudioBarProps {
+  items: JobListItem[];
+  selectedId: number | null;
+  onSelect: (id: number) => void;
+}
+
+function Loader({ jobId, inStudio = false, studioBar }: { jobId: number | null; inStudio?: boolean; studioBar?: StudioBarProps }) {
   const [state, setState] = useState<{ job: JobOut; criteria: CriteriaSetOut } | 'new' | 'loading' | { error: unknown }>(
     jobId == null ? 'new' : 'loading',
   );
@@ -123,10 +170,10 @@ function Loader({ jobId }: { jobId: number | null }) {
       </div>
     );
   }
-  return <Editor initial={state === 'new' ? null : state} />;
+  return <Editor initial={state === 'new' ? null : state} inStudio={inStudio} studioBar={studioBar} />;
 }
 
-function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut } | null }) {
+function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobOut; criteria: CriteriaSetOut } | null; inStudio?: boolean; studioBar?: StudioBarProps }) {
   const navigate = useNavigate();
   const location = useLocation();
   const handoff = (location.state as { handoff?: Handoff } | null)?.handoff;
@@ -168,6 +215,10 @@ function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut 
   const published = status === 'published';
   // Basics, JD and criteria content are fixed once applicants are scored against them
   const basicsLocked = published || closed;
+  // 2-step progressive flow: drafts start on Step 1 (details & JD), studio / published jobs start on Step 2 (criteria & weights)
+  const [step, setStep] = useState<'details' | 'criteria'>(() =>
+    handoff?.criteriaError || handoff?.then === 'analyze' || inStudio || published ? 'criteria' : 'details',
+  );
   const dirty = JSON.stringify(form) !== JSON.stringify(savedForm) || !sameRows(rows, savedRows);
   const analyzed = useAnalyzedApplicants(published ? job : null);
   // A saved weight that now differs, matched by criterion id (order never counts). Fit is computed from the stored
@@ -227,6 +278,35 @@ function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut 
   };
   const removeRow = (key: number) => (setRows((rs) => rs.filter((r) => r.key !== key)), setNotice(null));
 
+  const discardChanges = () => {
+    setForm(savedForm);
+    setRows(savedRows.map((r) => ({ ...r, key: nextKey++ })));
+    setFieldErrors({});
+    setRowErrors({});
+    setHits({});
+    setTotalError(false);
+    setPageError(null);
+    setNotice(null);
+    setConfirm(null);
+  };
+
+  /** Proportionally scale all current row weights so they sum cleanly to 100. */
+  const balanceWeights = () => {
+    setRows((old) => {
+      if (old.length === 0) return old;
+      const raw = old.map((r) => Math.max(1, Number(r.weight) || 1));
+      const sum = raw.reduce((a, b) => a + b, 0);
+      const exact = raw.map((v) => (v / sum) * (WEIGHT_TOTAL - old.length));
+      const units = exact.map(Math.floor);
+      const remain = WEIGHT_TOTAL - old.length - units.reduce((a, b) => a + b, 0);
+      const order = exact.map((v, i) => ({ i, rem: v - units[i] })).sort((a, b) => b.rem - a.rem || a.i - b.i);
+      for (let j = 0; j < remain; j++) units[order[j].i] += 1;
+      return old.map((r, i) => ({ ...r, weight: String(1 + units[i]) }));
+    });
+    setTotalError(false);
+    setNotice(null);
+  };
+
   // Live legal-guardrail check when a criterion's field loses focus (saves nothing; the save checks again)
   const checkRow = async (row: Row) => {
     if (!row.name.trim() || basicsLocked) return;
@@ -267,6 +347,7 @@ function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut 
         if (key !== undefined) next[key] = [...(next[key] ?? []), hit];
       }
       setHits(next);
+      setStep('criteria');
     } else if (code === 'CRITERIA_MAJOR_REQUIRED' && Array.isArray(body?.items)) {
       const errs: Record<number, string> = {};
       for (const item of body.items as { index: number }[]) {
@@ -274,24 +355,30 @@ function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut 
         if (key !== undefined) errs[key] = t('editor.majorRequired');
       }
       setRowErrors(errs);
+      setStep('criteria');
     } else if (code === 'CRITERIA_DUPLICATE_NAME' && Array.isArray(body?.names)) {
       const names = (body.names as string[]).map((n) => n.toLowerCase());
       const errs: Record<number, string> = {};
       for (const r of rows) if (names.includes(r.name.trim().toLowerCase())) errs[r.key] = t('error.criteriaDuplicate');
       setRowErrors(errs);
+      setStep('criteria');
     } else if (code === 'WEIGHT_SUM_INVALID') {
       setTotalError(true);
+      setStep('criteria');
     } else if (code === 'DEADLINE_IN_PAST') {
       setFieldErrors({ deadline: errorText(e) });
+      setStep('details');
       return;
     } else if (code === 'JOB_INCOMPLETE') {
       setFieldErrors({ description: errorText(e) });
+      setStep('details');
       descriptionRef.current?.focus();
       return;
     } else if (code === 'VALIDATION' && e instanceof ApiError) {
       const errs: Partial<Record<keyof Form, string>> = {};
       for (const name of Object.keys(e.fields)) if (name in blankForm) errs[name as keyof Form] = t('error.validation');
       setFieldErrors(errs);
+      if (Object.keys(errs).length > 0) setStep('details');
     }
     setPageError(e);
   };
@@ -305,9 +392,13 @@ function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut 
     setNotice(null);
     if (!job && !form.title.trim()) {
       setFieldErrors({ title: t('editor.titleRequired') });
+      setStep('details');
       return null;
     }
-    if (!sameRows(rows, savedRows) && !validateRows()) return null;
+    if (!sameRows(rows, savedRows) && !validateRows()) {
+      setStep('criteria');
+      return null;
+    }
 
     let current = job;
     try {
@@ -405,9 +496,13 @@ function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut 
     setPageError(null);
     if (!job && !form.title.trim()) {
       setFieldErrors({ title: t('editor.titleRequired') });
+      setStep('details');
       return;
     }
-    if (!sameRows(rows, savedRows) && !validateRows()) return;
+    if (!sameRows(rows, savedRows) && !validateRows()) {
+      setStep('criteria');
+      return;
+    }
     openConfirm('publish');
   };
 
@@ -540,126 +635,230 @@ function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut 
   const importanceByName = new Map<string, Importance>((savedCriteria?.items ?? []).map((c) => [`${c.name}|${c.weight}`, c.importance]));
 
   return (
-    <div className={ui.page}>
-      {job ? <JobHeader job={job} /> : <PageHead title={t('editor.newTitle')} back={{ to: paths.company.jobs, label: t('jobTabs.back') }} />}
+    <div className={w.page}>
+      {!inStudio && (job ? <JobHeader job={job} /> : <PageHead title={t('editor.newTitle')} back={{ to: paths.company.jobs, label: t('jobTabs.back') }} />)}
+
+      {/* Unified Studio Control Bar: Job Switcher + Stepper + Weight Distribution */}
+      <section className={w.filterCard} aria-label={t('editor.weights.title')}>
+        <div className={`${w.rowBetween} ${w.filterCardHead}`}>
+          {studioBar && studioBar.items.length > 0 && (
+            <select
+              className={w.jobSelect}
+              aria-label="Select job to edit criteria"
+              value={studioBar.selectedId ?? ''}
+              onChange={(e) => studioBar.onSelect(Number(e.target.value))}
+            >
+              {studioBar.items.map((j) => (
+                <option key={j.id} value={j.id}>
+                  {j.title} ({j.status})
+                </option>
+              ))}
+            </select>
+          )}
+
+          <div className={w.stepper} role="tablist" aria-label={t('m6.editor.stepAria')}>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={step === 'details'}
+              className={step === 'details' ? w.stepBtnActive : w.stepBtn}
+              onClick={() => setStep('details')}
+            >
+              {t('m6.editor.step1')}
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={step === 'criteria'}
+              className={step === 'criteria' ? w.stepBtnActive : w.stepBtn}
+              onClick={() => setStep('criteria')}
+            >
+              {t('m6.editor.step2')}
+              <span className={total === WEIGHT_TOTAL && rows.length > 0 ? w.pillMetaTag : w.pillMetaGray}>
+                {total}%
+              </span>
+            </button>
+          </div>
+
+          {studioBar && (
+            <Link to={paths.company.jobNew} className={w.btnEmerald}>
+              <PlusIcon width={15} height={15} /> New draft
+            </Link>
+          )}
+        </div>
+
+        <div className={w.stackSm}>
+          <div className={w.rowBetween}>
+            <div className={w.flexRow}>
+              <strong className={w.sectionTitleSm}>{t('m6.editor.weightBarTitle')}</strong>
+              <span className={w.mutedCaption}>
+                {t('m6.editor.weightCount', { n: rows.length, max: MAX_CRITERIA })}
+              </span>
+            </div>
+            <span className={total === WEIGHT_TOTAL ? w.pillMetaTag : w.pillMetaBlue}>
+              {total}% / {WEIGHT_TOTAL}%
+            </span>
+          </div>
+          {rows.length > 0 && (
+            <div className={w.weightTrackBar}>
+              {rows.map((r, idx) => {
+                const pct = Math.max(0, Number(r.weight) || 0);
+                if (pct === 0) return null;
+                return (
+                  <div
+                    key={r.key}
+                    title={`C${idx + 1} ${r.name || 'Criterion'}: ${pct}%`}
+                    style={{
+                      width: `${pct}%`,
+                      background: SEGMENT_COLORS[idx % SEGMENT_COLORS.length],
+                      transition: 'width 160ms ease',
+                    }}
+                  />
+                );
+              })}
+            </div>
+          )}
+        </div>
+      </section>
 
       <div className={s.editor}>
         <div className={ui.stack} ref={formRef}>
           {basicsLocked && (
             // After Close job the confirm's trigger is gone: focus lands here
-            <p ref={focus.fallbackRef} tabIndex={-1} className={ui.notice}>
-              {closed ? t('editor.closed') : t('editor.lockedHint')}
+            <p ref={focus.fallbackRef} tabIndex={-1} className={s.lockBanner}>
+              <ShieldLockIcon width={16} height={16} />
+              <span>{closed ? t('editor.closed') : t('editor.lockedHint')}</span>
             </p>
           )}
 
-          <section className={ui.panel} aria-labelledby="basics-title">
-            <h2 id="basics-title" className={ui.panelTitle} style={{ marginBottom: 16 }}>
-              {t('editor.basics')}
-            </h2>
-            <div className={s.grid3}>
-              <Field label={t('editor.titleLabel')} error={fieldErrors.title} className={s.span2}>
-                <input
-                  className={ui.input}
-                  value={form.title}
-                  maxLength={200}
-                  readOnly={basicsLocked}
-                  // A locked field shows what it holds, never an instruction it cannot follow
-                  placeholder={basicsLocked ? undefined : t('editor.titlePlaceholder')}
-                  onChange={(e) => setField('title', e.target.value)}
-                />
-              </Field>
-              <Field label={t('editor.employment')}>
-                <select
-                  className={ui.select}
-                  value={form.employment_type}
-                  disabled={basicsLocked}
-                  onChange={(e) => setField('employment_type', e.target.value as EmploymentType)}
-                >
-                  {EMPLOYMENT_TYPES.map((x) => (
-                    <option key={x} value={x}>
-                      {t(`employment.${x}`)}
-                    </option>
-                  ))}
-                </select>
-              </Field>
-              <Field
-                label={t('editor.minExperience')}
-                // The required criteria gate (D50): how the minimum is used in AI recommendations
-                hint={`${t('editor.minExperienceHint')} ${t('editor.minExperienceGate')}`}
-                error={fieldErrors.min_experience_years}
-              >
-                <input
-                  className={ui.input}
-                  type="number"
-                  min={0}
-                  max={30}
-                  value={form.min_experience_years}
-                  readOnly={basicsLocked}
-                  onChange={(e) => setField('min_experience_years', e.target.value)}
-                />
-              </Field>
-              <Field label={t('editor.location')} error={fieldErrors.location}>
-                <input className={ui.input} value={form.location} maxLength={100} readOnly={closed} onChange={(e) => setField('location', e.target.value)} />
-              </Field>
-              <Field label={t('editor.deadline')} hint={t('editor.deadlineHint')} error={fieldErrors.deadline}>
-                <input
-                  className={ui.input}
-                  type="date"
-                  value={form.deadline}
-                  readOnly={closed}
-                  onChange={(e) => setField('deadline', e.target.value)}
-                />
-              </Field>
-              <Field label={t('editor.salary')} hint={t('editor.salaryHint')} error={fieldErrors.salary_note} className={s.span2}>
-                <input className={ui.input} value={form.salary_note} maxLength={100} readOnly={closed} onChange={(e) => setField('salary_note', e.target.value)} />
-              </Field>
-            </div>
-          </section>
+          {step === 'details' && (
+            <>
+              <section className={w.card} aria-labelledby="basics-title">
+                <h2 id="basics-title" className={ui.panelTitle} style={{ marginBottom: 16 }}>
+                  {t('editor.basics')}
+                </h2>
+                <div className={s.grid3}>
+                  <Field label={t('editor.titleLabel')} error={fieldErrors.title} className={s.span2}>
+                    <input
+                      className={ui.input}
+                      value={form.title}
+                      maxLength={200}
+                      readOnly={basicsLocked}
+                      // A locked field shows what it holds, never an instruction it cannot follow
+                      placeholder={basicsLocked ? undefined : t('editor.titlePlaceholder')}
+                      onChange={(e) => setField('title', e.target.value)}
+                    />
+                  </Field>
+                  <Field label={t('editor.employment')}>
+                    <select
+                      className={ui.select}
+                      value={form.employment_type}
+                      disabled={basicsLocked}
+                      onChange={(e) => setField('employment_type', e.target.value as EmploymentType)}
+                    >
+                      {EMPLOYMENT_TYPES.map((x) => (
+                        <option key={x} value={x}>
+                          {t(`employment.${x}`)}
+                        </option>
+                      ))}
+                    </select>
+                  </Field>
+                  <Field
+                    label={t('editor.minExperience')}
+                    // The required criteria gate (D50): how the minimum is used in AI recommendations
+                    hint={`${t('editor.minExperienceHint')} ${t('editor.minExperienceGate')}`}
+                    error={fieldErrors.min_experience_years}
+                  >
+                    <input
+                      className={ui.input}
+                      type="number"
+                      min={0}
+                      max={30}
+                      value={form.min_experience_years}
+                      readOnly={basicsLocked}
+                      onChange={(e) => setField('min_experience_years', e.target.value)}
+                    />
+                  </Field>
+                  <Field label={t('editor.location')} error={fieldErrors.location}>
+                    <input className={ui.input} value={form.location} maxLength={100} readOnly={closed} onChange={(e) => setField('location', e.target.value)} />
+                  </Field>
+                  <Field label={t('editor.deadline')} hint={t('editor.deadlineHint')} error={fieldErrors.deadline}>
+                    <input
+                      className={ui.input}
+                      type="date"
+                      value={form.deadline}
+                      readOnly={closed}
+                      onChange={(e) => setField('deadline', e.target.value)}
+                    />
+                  </Field>
+                  <Field label={t('editor.salary')} hint={t('editor.salaryHint')} error={fieldErrors.salary_note} className={s.span2}>
+                    <input className={ui.input} value={form.salary_note} maxLength={100} readOnly={closed} onChange={(e) => setField('salary_note', e.target.value)} />
+                  </Field>
+                </div>
+              </section>
 
-          <section className={ui.panel} aria-labelledby="jd-title">
-            <div className={s.sectionHead}>
-              <h2 id="jd-title" className={ui.panelTitle}>
-                {t('editor.jd')}
-              </h2>
-              {!basicsLocked && !draftOpen && (
-                <button type="button" className={cx(ui.btn, ui.secondary, ui.small)} disabled={busy !== null} onClick={async () => (job ? setDraftOpen(true) : ensureSaved('draft'))}>
-                  <AiMark />
-                  {t('editor.aiDraft')}
-                </button>
+              <section className={w.card} aria-labelledby="jd-title">
+                <div className={s.sectionHead}>
+                  <h2 id="jd-title" className={ui.panelTitle}>
+                    {t('editor.jd')}
+                  </h2>
+                  {!basicsLocked && !draftOpen && (
+                    <button type="button" className={cx(ui.btn, ui.secondary, ui.small)} disabled={busy !== null} onClick={async () => (job ? setDraftOpen(true) : ensureSaved('draft'))}>
+                      <AiMark />
+                      {t('editor.aiDraft')}
+                    </button>
+                  )}
+                </div>
+                <Field label={t('editor.jd')} hideLabel error={fieldErrors.description}>
+                  <textarea
+                    ref={descriptionRef}
+                    className={ui.textarea}
+                    rows={11}
+                    maxLength={10000}
+                    value={form.description}
+                    readOnly={basicsLocked}
+                    placeholder={basicsLocked ? undefined : t('editor.jdPlaceholder')}
+                    onChange={(e) => setField('description', e.target.value)}
+                  />
+                </Field>
+                {draftOpen && job && !basicsLocked && (
+                  <JdDraftPanel
+                    jobId={job.id}
+                    onClose={() => setDraftOpen(false)}
+                    onApply={(text) => {
+                      setField('description', text);
+                      setDraftOpen(false);
+                      setNotice('editor.draft.applied');
+                      descriptionRef.current?.focus();
+                    }}
+                  />
+                )}
+              </section>
+
+              {!basicsLocked && (
+                <SourceImportPanel
+                  title={form.title}
+                  minExperienceYears={form.min_experience_years}
+                  onSuggested={(res) => {
+                    setAnalysis(res);
+                    setStep('criteria');
+                  }}
+                />
               )}
-            </div>
-            <Field label={t('editor.jd')} hideLabel error={fieldErrors.description}>
-              <textarea
-                ref={descriptionRef}
-                className={ui.textarea}
-                rows={11}
-                maxLength={10000}
-                value={form.description}
-                readOnly={basicsLocked}
-                placeholder={basicsLocked ? undefined : t('editor.jdPlaceholder')}
-                onChange={(e) => setField('description', e.target.value)}
-              />
-            </Field>
-            {draftOpen && job && !basicsLocked && (
-              <JdDraftPanel
-                jobId={job.id}
-                onClose={() => setDraftOpen(false)}
-                onApply={(text) => {
-                  setField('description', text);
-                  setDraftOpen(false);
-                  setNotice('editor.draft.applied');
-                  descriptionRef.current?.focus();
-                }}
-              />
-            )}
-          </section>
 
-          {!basicsLocked && <SourceImportPanel
-            title={form.title}
-            minExperienceYears={form.min_experience_years}
-            onSuggested={setAnalysis}
-          />}
-          <section className={ui.panel} aria-labelledby="criteria-title">
+              <div className={w.stepFoot}>
+                <span />
+                <button type="button" className={w.btnOutline} onClick={() => setStep('criteria')}>
+                  {t('m6.editor.nextStep')}
+                  <ArrowRightIcon width={15} height={15} />
+                </button>
+              </div>
+            </>
+          )}
+
+          {step === 'criteria' && (
+            <>
+              <section className={w.card} aria-labelledby="criteria-title">
             <div className={s.sectionHead}>
               <div>
                 <h2 id="criteria-title" className={ui.panelTitle}>
@@ -681,12 +880,20 @@ function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut 
                   )}
                 </div>
               </div>
-              {!basicsLocked && !analysis && (
-                <button type="button" className={cx(ui.btn, ui.secondary, ui.small)} disabled={busy !== null} onClick={onAnalyze}>
-                  {/* The button asks the AI for criteria */}
-                  <AiMark />
-                  {busy === 'analyze' ? t('editor.suggest.running') : t('editor.suggest')}
-                </button>
+              {!basicsLocked && (
+                <div className={w.flexRow}>
+                  <button type="button" className={cx(ui.btn, ui.secondary, ui.small)} onClick={() => addRow()} disabled={rows.length >= MAX_CRITERIA}>
+                    <PlusIcon width={15} height={15} />
+                    {t('editor.criterion.add')}
+                  </button>
+                  {!analysis && (
+                    <button type="button" className={cx(ui.btn, ui.secondary, ui.small)} disabled={busy !== null} onClick={onAnalyze}>
+                      {/* The button asks the AI for criteria */}
+                      <AiMark />
+                      {busy === 'analyze' ? t('editor.suggest.running') : t('editor.suggest')}
+                    </button>
+                  )}
+                </div>
               )}
             </div>
             {busy === 'analyze' && (
@@ -698,39 +905,75 @@ function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut 
             {rows.length === 0 ? (
               <p className={ui.caption}>{t('editor.criteriaEmpty')}</p>
             ) : (
-              <ul className={s.critList}>
-                {rows.map((r, i) => (
-                  <CriterionRow
-                    key={r.key}
-                    index={i}
-                    row={r}
-                    locked={basicsLocked}
-                    weightLocked={closed}
-                    error={rowErrors[r.key]}
-                    hits={hits[r.key] ?? []}
-                    onChange={(patch) => updateRow(r.key, patch)}
-                    onBlurCheck={() => checkRow(r)}
-                    onRemove={() => removeRow(r.key)}
-                  />
-                ))}
-              </ul>
+              <>
+                <div className={s.critHeader} data-locked={basicsLocked ? 'true' : undefined} aria-hidden="true">
+                  <span>#</span>
+                  <span>{t('editor.criterion.name')}</span>
+                  <span>{t('editor.criterion.category')}</span>
+                  <span className={s.critHeaderWeight}>{t('editor.criterion.weight')}</span>
+                  {!basicsLocked && <span />}
+                </div>
+                <ul className={s.critList}>
+                  {rows.map((r, i) => (
+                    <CriterionRow
+                      key={r.key}
+                      index={i}
+                      color={SEGMENT_COLORS[i % SEGMENT_COLORS.length]}
+                      row={r}
+                      locked={basicsLocked}
+                      weightLocked={closed}
+                      error={rowErrors[r.key]}
+                      hits={hits[r.key] ?? []}
+                      onChange={(patch) => updateRow(r.key, patch)}
+                      onBlurCheck={() => checkRow(r)}
+                      onRemove={() => removeRow(r.key)}
+                    />
+                  ))}
+                </ul>
+              </>
             )}
 
             <div className={s.critFoot}>
-              {basicsLocked ? (
+              {closed ? (
                 <span />
               ) : (
-                <button type="button" className={cx(ui.btn, ui.secondary, ui.small)} onClick={() => addRow()} disabled={rows.length >= MAX_CRITERIA}>
-                  <PlusIcon width={15} height={15} />
-                  {t('editor.criterion.add')}
-                </button>
+                <div className={w.flexRow}>
+                  <button
+                    ref={triggerFor('weights')}
+                    type="button"
+                    className={cx(ui.btn, published ? ui.primary : ui.secondary, ui.small)}
+                    disabled={busy !== null || (!dirty && !!job)}
+                    onClick={askSave}
+                  >
+                    {busy === 'save' ? t('editor.saving') : t('editor.save')}
+                  </button>
+                  <button
+                    type="button"
+                    className={cx(ui.btn, ui.quiet, ui.small)}
+                    disabled={busy !== null || !dirty}
+                    onClick={discardChanges}
+                  >
+                    {t('common.cancel')}
+                  </button>
+                  {notice && (
+                    <span className={ui.done} role={notice === 'editor.published' ? undefined : 'status'}>
+                      <CheckIcon width={15} height={15} />
+                      {t(notice)}
+                    </span>
+                  )}
+                </div>
               )}
-              <span className={s.total}>
-                {t('editor.total')}
+              <div className={s.total}>
+                {!closed && rows.length > 0 && total !== WEIGHT_TOTAL && (
+                  <button type="button" className={cx(ui.btn, ui.secondary, ui.small)} onClick={balanceWeights}>
+                    {t('m6.editor.balance100')}
+                  </button>
+                )}
+                <span>{t('editor.total')}</span>
                 <span className={s.totalValue} data-off={rows.length > 0 && total !== WEIGHT_TOTAL ? true : undefined}>
                   {total} / {WEIGHT_TOTAL}
                 </span>
-              </span>
+              </div>
             </div>
             {totalError && (
               <div style={{ marginTop: 10 }}>
@@ -750,9 +993,46 @@ function Editor({ initial }: { initial: { job: JobOut; criteria: CriteriaSetOut 
             )}
           </section>
 
+              <div className={w.stepFoot}>
+                <button type="button" className={w.btnOutline} onClick={() => setStep('details')}>
+                  <ChevronLeftIcon width={15} height={15} />
+                  {t('m6.editor.prevStep')}
+                </button>
+                {!closed && (
+                  <div className={w.flexRow}>
+                    {job && status === 'draft' && (
+                      <button ref={triggerFor('delete')} type="button" className={cx(ui.btn, ui.quiet, ui.small)} disabled={busy !== null} onClick={() => openConfirm('delete')}>
+                        {t('editor.delete')}
+                      </button>
+                    )}
+                    {published && (
+                      <button ref={triggerFor('close')} type="button" className={cx(ui.btn, ui.quiet, ui.small)} disabled={busy !== null} onClick={() => openConfirm('close')}>
+                        {t('editor.close')}
+                      </button>
+                    )}
+                    {!published && (
+                      <button
+                        ref={(el) => {
+                          publishButtonRef.current = el;
+                          if (lastConfirm === 'publish') focus.triggerRef.current = el;
+                        }}
+                        type="button"
+                        className={cx(ui.btn, ui.primary, ui.small)}
+                        disabled={busy !== null}
+                        onClick={askPublish}
+                      >
+                        {busy === 'publish' ? t('editor.publishing') : t('editor.publish')}
+                      </button>
+                    )}
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
           {pageError != null && <InlineError>{errorText(pageError)}</InlineError>}
 
-          {!closed && (
+          {!closed && (step === 'details' || confirm !== null) && (
             <div className={cx(ui.actionBar, (confirm === 'publish' || confirm === 'weights') && s.actionBarConfirm)}>
               {confirm === 'publish' ? (
                 <PublishConfirm
@@ -1007,6 +1287,7 @@ function PublishConfirm({
 
 function CriterionRow({
   index,
+  color,
   row,
   locked,
   weightLocked,
@@ -1017,6 +1298,7 @@ function CriterionRow({
   onRemove,
 }: {
   index: number;
+  color: string;
   row: Row;
   /** Published: name, category and description are fixed; only the weight changes. */
   locked: boolean;
@@ -1028,9 +1310,42 @@ function CriterionRow({
   onRemove: () => void;
 }) {
   const invalid = Boolean(error) || hits.length > 0;
+  const pct = Math.max(0, Math.min(100, Number(row.weight) || 0));
+
+  if (weightLocked) {
+    return (
+      <li className={s.crit} data-locked="true">
+        <span className={s.critIdxCol}>
+          <span className={s.critDot} style={{ background: color }} aria-hidden="true" />
+          <span className={s.critIndex}>{index + 1}</span>
+        </span>
+        <div style={{ minWidth: 0 }}>
+          <div className={s.critReadOnlyName}>{row.name}</div>
+          {row.description.trim() && (
+            <p className={ui.caption} style={{ margin: '2px 0 0' }}>
+              {row.description}
+            </p>
+          )}
+        </div>
+        <div>
+          <CategoryTag category={row.category} quiet />
+        </div>
+        <div className={s.critReadOnlyBar}>
+          <span className={s.critReadOnlyTrack} aria-hidden="true">
+            <span className={s.critReadOnlyFill} style={{ width: `${pct}%`, background: color }} />
+          </span>
+          <strong className={s.critReadOnlyPct}>{pct}%</strong>
+        </div>
+      </li>
+    );
+  }
+
   return (
-    <li className={s.crit}>
-      <span className={s.critIndex}>{index + 1}</span>
+    <li className={s.crit} data-locked={locked ? 'true' : undefined}>
+      <span className={s.critIdxCol}>
+        <span className={s.critDot} style={{ background: color }} aria-hidden="true" />
+        <span className={s.critIndex}>{index + 1}</span>
+      </span>
       <label className={ui.field}>
         <span className={ui.visuallyHidden}>{t('editor.criterion.name')}</span>
         <input
@@ -1058,19 +1373,29 @@ function CriterionRow({
       <label className={cx(ui.field, s.weight)}>
         <span className={ui.visuallyHidden}>{t('editor.criterion.weight')}</span>
         <input
-          className={ui.input}
-          type="number"
+          type="range"
           min={1}
           max={100}
-          value={row.weight}
-          readOnly={weightLocked}
+          value={Math.max(1, Math.min(100, Number(row.weight) || 1))}
+          disabled={weightLocked}
+          aria-label={`${row.name || `Criterion ${index + 1}`} weight slider`}
           onChange={(e) => onChange({ weight: e.target.value })}
+          className={w.weightRange}
         />
-        <span aria-hidden="true">%</span>
+        <span className={s.weightInputWrap}>
+          <input
+            className={ui.input}
+            type="number"
+            min={1}
+            max={100}
+            value={row.weight}
+            readOnly={weightLocked}
+            onChange={(e) => onChange({ weight: e.target.value })}
+          />
+          <span aria-hidden="true">%</span>
+        </span>
       </label>
-      {locked ? (
-        <span />
-      ) : (
+      {!locked && (
         <button
           type="button"
           className={cx(ui.btn, ui.quiet, ui.small, ui.iconOnly)}
@@ -1081,19 +1406,21 @@ function CriterionRow({
           <TrashIcon width={16} height={16} />
         </button>
       )}
-      <label className={cx(ui.field, s.critWide)}>
-        <span className={ui.visuallyHidden}>{t('editor.criterion.description')}</span>
-        <input
-          className={ui.input}
-          value={row.description}
-          maxLength={500}
-          readOnly={locked}
-          placeholder={locked ? undefined : t('editor.criterion.descriptionPlaceholder')}
-          onChange={(e) => onChange({ description: e.target.value })}
-          onBlur={onBlurCheck}
-        />
-        {row.category === 'education' && !error && !locked && <span className={ui.hint}>{t('editor.criterion.educationHint')}</span>}
-      </label>
+      {(!locked || row.description.trim()) && (
+        <label className={cx(ui.field, s.critWide)}>
+          <span className={ui.visuallyHidden}>{t('editor.criterion.description')}</span>
+          <input
+            className={ui.input}
+            value={row.description}
+            maxLength={500}
+            readOnly={locked}
+            placeholder={locked ? undefined : t('editor.criterion.descriptionPlaceholder')}
+            onChange={(e) => onChange({ description: e.target.value })}
+            onBlur={onBlurCheck}
+          />
+          {row.category === 'education' && !error && !locked && <span className={ui.hint}>{t('editor.criterion.educationHint')}</span>}
+        </label>
+      )}
       {hits.length > 0 && (
         <div className={cx(ui.blocked, s.critWide)} role="alert">
           <strong>

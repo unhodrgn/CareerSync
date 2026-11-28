@@ -20,6 +20,7 @@ export interface JobOut {
   expired: boolean;
   status: JobStatusName;
   criteria_count: number;
+  applicant_count?: number;
   published_at: string | null;
   closed_at: string | null;
   created_at: string;
@@ -38,6 +39,7 @@ export interface JobListItem {
   status: JobStatusName;
   expired: boolean;
   criteria_count: number;
+  applicant_count?: number;
   published_at: string | null;
 }
 
