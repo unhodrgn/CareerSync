@@ -72,12 +72,13 @@
   border-radius: var(--ds-radius-pill);
   background: var(--ds-ink-btn);
   color: var(--ds-on-match);
+  box-shadow: var(--ds-ink-shadow, none);
   font-size: 13.5px;
   font-weight: 600;
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 140ms var(--ease-out);
+  transition: background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), filter 140ms var(--ease-out);
 }
 
 .btnInk:hover:not(:disabled) {
@@ -86,24 +87,28 @@
 
 .btnEmerald {
   composes: btnInk;
-  background: var(--ds-emerald);
+  background: var(--ds-emerald-gradient, var(--ds-emerald));
   color: var(--ds-emerald-on);
+  box-shadow: var(--ds-emerald-shadow, none);
 }
 
 .btnEmeraldSoft {
   composes: btnInk;
   background: var(--ds-emerald-soft);
   color: var(--ds-emerald-text);
-  border: 1px solid rgb(16 185 129 / 0.28);
+  border: 1px solid var(--ds-ai-line);
+  box-shadow: none;
 }
 
 .btnEmeraldSoft:hover:not(:disabled) {
-  background: rgb(16 185 129 / 0.16);
-  border-color: rgb(16 185 129 / 0.45);
+  background: var(--ds-emerald-highlight);
+  border-color: rgb(25 195 141 / 0.45);
 }
 
 .btnEmerald:hover:not(:disabled) {
-  background: var(--ds-emerald-hover);
+  background: var(--ds-emerald-gradient, var(--ds-emerald-hover));
+  box-shadow: var(--ds-emerald-shadow-hover, none);
+  filter: brightness(0.98);
 }
 
 .btnOutline {
@@ -111,6 +116,7 @@
   background: var(--ds-surface);
   color: var(--ds-ink);
   border: 1px solid var(--ds-line-strong);
+  box-shadow: none;
 }
 
 .btnOutline:hover:not(:disabled) {
@@ -473,8 +479,8 @@
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: #67c23a;
-  color: #ffffff;
+  background: var(--ds-emerald);
+  color: var(--ds-emerald-on);
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
@@ -625,7 +631,8 @@
 }
 
 .listSurface {
-  background: var(--ds-chip);
+  background: var(--ds-panel);
+  border: 1px solid var(--ds-line);
   border-radius: 22px;
   padding: 16px;
   display: grid;
@@ -654,7 +661,7 @@
 
 .forestPanel {
   border-radius: 16px;
-  background: linear-gradient(165deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%);
+  background: var(--ds-forest-gradient, linear-gradient(165deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%));
   color: var(--ds-on-match);
   padding: 16px 14px;
   display: grid;
@@ -1650,7 +1657,7 @@
 .candidateOption[data-active='true'] {
   border-color: var(--ds-emerald);
   background: var(--ds-emerald-soft);
-  box-shadow: 0 0 0 1px rgb(16 185 129 / 0.12);
+  box-shadow: 0 0 0 1px rgb(25 195 141 / 0.22);
 }
 
 .searchRel {

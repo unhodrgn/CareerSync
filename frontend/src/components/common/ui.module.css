@@ -197,12 +197,15 @@
 }
 
 .primary {
-  background: var(--ds-accent);
+  background: var(--ds-emerald-gradient, var(--ds-accent));
   color: var(--ds-on-accent);
+  box-shadow: var(--ds-emerald-shadow, none);
 }
 
 .primary:hover:not(:disabled) {
-  background: var(--ds-accent-hover);
+  background: var(--ds-emerald-gradient, var(--ds-accent-hover));
+  box-shadow: var(--ds-emerald-shadow-hover, none);
+  filter: brightness(0.98);
 }
 
 .secondary {
@@ -217,6 +220,7 @@
   border-color: transparent;
   background: var(--ds-disabled);
   color: var(--ds-on-disabled);
+  box-shadow: none;
   cursor: not-allowed;
 }
 

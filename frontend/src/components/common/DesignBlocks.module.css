@@ -90,7 +90,7 @@
 }
 
 .statusPill[data-tone='emerald'] {
-  border-color: rgb(16 185 129 / 0.28);
+  border-color: var(--ds-ai-line);
   background: var(--ds-emerald-soft);
   color: var(--ds-emerald-text);
 }
@@ -100,9 +100,9 @@
 }
 
 .statusPill[data-tone='blue'] {
-  border-color: rgb(59 130 246 / 0.24);
-  background: rgb(59 130 246 / 0.08);
-  color: #1d4ed8;
+  border-color: var(--mkt-sky-top);
+  background: var(--ds-blue-soft);
+  color: var(--ds-blue-text);
 }
 
 .statusPill[data-tone='blue'] .statusDot {

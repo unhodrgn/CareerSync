@@ -640,7 +640,7 @@ a.jobTitle:hover {
   display: grid;
   gap: var(--ds-space-2);
   border-radius: calc(var(--ds-radius-card) + 4px);
-  background: linear-gradient(160deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%);
+  background: var(--ds-forest-gradient, linear-gradient(160deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%));
   color: var(--ds-on-match);
 }
 

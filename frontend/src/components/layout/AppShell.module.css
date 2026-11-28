@@ -1,4 +1,4 @@
-/* M6 App Shell: Unified collapsible SaaS sidebar + clean top utility bar on #f1f3f5 canvas. */
+/* App Shell: Collapsible SaaS sidebar + frosted top bar using the landing sky-to-emerald palette. */
 
 .shell,
 .guestShell {
@@ -11,7 +11,12 @@
   --focus-color: var(--ds-focus);
   --sidebar-w: 248px;
   min-height: 100vh;
-  background: var(--ds-bg);
+  background: linear-gradient(
+    180deg,
+    var(--mkt-sky-mid) 0%,
+    var(--mkt-sky-low) 220px,
+    var(--mkt-sky-low) 100%
+  );
   color: var(--ds-ink);
 }
 
@@ -35,7 +40,8 @@
   top: 0;
   height: 100vh;
   width: var(--sidebar-w);
-  background: var(--ds-surface);
+  background: var(--ds-glass, var(--ds-surface));
+  backdrop-filter: blur(14px);
   border-right: 1px solid var(--ds-line);
   display: flex;
   flex-direction: column;
@@ -168,7 +174,7 @@
 }
 
 .navItem:hover {
-  background: var(--ds-sunken);
+  background: var(--mkt-sky-mid);
   color: var(--ds-ink);
 }
 
@@ -177,6 +183,7 @@
   background: var(--ds-ink-btn);
   color: var(--ds-on-match);
   font-weight: 600;
+  box-shadow: var(--ds-ink-shadow, none);
 }
 
 .navItemActive:hover {
@@ -376,8 +383,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: rgb(241 243 245 / 0.92);
-  backdrop-filter: blur(10px);
+  background: rgb(255 255 255 / 0.78);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--ds-line);
 }
 
 .topLeft {
@@ -488,8 +496,9 @@
   height: 38px;
   padding: 0 14px;
   border-radius: var(--ds-radius-pill);
-  background: var(--ds-emerald);
+  background: var(--ds-emerald-gradient, var(--ds-emerald));
   color: var(--ds-emerald-on);
+  box-shadow: var(--ds-emerald-shadow, none);
   font-size: 13px;
   font-weight: 700;
   text-decoration: none;
@@ -497,11 +506,12 @@
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  transition: background-color 140ms var(--ease-out), transform 140ms var(--ease-out);
+  transition: box-shadow 140ms var(--ease-out), transform 140ms var(--ease-out), filter 140ms var(--ease-out);
 }
 
 .quickActionBtn:hover {
-  background: var(--ds-emerald-hover);
+  box-shadow: var(--ds-emerald-shadow-hover, none);
+  filter: brightness(0.98);
 }
 
 .quickActionBtn:active {
@@ -757,8 +767,9 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  background: rgb(241 243 245 / 0.92);
-  backdrop-filter: blur(10px);
+  background: rgb(255 255 255 / 0.82);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--ds-line);
 }
 
 .guestEnd {
@@ -784,16 +795,18 @@
 .emeraldBtn {
   padding: 9px 18px;
   border-radius: var(--ds-radius-pill);
-  background: var(--ds-emerald);
+  background: var(--ds-emerald-gradient, var(--ds-emerald));
   color: var(--ds-on-accent);
+  box-shadow: var(--ds-emerald-shadow, none);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 700;
   text-decoration: none;
-  transition: background-color 150ms var(--ease-out);
+  transition: box-shadow 150ms var(--ease-out), filter 150ms var(--ease-out);
 }
 
 .emeraldBtn:hover {
-  background: var(--ds-emerald-hover);
+  box-shadow: var(--ds-emerald-shadow-hover, none);
+  filter: brightness(0.98);
 }
 
 .guestMain {

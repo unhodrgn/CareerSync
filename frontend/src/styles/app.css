@@ -1,6 +1,69 @@
-/* App-wide element styles of the design system (DESIGN.md), scoped to [data-theme='app'] (the app shells, the auth
-   frame and standalone pages), so the landing never matches them. Wrapped in :where() for zero specificity: any
-   component class still wins. */
+/* App-wide element styles and Landing-derived color palette, scoped to [data-theme='app'] (the app shells, the auth
+   frame and standalone pages), so the landing page never matches or changes. */
+
+[data-theme='app'] {
+  /* Surfaces from landing light stage (--mkt-sky-low, --mkt-light-card, --mkt-browser-bar, --mkt-sky-mid) */
+  --ds-bg: var(--mkt-sky-low);
+  --ds-panel: var(--mkt-light-card);
+  --ds-surface: #ffffff;
+  --ds-sunken: var(--mkt-light-card);
+  --ds-chip: var(--mkt-browser-bar);
+  --ds-chip-hover: var(--mkt-browser-line);
+  --ds-tag: var(--mkt-sky-mid);
+
+  /* Hairlines & text harmonized with landing */
+  --ds-line: var(--mkt-browser-line);
+  --ds-line-strong: #c5d6e3;
+  --ds-muted: var(--mkt-ink-body);
+
+  /* Landing frosted glass & ambient elevation */
+  --ds-glass: rgb(255 255 255 / 0.84);
+  --ds-glass-border: rgb(255 255 255 / 0.9);
+  --ds-shadow-card: 0 2px 8px rgb(16 24 40 / 0.04), 0 1px 2px rgb(16 24 40 / 0.02);
+  --ds-shadow-float: 0 10px 30px rgb(16 24 40 / 0.08);
+  --ds-shadow-pop: var(--mkt-light-shadow);
+
+  /* Landing luminous Emerald CTA & Jet Black pill depth */
+  --ds-emerald-gradient: linear-gradient(
+    180deg,
+    var(--mkt-emerald-bright) 0%,
+    var(--ds-emerald) 55%,
+    var(--ds-emerald-hover) 100%
+  );
+  --ds-emerald-shadow:
+    0 6px 18px rgb(20 170 122 / 0.24),
+    inset 0 1px 0 rgb(255 255 255 / 0.35);
+  --ds-emerald-shadow-hover:
+    0 8px 22px rgb(20 170 122 / 0.32),
+    inset 0 1px 0 rgb(255 255 255 / 0.4);
+  --ds-ink-shadow:
+    0 4px 12px rgb(17 19 21 / 0.16),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+
+  /* Landing Deep Forest ambient gradient (.compareCardAfter / .aiTile) */
+  --ds-forest-gradient:
+    radial-gradient(ellipse 80% 60% at 100% 0%, rgb(25 195 141 / 0.22), transparent 60%),
+    linear-gradient(160deg, var(--ds-match-to) 0%, var(--ds-match-from) 65%, var(--mkt-bg-deep) 100%);
+
+  /* Sky-harmonized info tone */
+  --ds-blue: #0e7490;
+  --ds-blue-soft: var(--mkt-sky-mid);
+  --ds-blue-text: #0c4a6e;
+}
+
+/* Match browser canvas & scrollbar to landing sky-low only when an app surface is mounted */
+body:has([data-theme='app']) {
+  background: var(--mkt-sky-low);
+}
+
+html:has([data-theme='app']) {
+  scrollbar-color: #c5d6e3 var(--mkt-sky-low);
+}
+
+[data-theme='app'] ::selection {
+  background: rgb(25 195 141 / 0.28);
+  color: var(--ds-ink);
+}
 
 /* Outlines only for keyboard focus: a click never leaves a ring behind */
 :where([data-theme='app']) :focus:not(:focus-visible) {
