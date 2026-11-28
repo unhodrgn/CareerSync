@@ -56,6 +56,8 @@ export interface CvOut {
   confirmed_at: string | null;
   /** Personal data found and masked before analysis, e.g. ["email", "phone"]. */
   masked_kinds: string[];
+  /** Extracted PDF text after PII masking. */
+  masked_text?: string;
   total_experience_months: number;
   created_at: string;
   notice: string;

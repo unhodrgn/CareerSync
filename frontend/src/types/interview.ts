@@ -26,57 +26,66 @@ export interface InterviewCreateIn {
 }
 
 export interface TopicOut {
-  id: string;
-  name: string;
+  topic_id: string;
+  kind: string;
+  criterion_name: string | null;
   importance: string | null;
+  depth: number | null;
   status: string;
 }
 
 export interface TurnOut {
-  turn_index: number;
-  topic_id: string | null;
+  seq: number;
   role: 'agent' | 'candidate' | string;
+  kind: string;
   text: string;
-  created_at: string;
 }
 
 export interface SessionOut {
   id: number;
   job_id: number;
-  job_title: string | null;
-  job_location: string | null;
-  status: 'active' | 'completed' | 'aborted' | string;
+  job_title: string;
+  status: 'planning' | 'created' | 'active' | 'completed' | 'aborted' | string;
   end_reason: string | null;
-  consent_version: string;
-  started_at: string;
+  plan_method: string | null;
+  depth: number | null;
+  max_seconds: number | null;
+  created_at: string;
+  started_at: string | null;
   ended_at: string | null;
-  duration_seconds: number | null;
+  active_until: string | null;
+  expires_at: string;
+  joinable: boolean;
+  accepting_turns: boolean;
+  end_grace_open: boolean;
+  feedback_status: 'none' | 'ready' | string;
   topics: TopicOut[];
   turns: TurnOut[];
+  notice: string;
 }
 
 export interface CreatedSessionOut {
   session: SessionOut;
-  reused: boolean;
+  limited: boolean;
 }
 
 export interface SessionSummaryOut {
   id: number;
   job_id: number;
-  job_title: string | null;
-  job_location: string | null;
+  job_title: string;
   status: string;
   end_reason: string | null;
-  started_at: string;
+  created_at: string;
   ended_at: string | null;
-  duration_seconds: number | null;
-  has_feedback: boolean;
-  turn_count: number;
+  active_until: string | null;
+  expires_at: string;
+  joinable: boolean;
+  feedback_status: 'none' | 'ready' | string;
 }
 
 export interface HistoryPageOut {
   items: SessionSummaryOut[];
-  total: number;
+  next_before_id: number | null;
   active: SessionSummaryOut | null;
   notice: string;
 }

@@ -2,7 +2,7 @@
 // origin; the Vite dev server forwards them to VITE_API_TARGET.
 import { clearToken, getToken } from '@/auth/tokenStorage';
 import type { ApplicantFilters, ApplicantList, ApplicationOut, ApplicationStatus, EvaluationOut } from '@/types/application';
-import type { ConsentIn, LoginIn, RegisterIn, TokenOut, UserOut } from '@/types/auth';
+import type { AccountUpdateIn, ConsentIn, LoginIn, PasswordChangeIn, RegisterIn, TokenOut, UserOut } from '@/types/auth';
 import type { InterviewOut, RoadmapOut } from '@/types/career';
 import type { AppErrorBody, ValidationIssue } from '@/types/common';
 import type { VerificationOut } from '@/types/verification';
@@ -119,6 +119,8 @@ export const api = {
   me: () => request<UserOut>('GET', '/users/me'),
   consent: (body: ConsentIn) => request<UserOut>('POST', '/users/me/consent', body),
   withdrawAiConsent: () => request<UserOut>('DELETE', '/users/me/consent/ai'),
+  updateMe: (body: AccountUpdateIn) => request<UserOut>('PATCH', '/users/me', body),
+  changePassword: (body: PasswordChangeIn) => request<void>('POST', '/users/me/password', body),
 
   // Jobs (public; the token is sent when there is one)
   jobs: (params: { q?: string; limit?: number; offset?: number } = {}) => request<JobPage>('GET', `/jobs${query(params)}`),

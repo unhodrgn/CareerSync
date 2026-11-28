@@ -4,7 +4,9 @@ import { api } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useApi } from '@/api/useApi';
 import { aiConsentWithdrawn, consentPath, useAuth } from '@/auth/AuthContext';
-import { CheckIcon, PencilIcon, PlusIcon, TrashIcon, XIcon } from '@/components/common/icons';
+import AccountSettingsSection from '@/components/common/AccountSettingsSection';
+import { designStyles, StatusPill } from '@/components/common/DesignBlocks';
+import { ArrowRightIcon, CheckIcon, ExternalIcon, PencilIcon, PlusIcon, ShieldLockIcon, SparkleIcon, TrashIcon, XIcon } from '@/components/common/icons';
 import { cx } from '@/components/common/Page';
 import { ErrorPanel, InlineError, Loading } from '@/components/common/States';
 import { useConfirmFocus } from '@/components/common/useConfirmFocus';
@@ -15,11 +17,18 @@ import { paths } from '@/routes/paths';
 import w from '@/styles/workspace.module.css';
 import { MAX_PROJECTS, PROJECT_MAX_TECHS, type CompanyOut, type CompanyProjectIn, type CompanyProjectOut } from '@/types/company';
 
-type SettingsTab = 'account' | 'company' | 'projects';
+type SettingsTab = 'company' | 'projects' | 'account' | 'privacy';
+
+const RECRUITER_PRIVACY_FEATURES = [
+  { titleKey: 'm6.cProf.privacyFeat1Title' as const, descKey: 'm6.cProf.privacyFeat1Desc' as const },
+  { titleKey: 'm6.cProf.privacyFeat2Title' as const, descKey: 'm6.cProf.privacyFeat2Desc' as const },
+  { titleKey: 'm6.cProf.privacyFeat3Title' as const, descKey: 'm6.cProf.privacyFeat3Desc' as const },
+  { titleKey: 'm6.cProf.privacyFeat4Title' as const, descKey: 'm6.cProf.privacyFeat4Desc' as const },
+];
 
 /**
- * Recruiter Settings & Company Profile matching ui-design/Recruiter · Settings.png.
- * Vertical sidebar tabs: Account | Company profile | Running projects (D23).
+ * Recruiter Settings & Company Profile: horizontal segmented tabs synced with Seeker Settings
+ * (Company profile | Running projects | Account | Privacy & AI consent).
  */
 export default function CompanyProfile() {
   const { user, setUser } = useAuth();
@@ -29,6 +38,8 @@ export default function CompanyProfile() {
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
   const [withdrawBusy, setWithdrawBusy] = useState(false);
   const [withdrawError, setWithdrawError] = useState<unknown>(null);
+  const [justWithdrew, setJustWithdrew] = useState(false);
+  const withdrawFocus = useConfirmFocus<HTMLButtonElement, HTMLDivElement, HTMLDivElement>(confirmWithdraw);
 
   const withdrawn = user ? aiConsentWithdrawn(user) : false;
 
@@ -38,6 +49,7 @@ export default function CompanyProfile() {
     try {
       setUser(await api.withdrawAiConsent());
       setConfirmWithdraw(false);
+      setJustWithdrew(true);
     } catch (e) {
       setWithdrawError(e);
     } finally {
@@ -47,25 +59,14 @@ export default function CompanyProfile() {
 
   return (
     <div className={w.page}>
-      {company.state.status === 'ok' && (
-        <div className={w.pageToolbar}>
-          <Link
-            to={generatePath(paths.companyPublic, { companyId: String(company.state.data.id) })}
-            state={{ back: 'companyProfile' }}
-            className={w.btnOutline}
-          >
-            {t('cprof.preview')}
-          </Link>
-        </div>
-      )}
-
-      <div className={w.settingsLayout}>
-        <div className={w.settingsNav} role="tablist" aria-label={t('m6.settings.navAria')}>
+      <div className={w.rowBetween} style={{ gap: 12 }}>
+        <div className={designStyles.segmented} role="tablist" aria-label={t('m6.settings.navAria')}>
           {(
             [
-              ['account', t('m6.cProf.tabAccount')],
               ['company', t('m6.cProf.tabCompany')],
               ['projects', t('m6.cProf.tabProjects')],
+              ['account', t('m6.cProf.tabAccount')],
+              ['privacy', t('m6.cProf.tabPrivacy')],
             ] as const
           ).map(([key, label]) => (
             <button
@@ -73,7 +74,7 @@ export default function CompanyProfile() {
               type="button"
               role="tab"
               aria-selected={tab === key}
-              className={w.settingsTab}
+              className={designStyles.segBtn}
               data-active={tab === key}
               onClick={() => setTab(key)}
             >
@@ -82,79 +83,196 @@ export default function CompanyProfile() {
           ))}
         </div>
 
-        <div>
-          {tab === 'account' && user && (
-            <section className={w.card} style={{ padding: '24px 28px', display: 'grid', gap: 14 }}>
+        {company.state.status === 'ok' && (
+          <Link
+            to={generatePath(paths.companyPublic, { companyId: String(company.state.data.id) })}
+            state={{ back: 'companyProfile' }}
+            className={`${w.btnOutline} ${w.btnSm}`}
+          >
+            <ExternalIcon width={14} height={14} />
+            {t('cprof.preview')}
+          </Link>
+        )}
+      </div>
+
+      {tab === 'company' && (
+        <>
+          {company.state.status === 'loading' && <Loading rows={6} />}
+          {company.state.status === 'error' && <ErrorPanel error={company.state.error} onRetry={company.reload} />}
+          {company.state.status === 'ok' && <InfoForm initial={company.state.data} onSaved={company.setData} />}
+        </>
+      )}
+
+      {tab === 'projects' && (
+        <>
+          {projects.state.status === 'loading' && <Loading rows={4} />}
+          {projects.state.status === 'error' && <ErrorPanel error={projects.state.error} onRetry={projects.reload} />}
+          {projects.state.status === 'ok' && <Projects items={projects.state.data} onChange={projects.setData} />}
+        </>
+      )}
+
+      {tab === 'account' && user && (
+        <AccountSettingsSection
+          roleLabel={t('m6.cProf.roleRecruiter')}
+          workspaceLabel={t('m6.cProf.workspaceLabel')}
+          displayNameHint={t('m6.cProf.displayNameHint')}
+          emailHint={t('m6.cProf.emailHint')}
+          headerActions={
+            company.state.status === 'ok' ? (
+              <button type="button" className={`${w.btnOutline} ${w.btnSm}`} onClick={() => setTab('company')}>
+                {t('m6.cProf.tabCompany')}
+              </button>
+            ) : undefined
+          }
+        />
+      )}
+
+      {tab === 'privacy' && user && (
+        <div className={w.stackMd}>
+          <section className={w.card} style={{ padding: '22px 26px', display: 'grid', gap: 18 }}>
+            <div className={w.rowBetween} style={{ gap: 12 }}>
               <div>
-                <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>{t('m6.cProf.tabAccount')}</h2>
+                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+                  <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700 }}>{t('m6.cProf.aiConsent')}</h2>
+                  <StatusPill tone={withdrawn ? 'red' : 'emerald'}>
+                    {withdrawn ? t('account.withdrawn') : `${t('account.aiAgreed')} · v${user.consent_version ?? '—'}`}
+                  </StatusPill>
+                </div>
                 <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>
-                  {t('m6.cProf.accountSub')}
+                  {withdrawn ? t('m6.cProf.consentWithdrawn') : t('m6.cProf.consentActive')}
                 </p>
               </div>
-              <dl className={w.dlList}>
-                <div className={w.settingRow}>
-                  <dt>
-                    <div style={{ fontSize: 14, fontWeight: 600 }}>{t('account.name')}</div>
-                    <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>{t('m6.cProf.displayNameHint')}</div>
-                  </dt>
-                  <dd className={w.dlValue}>{user.display_name}</dd>
-                </div>
-                <div className={w.settingRow}>
-                  <dt>
-                    <div style={{ fontSize: 14, fontWeight: 600 }}>{t('account.email')}</div>
-                  </dt>
-                  <dd className={w.dlValue}>{user.email}</dd>
-                </div>
-                <div className={w.settingRow}>
-                  <dt>
-                    <div style={{ fontSize: 14, fontWeight: 600 }}>{t('m6.cProf.aiConsent')}</div>
-                    <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>
-                      {withdrawn ? t('m6.cProf.consentWithdrawn') : t('m6.cProf.consentActive')}
-                    </div>
-                  </dt>
-                  <dd style={{ margin: 0 }}>
+              <span
+                aria-hidden="true"
+                style={{
+                  width: 38,
+                  height: 38,
+                  borderRadius: 12,
+                  background: withdrawn ? 'var(--color-danger-soft)' : 'var(--ds-emerald-soft)',
+                  color: withdrawn ? 'var(--color-danger)' : 'var(--ds-emerald-text)',
+                  display: 'grid',
+                  placeItems: 'center',
+                  flex: 'none',
+                }}
+              >
+                <ShieldLockIcon width={18} height={18} />
+              </span>
+            </div>
+
+            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: 10 }}>
+              {RECRUITER_PRIVACY_FEATURES.map((feat) => (
+                <div
+                  key={feat.titleKey}
+                  style={{
+                    padding: '12px 14px',
+                    borderRadius: 14,
+                    background: 'var(--ds-sunken)',
+                    border: '1px solid var(--ds-line-soft)',
+                    display: 'grid',
+                    gap: 4,
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13.5, fontWeight: 600, color: 'var(--ds-ink)' }}>
                     {withdrawn ? (
-                      <Link to={consentPath(paths.company.profile)} className={w.btnEmerald}>
-                        {t('m6.cProf.grantConsent')}
-                      </Link>
-                    ) : !confirmWithdraw ? (
-                      <button type="button" className={w.btnOutline} onClick={() => setConfirmWithdraw(true)}>
-                        {t('m6.cProf.withdrawConsent')}
-                      </button>
+                      <ShieldLockIcon width={14} height={14} style={{ color: 'var(--ds-muted)', flex: 'none' }} />
                     ) : (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center' }}>
-                        <button type="button" className={w.btnInk} disabled={withdrawBusy} onClick={withdrawConsent}>
-                          {t('m6.cProf.confirmWithdraw')}
-                        </button>
-                        <button type="button" className={w.btnOutline} disabled={withdrawBusy} onClick={() => setConfirmWithdraw(false)}>
-                          {t('common.cancel')}
-                        </button>
-                      </div>
+                      <SparkleIcon width={14} height={14} style={{ color: 'var(--ds-emerald-text)', flex: 'none' }} />
                     )}
-                    {withdrawError != null && <InlineError>{errorText(withdrawError)}</InlineError>}
-                  </dd>
+                    {t(feat.titleKey)}
+                  </div>
+                  <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--ds-muted)' }}>
+                    {t(feat.descKey)}
+                  </p>
                 </div>
-              </dl>
-            </section>
-          )}
+              ))}
+            </div>
 
-          {tab === 'company' && (
-            <>
-              {company.state.status === 'loading' && <Loading rows={6} />}
-              {company.state.status === 'error' && <ErrorPanel error={company.state.error} onRetry={company.reload} />}
-              {company.state.status === 'ok' && <InfoForm initial={company.state.data} onSaved={company.setData} />}
-            </>
-          )}
-
-          {tab === 'projects' && (
-            <>
-              {projects.state.status === 'loading' && <Loading rows={4} />}
-              {projects.state.status === 'error' && <ErrorPanel error={projects.state.error} onRetry={projects.reload} />}
-              {projects.state.status === 'ok' && <Projects items={projects.state.data} onChange={projects.setData} />}
-            </>
-          )}
+            {withdrawn ? (
+              <div
+                ref={withdrawFocus.fallbackRef}
+                tabIndex={-1}
+                style={{
+                  padding: 16,
+                  borderRadius: 14,
+                  background: 'var(--ds-sunken)',
+                  border: '1px solid var(--ds-line)',
+                  display: 'grid',
+                  gap: 12,
+                }}
+              >
+                {justWithdrew && (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--ds-emerald-text)', fontSize: 13.5, fontWeight: 600 }}>
+                    <CheckIcon width={16} height={16} />
+                    {t('account.withdrawnDone')}
+                  </span>
+                )}
+                <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ds-ink-2)', lineHeight: 1.55 }}>{t('m6.cProf.consentWithdrawn')}</p>
+                <div>
+                  <Link to={consentPath(paths.company.profile)} className={w.btnEmerald}>
+                    {t('m6.cProf.grantConsent')}
+                    <ArrowRightIcon width={14} height={14} />
+                  </Link>
+                </div>
+              </div>
+            ) : confirmWithdraw ? (
+              <div
+                ref={withdrawFocus.regionRef}
+                tabIndex={-1}
+                role="group"
+                aria-label={t('account.withdrawTitle')}
+                style={{
+                  padding: 16,
+                  borderRadius: 14,
+                  border: '1px solid var(--color-gap-line)',
+                  background: 'var(--color-gap-soft)',
+                  display: 'grid',
+                  gap: 10,
+                }}
+              >
+                <strong style={{ fontSize: 14.5 }}>{t('account.withdrawTitle')}</strong>
+                <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-ink-2)', lineHeight: 1.55 }}>{t('m6.cProf.consentWithdrawn')}</p>
+                {withdrawError != null && <InlineError>{errorText(withdrawError)}</InlineError>}
+                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                  <button type="button" className={w.btnDanger} disabled={withdrawBusy} onClick={withdrawConsent}>
+                    {t('m6.cProf.confirmWithdraw')}
+                  </button>
+                  <button type="button" className={w.btnOutline} disabled={withdrawBusy} onClick={() => setConfirmWithdraw(false)}>
+                    {t('common.cancel')}
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div
+                style={{
+                  paddingTop: 16,
+                  borderTop: '1px solid var(--ds-line)',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  gap: 12,
+                }}
+              >
+                <div style={{ maxWidth: 520 }}>
+                  <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ds-ink)' }}>{t('m6.settings.withdrawSectionTitle')}</div>
+                  <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--ds-muted)', lineHeight: 1.5 }}>
+                    {t('m6.settings.withdrawSectionDesc')}
+                  </p>
+                </div>
+                <button
+                  ref={withdrawFocus.triggerRef}
+                  type="button"
+                  className={`${w.btnOutline} ${w.btnSm}`}
+                  style={{ color: 'var(--color-danger)', borderColor: 'var(--color-danger-line)' }}
+                  onClick={() => setConfirmWithdraw(true)}
+                >
+                  {t('m6.cProf.withdrawConsent')}
+                </button>
+              </div>
+            )}
+          </section>
         </div>
-      </div>
+      )}
     </div>
   );
 }

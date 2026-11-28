@@ -8,7 +8,7 @@ from app.core.config import settings
 from app.core.errors import AppError
 from app.core.security import hash_password, verify_password
 from app.models import Company, User
-from app.schemas.auth import RegisterIn
+from app.schemas.auth import AccountUpdateIn, PasswordChangeIn, RegisterIn
 
 
 def register(db: Session, data: RegisterIn) -> User:
@@ -43,3 +43,26 @@ def authenticate(db: Session, email: str, password: str) -> User:
     if not verify_password(password, user.password_hash if user else None):
         raise AppError(401, "INVALID_CREDENTIALS", "The email or password is incorrect.")
     return user
+
+
+def update_account(db: Session, user: User, data: AccountUpdateIn) -> User:
+    """Update the current user's display name and/or avatar."""
+    if "display_name" in data.model_fields_set and data.display_name is not None:
+        user.display_name = data.display_name
+    if "avatar_data_url" in data.model_fields_set:
+        user.avatar_data_url = data.avatar_data_url
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    return user
+
+
+def change_password(db: Session, user: User, data: PasswordChangeIn) -> None:
+    """Change the current user's password after verifying the current password."""
+    if not verify_password(data.current_password, user.password_hash):
+        raise AppError(400, "INVALID_PASSWORD", "The current password is incorrect.")
+    if data.new_password == data.current_password:
+        raise AppError(400, "PASSWORD_UNCHANGED", "The new password must differ from the current password.")
+    user.password_hash = hash_password(data.new_password)
+    db.add(user)
+    db.commit()

@@ -1,9 +1,9 @@
-import { useEffect, useId, useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { generatePath, useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { useApi } from '@/api/useApi';
 import { useAuth } from '@/auth/AuthContext';
-import { SearchIcon } from '@/components/common/icons';
+import { ChevronDownIcon, SearchIcon } from '@/components/common/icons';
 import { employmentLabel } from '@/components/common/Labels';
 import { cx } from '@/components/common/Page';
 import { Empty, ErrorPanel, Loading } from '@/components/common/States';
@@ -22,9 +22,8 @@ import type { JobScoreList } from '@/types/recommendation';
 const LIMIT = 100;
 
 /** Published jobs and the existing title search, shared by the landing and discovery routes. */
-export function JobDiscovery({ sidebar, editorial = false }: { sidebar?: ReactNode; editorial?: boolean }) {
+export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boolean }) {
   const { user } = useAuth();
-  const filterId = useId();
   const [params, setParams] = useSearchParams();
   const query = params.get('q') ?? '';
   const location = params.get('location') ?? '';
@@ -70,7 +69,7 @@ export function JobDiscovery({ sidebar, editorial = false }: { sidebar?: ReactNo
   return (
     <>
       <form
-        className={cx(ui.panel, h.searchBar, editorial && h.editorialSearch)}
+        className={h.floatingToolbar}
         role="search"
         onSubmit={(event) => {
           event.preventDefault();
@@ -78,45 +77,85 @@ export function JobDiscovery({ sidebar, editorial = false }: { sidebar?: ReactNo
           if (next !== query) updateFilter('q', next);
         }}
       >
-        <label className={h.searchField}>
-          <span>{t('jobs.search')}</span>
-          <span className={s.search}>
-            <SearchIcon width={17} height={17} />
-            <input className={ui.input} type="search" value={q} maxLength={100}
-              placeholder={t('jobs.searchExample')} onChange={e => setQ(e.target.value)} />
+        <div className={h.floatingControls}>
+          <span className={h.floatingSearch}>
+            <SearchIcon width={16} height={16} aria-hidden="true" />
+            <input
+              type="search"
+              value={q}
+              maxLength={100}
+              aria-label={t('jobs.search')}
+              placeholder={t('jobs.searchPlaceholder')}
+              onChange={(e) => setQ(e.target.value)}
+            />
           </span>
-        </label>
-        <label className={h.searchField}>
-          <span id={`${filterId}-location`}>{t('jobs.filter.location')}</span>
-          <select className={ui.select} aria-labelledby={`${filterId}-location`} value={location} onChange={e => updateFilter('location', e.target.value)}>
-            <option value="">{t('jobs.filter.all')}</option>
-            {locations.map(value => <option key={value}>{value}</option>)}
-          </select>
-        </label>
-        <label className={h.searchField}>
-          <span id={`${filterId}-experience`}>{t('jobs.filter.experience')}</span>
-          <select className={ui.select} aria-labelledby={`${filterId}-experience`} value={experience} onChange={e => updateFilter('experience', e.target.value)}>
-            <option value="">{t('jobs.filter.all')}</option>
-            <option value="entry">{t('common.newcomer')}</option>
-            <option value="experienced">{t('jobs.filter.experienced')}</option>
-          </select>
-        </label>
-        <label className={h.searchField}>
-          <span id={`${filterId}-employment`}>{t('jobs.filter.employment')}</span>
-          <select className={ui.select} aria-labelledby={`${filterId}-employment`} value={employment} onChange={e => updateFilter('employment', e.target.value)}>
-            <option value="">{t('jobs.filter.all')}</option>
-            {EMPLOYMENT_TYPES.map(value => <option key={value} value={value}>{employmentLabel(value)}</option>)}
-          </select>
-        </label>
+
+          <span className={h.floatingSelectWrap}>
+            <select
+              className={h.floatingSelect}
+              aria-label={t('jobs.filter.location')}
+              data-active={location ? 'true' : undefined}
+              value={location}
+              onChange={(e) => updateFilter('location', e.target.value)}
+            >
+              <option value="">{t('jobs.filter.location')}</option>
+              {locations.map((value) => (
+                <option key={value} value={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+            <ChevronDownIcon width={14} height={14} className={h.floatingChevron} aria-hidden="true" />
+          </span>
+
+          <span className={h.floatingSelectWrap}>
+            <select
+              className={h.floatingSelect}
+              aria-label={t('jobs.filter.experience')}
+              data-active={experience ? 'true' : undefined}
+              value={experience}
+              onChange={(e) => updateFilter('experience', e.target.value)}
+            >
+              <option value="">{t('jobs.filter.experience')}</option>
+              <option value="entry">{t('common.newcomer')}</option>
+              <option value="experienced">{t('jobs.filter.experienced')}</option>
+            </select>
+            <ChevronDownIcon width={14} height={14} className={h.floatingChevron} aria-hidden="true" />
+          </span>
+
+          <span className={h.floatingSelectWrap}>
+            <select
+              className={h.floatingSelect}
+              aria-label={t('jobs.filter.employment')}
+              data-active={employment ? 'true' : undefined}
+              value={employment}
+              onChange={(e) => updateFilter('employment', e.target.value)}
+            >
+              <option value="">{t('jobs.filter.employment')}</option>
+              {EMPLOYMENT_TYPES.map((value) => (
+                <option key={value} value={value}>
+                  {employmentLabel(value)}
+                </option>
+              ))}
+            </select>
+            <ChevronDownIcon width={14} height={14} className={h.floatingChevron} aria-hidden="true" />
+          </span>
+
+          {(filtered || query) && (
+            <button type="button" className={h.floatingReset} onClick={reset}>
+              {t('jobs.filter.reset')}
+            </button>
+          )}
+        </div>
+
+        {state.status === 'ok' && (
+          <span className={h.floatingCount}>
+            {t('jobs.count', { n: filtered ? visibleJobs.length : state.data.total })}
+          </span>
+        )}
       </form>
       <div className={sidebar ? h.discovery : undefined}>
         <div className={h.discoveryResults}>
-          {state.status === 'ok' && (
-            <div className={h.resultBar}>
-              <h2 className={h.resultsTitle}>{t('jobs.count', { n: filtered ? visibleJobs.length : state.data.total })}</h2>
-              {filtered && visibleJobs.length > 0 && <button type="button" className={cx(ui.btn, ui.quiet, ui.small)} onClick={reset}>{t('jobs.filter.reset')}</button>}
-            </div>
-          )}
 
           {state.status === 'loading' && <Loading />}
           {state.status === 'error' && <ErrorPanel error={state.error} onRetry={reload} />}
@@ -139,12 +178,9 @@ export function JobDiscovery({ sidebar, editorial = false }: { sidebar?: ReactNo
                 )
               ) : (
                 <>
-                  {/* A seeker sees the scores that already exist, with the AI notice and what a score is not (D42) */}
-                  {scores && scoresShown && (
+                  {scores && scoresShown && prefs === 'unset' && (
                     <div className={s.resultHead}>
-                      <ScoreNote notice={scores.notice} />
-                      {/* Once above the rows, only when the preferences API confirmed that none is set (D46) */}
-                      {prefs === 'unset' && <PreferenceUnsetNote />}
+                      <PreferenceUnsetNote />
                     </div>
                   )}
                   <JobCards jobs={visibleJobs} scores={scores} />
@@ -158,6 +194,11 @@ export function JobDiscovery({ sidebar, editorial = false }: { sidebar?: ReactNo
         </div>
         {sidebar && <aside className={h.discoveryAside}>{sidebar}</aside>}
       </div>
+      {scores && scoresShown && (
+        <footer style={{ marginTop: 20 }}>
+          <ScoreNote notice={scores.notice} />
+        </footer>
+      )}
     </>
   );
 }
