@@ -6,6 +6,16 @@
   gap: 14px;
 }
 
+.list > li:nth-child(-n + 6) {
+  animation: appStaggerItem 260ms var(--motion-ease, var(--ease-out)) both;
+}
+
+.list > li:nth-child(2) { animation-delay: 25ms; }
+.list > li:nth-child(3) { animation-delay: 50ms; }
+.list > li:nth-child(4) { animation-delay: 75ms; }
+.list > li:nth-child(5) { animation-delay: 100ms; }
+.list > li:nth-child(6) { animation-delay: 125ms; }
+
 .grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
@@ -33,10 +43,30 @@
   border-radius: var(--ds-radius-card);
   background: var(--ds-surface);
   overflow-wrap: break-word;
+  transition:
+    border-color 160ms var(--motion-ease, var(--ease-out)),
+    transform 160ms var(--motion-ease, var(--ease-out)),
+    box-shadow 160ms var(--motion-ease, var(--ease-out));
 }
 
 .card:hover {
   border-color: var(--ds-line-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--ds-shadow-float);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .list > li:nth-child(-n + 6) {
+    animation: none;
+  }
+
+  .card {
+    transition: none;
+  }
+
+  .card:hover {
+    transform: none;
+  }
 }
 
 .card[data-selected] {

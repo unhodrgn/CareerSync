@@ -1,5 +1,6 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { AiMark } from '@/components/common/Ai';
+import { SlidingPill } from '@/components/common/appMotion';
 import s from './DesignBlocks.module.css';
 
 export function initialsOf(name: string): string {
@@ -115,6 +116,7 @@ export function ScoreRing({
       <svg className={s.ringSvg} width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={trackColor} strokeWidth={stroke} />
         <circle
+          className={s.ringArc}
           cx={size / 2}
           cy={size / 2}
           r={r}
@@ -124,6 +126,7 @@ export function ScoreRing({
           strokeLinecap="round"
           strokeDasharray={circ}
           strokeDashoffset={offset}
+          style={{ '--ring-circ': circ, '--ring-offset': offset } as CSSProperties}
         />
       </svg>
       <span className={s.ringValue} style={{ color: textColor, fontSize }} aria-hidden="true">
@@ -193,6 +196,11 @@ export function AiInsightsPanel({
       <div className={s.insightsBody}>{children}</div>
     </aside>
   );
+}
+
+/** Shared-element white pill that glides physically between active segmented/tab buttons. */
+export function SegmentedTabPill({ layoutId }: { layoutId: string }) {
+  return <SlidingPill layoutId={layoutId} className={s.segPillBg} />;
 }
 
 export { s as designStyles };

@@ -221,6 +221,14 @@
 .critReadOnlyFill {
   height: 100%;
   border-radius: var(--ds-radius-pill);
+  transform-origin: left center;
+  animation: appBarGrow 460ms var(--motion-ease, var(--ease-out)) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .critReadOnlyFill {
+    animation: none;
+  }
 }
 
 .critReadOnlyPct {

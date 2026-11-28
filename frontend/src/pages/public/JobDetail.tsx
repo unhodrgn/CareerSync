@@ -5,7 +5,7 @@ import { errorCode, errorText } from '@/api/errors';
 import { useApi } from '@/api/useApi';
 import { aiConsentWithdrawn, consentPath, useAuth } from '@/auth/AuthContext';
 import { AiBusy, AiMark } from '@/components/common/Ai';
-import { AiInsightsPanel, CompanyMonogram, designStyles, ScoreRing, StatusPill } from '@/components/common/DesignBlocks';
+import { AiInsightsPanel, CompanyMonogram, designStyles, ScoreRing, SegmentedTabPill, StatusPill } from '@/components/common/DesignBlocks';
 import { deadlineLabel, experienceLabel, formatDate } from '@/components/common/format';
 import { matchView } from '@/components/common/gateDisplay';
 import { AlertIcon, ArrowRightIcon, BookmarkFilledIcon, BookmarkIcon, CheckIcon, ChevronLeftIcon, ClockIcon, DollarIcon, MapPinIcon, SparkleIcon, UserIcon, VideoIcon } from '@/components/common/icons';
@@ -242,7 +242,8 @@ export default function JobDetail() {
                 data-active={tab === 'details'}
                 onClick={() => setTab('details')}
               >
-                {t('m6.jobDetail.tabDetails')}
+                {tab === 'details' && <SegmentedTabPill layoutId="job-detail-tabs" />}
+                <span className={designStyles.segLabel}>{t('m6.jobDetail.tabDetails')}</span>
               </button>
               <button
                 type="button"
@@ -252,9 +253,12 @@ export default function JobDetail() {
                 data-active={tab === 'match'}
                 onClick={() => setTab('match')}
               >
-                {view === 'score' && done && m
-                  ? t('m6.jobDetail.tabMatchScore', { n: Math.floor(m.match_score!) })
-                  : t('m6.jobDetail.tabMatch')}
+                {tab === 'match' && <SegmentedTabPill layoutId="job-detail-tabs" />}
+                <span className={designStyles.segLabel}>
+                  {view === 'score' && done && m
+                    ? t('m6.jobDetail.tabMatchScore', { n: Math.floor(m.match_score!) })
+                    : t('m6.jobDetail.tabMatch')}
+                </span>
               </button>
             </div>
           )}

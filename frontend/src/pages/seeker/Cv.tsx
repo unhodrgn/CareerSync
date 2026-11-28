@@ -6,7 +6,7 @@ import { useApi } from '@/api/useApi';
 import { consentPath, useAuth } from '@/auth/AuthContext';
 import { AiBox, AiBusy } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
-import { designStyles, EvidenceQuote, InitialsAvatar, StatusPill } from '@/components/common/DesignBlocks';
+import { designStyles, EvidenceQuote, InitialsAvatar, SegmentedTabPill, StatusPill } from '@/components/common/DesignBlocks';
 import { formatDate, monthsLabel } from '@/components/common/format';
 import { AlertIcon, ArrowRightIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, ClipboardIcon, DocumentIcon, InfoIcon, PencilIcon, PlusIcon, ShieldLockIcon, SparkleIcon, UploadIcon, XIcon } from '@/components/common/icons';
 import { cx } from '@/components/common/Page';
@@ -260,7 +260,8 @@ function CvWorkspace({
               data-active={tab === key}
               onClick={() => setTab(key)}
             >
-              {label}
+              {tab === key && <SegmentedTabPill layoutId="seeker-cv-tabs" />}
+              <span className={designStyles.segLabel}>{label}</span>
             </button>
           ))}
         </div>

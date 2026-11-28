@@ -27,6 +27,8 @@
 .ringArc {
   stroke: var(--ds-ring);
   stroke-linecap: round;
+  animation: appRingDraw 560ms var(--motion-ease, var(--ease-out)) both;
+  transition: stroke-dashoffset 420ms var(--motion-ease, var(--ease-out));
 }
 
 .ring[data-tone='dark'] .ringTrack {
@@ -80,6 +82,7 @@
   background: var(--ds-forest-gradient, linear-gradient(180deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%));
   color: var(--ds-on-match);
   text-align: center;
+  animation: appPaneEnter 260ms var(--motion-ease, var(--ease-out)) both;
 }
 
 .panel[data-compact] {
@@ -389,4 +392,15 @@
   inset: 0 auto 0 0;
   border-radius: inherit;
   background: var(--ds-ring);
+  transform-origin: left center;
+  animation: appBarGrow 460ms var(--motion-ease, var(--ease-out)) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ringArc,
+  .panel,
+  .meterFill {
+    animation: none;
+    transition: none;
+  }
 }

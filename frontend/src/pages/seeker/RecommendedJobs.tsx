@@ -4,7 +4,7 @@ import { api } from '@/api/client';
 import { useApi } from '@/api/useApi';
 import { aiConsentWithdrawn, useAuth } from '@/auth/AuthContext';
 import { AiBusy } from '@/components/common/Ai';
-import { AiInsightsPanel, CompanyMonogram, designStyles, ScoreRing } from '@/components/common/DesignBlocks';
+import { AiInsightsPanel, CompanyMonogram, designStyles, ScoreRing, SegmentedTabPill } from '@/components/common/DesignBlocks';
 import { deadlineLabel, experienceLabel, formatDate } from '@/components/common/format';
 import { BookmarkFilledIcon, BookmarkIcon, CheckIcon, ClockIcon, MapPinIcon, RefreshIcon, UploadIcon } from '@/components/common/icons';
 import { bandLabel, employmentLabel } from '@/components/common/Labels';
@@ -128,7 +128,10 @@ export default function RecommendedJobs() {
                 data-active={tab === 'recommended'}
                 onClick={() => changeTab('recommended')}
               >
-                {t('m6.jobs.tabRecommended')} <span className={designStyles.segCount}>{recos.length}</span>
+                {tab === 'recommended' && <SegmentedTabPill layoutId="seeker-jobs-tabs" />}
+                <span className={designStyles.segLabel}>
+                  {t('m6.jobs.tabRecommended')} <span className={designStyles.segCount}>{recos.length}</span>
+                </span>
               </button>
               <button
                 type="button"
@@ -138,7 +141,10 @@ export default function RecommendedJobs() {
                 data-active={tab === 'saved'}
                 onClick={() => changeTab('saved')}
               >
-                {t('m6.jobs.tabSaved')} <span className={designStyles.segCount}>{savedJobsList.length}</span>
+                {tab === 'saved' && <SegmentedTabPill layoutId="seeker-jobs-tabs" />}
+                <span className={designStyles.segLabel}>
+                  {t('m6.jobs.tabSaved')} <span className={designStyles.segCount}>{savedJobsList.length}</span>
+                </span>
               </button>
               <button
                 type="button"
@@ -148,7 +154,10 @@ export default function RecommendedJobs() {
                 data-active={tab === 'applied'}
                 onClick={() => changeTab('applied')}
               >
-                {t('m6.jobs.tabApplied')} <span className={designStyles.segCount}>{apps.length}</span>
+                {tab === 'applied' && <SegmentedTabPill layoutId="seeker-jobs-tabs" />}
+                <span className={designStyles.segLabel}>
+                  {t('m6.jobs.tabApplied')} <span className={designStyles.segCount}>{apps.length}</span>
+                </span>
               </button>
             </div>
 

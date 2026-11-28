@@ -186,14 +186,24 @@
   white-space: nowrap;
   cursor: pointer;
   transition:
-    transform 150ms var(--ease-out),
-    background-color 150ms var(--ease-out),
-    border-color 150ms var(--ease-out),
-    color 150ms var(--ease-out);
+    transform 150ms var(--motion-ease, var(--ease-out)),
+    background-color 150ms var(--motion-ease, var(--ease-out)),
+    border-color 150ms var(--motion-ease, var(--ease-out)),
+    box-shadow 150ms var(--motion-ease, var(--ease-out)),
+    color 150ms var(--motion-ease, var(--ease-out)),
+    filter 150ms var(--motion-ease, var(--ease-out));
+}
+
+.btn svg {
+  transition: transform 160ms var(--motion-ease, var(--ease-out));
+}
+
+.btn:not(.iconOnly):hover:not(:disabled) svg:last-child:not(:first-child) {
+  transform: translateX(2px);
 }
 
 .btn:active:not(:disabled) {
-  transform: scale(0.95);
+  transform: scale(0.97);
 }
 
 .primary {
@@ -205,6 +215,7 @@
 .primary:hover:not(:disabled) {
   background: var(--ds-emerald-gradient, var(--ds-accent-hover));
   box-shadow: var(--ds-emerald-shadow-hover, none);
+  transform: translateY(-1px);
   filter: brightness(0.98);
 }
 
@@ -848,6 +859,24 @@
 .tab[aria-current='page'] {
   background: var(--ds-ink);
   color: var(--ds-bg);
+}
+
+.tab:has(.tabPillBg) {
+  background: transparent;
+}
+
+.tab > *:not(.tabPillBg) {
+  position: relative;
+  z-index: 1;
+}
+
+.tabPillBg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ds-ink-btn, var(--ds-ink));
+  box-shadow: var(--ds-ink-shadow, none);
+  z-index: 0;
 }
 
 .tab[aria-selected='true'] .count,

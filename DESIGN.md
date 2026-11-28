@@ -97,7 +97,7 @@ Base tokens live in [`frontend/src/styles/tokens.css`](frontend/src/styles/token
 - One palette for both roles. Seekers and companies share every color; the role shows in the navigation and wording only.
 - Responsive web: CSS `@media` rules (`1200px`, `1120px`, `960px`, `720px`, `640px`) collapse multi-column grids, switch data tables into stacked mobile cards, and provide mobile search + focus-trapped drawer navigation.
 - UI copy is English (`en.ts`, D94) with full key parity in `ko.ts`.
-- Motion is feedback: page enters, press scale, and loading shimmers; all transitions and animations honor `prefers-reduced-motion: reduce`. Only the landing uses the `motion` package (D97); app pages use CSS transitions.
+- Motion is feedback: landing-derived `cubic-bezier(0.22, 1, 0.36, 1)` transitions, subtle un-blur page/split-pane entrances, animated AI score rings and criterion bars, bounded list stagger, and lazy-loaded `domMax` shared-element sliding pills on tabs and sidebar navigation (`appMotion.tsx`); all animations honor `prefers-reduced-motion: reduce`.
 
 ## Colors
 

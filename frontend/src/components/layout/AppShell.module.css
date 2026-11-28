@@ -170,7 +170,22 @@
   color: var(--ds-ink-2);
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  transition: background-color 140ms var(--motion-ease, var(--ease-out)), color 140ms var(--motion-ease, var(--ease-out));
+}
+
+.navItem > *:not(.navActiveBg) {
+  position: relative;
+  z-index: 1;
+}
+
+.navActiveBg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: var(--ds-ink-btn);
+  box-shadow: var(--ds-ink-shadow, none);
+  z-index: 0;
+  transition: background-color 140ms var(--motion-ease, var(--ease-out));
 }
 
 .navItem:hover {
@@ -186,9 +201,22 @@
   box-shadow: var(--ds-ink-shadow, none);
 }
 
+.navItemActive:has(.navActiveBg) {
+  background: transparent;
+  box-shadow: none;
+}
+
 .navItemActive:hover {
   background: var(--ds-ink-btn-hover);
   color: var(--ds-on-match);
+}
+
+.navItemActive:has(.navActiveBg):hover {
+  background: transparent;
+}
+
+.navItemActive:has(.navActiveBg):hover .navActiveBg {
+  background: var(--ds-ink-btn-hover);
 }
 
 .navItemIcon {
@@ -510,6 +538,7 @@
 }
 
 .quickActionBtn:hover {
+  transform: translateY(-1px);
   box-shadow: var(--ds-emerald-shadow-hover, none);
   filter: brightness(0.98);
 }
@@ -530,12 +559,16 @@
   color: var(--ds-ink);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 150ms var(--ease-out), border-color 150ms var(--ease-out);
+  transition: background-color 150ms var(--motion-ease, var(--ease-out)), border-color 150ms var(--motion-ease, var(--ease-out)), transform 140ms var(--motion-ease, var(--ease-out));
 }
 
 .iconCircleBtn:hover {
   background: var(--ds-surface);
   border-color: var(--ds-line-strong);
+}
+
+.iconCircleBtn:active {
+  transform: scale(0.95);
 }
 
 .bellDot {
@@ -565,6 +598,8 @@
   z-index: 60;
   overflow: hidden;
   display: grid;
+  transform-origin: top right;
+  animation: appPopoverIn 180ms var(--motion-ease, var(--ease-out)) both;
 }
 
 .notifHead {
@@ -715,18 +750,7 @@
 
 .page {
   min-width: 0;
-  animation: pageFade 180ms var(--ease-out);
-}
-
-@keyframes pageFade {
-  from {
-    opacity: 0;
-    transform: translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  animation: appPageEnter 220ms var(--motion-ease, var(--ease-out)) both;
 }
 
 .banner {
@@ -801,12 +825,17 @@
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
-  transition: box-shadow 150ms var(--ease-out), filter 150ms var(--ease-out);
+  transition: box-shadow 150ms var(--motion-ease, var(--ease-out)), transform 150ms var(--motion-ease, var(--ease-out)), filter 150ms var(--motion-ease, var(--ease-out));
 }
 
 .emeraldBtn:hover {
+  transform: translateY(-1px);
   box-shadow: var(--ds-emerald-shadow-hover, none);
   filter: brightness(0.98);
+}
+
+.emeraldBtn:active {
+  transform: scale(0.97);
 }
 
 .guestMain {
@@ -862,6 +891,7 @@
     inset: 0;
     background: rgb(17 19 21 / 0.42);
     z-index: 55;
+    animation: appFadeOnly 180ms var(--motion-ease, var(--ease-out)) both;
   }
 
   .sidebar {
@@ -950,12 +980,16 @@
   .collapseBtn,
   .drawerCloseBtn,
   .navItem,
+  .navActiveBg,
   .logoutBtn,
   .searchInput,
   .quickActionBtn,
   .iconCircleBtn,
   .avatarBtn,
   .page,
+  .notifPopover,
+  .accountPopover,
+  .drawerBackdrop,
   .emeraldBtn {
     transition: none;
     animation: none;
@@ -990,6 +1024,8 @@
   z-index: 60;
   overflow: hidden;
   display: grid;
+  transform-origin: top right;
+  animation: appPopoverIn 180ms var(--motion-ease, var(--ease-out)) both;
 }
 
 .accountInfo {

@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
+import { AppMotionProvider } from '@/components/common/appMotion';
 import { LogoMark } from '@/components/common/icons';
 import { t, type MessageKey } from '@/i18n';
 import { paths } from '@/routes/paths';
@@ -27,48 +28,50 @@ const FIELD: Record<FrameTone, { title: MessageKey; points: MessageKey[] }> = {
 export default function AuthFrame({ tone, headerEnd, children }: { tone: FrameTone; headerEnd?: ReactNode; children: ReactNode }) {
   const field = FIELD[tone];
   return (
-    <div className={styles.page} data-tone={tone} data-theme="app">
-      <header className={styles.header}>
-        <Link to={paths.home} className={styles.brand} aria-label={t('auth.home')}>
-          <LogoMark />
-          <span className={styles.brandName}>{t('app.name')}</span>
-        </Link>
-        <div className={styles.headerEnd}>
-          <span className={styles.tagline}>{t('auth.tagline')}</span>
-          {headerEnd}
-        </div>
-      </header>
-
-      <div className={styles.body}>
-        <aside className={styles.field}>
-          <div className={styles.fieldInner}>
-            <p className={styles.fieldTitle}>{t(field.title)}</p>
-            {tone === 'hub' ? (
-              <ul className={styles.hubRows}>
-                <li className={styles.hubRow}>
-                  <span className={styles.dotSeeker} />
-                  {t('auth.field.hubSeeker')}
-                </li>
-                <li className={styles.hubRow}>
-                  <span className={styles.dotCompany} />
-                  {t('auth.field.hubCompany')}
-                </li>
-                <li className={styles.hubNote}>{t('auth.field.hubNote')}</li>
-              </ul>
-            ) : (
-              <ol className={styles.points}>
-                {field.points.map((key, i) => (
-                  <li key={key} className={styles.point}>
-                    <span className={styles.pointIndex}>{i + 1}</span>
-                    {t(key)}
-                  </li>
-                ))}
-              </ol>
-            )}
+    <AppMotionProvider>
+      <div className={styles.page} data-tone={tone} data-theme="app">
+        <header className={styles.header}>
+          <Link to={paths.home} className={styles.brand} aria-label={t('auth.home')}>
+            <LogoMark />
+            <span className={styles.brandName}>{t('app.name')}</span>
+          </Link>
+          <div className={styles.headerEnd}>
+            <span className={styles.tagline}>{t('auth.tagline')}</span>
+            {headerEnd}
           </div>
-        </aside>
-        <main className={styles.main}>{children}</main>
+        </header>
+
+        <div className={styles.body}>
+          <aside className={styles.field}>
+            <div className={styles.fieldInner}>
+              <p className={styles.fieldTitle}>{t(field.title)}</p>
+              {tone === 'hub' ? (
+                <ul className={styles.hubRows}>
+                  <li className={styles.hubRow}>
+                    <span className={styles.dotSeeker} />
+                    {t('auth.field.hubSeeker')}
+                  </li>
+                  <li className={styles.hubRow}>
+                    <span className={styles.dotCompany} />
+                    {t('auth.field.hubCompany')}
+                  </li>
+                  <li className={styles.hubNote}>{t('auth.field.hubNote')}</li>
+                </ul>
+              ) : (
+                <ol className={styles.points}>
+                  {field.points.map((key, i) => (
+                    <li key={key} className={styles.point}>
+                      <span className={styles.pointIndex}>{i + 1}</span>
+                      {t(key)}
+                    </li>
+                  ))}
+                </ol>
+              )}
+            </div>
+          </aside>
+          <main className={styles.main}>{children}</main>
+        </div>
       </div>
-    </div>
+    </AppMotionProvider>
   );
 }

@@ -5,7 +5,7 @@ import { errorCode, errorText } from '@/api/errors';
 import { useApi } from '@/api/useApi';
 import { AiBox, AiBusy } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
-import { designStyles, EvidenceQuote, InitialsAvatar, ScoreRing, StatusPill, type PillTone } from '@/components/common/DesignBlocks';
+import { designStyles, EvidenceQuote, InitialsAvatar, ScoreRing, SegmentedTabPill, StatusPill, type PillTone } from '@/components/common/DesignBlocks';
 import { formatDate } from '@/components/common/format';
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, RefreshIcon } from '@/components/common/icons';
 import { ApplicationStatusTag, CategoryTag } from '@/components/common/Labels';
@@ -225,7 +225,7 @@ export default function ApplicantDetail({
   };
 
   return (
-    <aside className={w.cardFlush} aria-labelledby={headingId} onKeyDown={onKeyDown}>
+    <aside className={cx(w.cardFlush, w.detailPaneEnter)} aria-labelledby={headingId} onKeyDown={onKeyDown}>
       {/* Shortlist navigation banner */}
       <div className={w.shortlistBar} role="group" aria-label={t('apl.nav.label')}>
         <div className={w.flexRow}>
@@ -303,14 +303,15 @@ export default function ApplicantDetail({
               className={tab === id ? designStyles.tabActive : designStyles.tab}
               onClick={() => setTab(id)}
             >
-              {label}
+              {tab === id && <SegmentedTabPill layoutId="applicant-detail-tabs" />}
+              <span className={designStyles.segLabel}>{label}</span>
             </button>
           ))}
         </div>
       </div>
 
       {/* Tab Body */}
-      <div className={w.detailBody}>
+      <div key={tab} className={cx(w.detailBody, w.detailTabPane)}>
         {tab === 'evaluation' && (
           <div className={w.stackMd}>
             {/* Top Deep Forest summary + Required Gate */}

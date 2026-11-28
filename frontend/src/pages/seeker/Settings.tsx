@@ -4,7 +4,7 @@ import { api } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { aiConsentWithdrawn, consentPath, useAuth } from '@/auth/AuthContext';
 import AccountSettingsSection from '@/components/common/AccountSettingsSection';
-import { designStyles, StatusPill } from '@/components/common/DesignBlocks';
+import { designStyles, SegmentedTabPill, StatusPill } from '@/components/common/DesignBlocks';
 import { ArrowRightIcon, CheckIcon, DocumentIcon, ShieldLockIcon, SlidersIcon, SparkleIcon } from '@/components/common/icons';
 import { InlineError } from '@/components/common/States';
 import { useConfirmFocus } from '@/components/common/useConfirmFocus';
@@ -80,7 +80,8 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
             data-active={tab === key}
             onClick={() => setTab(key)}
           >
-            {label}
+            {tab === key && <SegmentedTabPill layoutId="seeker-settings-tabs" />}
+            <span className={designStyles.segLabel}>{label}</span>
           </button>
         ))}
       </div>
