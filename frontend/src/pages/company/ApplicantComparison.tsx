@@ -160,7 +160,7 @@ function Comparison({ jobId }: { jobId: string }) {
               </section>
             ))}
           </div>
-          <DifferenceSummary first={first} second={second} rows={rows} notice={data.ranking.notice} />
+          <DifferenceSummary first={first} second={second} rows={rows} />
           <section className={cx(ui.panel, s.matrix)}>
             <h2>{t('compare.matrix')}</h2>
             {data.job.description && (
@@ -192,6 +192,9 @@ function Comparison({ jobId }: { jobId: string }) {
               </tbody>
             </table>
           </section>
+          <footer style={{ paddingTop: 14, borderTop: '1px solid var(--ds-line)' }}>
+            <AiNotice notice={data.ranking.notice} />
+          </footer>
         </div>
       )}
     </div>
@@ -203,8 +206,8 @@ type DifferenceRow = { criterion: { id: number; name: string; weight: number }; 
 const points = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 const asNumber = (value: number | null | undefined) => typeof value === 'number' && Number.isFinite(value) ? value : null;
 
-function DifferenceSummary({ first, second, rows, notice }: {
-  first: Candidate; second: Candidate; rows: DifferenceRow[]; notice: string;
+function DifferenceSummary({ first, second, rows }: {
+  first: Candidate; second: Candidate; rows: DifferenceRow[];
 }) {
   const leftFit = first.result.fit ?? 0;
   const rightFit = second.result.fit ?? 0;
@@ -304,7 +307,6 @@ function DifferenceSummary({ first, second, rows, notice }: {
           </>
         ) : <p className={ui.caption}>{t('compare.impactMissing')}</p>}
       </details>
-      <AiNotice notice={notice} />
     </section>
   );
 }

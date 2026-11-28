@@ -74,6 +74,136 @@
   .discoveryAside { margin-top: 0; }
 }
 
+.floatingToolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  margin-bottom: 18px;
+}
+
+.floatingControls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.floatingSearch {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1 1 240px;
+  max-width: 340px;
+  min-width: 200px;
+}
+
+.floatingSearch > svg {
+  position: absolute;
+  left: 14px;
+  color: var(--ds-muted);
+  pointer-events: none;
+}
+
+.floatingSearch > input {
+  width: 100%;
+  height: 40px;
+  padding: 0 14px 0 38px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+  font: inherit;
+  font-size: 13.5px;
+  color: var(--ds-ink);
+  box-shadow: 0 1px 2px rgb(17 19 21 / 0.03);
+  transition: border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+}
+
+.floatingSearch > input::placeholder {
+  color: var(--ds-muted);
+}
+
+.floatingSearch > input:focus {
+  outline: none;
+  border-color: var(--ds-ink);
+  box-shadow: 0 0 0 3px rgb(17 19 21 / 0.07);
+}
+
+.floatingSelectWrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.floatingSelect {
+  height: 40px;
+  padding: 0 32px 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ds-line);
+  background: var(--ds-surface);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ds-ink-2);
+  appearance: none;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgb(17 19 21 / 0.03);
+  transition: border-color 140ms var(--ease-out), color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+}
+
+.floatingSelect:hover {
+  border-color: var(--ds-line-strong);
+  color: var(--ds-ink);
+}
+
+.floatingSelect:focus {
+  outline: none;
+  border-color: var(--ds-ink);
+}
+
+.floatingSelect[data-active='true'] {
+  border-color: var(--ds-ink);
+  color: var(--ds-ink);
+  font-weight: 600;
+}
+
+.floatingChevron {
+  position: absolute;
+  right: 12px;
+  color: var(--ds-muted);
+  pointer-events: none;
+}
+
+.floatingReset {
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--ds-muted);
+  cursor: pointer;
+  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+}
+
+.floatingReset:hover {
+  background: rgb(17 19 21 / 0.06);
+  color: var(--ds-ink);
+}
+
+.floatingCount {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ds-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
 .searchBar {
   display: grid;
   grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));

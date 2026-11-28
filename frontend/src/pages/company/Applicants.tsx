@@ -400,9 +400,6 @@ function Board({
               </strong>
               <span className={w.pillMetaGray}>{t('m6.apl.criteriaCount', { n: criteriaCount })}</span>
             </div>
-            <div style={{ marginTop: 4 }}>
-              <AiNotice notice={data.notice} />
-            </div>
           </div>
           <div className={w.flexRowSm}>
             {pendingCount > 0 && (
@@ -539,6 +536,9 @@ function Board({
           </aside>
         )}
       </div>
+      <footer className={w.dashFootnote} style={{ gridColumn: '1 / -1' }}>
+        <AiNotice notice={data.notice} />
+      </footer>
       <p className={ui.visuallyHidden} role="status">
         {announce}
       </p>

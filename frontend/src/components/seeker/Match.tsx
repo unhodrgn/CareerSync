@@ -118,7 +118,17 @@ export function MatchPanel({ score, level, compact = false }: { score: unknown; 
  * The score per criterion category and the preference score, as a row of small rings (D42). Parts without valid
  * data are left out; with nothing left the breakdown is not shown at all.
  */
-export function ScoreBreakdown({ categories, preference, prefs }: { categories: unknown; preference: unknown; prefs: PreferenceStatus }) {
+export function ScoreBreakdown({
+  categories,
+  preference,
+  prefs,
+  hideTitle = false,
+}: {
+  categories: unknown;
+  preference: unknown;
+  prefs: PreferenceStatus;
+  hideTitle?: boolean;
+}) {
   const items = validCategories(categories);
   // A number only when the seeker has preferences; otherwise Not set, a loading mark or Unavailable (D46)
   const showNumber = prefs === 'set' && isScore(preference);
@@ -126,10 +136,12 @@ export function ScoreBreakdown({ categories, preference, prefs }: { categories: 
   if (items.length === 0 && !hasPreference) return null;
   return (
     <div className={m.breakdown}>
-      <p className={m.breakdownTitle}>
-        <AiMark />
-        {t('match.breakdown')}
-      </p>
+      {!hideTitle && (
+        <p className={m.breakdownTitle}>
+          <AiMark />
+          {t('match.breakdown')}
+        </p>
+      )}
       <ul className={m.breakdownList}>
         {items.map((c) => (
           <li key={c.category} className={m.breakdownItem}>

@@ -40,6 +40,7 @@ export interface RecommendedJob extends MatchScores {
   deadline: string | null;
   /** Recommended jobs always have a band (Final ≥ 40). */
   match_level: MatchLevel;
+  applicant_count?: number;
   /** Required criteria gate (D50): PASS or REVIEW (FAIL jobs are not recommended). */
   required_gate?: RequiredGateOut | null;
 }

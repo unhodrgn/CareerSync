@@ -10,7 +10,7 @@ import { BookmarkFilledIcon, BookmarkIcon, CheckIcon, ClockIcon, MapPinIcon, Ref
 import { bandLabel, employmentLabel } from '@/components/common/Labels';
 import { useSavedJobs } from '@/components/common/savedJobs';
 import { Empty, Loading } from '@/components/common/States';
-import { PreferenceUnsetNote, preferenceStatus, ScoreGuide, ScoreNote } from '@/components/seeker/Match';
+import { PreferenceUnsetNote, preferenceStatus, ScoreNote } from '@/components/seeker/Match';
 import SeekerGate from '@/components/seeker/SeekerGate';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
@@ -304,7 +304,6 @@ export default function RecommendedJobs() {
                       );
                     })
                   )}
-                  <ScoreNote notice={recoState.data.notice} />
                 </>
               )}
             </>
@@ -470,12 +469,16 @@ export default function RecommendedJobs() {
                   {t('m6.jobs.browseAll')}
                 </Link>
               </div>
-
-              <ScoreGuide />
             </>
           )}
         </AiInsightsPanel>
       </div>
+
+      {tab === 'recommended' && recoState.status === 'ok' && (
+        <footer style={{ marginTop: 4 }}>
+          <ScoreNote notice={recoState.data.notice} />
+        </footer>
+      )}
     </div>
   );
 }

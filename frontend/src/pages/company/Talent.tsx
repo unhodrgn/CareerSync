@@ -75,23 +75,24 @@ export function TalentBoard({ jobId: id, showHeader = false }: { jobId: number; 
         ))}
       {talent.state.status === 'ok' && (
         <>
-          <div className={ui.stack} style={{ gap: 6, marginBottom: 12 }}>
-            <AiNotice notice={talent.state.data.notice} />
-            {showHeader && (
-              <p className={ui.caption}>
-                {t('talent.anonNote')} {t('talent.limit')}
-              </p>
-            )}
-            {talent.state.data.pending_count > 0 && (
-              <p className={ui.notice}>
-                <AiBusy as="span">{t('talent.pending', { n: talent.state.data.pending_count })}</AiBusy>
-                <button type="button" className={cx(ui.btn, ui.quiet, ui.small)} onClick={talent.reload}>
-                  <RefreshIcon width={15} height={15} />
-                  {t('common.refresh')}
-                </button>
-              </p>
-            )}
-          </div>
+          {(showHeader || talent.state.data.pending_count > 0) && (
+            <div className={ui.stack} style={{ gap: 6, marginBottom: 12 }}>
+              {showHeader && (
+                <p className={ui.caption}>
+                  {t('talent.anonNote')} {t('talent.limit')}
+                </p>
+              )}
+              {talent.state.data.pending_count > 0 && (
+                <p className={ui.notice}>
+                  <AiBusy as="span">{t('talent.pending', { n: talent.state.data.pending_count })}</AiBusy>
+                  <button type="button" className={cx(ui.btn, ui.quiet, ui.small)} onClick={talent.reload}>
+                    <RefreshIcon width={15} height={15} />
+                    {t('common.refresh')}
+                  </button>
+                </p>
+              )}
+            </div>
+          )}
           {talent.state.data.items.length === 0 ? (
             <Empty title={t('talent.empty.title')} body={t('talent.empty.body')} />
           ) : (
@@ -107,6 +108,9 @@ export function TalentBoard({ jobId: id, showHeader = false }: { jobId: number; 
               ))}
             </ul>
           )}
+          <footer style={{ paddingTop: 14, marginTop: 14, borderTop: '1px solid var(--ds-line)' }}>
+            <AiNotice notice={talent.state.data.notice} />
+          </footer>
         </>
       )}
     </div>

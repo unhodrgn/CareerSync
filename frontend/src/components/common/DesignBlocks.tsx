@@ -20,19 +20,34 @@ export function InitialsAvatar({
   name,
   size = 36,
   tone,
+  src,
 }: {
   name: string;
   size?: number;
   tone?: (typeof AVATAR_TONES)[number];
+  src?: string | null;
 }) {
   return (
     <span
       className={s.initials}
       data-tone={tone ?? toneForName(name)}
-      style={{ width: size, height: size, fontSize: Math.max(11, Math.round(size * 0.36)) }}
+      style={{
+        width: size,
+        height: size,
+        fontSize: Math.max(11, Math.round(size * 0.36)),
+        overflow: 'hidden',
+      }}
       aria-hidden="true"
     >
-      {initialsOf(name)}
+      {src ? (
+        <img
+          src={src}
+          alt=""
+          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
+        />
+      ) : (
+        initialsOf(name)
+      )}
     </span>
   );
 }
