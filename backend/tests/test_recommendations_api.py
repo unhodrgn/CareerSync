@@ -19,7 +19,7 @@ from .test_jobs_api import make_published
 URL = "/api/recommendations/jobs"
 ITEM_KEYS = {
     "job_id", "title", "company_name", "location", "employment_type", "deadline",
-    "match_score", "match_level", "preference_score", "categories", "required_gate",
+    "match_score", "match_level", "preference_score", "categories", "applicant_count", "required_gate",
 }
 SCORE_KEYS = {"job_id", "match_score", "match_level", "preference_score", "categories"}
 CRITERION_KEYS = {"criterion_id", "name", "category", "importance", "score"}
