@@ -8,6 +8,7 @@ import { AiNotice } from "@/components/common/AiNotice";
 import {
   CompanyMonogram,
   designStyles,
+  SegmentedTabPill,
 } from "@/components/common/DesignBlocks";
 import { formatDate } from "@/components/common/format";
 import {
@@ -415,7 +416,12 @@ export default function Dashboard() {
                     data-active={modeFilter === m}
                     onClick={() => setModeFilter(m)}
                   >
-                    {m === "all" ? t("m6.dash.all") : employmentLabel(m)}
+                    {modeFilter === m && (
+                      <SegmentedTabPill layoutId="seeker-dashboard-mode-tabs" />
+                    )}
+                    <span className={designStyles.segLabel}>
+                      {m === "all" ? t("m6.dash.all") : employmentLabel(m)}
+                    </span>
                   </button>
                 ),
               )}

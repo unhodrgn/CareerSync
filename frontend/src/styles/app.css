@@ -49,6 +49,111 @@
   --ds-blue: #0e7490;
   --ds-blue-soft: var(--mkt-sky-mid);
   --ds-blue-text: #0c4a6e;
+
+  /* Landing-inspired Operate-mode motion tokens */
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-fast: 150ms;
+  --motion-base: 220ms;
+  --motion-data: 520ms;
+}
+
+@keyframes appPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+    filter: blur(2px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes appPaneEnter {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes appPopoverIn {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes appAuthIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+    filter: blur(5px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes appStaggerItem {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes appBarGrow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes appRingDraw {
+  from {
+    stroke-dashoffset: var(--ring-circ, 250);
+  }
+  to {
+    stroke-dashoffset: var(--ring-offset, 0);
+  }
+}
+
+@keyframes appEvidenceSweep {
+  from {
+    opacity: 0.45;
+    box-shadow: inset 0 0 0 1px rgb(25 195 141 / 0.35);
+  }
+  to {
+    opacity: 1;
+    box-shadow: inset 0 0 0 1px transparent;
+  }
+}
+
+@keyframes appFadeOnly {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
 }
 
 /* Match browser canvas & scrollbar to landing sky-low only when an app surface is mounted */

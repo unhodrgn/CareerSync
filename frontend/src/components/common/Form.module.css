@@ -297,12 +297,13 @@
 }
 
 .submit:hover {
+  transform: translateY(-1px);
   box-shadow: var(--ds-emerald-shadow-hover, none);
   filter: brightness(0.98);
 }
 
 .submit:active {
-  transform: scale(0.98);
+  transform: scale(0.97);
 }
 
 .submit:disabled {

@@ -5,7 +5,7 @@ import { errorText } from '@/api/errors';
 import { useApi } from '@/api/useApi';
 import { aiConsentWithdrawn, consentPath, useAuth } from '@/auth/AuthContext';
 import AccountSettingsSection from '@/components/common/AccountSettingsSection';
-import { designStyles, StatusPill } from '@/components/common/DesignBlocks';
+import { designStyles, SegmentedTabPill, StatusPill } from '@/components/common/DesignBlocks';
 import { ArrowRightIcon, CheckIcon, ExternalIcon, PencilIcon, PlusIcon, ShieldLockIcon, SparkleIcon, TrashIcon, XIcon } from '@/components/common/icons';
 import { cx } from '@/components/common/Page';
 import { ErrorPanel, InlineError, Loading } from '@/components/common/States';
@@ -78,7 +78,8 @@ export default function CompanyProfile() {
               data-active={tab === key}
               onClick={() => setTab(key)}
             >
-              {label}
+              {tab === key && <SegmentedTabPill layoutId="company-settings-tabs" />}
+              <span className={designStyles.segLabel}>{label}</span>
             </button>
           ))}
         </div>

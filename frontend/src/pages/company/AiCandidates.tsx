@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link, useLocation, useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { useApi } from '@/api/useApi';
-import designStyles from '@/components/common/DesignBlocks.module.css';
+import { designStyles, SegmentedTabPill } from '@/components/common/DesignBlocks';
 import { Empty, ErrorPanel, Loading } from '@/components/common/States';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
@@ -61,7 +61,8 @@ export default function AiCandidates({ initialTab }: { initialTab?: 'discover' |
             data-active={activeTab === 'discover'}
             onClick={() => switchTab('discover')}
           >
-            {t('m6.talentPool.tabDiscover')}
+            {activeTab === 'discover' && <SegmentedTabPill layoutId="talent-pool-tabs" />}
+            <span className={designStyles.segLabel}>{t('m6.talentPool.tabDiscover')}</span>
           </button>
           <button
             type="button"
@@ -71,7 +72,8 @@ export default function AiCandidates({ initialTab }: { initialTab?: 'discover' |
             data-active={activeTab === 'offers'}
             onClick={() => switchTab('offers')}
           >
-            {t('m6.talentPool.tabOffers')}
+            {activeTab === 'offers' && <SegmentedTabPill layoutId="talent-pool-tabs" />}
+            <span className={designStyles.segLabel}>{t('m6.talentPool.tabOffers')}</span>
           </button>
         </div>
 

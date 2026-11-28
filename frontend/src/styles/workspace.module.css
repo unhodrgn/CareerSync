@@ -78,11 +78,28 @@
   text-decoration: none;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out), filter 140ms var(--ease-out);
+  transition:
+    background-color 140ms var(--motion-ease, var(--ease-out)),
+    box-shadow 140ms var(--motion-ease, var(--ease-out)),
+    transform 140ms var(--motion-ease, var(--ease-out)),
+    filter 140ms var(--motion-ease, var(--ease-out));
+}
+
+.btnInk svg {
+  transition: transform 160ms var(--motion-ease, var(--ease-out));
+}
+
+.btnInk:not(.btnIcon):hover:not(:disabled) svg:last-child:not(:first-child) {
+  transform: translateX(2px);
 }
 
 .btnInk:hover:not(:disabled) {
   background: var(--ds-ink-btn-hover);
+  transform: translateY(-1px);
+}
+
+.btnInk:active:not(:disabled) {
+  transform: scale(0.97);
 }
 
 .btnEmerald {
@@ -103,11 +120,13 @@
 .btnEmeraldSoft:hover:not(:disabled) {
   background: var(--ds-emerald-highlight);
   border-color: rgb(25 195 141 / 0.45);
+  transform: translateY(-1px);
 }
 
 .btnEmerald:hover:not(:disabled) {
   background: var(--ds-emerald-gradient, var(--ds-emerald-hover));
   box-shadow: var(--ds-emerald-shadow-hover, none);
+  transform: translateY(-1px);
   filter: brightness(0.98);
 }
 
@@ -615,6 +634,8 @@
   height: 100%;
   border-radius: 999px;
   background: var(--ds-emerald);
+  transform-origin: left center;
+  animation: appBarGrow 480ms var(--motion-ease, var(--ease-out)) both;
 }
 
 .stageFillInk {
@@ -650,6 +671,16 @@
   border: 1px solid var(--ds-line);
   box-shadow: var(--ds-shadow-card);
   min-width: 0;
+  transition:
+    border-color 160ms var(--motion-ease, var(--ease-out)),
+    transform 160ms var(--motion-ease, var(--ease-out)),
+    box-shadow 160ms var(--motion-ease, var(--ease-out));
+}
+
+.twoPartCard:hover {
+  border-color: var(--ds-line-strong);
+  transform: translateY(-2px);
+  box-shadow: var(--ds-shadow-float);
 }
 
 .cardLeft {
@@ -707,6 +738,20 @@
   font-weight: 500;
   color: var(--ds-ink-2);
   cursor: pointer;
+  transition:
+    background-color 140ms var(--motion-ease, var(--ease-out)),
+    border-color 140ms var(--motion-ease, var(--ease-out)),
+    color 140ms var(--motion-ease, var(--ease-out)),
+    transform 120ms var(--motion-ease, var(--ease-out));
+}
+
+.filterPill:hover {
+  border-color: var(--ds-line-strong);
+  color: var(--ds-ink);
+}
+
+.filterPill:active {
+  transform: scale(0.96);
 }
 
 .filterPill[data-active='true'] {
@@ -1858,4 +1903,86 @@
 .welcomeDot {
   color: var(--ds-emerald);
   font-weight: 700;
+}
+
+/* ── Split-pane & bounded list stagger motion ── */
+.detailPaneEnter {
+  animation: appPaneEnter 240ms var(--motion-ease, var(--ease-out)) both;
+}
+
+.detailTabPane {
+  animation: appPaneEnter 180ms var(--motion-ease, var(--ease-out)) both;
+}
+
+.kpiGrid > *:nth-child(-n + 6),
+.roleGrid > *:nth-child(-n + 6),
+.roleGridBalanced > *:nth-child(-n + 6),
+.listSurface > .twoPartCard:nth-child(-n + 6) {
+  animation: appStaggerItem 260ms var(--motion-ease, var(--ease-out)) both;
+}
+
+.kpiGrid > *:nth-child(2),
+.roleGrid > *:nth-child(2),
+.roleGridBalanced > *:nth-child(2),
+.listSurface > .twoPartCard:nth-child(2) { animation-delay: 25ms; }
+
+.kpiGrid > *:nth-child(3),
+.roleGrid > *:nth-child(3),
+.roleGridBalanced > *:nth-child(3),
+.listSurface > .twoPartCard:nth-child(3) { animation-delay: 50ms; }
+
+.kpiGrid > *:nth-child(4),
+.roleGrid > *:nth-child(4),
+.roleGridBalanced > *:nth-child(4),
+.listSurface > .twoPartCard:nth-child(4) { animation-delay: 75ms; }
+
+.kpiGrid > *:nth-child(5),
+.roleGrid > *:nth-child(5),
+.roleGridBalanced > *:nth-child(5),
+.listSurface > .twoPartCard:nth-child(5) { animation-delay: 100ms; }
+
+.kpiGrid > *:nth-child(6),
+.roleGrid > *:nth-child(6),
+.roleGridBalanced > *:nth-child(6),
+.listSurface > .twoPartCard:nth-child(6) { animation-delay: 125ms; }
+
+.dataTable tbody tr:nth-child(-n + 8) {
+  animation: appStaggerItem 220ms var(--motion-ease, var(--ease-out)) both;
+}
+
+.dataTable tbody tr:nth-child(2) { animation-delay: 18ms; }
+.dataTable tbody tr:nth-child(3) { animation-delay: 36ms; }
+.dataTable tbody tr:nth-child(4) { animation-delay: 54ms; }
+.dataTable tbody tr:nth-child(5) { animation-delay: 72ms; }
+.dataTable tbody tr:nth-child(6) { animation-delay: 90ms; }
+.dataTable tbody tr:nth-child(7) { animation-delay: 108ms; }
+.dataTable tbody tr:nth-child(8) { animation-delay: 126ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .detailPaneEnter,
+  .detailTabPane,
+  .stageFill,
+  .kpiGrid > *,
+  .roleGrid > *,
+  .roleGridBalanced > *,
+  .listSurface > .twoPartCard,
+  .dataTable tbody tr {
+    animation: none;
+  }
+
+  .btnInk,
+  .btnInk svg,
+  .twoPartCard,
+  .roleCard,
+  .kpiCardLink,
+  .filterPill {
+    transition: none;
+  }
+
+  .btnInk:hover:not(:disabled),
+  .twoPartCard:hover,
+  .roleCard:hover,
+  .kpiCardLink:hover {
+    transform: none;
+  }
 }

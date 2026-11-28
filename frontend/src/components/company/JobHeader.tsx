@@ -1,5 +1,6 @@
 import { generatePath, Link, NavLink } from 'react-router';
 import { AiMark } from '@/components/common/Ai';
+import { SlidingPill } from '@/components/common/appMotion';
 import { ArrowLeftIcon } from '@/components/common/icons';
 import { JobMeta, JobStatusTag } from '@/components/common/Labels';
 import { cx } from '@/components/common/Page';
@@ -38,8 +39,13 @@ export default function JobHeader({ job }: { job: JobOut }) {
         {tabs.map((x) =>
           x.enabled ? (
             <NavLink key={x.to} to={x.to} className={ui.tab} end>
-              {x.ai && <AiMark />}
-              {x.label}
+              {({ isActive }) => (
+                <>
+                  {isActive && <SlidingPill layoutId="company-job-tabs" className={ui.tabPillBg} />}
+                  {x.ai && <AiMark />}
+                  <span>{x.label}</span>
+                </>
+              )}
             </NavLink>
           ) : (
             <span key={x.to} className={cx(ui.tab, s.tabDisabled)} aria-disabled="true" title={t('jobTabs.draftOnly')}>

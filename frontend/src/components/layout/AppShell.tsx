@@ -25,6 +25,7 @@ import {
   homeFor,
   useAuth,
 } from "@/auth/AuthContext";
+import { AppMotionProvider, SlidingPill } from "@/components/common/appMotion";
 import { initialsOf } from "@/components/common/DesignBlocks";
 import { formatDate } from "@/components/common/format";
 import {
@@ -543,12 +544,13 @@ export default function AppShell({ role }: { role: Role }) {
       : t("m6.sidebar.roleCompany");
 
   return (
-    <div
-      className={s.shell}
-      data-theme="app"
-      data-role={role}
-      data-collapsed={collapsed ? "true" : "false"}
-    >
+    <AppMotionProvider>
+      <div
+        className={s.shell}
+        data-theme="app"
+        data-role={role}
+        data-collapsed={collapsed ? "true" : "false"}
+      >
       <SkipLink />
 
       {drawerOpen && (
@@ -653,13 +655,28 @@ export default function AppShell({ role }: { role: Role }) {
                         setDrawerOpen(false);
                       }}
                     >
-                      <Icon width={18} height={18} className={iconClass} />
-                      <span className={s.navItemLabel}>{labelText}</span>
-                      {count > 0 && (
-                        <span className={s.navBadge} aria-label={`${count}`}>
-                          {count}
-                        </span>
-                      )}
+                      {({ isActive }) => {
+                        const active = item.match
+                          ? Boolean(customActive)
+                          : isActive;
+                        return (
+                          <>
+                            {active && (
+                              <SlidingPill
+                                layoutId="app-sidebar-active-pill"
+                                className={s.navActiveBg}
+                              />
+                            )}
+                            <Icon width={18} height={18} className={iconClass} />
+                            <span className={s.navItemLabel}>{labelText}</span>
+                            {count > 0 && (
+                              <span className={s.navBadge} aria-label={`${count}`}>
+                                {count}
+                              </span>
+                            )}
+                          </>
+                        );
+                      }}
                     </NavLink>
                   );
                 })}
@@ -679,6 +696,12 @@ export default function AppShell({ role }: { role: Role }) {
               setDrawerOpen(false);
             }}
           >
+            {settingsActive && (
+              <SlidingPill
+                layoutId="app-sidebar-active-pill"
+                className={s.navActiveBg}
+              />
+            )}
             <SettingsItemIcon
               width={18}
               height={18}
@@ -928,7 +951,8 @@ export default function AppShell({ role }: { role: Role }) {
           </div>
         </main>
       </div>
-    </div>
+      </div>
+    </AppMotionProvider>
   );
 }
 
@@ -938,42 +962,44 @@ export function GuestShell() {
   const next = encodeURIComponent(`${location.pathname}${location.search}`);
   useRouteFocus();
   return (
-    <div className={s.guestShell} data-theme="app">
-      <SkipLink />
-      <header className={s.guestHeader}>
-        <Link
-          to={paths.home}
-          className={s.brandWide}
-          aria-label={t("shell.home")}
-        >
-          <LogoMark width={36} height={36} />
-          <span className={s.brandName}>{t("app.name")}</span>
-        </Link>
-        <div className={s.guestEnd}>
-          {location.pathname === paths.jobs ? (
-            <Link to={paths.home} className={s.quietLink}>
-              {t("shell.homeLink")}
-            </Link>
-          ) : (
-            <Link to={paths.jobs} className={s.quietLink}>
-              {t("page.public.jobList.title")}
-            </Link>
-          )}
-          <Link to={`${paths.login}?next=${next}`} className={s.quietLink}>
-            {t("shell.login")}
+    <AppMotionProvider>
+      <div className={s.guestShell} data-theme="app">
+        <SkipLink />
+        <header className={s.guestHeader}>
+          <Link
+            to={paths.home}
+            className={s.brandWide}
+            aria-label={t("shell.home")}
+          >
+            <LogoMark width={36} height={36} />
+            <span className={s.brandName}>{t("app.name")}</span>
           </Link>
-          <Link to={paths.register} className={s.emeraldBtn}>
-            {t("shell.register")}
-          </Link>
-        </div>
-      </header>
-      <main id={MAIN_ID} tabIndex={-1} className={s.guestMain}>
-        <div className={s.stage}>
-          <div key={location.pathname} className={s.page}>
-            <Outlet />
+          <div className={s.guestEnd}>
+            {location.pathname === paths.jobs ? (
+              <Link to={paths.home} className={s.quietLink}>
+                {t("shell.homeLink")}
+              </Link>
+            ) : (
+              <Link to={paths.jobs} className={s.quietLink}>
+                {t("page.public.jobList.title")}
+              </Link>
+            )}
+            <Link to={`${paths.login}?next=${next}`} className={s.quietLink}>
+              {t("shell.login")}
+            </Link>
+            <Link to={paths.register} className={s.emeraldBtn}>
+              {t("shell.register")}
+            </Link>
           </div>
-        </div>
-      </main>
-    </div>
+        </header>
+        <main id={MAIN_ID} tabIndex={-1} className={s.guestMain}>
+          <div className={s.stage}>
+            <div key={location.pathname} className={s.page}>
+              <Outlet />
+            </div>
+          </div>
+        </main>
+      </div>
+    </AppMotionProvider>
   );
 }

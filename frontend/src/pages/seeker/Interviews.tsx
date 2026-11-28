@@ -7,7 +7,7 @@ import { useApi } from '@/api/useApi';
 import { aiConsentWithdrawn, consentPath, useAuth } from '@/auth/AuthContext';
 import { AiMark } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
-import { designStyles, EvidenceQuote, StatusPill, type PillTone } from '@/components/common/DesignBlocks';
+import { designStyles, EvidenceQuote, SegmentedTabPill, StatusPill, type PillTone } from '@/components/common/DesignBlocks';
 import { formatDate } from '@/components/common/format';
 import {
   AlertIcon,
@@ -489,20 +489,22 @@ export default function SeekerInterviews() {
               data-active={tab === key}
               onClick={() => setTab(key)}
             >
-              {key === 'room' && isInRoom && (
-                <span
-                  aria-hidden="true"
-                  style={{
-                    width: 7,
-                    height: 7,
-                    borderRadius: '50%',
-                    background: 'var(--ds-emerald)',
-                    marginRight: 6,
-                    display: 'inline-block',
-                  }}
-                />
-              )}
-              {label}
+              {tab === key && <SegmentedTabPill layoutId="seeker-interviews-tabs" />}
+              <span className={designStyles.segLabel}>
+                {key === 'room' && isInRoom && (
+                  <span
+                    aria-hidden="true"
+                    style={{
+                      width: 7,
+                      height: 7,
+                      borderRadius: '50%',
+                      background: 'var(--ds-emerald)',
+                      display: 'inline-block',
+                    }}
+                  />
+                )}
+                {label}
+              </span>
             </button>
           ))}
         </div>

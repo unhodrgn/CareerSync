@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import type { ApiState } from '@/api/useApi';
 import { Band, bandLabel, isMatchLevel } from '@/components/common/Labels';
@@ -65,6 +66,7 @@ export function ScoreRing({ score, size = 56, tone = 'light' }: { score: unknown
   const stroke = size >= 80 ? 5 : 4;
   const r = (size - stroke) / 2;
   const length = 2 * Math.PI * r;
+  const offset = length * (1 - score / 100);
   return (
     <span className={m.ring} data-tone={tone} style={{ width: size, height: size }}>
       <svg viewBox={`0 0 ${size} ${size}`} width={size} height={size} aria-hidden="true" focusable="false">
@@ -76,7 +78,8 @@ export function ScoreRing({ score, size = 56, tone = 'light' }: { score: unknown
           r={r}
           strokeWidth={stroke}
           strokeDasharray={length}
-          strokeDashoffset={length * (1 - score / 100)}
+          strokeDashoffset={offset}
+          style={{ '--ring-circ': length, '--ring-offset': offset } as CSSProperties}
         />
       </svg>
       {size >= 80 ? (
