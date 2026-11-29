@@ -68,12 +68,12 @@ def _analyze_source(title: str, text: str, min_years: int | None, llm: LLMClient
 def _screen(analysis: JdAnalysis) -> list[BlockedSuggestion]:
     analysis.criteria, blocked = screen_suggestions(analysis.criteria)
     if analysis.requirement_schema:
+        prefix = "Requirements not mapped to criteria: "
+        analysis.warnings = [w for w in analysis.warnings if not w.startswith(prefix)]
         covered = {rid for c in analysis.criteria for rid in c.requirement_ids}
         missing = {r.requirement_id for r in analysis.requirements} - covered
         if missing:
-            warning = "Requirements not mapped to criteria: " + ", ".join(sorted(missing))
-            if warning not in analysis.warnings:
-                analysis.warnings.append(warning)
+            analysis.warnings.append(prefix + ", ".join(sorted(missing)))
     return blocked
 
 
@@ -84,10 +84,19 @@ def analyze(db: Session, user: User, job_id: int) -> JdAnalysisOut:
     if analysis.requirement_schema:
         digest = hashlib.sha256(json.dumps([job.title, job.description, job.min_experience_years],
                                           ensure_ascii=False).encode("utf-8")).hexdigest()
-        db.add(JobRequirementAnalysis(job_id=job.id, source_sha256=digest,
-                                     schema_version=analysis.requirement_schema, method=method,
-                                     payload=analysis.model_dump(mode="json")))
-        db.commit()
+        existing = db.scalar(
+            select(JobRequirementAnalysis.id).where(
+                JobRequirementAnalysis.job_id == job.id,
+                JobRequirementAnalysis.source_sha256 == digest,
+                JobRequirementAnalysis.schema_version == analysis.requirement_schema,
+                JobRequirementAnalysis.method == method,
+            )
+        )
+        if existing is None:
+            db.add(JobRequirementAnalysis(job_id=job.id, source_sha256=digest,
+                                         schema_version=analysis.requirement_schema, method=method,
+                                         payload=analysis.model_dump(mode="json")))
+            db.commit()
     return JdAnalysisOut(job_id=job.id, analysis=analysis, blocked=blocked, method=method)
 
 def preview(body: CriteriaPreviewIn, company_id: int | None = None) -> CriteriaPreviewOut:

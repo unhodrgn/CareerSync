@@ -8,14 +8,14 @@ export interface ConsentItemOut {
 export interface ConsentTextOut {
   version: string;
   title: string;
+  retention_days: number;
   items: ConsentItemOut[];
 }
 
 export interface JoinOut {
   url: string;
   token: string;
-  room_name: string;
-  identity: string;
+  room: string;
   expires_at: string;
 }
 
@@ -45,7 +45,7 @@ export interface SessionOut {
   id: number;
   job_id: number;
   job_title: string;
-  status: 'planning' | 'created' | 'active' | 'completed' | 'aborted' | string;
+  status: 'planning' | 'created' | 'live' | 'completed' | 'aborted' | string;
   end_reason: string | null;
   plan_method: string | null;
   depth: number | null;

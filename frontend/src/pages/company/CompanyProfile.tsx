@@ -1,15 +1,15 @@
 import { useState, type Ref } from 'react';
 import { generatePath, Link } from 'react-router';
 import { api } from '@/api/client';
-import { errorText } from '@/api/errors';
 import { useApi } from '@/api/useApi';
-import { aiConsentWithdrawn, consentPath, useAuth } from '@/auth/AuthContext';
+import { aiConsentWithdrawn, useAuth } from '@/auth/AuthContext';
 import AccountSettingsSection from '@/components/common/AccountSettingsSection';
 import { designStyles, SegmentedTabPill, StatusPill } from '@/components/common/DesignBlocks';
-import { ArrowRightIcon, CheckIcon, ExternalIcon, PencilIcon, PlusIcon, ShieldLockIcon, SparkleIcon, TrashIcon, XIcon } from '@/components/common/icons';
+import { CheckIcon, ExternalIcon, PencilIcon, PlusIcon, ShieldLockIcon, SparkleIcon, TrashIcon, XIcon } from '@/components/common/icons';
 import { cx } from '@/components/common/Page';
 import { ErrorPanel, InlineError, Loading } from '@/components/common/States';
 import { useConfirmFocus } from '@/components/common/useConfirmFocus';
+import { errorText } from '@/api/errors';
 import ui from '@/components/common/ui.module.css';
 import s from '@/components/company/company.module.css';
 import { t } from '@/i18n';
@@ -31,31 +31,12 @@ const RECRUITER_PRIVACY_FEATURES = [
  * (Company profile | Running projects | Account | Privacy & AI consent).
  */
 export default function CompanyProfile() {
-  const { user, setUser } = useAuth();
+  const { user } = useAuth();
   const company = useApi(() => api.myCompany(), []);
   const projects = useApi(() => api.myProjects(), []);
   const [tab, setTab] = useState<SettingsTab>('company');
-  const [confirmWithdraw, setConfirmWithdraw] = useState(false);
-  const [withdrawBusy, setWithdrawBusy] = useState(false);
-  const [withdrawError, setWithdrawError] = useState<unknown>(null);
-  const [justWithdrew, setJustWithdrew] = useState(false);
-  const withdrawFocus = useConfirmFocus<HTMLButtonElement, HTMLDivElement, HTMLDivElement>(confirmWithdraw);
 
   const withdrawn = user ? aiConsentWithdrawn(user) : false;
-
-  const withdrawConsent = async () => {
-    setWithdrawBusy(true);
-    setWithdrawError(null);
-    try {
-      setUser(await api.withdrawAiConsent());
-      setConfirmWithdraw(false);
-      setJustWithdrew(true);
-    } catch (e) {
-      setWithdrawError(e);
-    } finally {
-      setWithdrawBusy(false);
-    }
-  };
 
   return (
     <div className={w.page}>
@@ -187,90 +168,6 @@ export default function CompanyProfile() {
                 </div>
               ))}
             </div>
-
-            {withdrawn ? (
-              <div
-                ref={withdrawFocus.fallbackRef}
-                tabIndex={-1}
-                style={{
-                  padding: 16,
-                  borderRadius: 14,
-                  background: 'var(--ds-sunken)',
-                  border: '1px solid var(--ds-line)',
-                  display: 'grid',
-                  gap: 12,
-                }}
-              >
-                {justWithdrew && (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--ds-emerald-text)', fontSize: 13.5, fontWeight: 600 }}>
-                    <CheckIcon width={16} height={16} />
-                    {t('account.withdrawnDone')}
-                  </span>
-                )}
-                <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ds-ink-2)', lineHeight: 1.55 }}>{t('m6.cProf.consentWithdrawn')}</p>
-                <div>
-                  <Link to={consentPath(paths.company.profile)} className={w.btnEmerald}>
-                    {t('m6.cProf.grantConsent')}
-                    <ArrowRightIcon width={14} height={14} />
-                  </Link>
-                </div>
-              </div>
-            ) : confirmWithdraw ? (
-              <div
-                ref={withdrawFocus.regionRef}
-                tabIndex={-1}
-                role="group"
-                aria-label={t('account.withdrawTitle')}
-                style={{
-                  padding: 16,
-                  borderRadius: 14,
-                  border: '1px solid var(--color-gap-line)',
-                  background: 'var(--color-gap-soft)',
-                  display: 'grid',
-                  gap: 10,
-                }}
-              >
-                <strong style={{ fontSize: 14.5 }}>{t('account.withdrawTitle')}</strong>
-                <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-ink-2)', lineHeight: 1.55 }}>{t('m6.cProf.consentWithdrawn')}</p>
-                {withdrawError != null && <InlineError>{errorText(withdrawError)}</InlineError>}
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
-                  <button type="button" className={w.btnDanger} disabled={withdrawBusy} onClick={withdrawConsent}>
-                    {t('m6.cProf.confirmWithdraw')}
-                  </button>
-                  <button type="button" className={w.btnOutline} disabled={withdrawBusy} onClick={() => setConfirmWithdraw(false)}>
-                    {t('common.cancel')}
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div
-                style={{
-                  paddingTop: 16,
-                  borderTop: '1px solid var(--ds-line)',
-                  display: 'flex',
-                  flexWrap: 'wrap',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: 12,
-                }}
-              >
-                <div style={{ maxWidth: 520 }}>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ds-ink)' }}>{t('m6.settings.withdrawSectionTitle')}</div>
-                  <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--ds-muted)', lineHeight: 1.5 }}>
-                    {t('m6.settings.withdrawSectionDesc')}
-                  </p>
-                </div>
-                <button
-                  ref={withdrawFocus.triggerRef}
-                  type="button"
-                  className={`${w.btnOutline} ${w.btnSm}`}
-                  style={{ color: 'var(--color-danger)', borderColor: 'var(--color-danger-line)' }}
-                  onClick={() => setConfirmWithdraw(true)}
-                >
-                  {t('m6.cProf.withdrawConsent')}
-                </button>
-              </div>
-            )}
           </section>
         </div>
       )}

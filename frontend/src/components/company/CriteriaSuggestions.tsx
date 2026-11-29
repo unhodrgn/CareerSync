@@ -44,6 +44,7 @@ export default function CriteriaSuggestions({
       </div>
       <AiBox kind="generated">
         <AiNotice notice={result.notice} method={result.method} inBox />
+        {result.limited && <p className={ui.caption}>{t('common.limited')}</p>}
         {result.analysis.requirement_schema && (
           <details>
             <summary>{t('editor.requirements.title', { n: result.analysis.requirements?.length ?? 0 })}</summary>
@@ -51,7 +52,7 @@ export default function CriteriaSuggestions({
             <ul>
               {result.analysis.requirements?.map((r) => (
                 <li key={r.requirement_id}>
-                  <strong>{r.text}</strong> — {r.category} · {t(`editor.requirements.kind.${r.kind}`)}
+                  <strong>{r.text}</strong> — {CATEGORIES.includes(r.category as Category) ? t(`category.${r.category as Category}`) : r.category} · {t(`editor.requirements.kind.${r.kind}`)}
                   {r.condition && <p>{r.condition}</p>}
                   {r.alternatives.length > 0 && <p>{r.logic}: {r.alternatives.join(' / ')}</p>}
                   <blockquote>{r.source}</blockquote>

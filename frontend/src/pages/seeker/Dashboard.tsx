@@ -65,7 +65,7 @@ async function loadDashboard(): Promise<DashboardData> {
   return { jobs: jobPage.items, applications, cv, offers, recos };
 }
 
-/** Seeker Dashboard matching ui-design/Job seeker 쨌 Dashboard.png using 100% live API data. */
+/** Seeker Dashboard matching ui-design/Job seeker · Dashboard.png using 100% live API data. */
 export default function Dashboard() {
   const { user } = useAuth();
   const { state, reload } = useApi(loadDashboard, [user?.id]);
@@ -779,7 +779,7 @@ export default function Dashboard() {
                   <div style={{ minWidth: 0 }}>
                     <div style={{ fontSize: 13, fontWeight: 600 }}>
                       {o.company_name}
-                      {o.job ? ` 쨌 ${o.job.title}` : ""}
+                      {o.job ? ` · ${o.job.title}` : ""}
                     </div>
                     <div style={{ fontSize: 11.5, color: "var(--ds-muted)" }}>
                       {formatDate(o.created_at)}

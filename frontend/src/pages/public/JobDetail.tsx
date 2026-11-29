@@ -5,6 +5,7 @@ import { errorCode, errorText } from '@/api/errors';
 import { useApi } from '@/api/useApi';
 import { aiConsentWithdrawn, consentPath, useAuth } from '@/auth/AuthContext';
 import { AiBusy, AiMark } from '@/components/common/Ai';
+import { AiNotice } from '@/components/common/AiNotice';
 import { AiInsightsPanel, CompanyMonogram, designStyles, ScoreRing, SegmentedTabPill, StatusPill } from '@/components/common/DesignBlocks';
 import { deadlineLabel, experienceLabel, formatDate } from '@/components/common/format';
 import { matchView } from '@/components/common/gateDisplay';
@@ -76,7 +77,7 @@ export default function JobDetail() {
 
   return (
     <div className={w.page}>
-      <nav aria-label="Breadcrumb">
+      <nav aria-label={t('common.breadcrumb')}>
         <Link
           to={backPath}
           style={{
@@ -387,8 +388,11 @@ function SeekerJobInsights({ jobId, cvState }: { jobId: number; cvState: CvState
           </button>
         </div>
       ) : gaps.length === 0 ? (
-        <div className={designStyles.insightsMintCallout}>
-          {t('m6.jobDetail.allSkillsPresent')}
+        <div className={designStyles.insightsSection}>
+          <div className={designStyles.insightsMintCallout}>
+            {t('m6.jobDetail.allSkillsPresent')}
+          </div>
+          <AiNotice notice={roadmapData.notice} method={roadmapData.method} />
         </div>
       ) : (
         <div className={designStyles.insightsSection}>
@@ -398,6 +402,7 @@ function SeekerJobInsights({ jobId, cvState }: { jobId: number; cvState: CvState
               <StatusPill key={`${g.kind}-${g.name}`} tone="amber">{g.name}</StatusPill>
             ))}
           </div>
+          <AiNotice notice={roadmapData.notice} method={roadmapData.method} />
         </div>
       )}
 
