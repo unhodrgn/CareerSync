@@ -6,6 +6,8 @@ const CODE_TEXT: Partial<Record<string, MessageKey>> = {
   NETWORK: 'error.network',
   VALIDATION: 'error.validation',
   SEEKER_ONLY: 'error.seekerOnly',
+  INVALID_PASSWORD: 'error.invalidPassword',
+  PASSWORD_UNCHANGED: 'error.passwordUnchanged',
   JOB_NOT_FOUND: 'error.jobNotFound',
   JOB_EXPIRED: 'error.jobExpired',
   COMPANY_NOT_FOUND: 'error.companyNotFound',
@@ -54,6 +56,24 @@ const CODE_TEXT: Partial<Record<string, MessageKey>> = {
   POSTER_OCR_FAILED: 'error.posterOcrFailed',
   POSTER_OCR_EMPTY: 'error.posterOcrEmpty',
   POSTER_OCR_TOO_LONG: 'error.posterOcrTooLong',
+  // Practice interview
+  INTERVIEW_CONSENT_REQUIRED: 'error.interviewConsentRequired',
+  INTERVIEW_CONSENT_OUTDATED: 'error.interviewConsentOutdated',
+  INTERVIEW_SESSION_ACTIVE: 'error.interviewSessionActive',
+  INTERVIEW_DAILY_LIMIT: 'error.interviewDailyLimit',
+  INTERVIEW_NOT_FOUND: 'error.interviewNotFound',
+  INTERVIEW_NOT_JOINABLE: 'error.interviewNotJoinable',
+  INTERVIEW_NOT_ACTIVE: 'error.interviewNotActive',
+  INTERVIEW_NOT_ENDED: 'error.interviewNotEnded',
+  INTERVIEW_ALREADY_ENDED: 'error.interviewAlreadyEnded',
+  INTERVIEW_VOICE_UNAVAILABLE: 'error.interviewVoiceUnavailable',
+  INTERVIEW_PLAN_INVALID: 'error.interviewPlanInvalid',
+  INTERVIEW_NOT_AVAILABLE: 'error.interviewNotAvailable',
+  INTERVIEW_FEEDBACK_BUSY: 'error.interviewFeedbackBusy',
+  INTERVIEW_PLANNING: 'error.interviewPlanning',
+  INTERVIEW_PLANNING_EXPIRED: 'error.interviewPlanningExpired',
+  INTERVIEW_TURN_LIMIT: 'error.interviewTurnLimit',
+  INTERVIEW_TURN_TOO_LONG: 'error.interviewTurnTooLong',
 };
 
 /** The `code` of a failed request, or null for anything that is not an ApiError. */

@@ -488,6 +488,7 @@ export default function ApplicantDetail({
             {verification && (
               <div style={{ display: 'grid', gap: 12 }}>
                 <AiNotice notice={verification.notice} method={verification.method} />
+                {verification.limited && <p className={ui.caption}>{t('common.limited')}</p>}
                 {verification.questions.length === 0 ? (
                   <p className={ui.caption}>{t('verify.none')}</p>
                 ) : (

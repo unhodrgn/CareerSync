@@ -153,3 +153,28 @@ def test_mine(client, world):
     assert {j["status"] for j in mine} == {"draft", "published"} and len(mine) == 4
     assert all(j["company_id"] == world["acme"].id for j in mine)
     assert client.get("/api/jobs/mine", headers=world["seeker"]).status_code == 403
+
+
+def test_job_detail_returns_applicant_count(client, world, db):
+    from datetime import UTC, datetime
+
+    from app.models import Application, CvDocument, CvProfile, User
+    from app.models.application import ApplicationStatus
+
+    published = make_published(client, world["recruiter"], title="Data Engineer")
+    assert client.get(f"/api/jobs/{published['id']}", headers=world["seeker"]).json()["applicant_count"] == 0
+
+    seeker = db.query(User).filter(User.email == "me@seeker.test").one()
+    doc = CvDocument(seeker_id=seeker.id, file_name="cv.pdf", sha256="b" * 64, pages=1, masked_text="Python SQL")
+    db.add(doc)
+    db.flush()
+    profile = CvProfile(cv_document_id=doc.id, seeker_id=seeker.id, version=1, schema_version="v1", method="rules", confirmed_at=datetime.now(UTC))
+    db.add(profile)
+    db.flush()
+    db.add(Application(job_id=published["id"], seeker_id=seeker.id, cv_profile_id=profile.id, status=ApplicationStatus.SUBMITTED))
+    db.commit()
+
+    detail = client.get(f"/api/jobs/{published['id']}", headers=world["seeker"]).json()
+    assert detail["applicant_count"] == 1
+    closed = client.post(f"/api/jobs/{published['id']}/close", headers=world["recruiter"]).json()
+    assert closed["applicant_count"] == 1
