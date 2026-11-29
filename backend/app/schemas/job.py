@@ -43,6 +43,7 @@ class JobOut(BaseModel):
     expired: bool = Field(description="Deadline has passed (shown as Closed); status is unchanged")
     status: JobStatusName
     criteria_count: int
+    applicant_count: int = 0
     published_at: datetime | None
     closed_at: datetime | None
     created_at: datetime
@@ -61,6 +62,7 @@ class JobListItem(BaseModel):
     status: JobStatusName
     expired: bool
     criteria_count: int
+    applicant_count: int = 0
     published_at: datetime | None
 
 

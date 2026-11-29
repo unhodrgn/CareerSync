@@ -213,8 +213,10 @@ def recommend(db: Session, user: User, limit: int) -> Recommendation:
     db.commit()
 
     ranked.sort(key=lambda x: (-x[0], -x[1], -(x[2].published_at.timestamp() if x[2].published_at else 0), -x[2].id))
+    top = ranked[:limit]
+    app_counts = job_service.applicant_counts(db, [x[2].id for x in top])
     items = []
-    for final, _, job, pref, ev, criteria in ranked[:limit]:
+    for final, _, job, pref, ev, criteria in top:
         categories, _ = breakdown(ev, criteria)
         items.append(
             RecommendedJob(
@@ -228,6 +230,7 @@ def recommend(db: Session, user: User, limit: int) -> Recommendation:
                 match_level=match_level(final),
                 preference_score=math.floor(pref),
                 categories=categories,
+                applicant_count=app_counts.get(job.id, 0),
                 required_gate=gate_service.to_out(gate_of[job.id]),
             )
         )

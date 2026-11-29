@@ -1,4 +1,4 @@
-import { generatePath, Link, useParams } from 'react-router';
+import { generatePath, Link, useParams, useSearchParams } from 'react-router';
 import { api, ApiError } from '@/api/client';
 import { useApi } from '@/api/useApi';
 import { AiNotice } from '@/components/common/AiNotice';
@@ -10,13 +10,28 @@ import { CandidateCv, CriterionEvidence } from '@/components/company/CandidateEv
 import s from '@/components/company/comparison.module.css';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
-import type { ApplicantRow, CriterionEvaluation, EvaluationOut } from '@/types/application';
+import type { ApplicantList, ApplicantRow, CriterionEvaluation, EvaluationOut } from '@/types/application';
 import { topRankedPair } from './Applicants';
 
-async function load(jobId: number) {
+function evaluatedApplicants(ranking: ApplicantList): ApplicantRow[] {
+  return ranking.items.filter((row) => row.evaluation_status === 'done' && row.fit !== null);
+}
+
+function selectPair(ranking: ApplicantList, aId: number | null, bId: number | null): readonly [ApplicantRow, ApplicantRow] | null {
+  const ready = evaluatedApplicants(ranking);
+  if (ready.length < 2) return null;
+  const first = (aId != null ? ready.find((r) => r.application_id === aId) : undefined) ?? topRankedPair(ranking)?.[0] ?? ready[0];
+  const second =
+    (bId != null && bId !== first.application_id ? ready.find((r) => r.application_id === bId) : undefined) ??
+    ready.find((r) => r.application_id !== first.application_id);
+  return first && second ? ([first, second] as const) : null;
+}
+
+async function load(jobId: number, aId: number | null, bId: number | null) {
   const [job, ranking] = await Promise.all([api.job(jobId), api.applicants(jobId)]);
-  const pair = topRankedPair(ranking);
-  if (!pair) return { job, ranking, candidates: [] };
+  const ready = evaluatedApplicants(ranking);
+  const pair = selectPair(ranking, aId, bId);
+  if (!pair) return { job, ranking, ready, candidates: [] };
   const candidates = await Promise.all(pair.map(async row => ({ row, result: await api.evaluation(row.application_id) })));
   const consistent = ranking.job_id === jobId && candidates.every(({ row, result }) =>
     result.job_id === jobId && result.application_id === row.application_id && result.status === 'done' &&
@@ -27,7 +42,7 @@ async function load(jobId: number) {
     )
   );
   if (!consistent) throw new ApiError(409, 'COMPARISON_CHANGED', t('compare.changed'));
-  return { job, ranking, candidates };
+  return { job, ranking, ready, candidates };
 }
 
 type Candidate = { row: ApplicantRow; result: EvaluationOut };
@@ -38,10 +53,20 @@ export default function ApplicantComparison() {
 }
 
 function Comparison({ jobId }: { jobId: string }) {
-  const { state, reload } = useApi(() => load(Number(jobId)), [jobId]);
+  const [params, setParams] = useSearchParams();
+  const rawA = Number(params.get('a'));
+  const rawB = Number(params.get('b'));
+  const aId = Number.isInteger(rawA) && rawA > 0 ? rawA : null;
+  const bId = Number.isInteger(rawB) && rawB > 0 ? rawB : null;
+
+  const { state, reload } = useApi(() => load(Number(jobId), aId, bId), [jobId, aId, bId]);
   const back = { to: generatePath(paths.company.applicants, { jobId }), label: t('jobTabs.applicants') };
   const data = state.status === 'ok' ? state.data : null;
   const [first, second] = data?.candidates ?? [];
+
+  const updatePair = (nextA: number, nextB: number) => {
+    setParams({ a: String(nextA), b: String(nextB) }, { replace: true });
+  };
 
   const rows = data?.ranking.criteria.map(criterion => ({
     criterion,
@@ -59,6 +84,61 @@ function Comparison({ jobId }: { jobId: string }) {
       {data && (!first || !second) && <Empty title={t('compare.notEnough')} action={<Link className={cx(ui.btn, ui.secondary)} to={back.to}>{back.label}</Link>} />}
       {data && first && second && (
         <div className={s.layout}>
+          {data.ready.length >= 2 && (
+            <div className={s.pickerBar} role="group" aria-label={t('m6.compare.pickerAria')}>
+              <label className={s.pickerField}>
+                <span className={s.pickerLabel}>{t('m6.compare.pickA')}</span>
+                <select
+                  className={s.pickerSelect}
+                  value={first.row.application_id}
+                  onChange={(e) => {
+                    const nextA = Number(e.target.value);
+                    const nextB =
+                      nextA === second.row.application_id
+                        ? first.row.application_id
+                        : second.row.application_id;
+                    updatePair(nextA, nextB);
+                  }}
+                >
+                  {data.ready.map((r) => (
+                    <option key={r.application_id} value={r.application_id}>
+                      #{r.rank ?? '—'} · {r.name} ({r.fit?.toFixed(1)})
+                    </option>
+                  ))}
+                </select>
+              </label>
+
+              <button
+                type="button"
+                className={cx(ui.btn, ui.secondary, s.pickerSwap)}
+                onClick={() => updatePair(second.row.application_id, first.row.application_id)}
+              >
+                {t('m6.compare.swap')}
+              </button>
+
+              <label className={s.pickerField}>
+                <span className={s.pickerLabel}>{t('m6.compare.pickB')}</span>
+                <select
+                  className={s.pickerSelect}
+                  value={second.row.application_id}
+                  onChange={(e) => {
+                    const nextB = Number(e.target.value);
+                    const nextA =
+                      nextB === first.row.application_id
+                        ? second.row.application_id
+                        : first.row.application_id;
+                    updatePair(nextA, nextB);
+                  }}
+                >
+                  {data.ready.map((r) => (
+                    <option key={r.application_id} value={r.application_id}>
+                      #{r.rank ?? '—'} · {r.name} ({r.fit?.toFixed(1)})
+                    </option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          )}
           <div className={s.people}>
             {[first, second].map(candidate => (
               <section key={candidate.row.application_id} className={cx(ui.panel, s.person)}>
@@ -80,7 +160,7 @@ function Comparison({ jobId }: { jobId: string }) {
               </section>
             ))}
           </div>
-          <DifferenceSummary first={first} second={second} rows={rows} notice={data.ranking.notice} />
+          <DifferenceSummary first={first} second={second} rows={rows} />
           <section className={cx(ui.panel, s.matrix)}>
             <h2>{t('compare.matrix')}</h2>
             {data.job.description && (
@@ -112,6 +192,9 @@ function Comparison({ jobId }: { jobId: string }) {
               </tbody>
             </table>
           </section>
+          <footer style={{ paddingTop: 14, borderTop: '1px solid var(--ds-line)' }}>
+            <AiNotice notice={data.ranking.notice} />
+          </footer>
         </div>
       )}
     </div>
@@ -123,8 +206,8 @@ type DifferenceRow = { criterion: { id: number; name: string; weight: number }; 
 const points = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
 const asNumber = (value: number | null | undefined) => typeof value === 'number' && Number.isFinite(value) ? value : null;
 
-function DifferenceSummary({ first, second, rows, notice }: {
-  first: Candidate; second: Candidate; rows: DifferenceRow[]; notice: string;
+function DifferenceSummary({ first, second, rows }: {
+  first: Candidate; second: Candidate; rows: DifferenceRow[];
 }) {
   const leftFit = first.result.fit ?? 0;
   const rightFit = second.result.fit ?? 0;
@@ -224,7 +307,6 @@ function DifferenceSummary({ first, second, rows, notice }: {
           </>
         ) : <p className={ui.caption}>{t('compare.impactMissing')}</p>}
       </details>
-      <AiNotice notice={notice} />
     </section>
   );
 }

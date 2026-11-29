@@ -11,7 +11,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
-from app.models import JobCriterion, JobPosting, User
+from app.models import Application, JobCriterion, JobPosting, User
 from app.models.job import EDITABLE_AFTER_PUBLISH, JobStatus
 from app.schemas.job import JobCreate, JobUpdate
 
@@ -30,6 +30,15 @@ def criteria_counts(db: Session, job_ids: list[int]) -> dict[int, int]:
         return {}
     rows = db.execute(
         select(JobCriterion.job_id, func.count()).where(JobCriterion.job_id.in_(job_ids)).group_by(JobCriterion.job_id)
+    )
+    return dict(rows.all())
+
+
+def applicant_counts(db: Session, job_ids: list[int]) -> dict[int, int]:
+    if not job_ids:
+        return {}
+    rows = db.execute(
+        select(Application.job_id, func.count()).where(Application.job_id.in_(job_ids)).group_by(Application.job_id)
     )
     return dict(rows.all())
 

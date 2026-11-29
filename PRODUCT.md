@@ -54,11 +54,7 @@ Binding product rules that every screen must respect (see `docs/DECISIONS.md` fo
 
 - Name: **CareerSync**. Tagline in docs: 기업 맞춤형 AI 채용 매칭 플랫폼 (criteria-based hiring and job matching). Logo mark: drawn in `frontend/src/components/common/icons.tsx` (`LogoMark`); no separate asset file.
 - Voice: user-facing text is English (D94); claims stay factual (what the AI checked, what evidence exists), never promises of hiring outcomes.
-- **Binding visual reference:** "EN V3 · Dual-Trail Outcome Flow (Off-White & Deep Rich Panels)" is the landing reference, confirmed by Long 2026-10-16 (the HTML file is no longer in the repo; `DESIGN.md` and the shipped landing carry its decisions); it supersedes the earlier PNG of the same name and the first landing build. Its visuals bind later design work; its sample content does not override product rules. How the build resolved its content conflicts:
-  - Seeker card: the 4 criteria names with a neutral "점수 반영" badge, the AWS row as the amber "이력서에 없음" gap (D21), the JD-only gap in the footer; no "Matched" rows, no numbers (D1, D16, D21).
-  - Spine: neutral category tags instead of the High / Core / Gap badges (importance levels are Q2, undecided).
-  - Employer card: named applicants (not anonymous); anonymity is stated only for talent recommendation, in the trust note.
-  - Copy goes through `t()` (English since D94; the Korean strings quoted above are the `ko.ts` versions); the example uses the seed job CloudLab · Data Engineer (클라우드랩 · 데이터 엔지니어 before D95), labeled Example.
+- **Landing visual direction (D97):** the landing is light and template-style: a sky-gradient stage, a floating pill navigation, white sections with rounded cards, Jet Black and Emerald pills, Motion entrance and scroll effects, and screenshots of the running app with synthetic seed data next to the interactive preview. It replaces the earlier binding reference "EN V3 · Dual-Trail Outcome Flow" (confirmed by Long 2026-10-16) and the Dark Charcoal landing of D96. Its visuals guide later landing work; its sample content never overrides product rules: seekers never see weights, scores show as points, and nothing in the "None exist" list below is invented.
 
 ## Evidence on Hand
 

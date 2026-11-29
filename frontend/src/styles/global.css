@@ -9,30 +9,29 @@
 body {
   margin: 0;
   min-width: 0;
-  background: var(--ds-panel);
-  color: var(--color-ink);
+  background: var(--ds-bg);
+  color: var(--ds-ink);
   font-family: var(--font-sans);
-  font-size: 16px;
+  font-size: 15px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
-  /* Korean breaks between words, not syllables */
-  word-break: keep-all;
+  -moz-osx-font-smoothing: grayscale;
   overflow-wrap: break-word;
 }
 
 ::selection {
-  background: var(--color-seeker-soft);
+  background: var(--ds-emerald-highlight);
   color: var(--color-seeker);
 }
 
 :focus-visible {
   outline: 2px solid var(--focus-color);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 a {
   color: inherit;
-  text-underline-offset: 0.25em;
+  text-underline-offset: 0.24em;
   text-decoration-thickness: 1px;
 }
 
@@ -42,5 +41,5 @@ button {
 }
 
 html {
-  scrollbar-color: var(--color-axis) var(--ds-panel);
+  scrollbar-color: var(--color-axis) var(--ds-bg);
 }

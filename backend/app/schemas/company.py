@@ -1,6 +1,9 @@
-from datetime import datetime
+from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
+
+from app.schemas.application import ApplicationStatusT, EvaluationStatusT
+from app.schemas.job import EmploymentType, JobStatusName
 
 PROJECT_MAX_TECHS = 20
 
@@ -62,3 +65,60 @@ class CompanyPublicOut(CompanyOut):
     """Public company profile: the profile plus its running projects (D23)."""
 
     projects: list[CompanyProjectOut]
+
+
+class CompanyJobSummary(BaseModel):
+    id: int
+    company_id: int
+    company_name: str
+    title: str
+    employment_type: EmploymentType
+    min_experience_years: int | None
+    location: str
+    deadline: date | None
+    status: JobStatusName
+    expired: bool
+    criteria_count: int
+    published_at: datetime | None
+    applicant_count: int
+
+
+class CompanyStageCounts(BaseModel):
+    submitted: int = 0
+    reviewing: int = 0
+    interview: int = 0
+    on_hold: int = 0
+    passed: int = 0
+    rejected: int = 0
+
+
+class WeeklyApplicationBucket(BaseModel):
+    start_date: date
+    count: int
+
+
+class RecentApplicationSummary(BaseModel):
+    application_id: int
+    job_id: int
+    job_title: str
+    name: str
+    status: ApplicationStatusT
+    evaluation_status: EvaluationStatusT
+    fit: float | None
+    applied_at: datetime
+
+
+class CompanyOverviewOut(BaseModel):
+    """Single-request recruiter dashboard overview (jobs, KPI counts, stage breakdown, 6-week trend, recent activity)."""
+
+    jobs: list[CompanyJobSummary]
+    published_count: int
+    draft_count: int
+    closed_count: int
+    active_pipeline_count: int
+    total_applicants: int
+    strong_fit_count: int
+    pending_evaluations: int
+    stage_counts: CompanyStageCounts
+    weekly_counts: list[WeeklyApplicationBucket]
+    recent_applications: list[RecentApplicationSummary]
