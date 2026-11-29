@@ -89,6 +89,7 @@ def test_company_overview_aggregates_own_jobs_and_applications(client, db, world
     assert len(body["recent_applications"]) == 1
     assert body["recent_applications"][0]["fit"] == 84.0
     assert body["recent_applications"][0]["job_title"] == "Backend Engineer"
+    assert "for reference only" in body["notice"]
 
     jobs_by_id = {j["id"]: j for j in body["jobs"]}
     assert jobs_by_id[job.id]["applicant_count"] == 1

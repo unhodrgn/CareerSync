@@ -414,6 +414,9 @@ function RoleVerificationHub({
 
               {verification && (
                 <div style={{ display: 'grid', gap: 12 }}>
+                  {verification.limited && (
+                    <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ds-muted)' }}>{t('common.limited')}</p>
+                  )}
                   {verification.questions.length === 0 ? (
                     <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>{t('verify.none')}</p>
                   ) : (

@@ -2,7 +2,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.schemas.application import ApplicationStatusT, EvaluationStatusT
+from app.schemas.application import AI_NOTICE, ApplicationStatusT, EvaluationStatusT
 from app.schemas.job import EmploymentType, JobStatusName
 
 PROJECT_MAX_TECHS = 20
@@ -122,3 +122,4 @@ class CompanyOverviewOut(BaseModel):
     stage_counts: CompanyStageCounts
     weekly_counts: list[WeeklyApplicationBucket]
     recent_applications: list[RecentApplicationSummary]
+    notice: str = AI_NOTICE

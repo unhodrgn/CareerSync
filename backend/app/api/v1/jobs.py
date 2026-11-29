@@ -18,7 +18,7 @@ def _expired(job: JobPosting) -> bool:
     return job.deadline is not None and job.deadline < date.today()
 
 
-def _out(job: JobPosting) -> JobOut:
+def _out(job: JobPosting, applicant_count: int = 0) -> JobOut:
     return JobOut(
         id=job.id,
         company_id=job.company_id,
@@ -33,6 +33,7 @@ def _out(job: JobPosting) -> JobOut:
         expired=_expired(job),
         status=job.status,
         criteria_count=len(job.criteria),
+        applicant_count=applicant_count,
         published_at=job.published_at,
         closed_at=job.closed_at,
         created_at=job.created_at,
@@ -100,13 +101,15 @@ async def poster_text(file: UploadFile, user: CompanyUser):
 
 @router.get("/{job_id}", response_model=JobOut, summary="Job detail; no login needed (guests: published, unexpired; owner also sees drafts and closed jobs)")
 def get_job(job_id: int, db: DbSession, user: OptionalUser):
-    return _out(job_service.get_visible_job(db, job_id, user))
+    job = job_service.get_visible_job(db, job_id, user)
+    return _out(job, job_service.applicant_counts(db, [job.id]).get(job.id, 0))
 
 
 @router.patch("/{job_id}", response_model=JobOut, summary="Edit a job (after publish: deadline, location, salary only)")
 def update_job(job_id: int, body: JobUpdate, db: DbSession, user: CompanyUser):
     job = job_service.get_owned_job(db, job_id, user)
-    return _out(job_service.update(db, job, body))
+    updated = job_service.update(db, job, body)
+    return _out(updated, job_service.applicant_counts(db, [updated.id]).get(updated.id, 0))
 
 
 @router.delete("/{job_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Delete a draft job")
@@ -118,13 +121,15 @@ def delete_job(job_id: int, db: DbSession, user: CompanyUser):
 @router.post("/{job_id}/publish", response_model=JobOut, summary="Publish a draft (needs a JD and a valid criteria set)")
 def publish_job(job_id: int, db: DbSession, user: CompanyUser):
     job = job_service.get_owned_job(db, job_id, user)
-    return _out(job_service.publish(db, job))
+    published = job_service.publish(db, job)
+    return _out(published, job_service.applicant_counts(db, [published.id]).get(published.id, 0))
 
 
 @router.post("/{job_id}/close", response_model=JobOut, summary="Close a published job (final)")
 def close_job(job_id: int, db: DbSession, user: CompanyUser):
     job = job_service.get_owned_job(db, job_id, user)
-    return _out(job_service.close(db, job))
+    closed = job_service.close(db, job)
+    return _out(closed, job_service.applicant_counts(db, [closed.id]).get(closed.id, 0))
 
 
 @router.post("/{job_id}/analyze", response_model=JdAnalysisOut, summary="AI parses the JD; stores LLM requirement snapshot, not criteria")

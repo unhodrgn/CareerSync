@@ -9,6 +9,7 @@ import { AiMark } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
 import { designStyles, EvidenceQuote, SegmentedTabPill, StatusPill, type PillTone } from '@/components/common/DesignBlocks';
 import { formatDate } from '@/components/common/format';
+import { ImportanceTag } from '@/components/common/Labels';
 import {
   AlertIcon,
   CheckIcon,
@@ -25,7 +26,7 @@ import {
 } from '@/components/common/icons';
 import { Blocked, Empty, ErrorPanel, InlineError, Loading } from '@/components/common/States';
 import { useConfirmFocus } from '@/components/common/useConfirmFocus';
-import { t } from '@/i18n';
+import { t, type MessageKey } from '@/i18n';
 import { paths } from '@/routes/paths';
 import w from '@/styles/workspace.module.css';
 import type { FeedbackOut, SessionOut, SessionSummaryOut } from '@/types/interview';
@@ -69,6 +70,37 @@ function formatElapsed(seconds: number): string {
   return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
 }
 
+function isActiveSessionStatus(status: string): boolean {
+  return status === 'planning' || status === 'created' || status === 'live';
+}
+
+const SESSION_STATUS_KEY: Record<string, MessageKey> = {
+  planning: 'm6.sInt.status.planning',
+  created: 'm6.sInt.status.created',
+  live: 'm6.sInt.status.live',
+  completed: 'm6.sInt.status.completed',
+  aborted: 'm6.sInt.status.aborted',
+};
+
+const TOPIC_STATUS_KEY: Record<string, MessageKey> = {
+  demonstrated: 'm6.sInt.topicStatus.demonstrated',
+  partial: 'm6.sInt.topicStatus.partial',
+  not_shown: 'm6.sInt.topicStatus.not_shown',
+  skipped: 'm6.sInt.topicStatus.skipped',
+  asked: 'm6.sInt.topicStatus.asked',
+  not_asked: 'm6.sInt.topicStatus.not_asked',
+};
+
+function sessionStatusLabel(status: string): string {
+  const key = SESSION_STATUS_KEY[status];
+  return key ? t(key) : status;
+}
+
+function topicStatusLabel(status: string): string {
+  const key = TOPIC_STATUS_KEY[status];
+  return key ? t(key) : status.replace(/_/g, ' ');
+}
+
 /**
  * Job Seeker AI Voice & Anam Avatar Interview Studio.
  * Follows interview_agent/devclient/app.js LiveKit rules (microphone-only publish, restricted mic subscribers,
@@ -81,7 +113,7 @@ export default function SeekerInterviews() {
 
   const consent = useApi(() => api.interviewConsent(), []);
   const jobs = useApi(() => api.jobs({ limit: 40, offset: 0 }), []);
-  const history = useApi(() => api.interviewSessions({ limit: 30, offset: 0 }), []);
+  const history = useApi(() => api.interviewSessions({ limit: 30 }), []);
 
   const [tab, setTab] = useState<InterviewTab>('room');
   const [jobId, setJobId] = useState<number | null>(initialJobId);
@@ -410,8 +442,9 @@ export default function SeekerInterviews() {
       const detail = await api.interviewSession(item.id);
       setSession(detail);
       setFeedbackId(detail.id);
-      setTab(detail.status === 'active' ? 'room' : 'feedback');
-      if (detail.status !== 'active') void loadFeedback(detail.id);
+      const active = isActiveSessionStatus(detail.status);
+      setTab(active ? 'room' : 'feedback');
+      if (!active) void loadFeedback(detail.id);
     } catch (e) {
       setRoomError(errorText(e));
     }
@@ -545,7 +578,7 @@ export default function SeekerInterviews() {
               <div>
                 <strong style={{ fontSize: 14.5 }}>{t('m6.sInt.activeBannerTitle')}</strong>
                 <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--ds-ink-2)' }}>
-                  {activeServerSession.job_title ?? `Job #${activeServerSession.job_id}`} · {formatDate(activeServerSession.created_at)}
+                  {activeServerSession.job_title ?? t('m6.sInt.jobFallback', { id: activeServerSession.job_id })} · {formatDate(activeServerSession.created_at)}
                 </p>
               </div>
               <button type="button" className={w.btnEmerald} disabled={busyAction} onClick={() => void startInterview(activeServerSession.id)}>
@@ -936,7 +969,7 @@ export default function SeekerInterviews() {
                 <div className={w.transcriptHead}>
                   <div className={w.rowBetween}>
                     <h2 style={{ margin: 0, fontSize: 15.5, fontWeight: 700 }}>{t('m6.sInt.topicsTitle')}</h2>
-                    {session && <StatusPill tone={session.status === 'active' ? 'emerald' : 'neutral'}>{session.status}</StatusPill>}
+                    {session && <StatusPill tone={isActiveSessionStatus(session.status) ? 'emerald' : 'neutral'}>{sessionStatusLabel(session.status)}</StatusPill>}
                   </div>
 
                   {totalTopics > 0 && (
@@ -1068,12 +1101,12 @@ export default function SeekerInterviews() {
                       {history.state.data.items.map((item) => (
                         <tr key={item.id}>
                           <td data-label={t('m6.sInt.colRole')}>
-                            <div style={{ fontWeight: 600 }}>{item.job_title ?? `Job #${item.job_id}`}</div>
+                            <div style={{ fontWeight: 600 }}>{item.job_title ?? t('m6.sInt.jobFallback', { id: item.job_id })}</div>
                           </td>
                           <td data-label={t('m6.sInt.colDate')}>{formatDate(item.created_at)}</td>
                           <td data-label={t('m6.sInt.colStatus')}>
                             <StatusPill tone={item.status === 'completed' ? 'emerald' : item.joinable ? 'blue' : 'neutral'}>
-                              {item.status}
+                              {sessionStatusLabel(item.status)}
                             </StatusPill>
                           </td>
                           <td data-label={t('m6.sInt.colFeedback')}>
@@ -1169,6 +1202,25 @@ function FeedbackReportView({
 
   return (
     <div className={w.stackMd}>
+      {(data.limited || !data.final) && (
+        <div
+          role="status"
+          style={{
+            padding: '12px 16px',
+            borderRadius: 14,
+            background: 'var(--color-gap-soft)',
+            border: '1px solid var(--color-gap-line)',
+            fontSize: 13,
+            color: 'var(--ds-ink-2)',
+            display: 'grid',
+            gap: 4,
+          }}
+        >
+          {!data.final && <strong>{t('m6.sInt.provisionalBanner')}</strong>}
+          {data.limited && <span>{t('m6.sInt.limitedBanner')}</span>}
+        </div>
+      )}
+
       {/* Summary Header + 3 Factual Topic Coverage Stats (no scores/verdicts per D63) */}
       <section className={w.feedbackHero}>
         <div className={w.rowBetween} style={{ gap: 12 }}>
@@ -1222,7 +1274,7 @@ function FeedbackReportView({
             <div className={w.chipRow}>
               {report.topics.map((tp) => (
                 <StatusPill key={tp.topic_id} tone={TOPIC_TONE[tp.status] ?? 'neutral'}>
-                  {tp.name} · {tp.status.replace('_', ' ')}
+                  {tp.name} · {topicStatusLabel(tp.status)}
                 </StatusPill>
               ))}
             </div>
@@ -1339,6 +1391,37 @@ function FeedbackReportView({
                       {res.title} ({res.skill}) <ExternalIcon width={13} height={13} />
                     </a>
                   </li>
+                ))}
+              </ul>
+            </section>
+          )}
+        </div>
+      )}
+
+      {(report.uncovered.length > 0 || report.notes.length > 0) && (
+        <div className={w.autoGridLg}>
+          {report.uncovered.length > 0 && (
+            <section className={w.card} style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
+              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('m6.sInt.uncoveredTitle')}</h2>
+              <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, display: 'grid', gap: 6, lineHeight: 1.5 }}>
+                {report.uncovered.map((u) => (
+                  <li key={u.topic_id}>
+                    <strong>{u.name}</strong>{' '}
+                    {(u.importance === 'core' || u.importance === 'important' || u.importance === 'general') && (
+                      <ImportanceTag level={u.importance} />
+                    )}{' '}
+                    — {u.reason}
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {report.notes.length > 0 && (
+            <section className={w.card} style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
+              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('m6.sInt.notesTitle')}</h2>
+              <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, display: 'grid', gap: 6, lineHeight: 1.5, color: 'var(--ds-ink-2)' }}>
+                {report.notes.map((note, idx) => (
+                  <li key={idx}>{note}</li>
                 ))}
               </ul>
             </section>

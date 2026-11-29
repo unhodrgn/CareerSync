@@ -62,7 +62,7 @@ const SIDEBAR_STORAGE_KEY = "careersync.sidebar.collapsed";
 function headerMetaFor(
   role: Role,
   pathname: string,
-): { title: string; subtitle?: string } {
+): { title: string } {
   // Public browsing pages share the shell; name the page itself instead of the dashboard fallback
   if (pathname === paths.jobs) return { title: t("m6.sidebar.browseJobs") };
   if (under(pathname, "/jobs"))
@@ -80,30 +80,20 @@ function headerMetaFor(
       if (pathname.includes("/compare")) {
         return { title: t("compare.title") };
       }
-      return { title: t("m6.nav.candidates"), subtitle: t("m6.apl.subtitle") };
+      return { title: t("m6.nav.candidates") };
     }
     if (
       under(pathname, paths.company.candidates) ||
       under(pathname, paths.company.offers) ||
       pathname.endsWith("/talent")
     ) {
-      return {
-        title: t("m6.nav.talentPool"),
-        subtitle: t("m6.talentPool.subtitle"),
-      };
+      return { title: t("m6.nav.talentPool") };
     }
     if (under(pathname, paths.company.interviews)) {
-      return {
-        title: t("m6.nav.aiInterviews"),
-        subtitle: t("m6.cInt.subtitle"),
-      };
+      return { title: t("m6.nav.aiInterviews") };
     }
     if (under(pathname, paths.company.criteria)) {
-      return {
-        title: t("m6.nav.criteriaJobs"),
-        subtitle:
-          "Configure AI screening criteria weights, legal guardrails, and JD requirements per role.",
-      };
+      return { title: t("m6.nav.criteriaJobs") };
     }
     if (pathname === paths.company.jobNew) {
       return { title: t("editor.newTitle") };
@@ -112,10 +102,7 @@ function headerMetaFor(
       return { title: t("page.company.jobEditor.title") };
     }
     if (under(pathname, paths.company.profile)) {
-      return {
-        title: t("m6.nav.settings"),
-        subtitle: t("cprof.lead"),
-      };
+      return { title: t("m6.nav.settings") };
     }
     return { title: t("m6.nav.dashboard") };
   }
@@ -133,20 +120,20 @@ function headerMetaFor(
     return { title: t("m6.nav.aiCvAnalysis") };
   }
   if (under(pathname, paths.seeker.applications)) {
-    return { title: t("m6.nav.applications"), subtitle: t("apps.lead") };
+    return { title: t("m6.nav.applications") };
   }
   if (under(pathname, paths.seeker.offers)) {
-    return { title: t("m6.nav.offers"), subtitle: t("offers.lead") };
+    return { title: t("m6.nav.offers") };
   }
   if (under(pathname, paths.seeker.interviews)) {
-    return { title: t("m6.nav.aiInterviews"), subtitle: t("m6.sInt.subtitle") };
+    return { title: t("m6.nav.aiInterviews") };
   }
   if (
     under(pathname, paths.seeker.settings) ||
     under(pathname, paths.seeker.account) ||
     under(pathname, paths.seeker.preferences)
   ) {
-    return { title: t("m6.nav.settings"), subtitle: t("m6.settings.subtitle") };
+    return { title: t("m6.nav.settings") };
   }
   return { title: t("m6.nav.dashboard") };
 }
@@ -220,7 +207,7 @@ const SIDEBAR_GROUPS: Record<Role, SidebarGroup[]> = {
           label: "m6.nav.aiJobs",
           icon: SparkleIcon,
           accent: "ai",
-          match: (p) => p === paths.seeker.jobs,
+          match: (p) => p === paths.seeker.jobs || Boolean(matchPath(paths.seeker.jobPrep, p)),
         },
         {
           to: paths.jobs,

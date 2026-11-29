@@ -217,3 +217,29 @@ def test_universal_analysis_snapshot_and_fallback(client, world, db, monkeypatch
     assert fallback["method"] == "rules"
     assert fallback["analysis"]["warnings"]
     assert db.query(JobRequirementAnalysis).filter_by(job_id=job_id).count() == 1
+
+
+def test_analyze_dedups_snapshot_and_unmapped_warnings(client, world, db, monkeypatch):
+    from app.models import JobRequirementAnalysis
+
+    job_id = world["job"].id
+    response = {
+        "profile": {},
+        "requirements": [
+            {"requirement_id": "R1", "role": "Backend Engineer", "kind": "required", "category": "skill", "text": "Java", "source": "Java", "logic": "single"},
+            {"requirement_id": "R2", "role": "Backend Engineer", "kind": "required", "category": "skill", "text": "Spring", "source": "Spring", "logic": "single"},
+        ],
+        "criteria": [
+            {"name": "30세 이하", "category": "other", "weight": 50, "requirement_ids": ["R1"]},
+            {"name": "Java", "category": "skill", "weight": 50, "requirement_ids": ["R2"]},
+        ],
+    }
+    llm = FakeLLM(response, response)
+    monkeypatch.setattr(ai_runtime, "llm", lambda: llm)
+    url = f"/api/jobs/{job_id}/analyze"
+    first = client.post(url, headers=world["recruiter"]).json()
+    unmapped = [w for w in first["analysis"]["warnings"] if w.startswith("Requirements not mapped to criteria: ")]
+    assert unmapped == ["Requirements not mapped to criteria: R1"]
+    second = client.post(url, headers=world["recruiter"]).json()
+    assert second["analysis"]["warnings"] == first["analysis"]["warnings"]
+    assert db.query(JobRequirementAnalysis).filter_by(job_id=job_id).count() == 1

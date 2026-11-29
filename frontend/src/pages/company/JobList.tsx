@@ -4,6 +4,7 @@ import { api } from "@/api/client";
 import { useApi } from "@/api/useApi";
 import { useAuth } from "@/auth/AuthContext";
 import { AiMark } from "@/components/common/Ai";
+import { AiNotice } from "@/components/common/AiNotice";
 import {
   InitialsAvatar,
   ScoreRing,
@@ -61,7 +62,7 @@ const APP_TONE: Record<ApplicationStatus, PillTone> = {
 };
 
 /**
- * Recruiter Dashboard matching ui-design/Recruiter 쨌 Dashboard.png.
+ * Recruiter Dashboard matching ui-design/Recruiter · Dashboard.png.
  * Powered by the single-request GET /api/companies/me/overview summary API.
  */
 export default function JobList() {
@@ -457,6 +458,10 @@ export default function JobList() {
           )}
         </section>
       </div>
+
+      <footer className={w.dashFootnote}>
+        <AiNotice notice={overview.notice} />
+      </footer>
     </div>
   );
 }
@@ -483,7 +488,7 @@ function RoleCard({ job }: { job: CompanyJobSummary }) {
             {t(`jobStatus.${job.status}`)}
           </StatusPill>
           <span className={w.mutedCaption} style={{ margin: 0 }}>
-            {t("m6.apl.criteriaCount", { n: job.criteria_count })} 쨌{" "}
+            {t("m6.apl.criteriaCount", { n: job.criteria_count })} ·{" "}
             {deadlineLabel(job)}
           </span>
         </div>

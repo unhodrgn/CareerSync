@@ -354,7 +354,7 @@ function CvWorkspace({
                     {highMatches}
                     <ArrowRightIcon width={13} height={13} style={{ color: 'var(--ds-ai-on-dark)' }} />
                   </strong>
-                  <span style={{ fontSize: 11.5, color: 'var(--ds-on-match-muted)' }}>80+ pts</span>
+                  <span style={{ fontSize: 11.5, color: 'var(--ds-on-match-muted)' }}>{t('m6.cv.highMatchLabel')}</span>
                 </Link>
               </div>
               <button type="button" className={w.btnEmerald} style={{ width: '100%' }} disabled={reviewBusy} onClick={runReview}>
@@ -561,13 +561,17 @@ function ReviewAccordion({
                 <div>
                   <div style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ds-ink)' }}>{item.title}</div>
                   <div style={{ fontSize: 12, color: 'var(--ds-muted)' }}>
-                    {kind === 'strength' ? 'Verified CV strength' : item.affects_scoring ? 'Affects scoring' : 'Suggested improvement'}
+                    {kind === 'strength'
+                      ? t('m6.cv.verifiedStrength')
+                      : item.affects_scoring
+                        ? t('m6.cv.affectsScoring')
+                        : t('m6.cv.suggestedImprovement')}
                   </div>
                 </div>
               </div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                 <StatusPill tone={kind === 'strength' ? 'emerald' : 'amber'}>
-                  {kind === 'strength' ? 'Verified' : 'Fix suggested'}
+                  {kind === 'strength' ? t('m6.cv.verified') : t('m6.cv.fixSuggested')}
                 </StatusPill>
                 {open ? <ChevronUpIcon width={16} height={16} /> : <ChevronDownIcon width={16} height={16} />}
               </div>
@@ -594,10 +598,10 @@ function ReviewAccordion({
                   >
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 8 }}>
                       <AlertIcon width={15} height={15} />
-                      Update your CV or source PDF to strengthen this section.
+                      {t('m6.cv.strengthenHint')}
                     </span>
                     <button type="button" className={w.btnOutline} style={{ height: 28, padding: '0 10px', fontSize: 12 }} onClick={onJumpToCv}>
-                      Open CV tab
+                      {t('m6.cv.openCvTab')}
                     </button>
                   </div>
                 )}

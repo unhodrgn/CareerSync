@@ -644,7 +644,7 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
           {studioBar && studioBar.items.length > 0 && (
             <select
               className={w.jobSelect}
-              aria-label="Select job to edit criteria"
+              aria-label={t('m6.editor.selectJobAria')}
               value={studioBar.selectedId ?? ''}
               onChange={(e) => studioBar.onSelect(Number(e.target.value))}
             >
@@ -682,7 +682,7 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
 
           {studioBar && (
             <Link to={paths.company.jobNew} className={w.btnEmerald}>
-              <PlusIcon width={15} height={15} /> New draft
+              <PlusIcon width={15} height={15} /> {t('m6.editor.newDraft')}
             </Link>
           )}
         </div>
@@ -707,7 +707,7 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
                 return (
                   <div
                     key={r.key}
-                    title={`C${idx + 1} ${r.name || 'Criterion'}: ${pct}%`}
+                    title={`C${idx + 1} ${r.name || t('m6.editor.criterionFallback', { n: idx + 1 })}: ${pct}%`}
                     style={{
                       width: `${pct}%`,
                       background: SEGMENT_COLORS[idx % SEGMENT_COLORS.length],
@@ -956,9 +956,19 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
                     {t('common.cancel')}
                   </button>
                   {notice && (
-                    <span className={ui.done} role={notice === 'editor.published' ? undefined : 'status'}>
+                    <span
+                      className={ui.done}
+                      ref={notice === 'editor.published' ? successRef : undefined}
+                      tabIndex={notice === 'editor.published' ? -1 : undefined}
+                      role={notice === 'editor.published' ? undefined : 'status'}
+                    >
                       <CheckIcon width={15} height={15} />
                       {t(notice)}
+                      {notice === 'editor.published' && job && (
+                        <Link to={generatePath(paths.company.applicants, { jobId: String(job.id) })} className={ui.linkTone}>
+                          {t('editor.toApplicants')}
+                        </Link>
+                      )}
                     </span>
                   )}
                 </div>
@@ -1378,7 +1388,9 @@ function CriterionRow({
           max={100}
           value={Math.max(1, Math.min(100, Number(row.weight) || 1))}
           disabled={weightLocked}
-          aria-label={`${row.name || `Criterion ${index + 1}`} weight slider`}
+          aria-label={t('m6.editor.weightSliderAria', {
+            name: row.name || t('m6.editor.criterionFallback', { n: index + 1 }),
+          })}
           onChange={(e) => onChange({ weight: e.target.value })}
           className={w.weightRange}
         />

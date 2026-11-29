@@ -213,8 +213,8 @@ export const api = {
   interviewConsent: () => request<ConsentTextOut>('GET', '/interview-consent'),
   createInterviewSession: (jobId: number, body: InterviewCreateIn) =>
     request<CreatedSessionOut>('POST', `/jobs/${jobId}/interview-sessions`, body),
-  interviewSessions: (params?: { job_id?: number; limit?: number; offset?: number }) =>
-    request<HistoryPageOut>('GET', `/interview-sessions${query({ job_id: params?.job_id, limit: params?.limit, offset: params?.offset })}`),
+  interviewSessions: (params?: { job_id?: number; limit?: number; before_id?: number }) =>
+    request<HistoryPageOut>('GET', `/interview-sessions${query({ job_id: params?.job_id, limit: params?.limit, before_id: params?.before_id })}`),
   interviewSession: (sessionId: number) => request<SessionOut>('GET', `/interview-sessions/${sessionId}`),
   endInterviewSession: (sessionId: number) => request<SessionOut>('POST', `/interview-sessions/${sessionId}/end`),
   deleteInterviewSession: (sessionId: number) => request<void>('DELETE', `/interview-sessions/${sessionId}`),
