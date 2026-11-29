@@ -3,8 +3,9 @@ import { ApiError, api } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { useApi } from '@/api/useApi';
 import { aiConsentWithdrawn, useAuth } from '@/auth/AuthContext';
+import { StatusPill } from '@/components/common/DesignBlocks';
 import { formatDate } from '@/components/common/format';
-import { AlertIcon, CheckIcon, PlusIcon, XIcon } from '@/components/common/icons';
+import { AlertIcon, CheckIcon, EyeIcon, PlusIcon, ShieldLockIcon, XIcon } from '@/components/common/icons';
 import { employmentLabel } from '@/components/common/Labels';
 import { cx, PageHead } from '@/components/common/Page';
 import { ErrorPanel, InlineError, Loading } from '@/components/common/States';
@@ -12,6 +13,7 @@ import { useConfirmFocus } from '@/components/common/useConfirmFocus';
 import ui from '@/components/common/ui.module.css';
 import s from '@/components/seeker/seeker.module.css';
 import { t, type MessageKey } from '@/i18n';
+import w from '@/styles/workspace.module.css';
 import type { EmploymentType } from '@/types/job';
 import { PREFERENCE_MAX_ITEMS, type PreferenceOut } from '@/types/preference';
 
@@ -98,8 +100,8 @@ function ChipList({
           onChange={(e) => (draft.setDraft(e.target.value), draft.setError(null), onDraftChange())}
           onKeyDown={(e) => e.key === 'Enter' && (e.preventDefault(), add())}
         />
-        <button type="button" className={cx(ui.btn, ui.secondary)} onClick={add}>
-          <PlusIcon width={15} height={15} />
+        <button type="button" className={`${w.btnOutline} ${w.btnSm}`} onClick={add}>
+          <PlusIcon width={14} height={14} />
           {t('common.add')}
         </button>
       </div>
@@ -115,16 +117,17 @@ function ChipList({
 }
 
 /** Preferences (D15) and the talent-pool opt-in (profile_public, D3, D19), each saved on its own. */
-export default function Preferences() {
+export default function Preferences({ embedded = false }: { embedded?: boolean }) {
   const { state, setData, reload } = useApi(() => api.myPreferences(), []);
-  return (
-    <div className={ui.page}>
-      <PageHead title={t('pref.title')} lead={t('pref.lead')} />
+  const content = (
+    <>
+      {!embedded && <PageHead title={t('pref.title')} lead={t('pref.lead')} />}
       {state.status === 'loading' && <Loading />}
       {state.status === 'error' && <ErrorPanel error={state.error} onRetry={reload} />}
       {state.status === 'ok' && <Form saved={state.data} onSaved={setData} />}
-    </div>
+    </>
   );
+  return embedded ? content : <div className={w.page}>{content}</div>;
 }
 
 function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: PreferenceOut) => void }) {
@@ -138,6 +141,24 @@ function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: Preferenc
   const [done, setDone] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const dirty = () => setDone(false);
+  const same = (a: string[], b: string[]) => a.length === b.length && [...a].sort().every((x, i) => x === [...b].sort()[i]);
+  const changed =
+    !same(locations, saved.locations) ||
+    !same(types, saved.employment_types) ||
+    !same(keywords, saved.job_keywords) ||
+    locationDraft.draft.trim() !== '' ||
+    keywordDraft.draft.trim() !== '';
+  const discard = () => {
+    setLocations(saved.locations);
+    setTypes(saved.employment_types);
+    setKeywords(saved.job_keywords);
+    locationDraft.setDraft('');
+    locationDraft.setError(null);
+    keywordDraft.setDraft('');
+    keywordDraft.setError(null);
+    setError(null);
+    setDone(false);
+  };
 
   // The talent switch saves by itself; turning it on asks first, with what companies will and will not see
   const [confirming, setConfirming] = useState(false);
@@ -212,24 +233,64 @@ function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: Preferenc
     else void savePublic(false);
   };
 
+  const toggleType = (item: EmploymentType) => {
+    setTypes((prev) => (prev.includes(item) ? prev.filter((y) => y !== item) : [...prev, item]));
+    dirty();
+  };
+
   const fields = error instanceof ApiError ? error.fields : {};
   const withdrawn = user ? aiConsentWithdrawn(user) : false;
-  const visibility = (inConfirm: boolean) => (
-    <dl className={cx(s.visibility, inConfirm && s.visibilityInConfirm)}>
-      <div>
-        <dt>{t('pref.public.shown')}</dt>
-        <dd>{t('pref.public.shownBody')}</dd>
+
+  const visibilityBoxes = (compact: boolean) => (
+    <div style={{ display: 'grid', gap: 10, marginTop: compact ? 8 : 14 }}>
+      <div
+        style={{
+          padding: '12px 14px',
+          borderRadius: 12,
+          background: compact ? 'var(--ds-surface)' : 'var(--ds-emerald-soft)',
+          border: '1px solid var(--ds-ai-line)',
+          display: 'grid',
+          gap: 4,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 700, color: 'var(--ds-match-from)' }}>
+          <EyeIcon width={14} height={14} />
+          {t('pref.public.shown')}
+        </div>
+        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--ds-ink-2)' }}>
+          {t('pref.public.shownBody')}
+        </p>
       </div>
-      <div>
-        <dt>{t('pref.public.hidden')}</dt>
-        <dd>{t('pref.public.hiddenBody')}</dd>
+
+      <div
+        style={{
+          padding: '12px 14px',
+          borderRadius: 12,
+          background: compact ? 'var(--ds-surface)' : 'var(--ds-sunken)',
+          border: '1px solid var(--ds-line-soft)',
+          display: 'grid',
+          gap: 4,
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 12.5, fontWeight: 700, color: 'var(--ds-ink)' }}>
+          <ShieldLockIcon width={14} height={14} style={{ color: 'var(--ds-muted)' }} />
+          {t('pref.public.hidden')}
+        </div>
+        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--ds-muted)' }}>
+          {t('pref.public.hiddenBody')}
+        </p>
       </div>
-    </dl>
+    </div>
   );
 
   return (
     <div className={s.twoCol}>
-      <section className={ui.panel} aria-label={t('pref.title')}>
+      <section className={w.card} style={{ padding: '22px 24px', display: 'grid', gap: 20, alignContent: 'start' }} aria-label={t('pref.title')}>
+        <div>
+          <h2 style={{ margin: 0, fontSize: 17.5, fontWeight: 700 }}>{t('pref.title')}</h2>
+          <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>{t('pref.lead')}</p>
+        </div>
+
         <div className={ui.stack}>
           <ChipList
             label="pref.locations"
@@ -241,23 +302,31 @@ function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: Preferenc
             onDraftChange={dirty}
             serverError={Boolean(fields.locations)}
           />
+
           <fieldset className={ui.field} style={{ border: 0, padding: 0, margin: 0 }}>
             <legend className={ui.label} style={{ marginBottom: 8 }}>
               {t('pref.types')}
             </legend>
-            <div style={{ display: 'flex', gap: 20 }}>
-              {EMPLOYMENT_TYPES.map((x) => (
-                <label key={x} className={ui.checkLine}>
-                  <input
-                    type="checkbox"
-                    checked={types.includes(x)}
-                    onChange={(e) => (setTypes(e.target.checked ? [...types, x] : types.filter((y) => y !== x)), dirty())}
-                  />
-                  {employmentLabel(x)}
-                </label>
-              ))}
+            <div className={w.chipRow}>
+              {EMPLOYMENT_TYPES.map((x) => {
+                const active = types.includes(x);
+                return (
+                  <button
+                    key={x}
+                    type="button"
+                    className={w.filterPill}
+                    data-active={active}
+                    aria-pressed={active}
+                    onClick={() => toggleType(x)}
+                  >
+                    {active && <CheckIcon width={13} height={13} />}
+                    {employmentLabel(x)}
+                  </button>
+                );
+              })}
             </div>
           </fieldset>
+
           <ChipList
             label="pref.keywords"
             hint="pref.keywordsHint"
@@ -269,9 +338,13 @@ function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: Preferenc
             serverError={Boolean(fields.job_keywords)}
           />
         </div>
-        <div className={s.saveRow}>
-          <button type="button" className={cx(ui.btn, ui.primary)} disabled={busy || publicBusy} onClick={save}>
+
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, paddingTop: 14, borderTop: '1px solid var(--ds-line-soft)' }}>
+          <button type="button" className={w.btnInk} disabled={busy || publicBusy || !changed} onClick={save}>
             {busy ? t('pref.saving') : t('pref.save')}
+          </button>
+          <button type="button" className={w.btnOutline} disabled={busy || !changed} onClick={discard}>
+            {t('common.cancel')}
           </button>
           {done && !busy && (
             <span className={ui.done} role="status">
@@ -283,13 +356,18 @@ function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: Preferenc
         </div>
       </section>
 
-      <section className={ui.panel} aria-labelledby="public-title">
+      <section className={w.card} style={{ padding: '22px 24px', alignContent: 'start' }} aria-labelledby="public-title">
         <div className={s.toggleRow}>
-          <div>
-            <h2 id="public-title" className={ui.panelTitle}>
-              {t('pref.public.title')}
-            </h2>
-            <p className={ui.caption} style={{ marginTop: 4 }}>
+          <div style={{ display: 'grid', gap: 6 }}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+              <h2 id="public-title" style={{ margin: 0, fontSize: 17.5, fontWeight: 700 }}>
+                {t('pref.public.title')}
+              </h2>
+              <StatusPill tone={saved.profile_public ? 'emerald' : 'neutral'}>
+                {saved.profile_public ? t('m6.settings.prefVisiblePill') : t('m6.settings.prefHiddenPill')}
+              </StatusPill>
+            </div>
+            <p className={ui.caption} style={{ margin: 0 }}>
               {publicBusy
                 ? t('pref.public.saving')
                 : saved.profile_public && saved.profile_public_at
@@ -310,27 +388,41 @@ function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: Preferenc
             onChange={(e) => toggle(e.target.checked)}
           />
         </div>
-        <p className={ui.body} style={{ marginTop: 12 }}>
+
+        <p style={{ margin: '12px 0 0', fontSize: 13, lineHeight: 1.55, color: 'var(--ds-ink-2)' }}>
           {t('pref.public.lead')}
         </p>
-        {withdrawn && saved.profile_public && <p className={ui.caption} style={{ marginTop: 8 }}>{t('pref.public.withdrawn')}</p>}
+
+        {withdrawn && saved.profile_public && (
+          <p className={ui.caption} style={{ marginTop: 8 }}>
+            {t('pref.public.withdrawn')}
+          </p>
+        )}
+
         {confirming ? (
-          <div ref={focus.regionRef} tabIndex={-1} role="group" aria-label={t('pref.public.confirmTitle')} className={cx(ui.inlineConfirm, s.publicConfirm)}>
-            <strong>{t('pref.public.confirmTitle')}</strong>
-            {visibility(true)}
+          <div
+            ref={focus.regionRef}
+            tabIndex={-1}
+            role="group"
+            aria-label={t('pref.public.confirmTitle')}
+            className={cx(ui.inlineConfirm, s.publicConfirm)}
+            style={{ borderRadius: 14, padding: 14, marginTop: 14 }}
+          >
+            <strong style={{ fontSize: 14 }}>{t('pref.public.confirmTitle')}</strong>
+            {visibilityBoxes(true)}
             {publicError != null && <InlineError>{errorText(publicError)}</InlineError>}
-            <div className={ui.actions} style={{ justifyContent: 'flex-start' }}>
-              <button type="button" className={cx(ui.btn, ui.secondary)} disabled={publicBusy || busy} onClick={() => savePublic(true)}>
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginTop: 12 }}>
+              <button type="button" className={`${w.btnEmerald} ${w.btnSm}`} disabled={publicBusy || busy} onClick={() => savePublic(true)}>
                 {publicBusy ? t('pref.public.saving') : t('pref.public.confirmDo')}
               </button>
-              <button type="button" className={cx(ui.btn, ui.quiet)} disabled={publicBusy} onClick={() => (setConfirming(false), setPublicError(null))}>
+              <button type="button" className={`${w.btnOutline} ${w.btnSm}`} disabled={publicBusy} onClick={() => (setConfirming(false), setPublicError(null))}>
                 {t('common.cancel')}
               </button>
             </div>
           </div>
         ) : (
           <>
-            {visibility(false)}
+            {visibilityBoxes(false)}
             <div role="status" className={s.publicResult}>
               {publicResult && (
                 <span className={ui.done}>

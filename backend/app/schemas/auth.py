@@ -73,6 +73,7 @@ class UserOut(BaseModel):
     email: str
     role: Literal["seeker", "company"]
     display_name: str
+    avatar_data_url: str | None = None
     company_id: int | None
     consent_version: str | None
     created_at: datetime
@@ -89,6 +90,49 @@ class UserOut(BaseModel):
     def consent_required(self) -> bool:
         """True when the user must (re-)consent: AI consent withdrawn or given to an older version."""
         return self.consent_ai_at is None or self.consent_version != settings.CONSENT_VERSION
+
+
+_ALLOWED_AVATAR_PREFIXES = (
+    "data:image/png;base64,",
+    "data:image/jpeg;base64,",
+    "data:image/webp;base64,",
+)
+
+
+class AccountUpdateIn(BaseModel):
+    display_name: str | None = Field(default=None, min_length=1, max_length=50)
+    avatar_data_url: str | None = Field(default=None, max_length=350_000)
+
+    @field_validator("display_name")
+    @classmethod
+    def _clean_name(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = v.strip()
+        if not v:
+            raise ValueError("Display name cannot be empty.")
+        return v
+
+    @field_validator("avatar_data_url")
+    @classmethod
+    def _clean_avatar(cls, v: str | None) -> str | None:
+        if v is None or v == "":
+            return None
+        if not v.startswith(_ALLOWED_AVATAR_PREFIXES):
+            raise ValueError("Avatar must be a PNG, JPEG, or WebP image.")
+        return v
+
+
+class PasswordChangeIn(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=8, max_length=128)
+
+    @field_validator("new_password")
+    @classmethod
+    def _password_strength(cls, v: str) -> str:
+        if not (re.search(r"[A-Za-z]", v) and re.search(r"\d", v)):
+            raise ValueError("The password must contain both letters and numbers.")
+        return v
 
 
 class ConsentIn(BaseModel):

@@ -3,8 +3,9 @@ import { Link, useParams } from 'react-router';
 import { api } from '@/api/client';
 import { errorCode, errorText } from '@/api/errors';
 import { useApi } from '@/api/useApi';
-import { AiBusy, AiMark } from '@/components/common/Ai';
+import { AiBusy } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
+import { ScoreRing, STRONG_FIT_THRESHOLD } from '@/components/common/DesignBlocks';
 import { CheckIcon, RefreshIcon } from '@/components/common/icons';
 import { OfferStatusTag, ScoreSquare } from '@/components/common/Labels';
 import { GateTag, hasBriefGate } from '@/components/common/RequiredGate';
@@ -19,6 +20,7 @@ import CandidateAvatar from '@/components/company/CandidateAvatar';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
 import { useDocumentTitle } from '@/routes/title';
+import w from '@/styles/workspace.module.css';
 import type { TalentCandidate } from '@/types/talent';
 
 /**
@@ -28,9 +30,13 @@ import type { TalentCandidate } from '@/types/talent';
 export default function Talent() {
   const { jobId } = useParams();
   const id = Number(jobId);
+  return <TalentBoard jobId={id} showHeader />;
+}
+
+export function TalentBoard({ jobId: id, showHeader = false }: { jobId: number; showHeader?: boolean }) {
   const job = useApi(() => api.job(id), [id]);
   const talent = useApi(() => api.talent(id), [id]);
-  useDocumentTitle(job.state.status === 'ok' ? job.state.data.title : null);
+  useDocumentTitle(showHeader && job.state.status === 'ok' ? job.state.data.title : null);
 
   if (job.state.status === 'loading') {
     return (
@@ -42,7 +48,7 @@ export default function Talent() {
   if (job.state.status === 'error') {
     return (
       <div className={ui.page}>
-        <PageHead title={t('page.company.talent.title')} back={{ to: paths.company.jobs, label: t('jobTabs.back') }} />
+        {showHeader && <PageHead title={t('page.company.talent.title')} back={{ to: paths.company.jobs, label: t('jobTabs.back') }} />}
         <ErrorPanel error={job.state.error} onRetry={job.reload} />
       </div>
     );
@@ -51,10 +57,14 @@ export default function Talent() {
   const minExperienceYears = job.state.data.min_experience_years;
   return (
     <div className={ui.page}>
-      <JobHeader job={job.state.data} />
-      <p className={ui.lead} style={{ margin: '0 0 12px' }}>
-        {t('talent.lead')}
-      </p>
+      {showHeader && (
+        <>
+          <JobHeader job={job.state.data} />
+          <p className={ui.lead} style={{ margin: '0 0 12px' }}>
+            {t('talent.lead')}
+          </p>
+        </>
+      )}
       {talent.state.status === 'loading' && <Loading rows={6} />}
       {talent.state.status === 'error' &&
         (errorCode(talent.state.error) === 'JOB_NOT_FOUND' ? (
@@ -65,25 +75,28 @@ export default function Talent() {
         ))}
       {talent.state.status === 'ok' && (
         <>
-          <div className={ui.stack} style={{ gap: 6, marginBottom: 16 }}>
-            <AiNotice notice={talent.state.data.notice} />
-            <p className={ui.caption}>
-              {t('talent.anonNote')} {t('talent.limit')}
-            </p>
-            {talent.state.data.pending_count > 0 && (
-              <p className={ui.notice}>
-                <AiBusy as="span">{t('talent.pending', { n: talent.state.data.pending_count })}</AiBusy>
-                <button type="button" className={cx(ui.btn, ui.quiet, ui.small)} onClick={talent.reload}>
-                  <RefreshIcon width={15} height={15} />
-                  {t('common.refresh')}
-                </button>
-              </p>
-            )}
-          </div>
+          {(showHeader || talent.state.data.pending_count > 0) && (
+            <div className={ui.stack} style={{ gap: 6, marginBottom: 12 }}>
+              {showHeader && (
+                <p className={ui.caption}>
+                  {t('talent.anonNote')} {t('talent.limit')}
+                </p>
+              )}
+              {talent.state.data.pending_count > 0 && (
+                <p className={ui.notice}>
+                  <AiBusy as="span">{t('talent.pending', { n: talent.state.data.pending_count })}</AiBusy>
+                  <button type="button" className={cx(ui.btn, ui.quiet, ui.small)} onClick={talent.reload}>
+                    <RefreshIcon width={15} height={15} />
+                    {t('common.refresh')}
+                  </button>
+                </p>
+              )}
+            </div>
+          )}
           {talent.state.data.items.length === 0 ? (
             <Empty title={t('talent.empty.title')} body={t('talent.empty.body')} />
           ) : (
-            <ul className={cx(ui.recordList, ui.stagger)}>
+            <ul className={cx(s.talentList, ui.stagger)}>
               {talent.state.data.items.map((c) => (
                 <TalentRow
                   key={c.anonymous_id}
@@ -95,6 +108,9 @@ export default function Talent() {
               ))}
             </ul>
           )}
+          <footer style={{ paddingTop: 14, marginTop: 14, borderTop: '1px solid var(--ds-line)' }}>
+            <AiNotice notice={talent.state.data.notice} />
+          </footer>
         </>
       )}
     </div>
@@ -149,26 +165,45 @@ function TalentRow({
           {c.criteria.map((cr) => (
             <span key={cr.criterion_id} className={s.score}>
               <ScoreSquare score={cr.score} />
-              {cr.name} {cr.score}
+              <span>{cr.name}</span>
+              <strong style={{ color: 'var(--ds-ink)', fontVariantNumeric: 'tabular-nums' }}>{cr.score}</strong>
             </span>
           ))}
         </div>
         <AnonymousFacts profile={c} />
       </div>
       <div className={s.talentSide}>
-        <span className={cx(ui.caption, s.aiHead)}>
-          <AiMark size="sm" />
-          {t('apl.col.fit')}
-        </span>
-        <span className={s.fitBig}>{c.fit.toFixed(1)}</span>
-        {/* Status only: the anonymous card never gets a reason, months or CV lines (D19), so none is shown or asked for */}
-        {hasBriefGate(c.required_gate, minExperienceYears) && <GateTag status={c.required_gate.status} />}
-        {status && <OfferStatusTag status={status} />}
-        {!blocked && !composing && (
-          <button ref={focus.triggerRef} type="button" className={cx(ui.btn, ui.secondary)} onClick={() => (setComposing(true), setError(null))}>
-            {t('talent.offer')}
-          </button>
-        )}
+        <div className={w.forestPanel} style={{ width: '100%', flex: 1 }}>
+          <span style={{ fontSize: 11.5, color: 'var(--ds-ai-on-dark)', fontWeight: 600 }}>
+            {t('m6.cInt.aiFitScore')}
+          </span>
+          <ScoreRing score={c.fit} size={64} stroke={5} unit="pts" colorMode="emerald" surface="dark" />
+          <span style={{ fontSize: 12, color: 'var(--ds-on-match-muted)' }}>
+            {t('m6.cInt.criteriaStrong', {
+              n: c.criteria.filter((cr) => cr.score >= STRONG_FIT_THRESHOLD).length,
+              total: c.criteria.length,
+            })}
+          </span>
+        </div>
+        <div className={s.talentSideActions}>
+          {/* Status only: the anonymous card never gets a reason, months or CV lines (D19), so none is shown or asked for */}
+          {hasBriefGate(c.required_gate, minExperienceYears) && <GateTag status={c.required_gate.status} />}
+          {status && (
+            blocked ? (
+              <OfferStatusTag status={status} />
+            ) : (
+              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexWrap: 'wrap', justifyContent: 'center', fontSize: 12, color: 'var(--ds-muted)' }}>
+                <span>{t('talent.previousOffer')}:</span>
+                <OfferStatusTag status={status} />
+              </span>
+            )
+          )}
+          {!blocked && !composing && (
+            <button ref={focus.triggerRef} type="button" className={w.btnEmerald} style={{ width: '100%' }} onClick={() => (setComposing(true), setError(null))}>
+              {t('talent.offer')}
+            </button>
+          )}
+        </div>
       </div>
       {composing && (
         <div ref={focus.regionRef} tabIndex={-1} role="group" aria-label={t('talent.offer')} className={cx(ui.inlineConfirm, s.composer)}>

@@ -29,6 +29,7 @@ export interface UserOut {
   email: string;
   role: Role;
   display_name: string;
+  avatar_data_url?: string | null;
   company_id: number | null;
   consent_version: string | null;
   created_at: string;
@@ -36,6 +37,16 @@ export interface UserOut {
   current_consent_version: string;
   /** True when the user must (re-)consent: AI consent withdrawn or given to an older version. */
   consent_required: boolean;
+}
+
+export interface AccountUpdateIn {
+  display_name?: string;
+  avatar_data_url?: string | null;
+}
+
+export interface PasswordChangeIn {
+  current_password: string;
+  new_password: string;
 }
 
 export interface ConsentIn {
