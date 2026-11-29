@@ -4,11 +4,11 @@ import unicodedata
 from pathlib import Path
 
 from ai.llm.client import LLMClient
-from ai.parsing.extract import fix_weights
+from ai.parsing.extract import PROMPT_DIR, fix_weights
 from ai.parsing.profile import JdAnalysis, JdRequirement
 
 SCHEMA_VERSION = "jd_requirements.v1"
-PROMPT = Path(__file__).resolve().parents[1] / "prompts" / "v2" / "jd_universal.md"
+PROMPT = PROMPT_DIR / "jd_universal.md"
 
 
 class UniversalOutput(JdAnalysis):

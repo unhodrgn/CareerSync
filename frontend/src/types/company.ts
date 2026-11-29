@@ -93,4 +93,5 @@ export interface CompanyOverviewOut {
   stage_counts: CompanyStageCounts;
   weekly_counts: WeeklyApplicationBucket[];
   recent_applications: RecentApplicationSummary[];
+  notice: string;
 }

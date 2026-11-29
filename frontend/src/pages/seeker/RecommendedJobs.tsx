@@ -83,11 +83,15 @@ export default function RecommendedJobs() {
 
   const savedJobsList = useMemo(() => {
     const q = filterText.trim().toLowerCase();
-    return savedIds
+    const list = savedIds
       .map((id) => jobById.get(id))
       .filter((j): j is JobListItem => !!j)
       .filter((j) => (!modeFilter || j.employment_type === modeFilter) && (!q || j.title.toLowerCase().includes(q) || j.company_name.toLowerCase().includes(q)));
-  }, [savedIds, jobById, filterText, modeFilter]);
+    if (sortBy === 'deadline') {
+      return [...list].sort((a, b) => (a.deadline ?? '9999').localeCompare(b.deadline ?? '9999'));
+    }
+    return [...list].sort((a, b) => (recoById.get(b.id)?.match_score ?? -1) - (recoById.get(a.id)?.match_score ?? -1));
+  }, [savedIds, jobById, recoById, filterText, modeFilter, sortBy]);
 
   const filteredApplied = useMemo(() => {
     const q = filterText.trim().toLowerCase();
@@ -171,37 +175,41 @@ export default function RecommendedJobs() {
                 value={filterText}
                 onChange={(e) => setFilterText(e.target.value)}
               />
-              <select
-                className={w.filterSelect}
-                style={{ width: 'auto', minHeight: 36, borderRadius: 999, background: 'var(--ds-surface)' }}
-                value={sortBy}
-                onChange={(e) => setSortBy(e.target.value as 'match' | 'deadline')}
-                aria-label={t('m6.jobs.sortAria')}
-              >
-                <option value="match">{t('m6.jobs.sortMatch')}</option>
-                <option value="deadline">{t('m6.jobs.sortDeadline')}</option>
-              </select>
+              {tab !== 'applied' && (
+                <select
+                  className={w.filterSelect}
+                  style={{ width: 'auto', minHeight: 36, borderRadius: 999, background: 'var(--ds-surface)' }}
+                  value={sortBy}
+                  onChange={(e) => setSortBy(e.target.value as 'match' | 'deadline')}
+                  aria-label={t('m6.jobs.sortAria')}
+                >
+                  <option value="match">{t('m6.jobs.sortMatch')}</option>
+                  <option value="deadline">{t('m6.jobs.sortDeadline')}</option>
+                </select>
+              )}
             </div>
           </div>
 
-          <div className={w.chipRow}>
-            {[
-              ['', t('m6.dash.all')],
-              ['full_time', t('employment.full_time')],
-              ['contract', t('employment.contract')],
-              ['intern', t('employment.intern')],
-            ].map(([val, label]) => (
-              <button
-                key={val || 'all'}
-                type="button"
-                className={w.filterPill}
-                data-active={modeFilter === val}
-                onClick={() => setModeFilter(val)}
-              >
-                {label}
-              </button>
-            ))}
-          </div>
+          {tab !== 'applied' && (
+            <div className={w.chipRow}>
+              {[
+                ['', t('m6.dash.all')],
+                ['full_time', t('employment.full_time')],
+                ['contract', t('employment.contract')],
+                ['intern', t('employment.intern')],
+              ].map(([val, label]) => (
+                <button
+                  key={val || 'all'}
+                  type="button"
+                  className={w.filterPill}
+                  data-active={modeFilter === val}
+                  onClick={() => setModeFilter(val)}
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
 
           {tab === 'recommended' && (
             <>

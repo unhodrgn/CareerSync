@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link, useLocation, useSearchParams } from 'react-router';
+import { Link, useLocation, useNavigate, useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { useApi } from '@/api/useApi';
 import { designStyles, SegmentedTabPill } from '@/components/common/DesignBlocks';
@@ -16,6 +16,7 @@ import { TalentBoard } from './Talent';
  */
 export default function AiCandidates({ initialTab }: { initialTab?: 'discover' | 'offers' }) {
   const location = useLocation();
+  const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const isOffersRoute = location.pathname === paths.company.offers;
   const tabParam = params.get('tab');
@@ -46,6 +47,11 @@ export default function AiCandidates({ initialTab }: { initialTab?: 'discover' |
     const next = new URLSearchParams(params);
     if (nextTab === 'offers') next.set('tab', 'offers');
     else next.delete('tab');
+    if (isOffersRoute && nextTab === 'discover') {
+      const qs = next.toString();
+      navigate(qs ? `${paths.company.candidates}?${qs}` : paths.company.candidates, { replace: true });
+      return;
+    }
     setParams(next, { replace: true });
   };
 

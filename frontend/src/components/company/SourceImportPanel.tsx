@@ -4,6 +4,7 @@ import { errorText } from '@/api/errors';
 import { AiBusy, AiMark } from '@/components/common/Ai';
 import ui from '@/components/common/ui.module.css';
 import { t } from '@/i18n';
+import w from '@/styles/workspace.module.css';
 import type { CriteriaPreviewOut, SourceType } from '@/types/job';
 
 /** Internal specifications and OCR text remain unsaved unless the recruiter explicitly saves criteria. */
@@ -56,7 +57,7 @@ export default function SourceImportPanel({
   };
 
   return (
-    <section className={ui.panel} aria-label={t('source.ariaLabel')}>
+    <section className={w.card} aria-label={t('source.ariaLabel')}>
       <h2 className={ui.panelTitle}><AiMark /> {t('source.title')}</h2>
       <p className={ui.caption}>{t('source.lead')}</p>
       <div className={ui.stack} style={{ gap: 12, marginTop: 12 }}>
@@ -80,7 +81,7 @@ export default function SourceImportPanel({
         </label>
         {busy && <AiBusy>{busy === 'ocr' ? t('source.ocrBusy') : t('source.analyzeBusy')}</AiBusy>}
         {error != null && <p role="alert" className={ui.notice}>{errorText(error)}</p>}
-        <button type="button" className={ui.btn} disabled={busy !== null || !sourceText.trim()} onClick={() => void analyze()}>
+        <button type="button" className={w.btnEmerald} style={{ justifySelf: 'start' }} disabled={busy !== null || !sourceText.trim()} onClick={() => void analyze()}>
           {t('source.run')}
         </button>
       </div>
