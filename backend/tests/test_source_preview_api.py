@@ -41,10 +41,14 @@ def test_project_preview_does_not_modify_job(client, world):
     assert job.description == before
 
 
-def test_preview_daily_llm_limit_falls_back_to_rules(client, world, monkeypatch):
+def test_preview_daily_llm_limit_falls_back_to_rules(client, world, db, monkeypatch):
+    from app.models import JobRequirementAnalysis
     analysis = {
         "profile": {"required_skills": ["Java"], "preferred_skills": [], "min_years": 3, "duties": [], "certificates": []},
-        "criteria": [{"name": "Java 역량", "description": "Java 실무 경험", "category": "skill", "weight": 100}],
+        "requirements": [{"requirement_id": "R1", "role": "Backend", "kind": "required", "category": "skill",
+                          "text": "Java Spring", "source": "Java Spring", "logic": "single"}],
+        "criteria": [{"name": "Java 역량", "description": "Java 실무 경험", "category": "skill", "weight": 100,
+                      "requirement_ids": ["R1"]}],
     }
     llm = FakeLLM(analysis, analysis)
     monkeypatch.setattr(ai_runtime, "llm", lambda: llm)
@@ -53,6 +57,9 @@ def test_preview_daily_llm_limit_falls_back_to_rules(client, world, monkeypatch)
     results = [client.post("/api/jobs/criteria-preview", json=body, headers=world["recruiter"]).json() for _ in range(3)]
     assert [r["method"] for r in results] == ["llm:fake-llm", "llm:fake-llm", "rules"]
     assert [r["limited"] for r in results] == [False, False, True]
+    assert [r["analysis"]["requirement_schema"] for r in results] == ["jd_requirements.v1", "jd_requirements.v1", None]
+    assert len(llm.calls) == 2
+    assert db.query(JobRequirementAnalysis).count() == 0
 
 
 def test_poster_is_reviewable_and_not_stored(client, world, monkeypatch):
