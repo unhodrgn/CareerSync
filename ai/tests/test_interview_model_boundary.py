@@ -203,6 +203,7 @@ MODEL_SDKS = frozenset({"anthropic", "openai", "groq", "mistralai", "cohere", "o
 EXPECTED_CALLERS = {  # every file that refers to `complete_json`, with its reason
     "ai/career/cv_review.py", "ai/career/interview.py", "ai/career/roadmap.py", "ai/jd/draft.py", "ai/parsing/extract.py",
     "ai/scoring/scorers.py",  # the existing seeker features (D21, D24, D25, structuring, scoring): unchanged, Q24 applies
+    "ai/parsing/universal_jd.py",  # occupation-independent JD parsing only; no interview data
     "ai/interview/boundary.py",  # the interview's one call, `ask`
     "ai/career/verification.py",  # recruiter CV-verification questions (main PR #30, D85): no interview data, the cleaned masked CV only
 }
