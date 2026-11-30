@@ -60,7 +60,7 @@ def test_agent_follows_its_own_mode_variable_and_the_backend_is_untouched_by_it(
     assert agent()["environment"]["AI_MODE"] == "${INTERVIEW_AGENT_AI_MODE:-${AI_MODE:-llm}}"
     assert backend_env()["AI_MODE"] == "${AI_MODE:-llm}"
     assert backend_env()["LLM_PROVIDER"] == "${LLM_PROVIDER:-groq}"
-    assert backend_env()["LLM_MODEL"] == "${LLM_MODEL:-openai/gpt-oss-120b}"
+    assert backend_env()["LLM_MODEL"] == "${LLM_MODEL:-}"
 
 
 def test_each_service_gets_only_its_own_model_key():

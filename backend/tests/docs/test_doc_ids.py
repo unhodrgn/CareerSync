@@ -13,9 +13,9 @@ Q_REF = re.compile(r"\bQ(\d{1,3})(?![0-9])")
 ISSUE_REF = re.compile(r"\bissues?\s+(\d+(?:\s*(?:,|and|–|-|to)\s*\d+)*)", re.IGNORECASE)
 DECISIONS = "docs/DECISIONS.md"
 ISSUES = "PROJECT_DOCUMENTATION.md"
-CODE_DIRS = ("backend/app", "backend/tests", "ai", "scripts", "frontend/src")
+CODE_DIRS = ("backend/app", "backend/tests", "ai", "interview_agent", "scripts", "frontend/src")
 # The guards' own samples use made-up IDs; fixtures are data
-CODE_SKIP = ("backend/tests/docs/", "ai/tests/fixtures/")
+CODE_SKIP = ("backend/tests/docs/", "ai/tests/fixtures/", "interview_agent/.venv/")
 
 
 @dataclass

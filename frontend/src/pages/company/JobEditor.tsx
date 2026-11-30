@@ -322,7 +322,14 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
 
   /** Client checks that mirror PUT /criteria, so most errors show before the request. */
   const validateRows = (): boolean => {
-    if (rows.length === 0) return true;
+    if (rows.length === 0) {
+      if (savedRows.length > 0) {
+        setPageError(t('error.criteriaCount'));
+        setStep('criteria');
+        return false;
+      }
+      return true;
+    }
     const errs: Record<number, string> = {};
     for (const r of rows) {
       const w = Number(r.weight);

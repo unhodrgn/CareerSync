@@ -316,4 +316,5 @@ def make_questions(
         except LLMError as e:
             # The type only: the message of an LLM error can quote the model's output, which can quote CV lines (D65)
             log.warning("interview questions by LLM failed, using the template: %s", type(e).__name__)
-    return interview_rules(criteria, blocklists, depths=depths, max_questions=max_questions), "rules"
+    rule_depths = (single_depth,) if single_depth is not None else depths
+    return interview_rules(criteria, blocklists, depths=rule_depths, max_questions=max_questions), "rules"

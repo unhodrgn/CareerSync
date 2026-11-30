@@ -97,6 +97,8 @@ class InterviewRunner:
             raise self._stop("plan_mismatch")
         self.engine, self._plan = engine, plan
         self.llm_timeout = min(self.llm_timeout, float(limits.turn_llm_deadline_seconds))
+        if self.model is not None and hasattr(self.model, "timeout"):
+            self.model.timeout = self.llm_timeout
 
     async def start(self) -> list[str]:
         """The first question (stored as seq 1, which starts the session). Speak the greeting and the AI disclosure before it."""
@@ -110,6 +112,7 @@ class InterviewRunner:
         self._require_running()
         now = self._now()
         analysis = await self._analysis(text)
+        self._require_running()
         self.engine.on_answer(text, now, analysis)
         return await self._flush()
 
@@ -230,11 +233,12 @@ class InterviewRunner:
         for turn in state.turns[self._sent :]:
             if turn.kind == "closing":
                 closing = turn
+                self._sent += 1
                 continue
             await self._post({"type": "turn", "turn": self._event_turn(turn, coverage)}, turn.seq)
+            self._sent += 1
             if turn.role == "agent":
                 lines.append(turn.text)
-        self._sent = len(state.turns)
         if state.phase in FINAL:
             body = {"type": "end", "coverage": coverage_snapshot(state), "closing": self._event_turn(closing, None) if closing is not None else None}
             await self._post(body, None)

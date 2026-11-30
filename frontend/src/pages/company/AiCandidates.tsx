@@ -33,7 +33,7 @@ export default function AiCandidates({ initialTab }: { initialTab?: 'discover' |
     () => (jobs.state.status === 'ok' ? jobs.state.data.filter((j) => j.status === 'published') : []),
     [jobs.state],
   );
-  const activeTalentJobId = selectedJobId ?? publishedJobs[0]?.id ?? null;
+  const activeTalentJobId = publishedJobs.some((j) => j.id === selectedJobId) ? selectedJobId : (publishedJobs[0]?.id ?? null);
 
   const onChangeJob = (nextId: number) => {
     setSelectedJobId(nextId);

@@ -377,6 +377,7 @@ export default function SeekerInterviews() {
     setElapsedSec(0);
     setRoomState('connecting');
     setStatusMsg(t('m6.sInt.statusCreating'));
+    let createdOrRejoined = false;
     try {
       await openPreview();
       let activeId = rejoinId ?? null;
@@ -386,9 +387,11 @@ export default function SeekerInterviews() {
           consent_version: consent.state.data.version,
           depth,
         });
+        createdOrRejoined = true;
         setSession(created.session);
         activeId = created.session.id;
       } else if (activeId) {
+        createdOrRejoined = true;
         setSession(await api.interviewSession(activeId));
       }
       if (!activeId) throw new Error('Unable to resolve interview session ID');
@@ -398,6 +401,22 @@ export default function SeekerInterviews() {
     } catch (e) {
       cleanupRoom();
       setRoomState('idle');
+      setRoomError(errorText(e));
+      if (createdOrRejoined) history.reload();
+    } finally {
+      setBusyAction(false);
+    }
+  };
+
+  const endBannerSession = async (sessionId: number) => {
+    setBusyAction(true);
+    setRoomError(null);
+    try {
+      const updated = await api.endInterviewSession(sessionId);
+      setSession(updated);
+      setFeedbackId(updated.id);
+      history.reload();
+    } catch (e) {
       setRoomError(errorText(e));
     } finally {
       setBusyAction(false);
@@ -581,9 +600,16 @@ export default function SeekerInterviews() {
                   {activeServerSession.job_title ?? t('m6.sInt.jobFallback', { id: activeServerSession.job_id })} · {formatDate(activeServerSession.created_at)}
                 </p>
               </div>
-              <button type="button" className={w.btnEmerald} disabled={busyAction} onClick={() => void startInterview(activeServerSession.id)}>
-                {t('m6.sInt.rejoin')}
-              </button>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
+                {activeServerSession.joinable && (
+                  <button type="button" className={w.btnEmerald} disabled={busyAction} onClick={() => void startInterview(activeServerSession.id)}>
+                    {t('m6.sInt.rejoin')}
+                  </button>
+                )}
+                <button type="button" className={w.btnSecondary} disabled={busyAction} onClick={() => void endBannerSession(activeServerSession.id)}>
+                  {t('m6.sInt.endBtn')}
+                </button>
+              </div>
             </div>
           )}
 
