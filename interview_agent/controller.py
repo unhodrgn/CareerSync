@@ -108,11 +108,16 @@ class VoiceController:
         if self.busy or self._candidate_speaking or self._silent_since is None or self.runner.finished:
             return
         self.busy = True
+        item_before = getattr(getattr(self.runner.engine, "state", None), "item_index", None)
+        rearm = False
         try:
             lines = await self.runner.silence(now - self._silent_since)
             if lines:
+                item_after = getattr(getattr(self.runner.engine, "state", None), "item_index", None)
+                advanced = item_after != item_before or self.runner.finished
+                rearm = advanced
                 if self.timing is not None:
-                    self.timing.reply_handed_to_speech(nudge=True)
+                    self.timing.reply_handed_to_speech(nudge=not advanced)
                 await self._speak(lines)
         except Stopped as stop:
             await self._stopped(stop.reason)
@@ -120,11 +125,20 @@ class VoiceController:
             await self._failed(error)
         finally:
             self.busy = False
+            if rearm:
+                self._rearm_silence()
 
     async def candidate_left(self, reason: str = "candidate_left") -> None:
         """The candidate went away, or the transport closed (`session_closed:<why>`): the runner posts the aborted end, nothing is spoken."""
         if self.done.is_set():
             return
+        self.done.set()
+        current = asyncio.current_task()
+        pending = [task for task in list(self._tasks) if task is not current and not task.done()]
+        for task in pending:
+            task.cancel()
+        if pending:
+            await asyncio.gather(*pending, return_exceptions=True)
         try:
             await self.runner.leave(reason)
         except Stopped as stop:

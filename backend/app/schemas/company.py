@@ -22,6 +22,14 @@ class CompanyUpdate(BaseModel):
     intro: str = Field("", max_length=1000)
     talent_profile: str = Field("", max_length=1000, description="Who we look for (talent profile)")
 
+    @field_validator("name")
+    @classmethod
+    def _name(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("Enter a company name.")
+        return v
+
 
 class CompanyProjectIn(BaseModel):
     """A running project of the company (D23): shown on the profile and used as context for JD drafts, never in scoring."""

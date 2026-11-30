@@ -1,7 +1,7 @@
 from datetime import date, datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, field_validator
 
 EmploymentType = Literal["full_time", "contract", "intern"]
 JobStatusName = Literal["draft", "published", "closed"]
@@ -16,6 +16,14 @@ class JobCreate(BaseModel):
     salary_note: str = Field("", max_length=100)
     deadline: date | None = None
 
+    @field_validator("title")
+    @classmethod
+    def _title(cls, v: str) -> str:
+        v = v.strip()
+        if not v:
+            raise ValueError("Enter a job title.")
+        return v
+
 
 class JobUpdate(BaseModel):
     """Partial update: only fields present in the request change. After publish only deadline, location, salary_note."""
@@ -27,6 +35,16 @@ class JobUpdate(BaseModel):
     location: str | None = Field(None, max_length=100)
     salary_note: str | None = Field(None, max_length=100)
     deadline: date | None = None
+
+    @field_validator("title")
+    @classmethod
+    def _title(cls, v: str | None) -> str | None:
+        if v is None:
+            return None
+        v = v.strip()
+        if not v:
+            raise ValueError("Enter a job title.")
+        return v
 
 
 class JobOut(BaseModel):

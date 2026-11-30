@@ -15,7 +15,7 @@ x-backend: &backend
     AI_MODE: ${AI_MODE:-llm}
     LLM_PROVIDER: ${LLM_PROVIDER:-groq}
     LLM_API_KEY: ${LLM_API_KEY:-${GROQ_API_KEY:-}}
-    LLM_MODEL: ${LLM_MODEL:-openai/gpt-oss-120b}
+    LLM_MODEL: ${LLM_MODEL:-}
     # docs/DECISIONS.md D26: the demo uses e5 (about 1 GB, downloaded once into the model-cache volume)
     EMBEDDING_MODEL: ${EMBEDDING_MODEL:-intfloat/multilingual-e5-base}
     # M5 voice interview: the backend signs the seeker's join token with these; the `agent` service gets the same values.
