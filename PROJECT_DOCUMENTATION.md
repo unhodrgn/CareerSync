@@ -692,10 +692,12 @@ CareerSync/
     ├── index.html, package.json, package-lock.json
     ├── tsconfig.json, tsconfig.app.json, tsconfig.node.json
     ├── vite.config.ts           # Port 3000, /api proxy to :8000
+    ├── public/                  # Static favicons and app icons
     ├── tests/                   # Unit tests run with Node's built-in runner (node --test; via backend/tests/test_frontend_node_unit.py)
     └── src/
         ├── App.tsx, main.tsx
         ├── api/                 # Fetch client and error texts
+        ├── assets/brand/        # CareerSync brand SVGs, icons and reference image
         ├── assets/fonts/        # Pretendard (with its license)
         ├── assets/landing/      # Landing screenshots of the running app (synthetic seed data, WebP)
         ├── auth/                # Login state and role guard
