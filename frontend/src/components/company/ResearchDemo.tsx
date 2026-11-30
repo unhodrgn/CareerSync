@@ -18,6 +18,24 @@ const criterionLabels: Record<string, string> = {
   "외부 개발 파트너 연동 조율": "External development partner coordination"
 };
 const criterionName = (name: string) => criterionLabels[name] ?? name;
+const reviewLabels: Record<string, string> = {
+  "원문에 없는 인용": "Quotation not found in the source",
+  "충족 판단의 원문 근거 부족": "Insufficient source evidence for a met judgment",
+  "정성적 주장: 확인 필요": "Qualitative claim: verification needed",
+  "미기재와 미충족의 구분 검토 필요": "Review missing information versus unmet condition",
+  "난이도 2/2/2 배분 미충족": "Required 2/2/2 difficulty distribution not met",
+  "중복 질문 검토 필요": "Review duplicate questions",
+  "중간 인용 불일치 제거": "Non-matching intermediate quotations removed",
+};
+const reviewLabel = (label: string) => {
+  const separator = label.indexOf(': ');
+  const prefix = separator >= 0 ? label.slice(0, separator) : '';
+  if (/^C\d+$/.test(prefix)) {
+    const detail = label.slice(separator + 2);
+    return prefix + ': ' + (reviewLabels[detail] ?? detail);
+  }
+  return reviewLabels[label] ?? label;
+};
 const section = { background: 'var(--ds-surface, #fff)', border: '1px solid #d5dce3', borderRadius: 12, padding: 18, marginBottom: 16 };
 const cell = { padding: '9px 10px', borderBottom: '1px solid #d5dce3', verticalAlign: 'top' as const };
 const table = { width: '100%', borderCollapse: 'collapse' as const, fontSize: 14 };
@@ -84,6 +102,7 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
         <br/>Required-condition status covers only criteria marked required in this eight-criterion study, not overall hiring eligibility.
       </div>
       <details style={{ marginBottom: 12 }}><summary>Original job description and weights (private, local only)</summary>
+        <p>Original title: {data.title}</p>
         <pre style={{ whiteSpace: 'pre-wrap', maxHeight: 350, overflow: 'auto' }}>{data.jd}</pre>
         <table style={table}><thead><tr><th style={cell}>Criterion</th><th style={cell}>Weight</th><th style={cell}>Required</th><th style={cell}>Original description</th></tr></thead>
           <tbody>{data.criteria.map(c => <tr key={c.id}><td style={cell}>{criterionName(c.name)}</td><td style={cell}>{c.weight}%</td><td style={cell}>{c.required ? 'Yes' : 'No'}</td><td style={cell}>{c.description}</td></tr>)}</tbody></table>
@@ -137,14 +156,14 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
               {r.related_months !== null && <p>Relevant experience: {r.related_months} months (LLM assessment)</p>}
               {r.quotes.map((q, i) => <blockquote key={i} style={{ margin: '6px 0', padding: '8px 12px', borderLeft: '3px solid #176d60' }}>{q.text} <small>({q.exact ? 'Exact source match' : 'Mismatch: review needed'})</small></blockquote>)}
               {r.verify.length > 0 && <p><strong>Interview follow-up:</strong> {r.verify.join(' · ')}</p>}
-              {r.flags.length > 0 && <p style={{ color: '#a33' }}>{r.flags.join(' · ')}</p>}
+              {r.flags.length > 0 && <p style={{ color: '#a33' }}>{r.flags.map(reviewLabel).join(' · ')}</p>}
               {s && <details><summary>Job requirements and structured evidence</summary>
                 <p>{s.requirement}</p>{s.jd_quotes.map((q, i) => <blockquote key={i}>{q}</blockquote>)}
                 {s.cv_evidence.map((e, i) => <p key={i}>{e.quote} — {e.polarity}: {e.interpretation}</p>)}<p>{s.uncertainty}</p>
               </details>}
             </article>;
           })}
-          {current.warnings.length > 0 && <p role="status">Review warnings: {current.warnings.join(' · ')}</p>}
+          {current.warnings.length > 0 && <p role="status">Review warnings: {current.warnings.map(reviewLabel).join(' · ')}</p>}
           <small>A literal source match does not establish factual truth or semantic validity.</small>
         </div>
         <div style={section}>
