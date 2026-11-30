@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import { ApiError } from '@/api/client';
 import { errorText } from '@/api/errors';
 import { AlertIcon, InboxIcon, InfoIcon, RefreshIcon } from '@/components/common/icons';
+import BrandLogo from '@/components/common/BrandLogo';
 import { t } from '@/i18n';
 import { cx } from './Page';
 import ui from './ui.module.css';
@@ -11,11 +12,16 @@ import ui from './ui.module.css';
 // or AI consent is missing) and failed. A page renders exactly one of them, or its data.
 
 /** Skeleton rows while a request runs. */
-export function Loading({ rows = 4, panel = true }: { rows?: number; panel?: boolean }) {
+export function Loading({ rows = 4, panel = true, branded = false }: { rows?: number; panel?: boolean; branded?: boolean }) {
   const widths = [72, 90, 56, 84, 64, 78];
   const body = (
     // data-loading: route focus waits for the page's H1 until this is gone (components/layout/useRouteFocus.ts)
     <div className={ui.stack} style={{ gap: 14 }} aria-busy="true" aria-label={t('common.loading')} data-loading="">
+      {branded && (
+        <div style={{ display: 'flex', alignItems: 'center', paddingBottom: 4 }}>
+          <BrandLogo variant="brandmark" height={24} decorative />
+        </div>
+      )}
       {Array.from({ length: rows }, (_, i) => (
         <div key={i} className={ui.skeleton} style={{ width: `${widths[i % widths.length]}%` }} />
       ))}

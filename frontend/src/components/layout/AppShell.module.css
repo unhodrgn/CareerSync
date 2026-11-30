@@ -424,6 +424,13 @@
   min-width: 0;
 }
 
+.topBrandMark {
+  display: none;
+  align-items: center;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
 .topTitleCol {
   display: flex;
   flex-direction: column;
@@ -875,6 +882,10 @@
 
   .mobileMenuBtn {
     display: grid;
+  }
+
+  .topBrandMark {
+    display: inline-flex;
   }
 
   .collapseBtn {

@@ -609,20 +609,3 @@ export function ListIcon(props: IconProps) {
     </Icon>
   );
 }
-
-/** CareerSync circular mark matching the M6 design system: black circle with crisp white/emerald sync ring. */
-export function LogoMark(props: IconProps) {
-  return (
-    <svg viewBox="0 0 40 40" width="38" height="38" aria-hidden="true" focusable="false" {...props}>
-      <circle cx="20" cy="20" r="20" fill="#111315" />
-      <path
-        d="M27.2 15.2A8.8 8.8 0 1 0 27.2 24.8"
-        fill="none"
-        stroke="#ffffff"
-        strokeWidth="3.2"
-        strokeLinecap="round"
-      />
-      <circle cx="26.8" cy="20" r="2.6" fill="#19c38d" />
-    </svg>
-  );
-}
