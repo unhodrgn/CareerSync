@@ -35,7 +35,7 @@ const Offers = lazy(() => import('@/pages/seeker/Offers'));
 const RecommendedJobs = lazy(() => import('@/pages/seeker/RecommendedJobs'));
 const Settings = lazy(() => import('@/pages/seeker/Settings'));
 
-const withSuspense = (node: ReactNode) => <Suspense fallback={<Loading rows={6} />}>{node}</Suspense>;
+const withSuspense = (node: ReactNode) => <Suspense fallback={<Loading rows={6} branded />}>{node}</Suspense>;
 
 const title = (key: NonNullable<RouteHandle['title']>): RouteHandle => ({ title: key });
 
