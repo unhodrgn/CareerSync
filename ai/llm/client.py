@@ -257,12 +257,19 @@ def check_llm_config() -> str:
     return mode
 
 
+from functools import lru_cache
+
+
+@lru_cache(maxsize=8)
+def _cached_client(client_cls: type[GroqClient] | type[AnthropicClient], api_key: str, model: str, effort: str) -> LLMClient:
+    return client_cls(api_key=api_key, model=model, effort=effort)
+
+
 def get_llm_client() -> LLMClient | None:
     """The configured client in `llm` mode, None in `rules` mode (even when a key is set)."""
     mode, provider, key = _checked_config()
     if mode == "rules":
         return None
     effort = (os.getenv("LLM_EFFORT") or "").strip() or DEFAULT_EFFORT
-    if provider == "groq":
-        return GroqClient(api_key=key, model=llm_model(), effort=effort)
-    return AnthropicClient(api_key=key, model=llm_model(), effort=effort)
+    client_cls = GroqClient if provider == "groq" else AnthropicClient
+    return _cached_client(client_cls, key, llm_model(), effort)

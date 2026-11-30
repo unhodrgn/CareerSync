@@ -15,10 +15,10 @@ A working prototype for a local demo, built as a Soongsil University Capstone pr
 CareerSync는 기업이 직접 정한 평가 기준 하나로 지원자 평가와 공고 추천을 함께 처리하는 채용 매칭 플랫폼입니다.
 
 - **기업**: 공고마다 평가 기준과 가중치를 정하면, 지원자를 적합도 순으로 보고 기준별 점수와 근거(이력서에서 인용한 문장)를 확인할 수 있습니다. 차별적인 기준은 입력 단계에서 차단됩니다.
-- **구직자**: 이력서(PDF)를 올리고 희망 조건을 정하면 추천 공고를 적합도 구간(매우 적합 / 적합 / 참고)과 함께 받고, 취업 준비 화면에서 부족한 역량의 학습 계획과 면접 연습 질문을 볼 수 있습니다. 구직자에게는 점수와 가중치가 공개되지 않습니다.
+- **구직자**: 이력서(PDF)를 올리고 희망 조건을 정하면 추천 공고를 적합도 점수 및 구간(매우 적합 / 적합 / 참고)과 함께 받고, 취업 준비 화면에서 부족한 역량의 학습 계획과 면접 연습 질문을 볼 수 있습니다. 기업의 평가 가중치는 공개되지 않습니다.
 - **인재 추천**: 인재풀 공개에 동의한 구직자만 익명으로 기업에 보이며, 구직자가 제안을 수락한 뒤에만 연락처가 공개됩니다.
 - **AI는 합격·불합격을 결정하지 않습니다.** 지원 상태는 채용 담당자가 직접 변경할 때만 바뀝니다.
-- 이메일, 전화번호, 본인 이름(가능한 범위에서) 등 개인정보는 LLM에 보내기 전에 가립니다. 기본 채점은 규칙 기반이며, LLM은 설정으로 켰을 때만 사용합니다.
+- 이메일, 전화번호, 본인 이름(가능한 범위에서) 등 개인정보는 LLM에 보내기 전에 가립니다. 데모 기본값은 Groq LLM(`AI_MODE=llm`)이며, `AI_MODE=rules`로 설정하면 규칙 기반 폴백으로 동작합니다.
 
 숭실대학교 캡스톤 프로젝트이며, 로컬에서 실행하는 데모용 프로토타입입니다.
 
@@ -39,6 +39,7 @@ With [Docker Desktop](https://www.docker.com/products/docker-desktop/) running, 
 
 ```powershell
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
+# Fill LLM_API_KEY (or GROQ_API_KEY) in .env, or set AI_MODE=rules to run without an API key:
 docker compose up --build -d
 ```
 
@@ -82,7 +83,8 @@ To run the backend and frontend on your machine instead, see [Run locally](docs/
 | Job recommendation | Partial | 추천 공고 (Recommended jobs): jobs that match the seeker's preferences and the job's criteria, shown with a match score and band (Strong match / Good match / Possible match), category scores and the preference score; the job list and job detail show scores that already exist. Gap: no prompt yet asking a seeker with empty preferences to fill them in |
 | Job preparation | Done | 취업 준비 (Job preparation): skills the job asks for that the CV lacks, with a learning plan, and interview practice questions |
 | Talent recommendation | Done | Companies see anonymous opted-in seekers per published job and send offers; contact details only after the seeker accepts |
-| `docker compose up` | Done | Starts the database, migrations + demo seed, backend and frontend |
+| Practice interview (voice & avatar) | Done | Live voice & Anam AI avatar mock interviews via LiveKit, masked transcripts, and rubric-backed feedback |
+| `docker compose up` | Done | Starts the database, migrations + demo seed, backend and frontend (plus optional `agent` in the `voice` profile) |
 
 ## Known limitations
 
@@ -99,18 +101,18 @@ Every known issue with its status: [PROJECT_DOCUMENTATION.md §11](PROJECT_DOCUM
 
 ## How it works
 
-Rule-based scorers grade each company-defined criterion on the PII-masked CV text and quote the line they used as evidence; an optional LLM rubric (`AI_MODE=llm`) handles judgment criteria such as projects, with every quote checked against the CV. Fit is the weighted average of the criterion scores. Job recommendation combines Fit with Pref, how well the job matches the seeker's preferences, and shows seekers only a match band. Details: [How CareerSync works](docs/explanation/how-it-works.md) (flows, architecture, scoring rules) and [Privacy and legal](docs/explanation/privacy-and-legal.md) (masking, consent, the discriminatory-criteria guardrail).
+Rule-based scorers grade each company-defined criterion on the PII-masked CV text and quote the line they used as evidence; an LLM rubric (`AI_MODE=llm`, the demo default) handles judgment criteria such as projects, with every quote checked against the CV. Fit is the weighted average of the criterion scores. Job recommendation combines Fit with Pref, how well the job matches the seeker's preferences, and shows seekers their match score, band, preference score, and unweighted category scores (never company weights). Details: [How CareerSync works](docs/explanation/how-it-works.md) (flows, architecture, scoring rules) and [Privacy and legal](docs/explanation/privacy-and-legal.md) (masking, consent, the discriminatory-criteria guardrail).
 
 ## Tech stack
 
 | Layer | Technologies |
 | --- | --- |
-| Frontend | React 19 · TypeScript · Vite · React Router · Motion (landing only) (English UI, desktop-first) |
+| Frontend | React 19 · TypeScript · Vite · React Router · Motion (English UI, desktop-first) |
 | Backend | Python 3.11+ · FastAPI · SQLAlchemy 2 · Alembic · Pydantic 2 |
 | AI | Groq (`openai/gpt-oss-120b`, demo default) or Anthropic API behind `LLMClient` (`LLM_PROVIDER`, D91) · sentence-transformers (multilingual-e5-base) · PyMuPDF · Tesseract (local poster OCR) |
 | Database | PostgreSQL 16 (tests use in-memory SQLite) |
 | Auth | JWT (PyJWT) · Argon2id |
-| Infrastructure | Docker Compose (full demo: database, backend, frontend) · Docker (PostgreSQL only, for the manual setup) · GitHub Actions (CI) |
+| Infrastructure | Docker Compose (full demo: database, backend, frontend, optional `agent` voice service) · Docker (PostgreSQL only, for the manual setup) · GitHub Actions (CI) |
 
 ## Documentation
 
@@ -136,6 +138,7 @@ API request and response schemas as implemented: Swagger at http://localhost:800
 | `backend/` | FastAPI app, models, services, Alembic migrations and API tests (including the doc-drift guards) |
 | `ai/` | Parsing, PII masking, embeddings, scoring, guardrails, LLM client and prompts; never imports the backend |
 | `frontend/` | React + TypeScript + Vite app (English UI) |
+| `interview_agent/` | LiveKit voice & Anam avatar practice-interview worker and developer client |
 | `data/` | Blocklists, skill dictionary, learning resources and the synthetic demo CV |
 | `scripts/` | Demo seed, demo CV builder, Compose init and an end-to-end smoke test |
 | `docs/` | How-to guides, explanations, decisions, source PDFs and archived snapshots |
@@ -145,7 +148,7 @@ The full tree, file by file: [PROJECT_DOCUMENTATION.md §8](PROJECT_DOCUMENTATIO
 
 ## Scope
 
-**Assumptions:** IT/Software jobs only · English UI · 1 recruiter account = 1 company · text-based PDF CVs (≤ 5 MB, ≤ 5 pages) · synthetic demo data.
+**Assumptions:** Universal JD analysis (occupation-independent criteria extraction) · English UI · 1 recruiter account = 1 company · text-based PDF CVs (≤ 5 MB, ≤ 5 pages) · synthetic demo data.
 
 What is required for the demo, what is in product scope and what is out of scope: [docs/DECISIONS.md §1](docs/DECISIONS.md#1-demo-scope). Performance targets for the demo are proposed but not measured yet: [Q27](docs/DECISIONS.md#32-undecided-scope).
 

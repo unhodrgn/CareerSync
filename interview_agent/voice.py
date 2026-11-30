@@ -194,6 +194,27 @@ async def start_avatar(
     return session, True
 
 
+async def restore_direct_audio_output(session: AgentSession, room: rtc.Room) -> bool:
+    """Switch TTS output back to direct LiveKit room audio if an avatar disconnects mid-session."""
+    try:
+        from livekit.agents.voice.room_io import RoomOptions
+        from livekit.agents.voice.room_io._output import _ParticipantAudioOutput
+
+        opts = RoomOptions(audio_output=True).get_audio_output_options()
+        direct = _ParticipantAudioOutput(
+            room,
+            sample_rate=opts.sample_rate,
+            num_channels=opts.num_channels,
+            track_publish_options=opts.track_publish_options,
+        )
+        await direct.start()
+        session.output.replace_audio_tail(direct)
+        return True
+    except Exception:  # noqa: BLE001
+        log.warning("failed to restore direct audio output after avatar disconnect", exc_info=True)
+        return False
+
+
 def turn_detection_label(session: AgentSession) -> str:
     """The end-of-turn detector this session runs right now: `turn-detector-v1` (cloud) or `turn-detector-v1-mini` (local). The detector's
     public `model` follows a fallback: the SDK swaps it in place."""
@@ -364,10 +385,19 @@ async def run_voice_interview(ctx: JobContext) -> None:
                 spawn(controller.candidate_left(f"session_closed:{getattr(event.reason, 'value', event.reason)}"))
 
         def on_participant_disconnected(participant) -> None:
+            nonlocal avatar_active
             if is_avatar_participant(participant):
-                log.warning("avatar participant disconnected mid-session")
+                log.warning("avatar participant disconnected mid-session; restoring direct audio output")
                 if timing.avatar:
                     timing.avatar["disconnected_mid_session"] = True
+                if avatar_active:
+                    avatar_active = False
+
+                    async def _restore_audio() -> None:
+                        if not await restore_direct_audio_output(session, ctx.room):
+                            await controller.candidate_left("avatar_disconnected")
+
+                    spawn(_restore_audio())
                 return
             if participant.kind == rtc.ParticipantKind.PARTICIPANT_KIND_STANDARD:
                 spawn(controller.candidate_left("candidate_left"))

@@ -4,7 +4,7 @@ import unicodedata
 from pathlib import Path
 
 from ai.llm.client import LLMClient
-from ai.parsing.extract import PROMPT_DIR, fix_weights
+from ai.parsing.extract import _CATEGORIES, PROMPT_DIR, fix_weights
 from ai.parsing.profile import JdAnalysis, JdRequirement
 
 SCHEMA_VERSION = "jd_requirements.v1"
@@ -49,6 +49,9 @@ def analyze_universal_jd(title: str, text: str, min_years: int | None, llm: LLMC
         links = c.requirement_ids
         if not name or name in names or not links or not set(links) <= ids or len(links) != len(set(links)):
             warnings.append(f"Invalid criterion links or name: {c.name}")
+            continue
+        if c.category not in _CATEGORIES:
+            warnings.append(f"Unsupported criterion category '{c.category}': {c.name}")
             continue
         names.add(name)
         criteria.append(c)

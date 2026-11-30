@@ -5,7 +5,7 @@ expired ones with their turns, and delete the daily-quota rows of past days.
 
 Nothing in the app runs this on a schedule. Expired sessions are hidden from every read as soon as they expire, and the app
 deletes some of them as a side effect of creating a session or listing the history, but only a scheduler that runs this script
-(cron, Windows Task Scheduler, or `docker compose run --rm backend python scripts/purge_interviews.py` from the host) deletes
+(cron, Windows Task Scheduler, or `docker compose run --rm backend python /app/scripts/purge_interviews.py` from the host) deletes
 them all. Until a deployment configures one, do not say that deleted-after-30-days happens automatically.
 
 `--dry-run` changes nothing and only counts. The output and the log are counts only: no transcript, feedback or id.

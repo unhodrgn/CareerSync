@@ -5,6 +5,7 @@ Install and start Docker Desktop (Linux containers). From the repository root:
 ```powershell
 # Create .env only if it does not exist:
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
+# Fill LLM_API_KEY (or GROQ_API_KEY) in .env, or set AI_MODE=rules to run without an API key.
 # The demo embedding is intfloat/multilingual-e5-base (default; ~1 GB on the first run).
 # For a quick try without the download, set EMBEDDING_MODEL=hashing-ngram-v1 in .env.
 docker compose up --build -d
@@ -73,7 +74,7 @@ or Groq key. How to run it is in [run-locally.md](run-locally.md#voice-interview
 For demo verification: log in as seeker, upload and confirm a text PDF CV,
 apply to the Nextcode job, then log in as hr@nextcode.test and view applicants.
 Job recommendations are real (`GET /api/recommendations/jobs`): the seeker's 추천 공고 (Recommended jobs)
-page shows a band (Strong match / Good match / Possible match; API `very_good` / `good` / `reference`), never a percentage. Jobs still being
+page shows the match score and band (Strong match / Good match / Possible match; API `very_good` / `good` / `reference`), preference score, and unweighted category scores (never company weights). Jobs still being
 analyzed are counted as pending and appear after Refresh.
 
 Local dev/demo setup (Vite dev server), not production. Ports bind to localhost

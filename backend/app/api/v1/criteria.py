@@ -47,10 +47,12 @@ def _company_view(job: JobPosting) -> CriteriaSetOut:
     "guest: names only, published unexpired jobs)",
 )
 def get_criteria(job_id: int, db: DbSession, user: OptionalUser):
-    if user is not None and user.role == "company":
-        return _company_view(svc.get_owned_job(db, job_id, user))
-    # Same visibility as GET /api/jobs/{job_id}: guests see published, unexpired jobs; seekers published ones
+    # Same visibility as GET /api/jobs/{job_id}: guests see published, unexpired jobs; logged-in users see published ones; owners also see drafts/closed
     job = job_service.get_visible_job(db, job_id, user)
+    if user is not None and user.role == "company":
+        if job.company_id == user.company_id:
+            return _company_view(job)
+        return GuestCriteriaSetOut(job_id=job.id, items=[GuestCriterionOut(name=c.name) for c in job.criteria])
     if user is None:
         return GuestCriteriaSetOut(job_id=job.id, items=[GuestCriterionOut(name=c.name) for c in job.criteria])
     return SeekerCriteriaSetOut(

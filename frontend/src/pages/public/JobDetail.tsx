@@ -324,7 +324,7 @@ export default function JobDetail() {
           )}
         </div>
 
-        {seeker && <SeekerJobInsights jobId={data.id} cvState={matchData?.cv ?? null} />}
+        {seeker && <SeekerJobInsights key={data.id} jobId={data.id} cvState={matchData?.cv ?? null} />}
       </div>
 
       {seeker && matchData?.match?.status === 'done' && (

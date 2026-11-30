@@ -8,7 +8,7 @@ from .markdown import ROOT, Allowlist, Doc, anchors, code_spans, guarded_docs, l
 
 SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*:", re.IGNORECASE)
 # `backend/app/core/config.py:30`, `docs/archive/`: a path from the repo root; placeholders and globs are not paths
-REPO_PATH = re.compile(r"^(?:backend|ai|frontend|data|docs|scripts)/[\w./-]*$")
+REPO_PATH = re.compile(r"^(?:backend|ai|frontend|interview_agent|data|docs|scripts)/[\w./-]*$")
 
 
 def _on_disk(rel: str) -> bool:
