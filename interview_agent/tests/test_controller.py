@@ -384,3 +384,47 @@ def test_the_controller_hands_the_marks_to_the_timing_report():
     turn = timing.turns[0]
     assert {"user_stopped", "turn_committed", "runner_done", "say_called"} <= set(turn)
     assert "say_called" in timing.opening
+
+
+def test_silence_skip_rearms_silence_timer_and_is_not_counted_as_nudge():
+    from types import SimpleNamespace
+
+    async def go():
+        timing = SessionTiming(7, clock=Clock())
+        controller, runner, voice, clock = make(poll=1000.0, timing=timing)
+        runner.engine = SimpleNamespace(state=SimpleNamespace(item_index=0))
+
+        async def silence(seconds):
+            runner.calls.append(("silence", round(seconds, 1)))
+            if runner.engine.state.item_index == 0:
+                runner.engine.state.item_index = 1
+                return ["Skipping to the next question."]
+            return None
+
+        runner.silence = silence
+        await controller.run_opening()
+        clock.advance(45)
+        await controller.tick()
+        clock.advance(1)
+        await controller.tick()
+        return runner.calls, timing
+
+    calls, timing = run(go())
+    assert calls == ["start", ("silence", 45.0), ("silence", 1.0)]
+    assert timing.nudges == 0
+
+
+def test_candidate_left_cancels_inflight_turn_before_posting_leave():
+    async def go():
+        controller, runner, voice, _ = make()
+        await controller.run_opening()
+        runner.answer_delay = 5.0
+        assert controller.submit("slow answer") is True
+        await asyncio.sleep(0.02)
+        await controller.candidate_left("candidate_left")
+        return controller, runner
+
+    controller, runner = run(go())
+    assert controller.outcome == "aborted"
+    assert runner.left == ["candidate_left"]
+    assert not controller._tasks

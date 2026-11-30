@@ -51,10 +51,10 @@ The backend starts downloading the `multilingual-e5-base` model (about 1 GB) in 
 
 That is the rules mode (`AI_MODE=rules`, the code fallback): CV extraction uses rules, `project` criteria are scored from the CV's 프로젝트 (projects) entries and `other` criteria by keyword retrieval (D28; see [How it works](../explanation/how-it-works.md#how-scoring-works)). Set `AI_MODE=llm` (`LLM_PROVIDER=groq` with `GROQ_API_KEY` or `LLM_API_KEY`, or `LLM_PROVIDER=anthropic` with `LLM_API_KEY`) in `.env` and restart the backend for LLM-refined results; with `AI_MODE=llm` and no key the backend does not start. A wrong key shows up as an authentication error in the backend log and the evaluation is marked failed; recruiters can re-run it with 다시 분석 (Re-analyze) in 지원자 관리 (Applicant management).
 
-## The frontend shows network errors or "인증이 필요합니다" ("Authentication required")
+## The frontend shows network errors or "Authentication required"
 
 - Network errors: the backend is not running on port 8000. Start it first. If it runs elsewhere, start Vite with `VITE_API_TARGET`, e.g. `VITE_API_TARGET=http://127.0.0.1:8001 npm run dev` (PowerShell: `$env:VITE_API_TARGET="http://127.0.0.1:8001"; npm run dev`).
-- "인증이 필요합니다" (401): the login expired after 2 hours, or the database was reset. Log in again.
+- "Authentication required" (401): the login expired after 2 hours, or the database was reset. Log in again.
 
 ## `npm run dev` fails with a syntax or engine error
 

@@ -40,3 +40,22 @@ jobs:
       - run: npm ci
       - name: Type check and build
         run: npm run build
+
+  interview-agent:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: |
+            interview_agent/requirements.linux.lock.txt
+            interview_agent/requirements-dev.txt
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install --no-deps -r interview_agent/requirements.linux.lock.txt
+          pip install -r interview_agent/requirements-dev.txt
+      - name: pytest
+        run: pytest interview_agent/tests -q
