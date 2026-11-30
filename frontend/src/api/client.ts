@@ -1,3 +1,4 @@
+import type { ResearchState, ResearchResult } from '@/types/research';
 // The only place that makes HTTP calls (PROJECT_DOCUMENTATION.md §7). Requests go to /api on the same
 // origin; the Vite dev server forwards them to VITE_API_TARGET.
 import { clearToken, getToken } from '@/auth/tokenStorage';
@@ -114,6 +115,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 }
 
 export const api = {
+  researchLlm: (jobId: number) => request<ResearchState>('GET', `/jobs/${jobId}/research-llm`),
+  runResearchLlm: (jobId: number, candidateId: string) => request<ResearchResult>('POST', `/jobs/${jobId}/research-llm/${encodeURIComponent(candidateId)}`, { confirmed: true }),
   register: (body: RegisterIn) => request<UserOut>('POST', '/auth/register', body),
   login: (body: LoginIn) => request<TokenOut>('POST', '/auth/login', body),
   me: () => request<UserOut>('GET', '/users/me'),
