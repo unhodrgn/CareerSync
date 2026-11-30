@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import { homeFor, useAuth } from '@/auth/AuthContext';
+import BrandLogo from '@/components/common/BrandLogo';
 import {
   AlertIcon,
   ArrowRightIcon,
@@ -9,7 +10,6 @@ import {
   CheckIcon,
   DocumentIcon,
   ListIcon,
-  LogoMark,
   PlusIcon,
   ShieldLockIcon,
   UsersIcon,
@@ -149,9 +149,8 @@ function HomeContent() {
         transition={{ duration: 0.7, ease: EASE_OUT }}
       >
         <header className={s.nav}>
-          <Link to={paths.home} className={s.brand}>
-            <LogoMark width={28} height={28} />
-            <span>{t('app.name')}</span>
+          <Link to={paths.home} className={s.brand} aria-label={t('landing.home')}>
+            <BrandLogo variant="full" height={24} decorative />
           </Link>
 
           <nav className={s.navLinks} aria-label={t('landingSaas.nav.aria')}>
@@ -325,7 +324,7 @@ function HomeContent() {
                   animate={{ rotate: compareSide === 'after' ? 0 : -180 }}
                   transition={{ type: 'spring', stiffness: 140, damping: 14 }}
                 >
-                  <LogoMark width={22} height={22} />
+                  <BrandLogo variant="brandmark" height={15} decorative />
                 </m.span>
                 <button
                   type="button"
@@ -732,9 +731,8 @@ function HomeContent() {
           <footer>
             <div className={s.footerGrid}>
               <div className={s.footerBrandCol}>
-                <Link to={paths.home} className={s.brand}>
-                  <LogoMark width={26} height={26} />
-                  <span>{t('app.name')}</span>
+                <Link to={paths.home} className={s.brand} aria-label={t('landing.home')}>
+                  <BrandLogo variant="full" height={24} decorative />
                 </Link>
                 <p className={s.footerDesc}>{t('landingSaas.footer.desc')}</p>
               </div>

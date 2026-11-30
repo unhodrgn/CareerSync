@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="cs-app-bg" x1="0" y1="0" x2="512" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2bbf83" />
+      <stop offset="55%" stop-color="#19a37b" />
+      <stop offset="100%" stop-color="#3da89c" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="url(#cs-app-bg)" />
+  <g transform="translate(68 124) scale(3.15)">
+    <path
+      d="M 30 29 C 40 29 45 38 51 47 C 57 56 62 65 72 65 A 18 18 0 0 0 87.6 38"
+      stroke="#ffffff"
+      stroke-width="10.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M 30 29 A 18 18 0 1 0 30 65 C 40 65 45 56 51 47 L 95 15.2"
+      stroke="#ffffff"
+      stroke-width="10.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M 110 4 L 82.5 9.5 L 98 29.5 Z"
+      fill="#ffffff"
+    />
+  </g>
+</svg>

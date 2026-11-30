@@ -26,6 +26,7 @@ import {
   useAuth,
 } from "@/auth/AuthContext";
 import { AppMotionProvider, SlidingPill } from "@/components/common/appMotion";
+import BrandLogo from "@/components/common/BrandLogo";
 import { initialsOf } from "@/components/common/DesignBlocks";
 import { formatDate } from "@/components/common/format";
 import {
@@ -38,7 +39,6 @@ import {
   GridIcon,
   InboxIcon,
   ListIcon,
-  LogoMark,
   LogOutIcon,
   SearchIcon,
   SettingsIcon,
@@ -561,9 +561,9 @@ export default function AppShell({ role }: { role: Role }) {
             aria-label={t("shell.home")}
             onClick={() => setDrawerOpen(false)}
           >
-            <LogoMark width={32} height={32} />
+            <BrandLogo variant="brandmark" height={22} decorative />
             <span className={s.brandTextCol}>
-              <span className={s.brandName}>{t("app.name")}</span>
+              <BrandLogo variant="wordmark" height={20} decorative />
               <span className={s.roleTag}>{roleLabel}</span>
             </span>
           </Link>
@@ -713,6 +713,14 @@ export default function AppShell({ role }: { role: Role }) {
             >
               <ListIcon width={18} height={18} />
             </button>
+
+            <Link
+              to={homeFor(role)}
+              className={s.topBrandMark}
+              aria-label={t("shell.home")}
+            >
+              <BrandLogo variant="brandmark" height={20} decorative />
+            </Link>
 
             {headerMeta.title && (
               <div className={s.topTitleCol}>
@@ -958,8 +966,7 @@ export function GuestShell() {
             className={s.brandWide}
             aria-label={t("shell.home")}
           >
-            <LogoMark width={36} height={36} />
-            <span className={s.brandName}>{t("app.name")}</span>
+            <BrandLogo variant="full" height={24} decorative />
           </Link>
           <div className={s.guestEnd}>
             {location.pathname === paths.jobs ? (

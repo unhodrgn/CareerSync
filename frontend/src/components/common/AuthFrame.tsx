@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AppMotionProvider } from '@/components/common/appMotion';
-import { LogoMark } from '@/components/common/icons';
+import BrandLogo from '@/components/common/BrandLogo';
 import { t, type MessageKey } from '@/i18n';
 import { paths } from '@/routes/paths';
 import styles from './AuthFrame.module.css';
@@ -32,8 +32,7 @@ export default function AuthFrame({ tone, headerEnd, children }: { tone: FrameTo
       <div className={styles.page} data-tone={tone} data-theme="app">
         <header className={styles.header}>
           <Link to={paths.home} className={styles.brand} aria-label={t('auth.home')}>
-            <LogoMark />
-            <span className={styles.brandName}>{t('app.name')}</span>
+            <BrandLogo variant="full" height={26} decorative />
           </Link>
           <div className={styles.headerEnd}>
             <span className={styles.tagline}>{t('auth.tagline')}</span>
