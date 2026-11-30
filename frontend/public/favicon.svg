@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="cs-fav-bg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2bbf83" />
+      <stop offset="100%" stop-color="#0b8d69" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="15" fill="url(#cs-fav-bg)" />
+  <g transform="translate(6 14) scale(0.44)">
+    <path
+      d="M 30 29 C 40 29 45 38 51 47 C 57 56 62 65 72 65 A 18 18 0 0 0 87.6 38"
+      stroke="#ffffff"
+      stroke-width="12.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M 30 29 A 18 18 0 1 0 30 65 C 40 65 45 56 51 47 L 94 16"
+      stroke="#ffffff"
+      stroke-width="12.5"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+    />
+    <path
+      d="M 111 3 L 80 9.5 L 98 31.5 Z"
+      fill="#ffffff"
+    />
+  </g>
+</svg>

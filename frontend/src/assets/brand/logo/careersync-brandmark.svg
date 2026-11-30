@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 78" fill="none">
+  <defs>
+    <linearGradient id="cs-brand-grad" x1="8" y1="68" x2="110" y2="6" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#03795f" />
+      <stop offset="52%" stop-color="#12a376" />
+      <stop offset="100%" stop-color="#5bddb1" />
+    </linearGradient>
+    <linearGradient id="cs-under-grad" x1="28" y1="28" x2="90" y2="64" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#056c55" />
+      <stop offset="50%" stop-color="#0b8d69" />
+      <stop offset="100%" stop-color="#3bc99c" />
+    </linearGradient>
+  </defs>
+  <!-- Under-strand: top-left crossing down-right into right loop -->
+  <path
+    d="M 30 29 C 40 29 45 38 51 47 C 57 56 62 65 72 65 A 18 18 0 0 0 87.6 38"
+    stroke="url(#cs-under-grad)"
+    stroke-width="10.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Over-strand: left loop sweeping up-right into arrow shaft -->
+  <path
+    d="M 30 29 A 18 18 0 1 0 30 65 C 40 65 45 56 51 47 L 95 15.2"
+    stroke="url(#cs-brand-grad)"
+    stroke-width="10.5"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Upward-right arrowhead -->
+  <path
+    d="M 110 4 L 82.5 9.5 L 98 29.5 Z"
+    fill="url(#cs-brand-grad)"
+  />
+</svg>
