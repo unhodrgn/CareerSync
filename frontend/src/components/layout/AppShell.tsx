@@ -29,6 +29,7 @@ import { AppMotionProvider, SlidingPill } from "@/components/common/appMotion";
 import BrandLogo from "@/components/common/BrandLogo";
 import { initialsOf } from "@/components/common/DesignBlocks";
 import { formatDate } from "@/components/common/format";
+import LanguageSwitcher from "@/components/common/LanguageSwitcher";
 import {
   BellIcon,
   BriefcaseIcon,
@@ -48,7 +49,7 @@ import {
   VideoIcon,
   XIcon,
 } from "@/components/common/icons";
-import { t, type MessageKey } from "@/i18n";
+import { t, useLocale, type MessageKey } from "@/i18n";
 import { paths } from "@/routes/paths";
 import type { Role } from "@/types/common";
 import type { RecentApplicationSummary } from "@/types/company";
@@ -99,7 +100,7 @@ function headerMetaFor(
       return { title: t("editor.newTitle") };
     }
     if (pathname.startsWith("/company/jobs/") && pathname.endsWith("/edit")) {
-      return { title: t("page.company.jobEditor.title") };
+      return { title: t("jobTabs.edit") };
     }
     if (under(pathname, paths.company.profile)) {
       return { title: t("m6.nav.settings") };
@@ -319,6 +320,7 @@ const releasePointerFocus = (e: MouseEvent<HTMLElement>) => {
  * paired with a clean top utility bar (mobile drawer toggle, global search, quick action CTA, notifications).
  */
 export default function AppShell({ role }: { role: Role }) {
+  useLocale();
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
@@ -752,6 +754,13 @@ export default function AppShell({ role }: { role: Role }) {
               />
             </form>
 
+            <LanguageSwitcher
+              onBeforeOpen={() => {
+                setNotifOpen(false);
+                setAccountOpen(false);
+              }}
+            />
+
             <div ref={notifRef} className={s.notifWrap}>
               <button
                 type="button"
@@ -814,7 +823,8 @@ export default function AppShell({ role }: { role: Role }) {
                                 </div>
                                 {item.fit !== null && (
                                   <span className={s.notifFit}>
-                                    {Math.round(item.fit)} pts
+                                    {Math.round(item.fit)}
+                                    {t("match.points")}
                                   </span>
                                 )}
                               </Link>
@@ -953,6 +963,7 @@ export default function AppShell({ role }: { role: Role }) {
 
 /** Guest shell: matching light M6 top bar with public browse and auth actions. */
 export function GuestShell() {
+  useLocale();
   const location = useLocation();
   const next = encodeURIComponent(`${location.pathname}${location.search}`);
   useRouteFocus();
@@ -969,6 +980,7 @@ export function GuestShell() {
             <BrandLogo variant="full" height={24} decorative />
           </Link>
           <div className={s.guestEnd}>
+            <LanguageSwitcher />
             {location.pathname === paths.jobs ? (
               <Link to={paths.home} className={s.quietLink}>
                 {t("shell.homeLink")}

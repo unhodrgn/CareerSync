@@ -2,7 +2,7 @@ import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
 import { AlertIcon, RefreshIcon } from '@/components/common/icons';
 import { cx } from '@/components/common/Page';
 import ui from '@/components/common/ui.module.css';
-import { t } from '@/i18n';
+import { t, useLocale } from '@/i18n';
 import { paths } from '@/routes/paths';
 
 /**
@@ -11,6 +11,7 @@ import { paths } from '@/routes/paths';
  * on its own gray ground (the shell itself failed, or an auth page). The error goes to the console for developers.
  */
 export default function RouteError({ inShell = false }: { inShell?: boolean }) {
+  useLocale();
   const error = useRouteError();
   console.error(error);
   const notFound = isRouteErrorResponse(error) && error.status === 404;

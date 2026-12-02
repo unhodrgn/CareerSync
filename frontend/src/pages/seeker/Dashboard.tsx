@@ -30,7 +30,7 @@ import {
 import { useSavedJobs } from "@/components/common/savedJobs";
 import { ErrorPanel, Loading } from "@/components/common/States";
 import { ScoreGuide } from "@/components/seeker/Match";
-import { t } from "@/i18n";
+import { getLocaleTag, t, useLocale } from "@/i18n";
 import { APPLICATION_STATUSES, type ApplicationOut } from "@/types/application";
 import type { CvOut } from "@/types/cv";
 import type { JobListItem } from "@/types/job";
@@ -68,6 +68,7 @@ async function loadDashboard(): Promise<DashboardData> {
 /** Seeker Dashboard matching ui-design/Job seeker · Dashboard.png using 100% live API data. */
 export default function Dashboard() {
   const { user } = useAuth();
+  const { locale } = useLocale();
   const { state, reload } = useApi(loadDashboard, [user?.id]);
   const { isSaved, toggleSave } = useSavedJobs();
 
@@ -82,14 +83,14 @@ export default function Dashboard() {
     if (apps.length === 0) return [];
     const buckets = new Map<string, number>();
     for (const a of apps) {
-      const label = new Date(a.created_at).toLocaleDateString("en-US", {
+      const label = new Date(a.created_at).toLocaleDateString(getLocaleTag(), {
         month: "short",
         day: "numeric",
       });
       buckets.set(label, (buckets.get(label) ?? 0) + 1);
     }
     return Array.from(buckets.entries()).slice(-7);
-  }, [data?.applications]);
+  }, [data?.applications, locale]);
 
   if (state.status === "loading") {
     return (

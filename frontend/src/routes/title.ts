@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { useMatches, type createBrowserRouter } from 'react-router';
-import { t, type MessageKey } from '@/i18n';
+import { subscribeLocale, t, useLocale, type MessageKey } from '@/i18n';
 
 // Document titles. Every route names its page with an i18n key in `handle.title` (router.tsx); the title is
 // "{page} – CareerSync", and a page with a subject (a job, a company, an applicant) puts it first once loaded:
@@ -34,14 +34,18 @@ function compose(...parts: (string | null | undefined)[]): string {
  */
 export function startTitleSync(router: ReturnType<typeof createBrowserRouter>): void {
   let titledPath: string | null = null;
-  const sync = (state: typeof router.state) => {
-    if (state.location.pathname === titledPath) return;
-    titledPath = state.location.pathname;
+  const apply = (state: typeof router.state) => {
     const key = titleKeyOf(state.matches.map((m) => m.route.handle));
     document.title = compose(key ? t(key) : null);
   };
+  const sync = (state: typeof router.state) => {
+    if (state.location.pathname === titledPath) return;
+    titledPath = state.location.pathname;
+    apply(state);
+  };
   sync(router.state);
   router.subscribe(sync);
+  subscribeLocale(() => apply(router.state));
 }
 
 /**
@@ -50,6 +54,7 @@ export function startTitleSync(router: ReturnType<typeof createBrowserRouter>): 
  * applicant is open). On unmount without navigation the static title comes back.
  */
 export function useDocumentTitle(subject: string | null | undefined, titleKey?: MessageKey): void {
+  const { locale } = useLocale();
   const routeKey = titleKeyOf(useMatches().map((m) => m.handle));
   const routeTitle = routeKey ? t(routeKey) : null;
   const pageTitle = titleKey ? t(titleKey) : routeTitle;
@@ -63,5 +68,5 @@ export function useDocumentTitle(subject: string | null | undefined, titleKey?: 
       // Navigating away: the router has already set the next page's title, so leave it
       if (window.location.pathname === path) document.title = compose(routeTitle);
     };
-  }, [name, pageTitle, routeTitle]);
+  }, [name, pageTitle, routeTitle, locale]);
 }
