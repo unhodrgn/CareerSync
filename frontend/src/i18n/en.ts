@@ -1101,13 +1101,13 @@ export default {
   'landingSaas.preview.evidenceLabel': 'Verified CV quote',
   'landingSaas.preview.verifyLabel': 'Verification prompt',
   'landingSaas.preview.humanNote': 'AI scores against your criteria; only your team changes application status.',
-  'landingSaas.preview.cand1.name': 'Minh Anh Nguyen',
+  'landingSaas.preview.cand1.name': 'Mina Kim',
   'landingSaas.preview.cand1.meta': 'Interview prep ready · 5 yr experience',
   'landingSaas.preview.cand1.quote':
     'Led the migration of a 140k-line React codebase to strict TypeScript across 4 product squads',
   'landingSaas.preview.cand1.verify':
     'Ask about bundle-size regression targets during the strict TypeScript rollout',
-  'landingSaas.preview.cand2.name': 'Quoc Bao Tran',
+  'landingSaas.preview.cand2.name': 'Jiho Park',
   'landingSaas.preview.cand2.meta': '2 of 3 claims checked · 4 yr experience',
   'landingSaas.preview.cand2.quote':
     'Raised Playwright and Vitest integration coverage from 35% to 78% before release',
@@ -1192,7 +1192,7 @@ export default {
   'landingSaas.walkthrough.m1Label': 'Applicants scored',
   'landingSaas.walkthrough.m1Val': '48',
   'landingSaas.walkthrough.m2Label': 'Shortlisted at 75+',
-  'landingSaas.walkthrough.m2Val': '6',
+  'landingSaas.walkthrough.m2Val': '8',
   'landingSaas.walkthrough.m3Label': 'Claims flagged',
   'landingSaas.walkthrough.m3Val': '2 of 3',
   'landingSaas.walkthrough.m4Label': 'Top Fit score',
