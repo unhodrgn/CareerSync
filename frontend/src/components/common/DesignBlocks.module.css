@@ -29,10 +29,10 @@
 }
 
 .ringUnit {
-  font-size: 0.48em;
+  font-size: 0.44em;
   font-weight: 500;
   opacity: 0.78;
-  margin-left: 1px;
+  margin-left: 2px;
 }
 
 /* Mint verbatim CV evidence highlight */
@@ -300,7 +300,7 @@
   background: transparent;
   font: inherit;
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--ds-ink-2);
   cursor: pointer;
   display: inline-flex;
@@ -319,7 +319,7 @@
 .tab:focus-visible,
 .tabActive:focus-visible {
   outline: 2px solid var(--ds-focus);
-  outline-offset: 2px;
+  outline-offset: -1px;
 }
 
 .segBtn[data-active='true'],

@@ -40,9 +40,7 @@
   top: 0;
   height: 100vh;
   width: var(--sidebar-w);
-  background: var(--ds-glass, var(--ds-surface));
-  backdrop-filter: blur(14px);
-  border-right: 1px solid var(--ds-line);
+  background: transparent;
   display: flex;
   flex-direction: column;
   z-index: 45;
@@ -56,7 +54,6 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  border-bottom: 1px solid var(--ds-line);
   flex-shrink: 0;
 }
 
@@ -267,7 +264,6 @@
 
 .sidebarFooter {
   padding: 10px 12px 14px;
-  border-top: 1px solid var(--ds-line);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 8px;
@@ -411,9 +407,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: rgb(255 255 255 / 0.78);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--ds-line);
+  background: rgb(230 242 250 / 0.86);
+  backdrop-filter: blur(12px);
 }
 
 .topLeft {
@@ -798,9 +793,8 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  background: rgb(255 255 255 / 0.82);
-  backdrop-filter: blur(14px);
-  border-bottom: 1px solid var(--ds-line);
+  background: rgb(230 242 250 / 0.86);
+  backdrop-filter: blur(12px);
 }
 
 .guestEnd {
@@ -909,6 +903,12 @@
     position: fixed;
     inset: 0 auto 0 0;
     width: 272px;
+    background: linear-gradient(
+      180deg,
+      var(--mkt-sky-mid) 0%,
+      var(--mkt-sky-low) 220px,
+      var(--mkt-sky-low) 100%
+    );
     transform: translateX(-100%);
     transition: transform 200ms var(--ease-out);
     z-index: 60;

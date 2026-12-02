@@ -73,6 +73,7 @@ export default {
 
   'ai.label.analysis': 'AI analysis',
   'ai.label.generated': 'AI generated',
+  'ai.notice': 'AI analysis is for reference only. The company makes the final hiring decision.',
   'ai.section': ', menu with AI features',
   'ai.working.roadmap': 'Listing missing skills and a learning roadmap',
   'ai.working.questions': 'Writing likely interview questions',
@@ -1799,4 +1800,7 @@ export default {
 
   'm6.shell.companyNotifAria': '{n} unreviewed applicants waiting',
   'm6.shell.seekerNotifAria': '{n} pending offers',
+
+  'locale.label': 'Language',
+  'locale.switchAria': 'Change interface language (current: {current})',
 } satisfies Messages;

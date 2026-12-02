@@ -53,13 +53,13 @@
 .nav {
   pointer-events: auto;
   position: relative;
-  max-width: 1080px;
+  max-width: 1160px;
   margin-inline: auto;
   padding: 10px 10px 10px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 20px;
+  gap: 14px;
   border-radius: 22px;
   background: rgb(255 255 255 / 0.86);
   backdrop-filter: blur(14px);
@@ -82,7 +82,7 @@
 .navLinks {
   display: flex;
   align-items: center;
-  gap: 28px;
+  gap: clamp(14px, 1.8vw, 24px);
   font-size: 14px;
   font-weight: 500;
   color: var(--ds-ink-2);
@@ -90,6 +90,7 @@
 
 .navLinks a {
   text-decoration: none;
+  white-space: nowrap;
   transition: color 150ms var(--ease-out);
 }
 
@@ -101,6 +102,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
+  flex-shrink: 0;
 }
 
 .navLoginLink {
@@ -110,6 +112,7 @@
   text-decoration: none;
   padding: 8px 12px;
   border-radius: var(--ds-radius-pill);
+  white-space: nowrap;
   transition: background-color 150ms var(--ease-out);
 }
 
@@ -1623,10 +1626,35 @@
 
 .heroWord {
   display: inline-flex;
+  gap: 0.22em;
 }
 
 .heroWord .word {
   margin-right: 0;
+}
+
+/* Vietnamese stacked diacritics need extra vertical breathing room on tight display headings */
+:global(html[lang='vi']) .heroTitle {
+  font-size: clamp(40px, 6.2vw, 88px);
+  line-height: 1.16;
+}
+
+:global(html[lang='vi']) .sectionHeading,
+:global(html[lang='vi']) .sectionHeadingLeft {
+  line-height: 1.18;
+}
+
+:global(html[lang='vi']) .faqHeading {
+  line-height: 1.2;
+}
+
+:global(html[lang='vi']) .bottomTitle {
+  line-height: 1.16;
+}
+
+:global(html[lang='vi']) .cyclerFace,
+:global(html[lang='vi']) .cyclerMirror {
+  line-height: 1.16;
 }
 
 .aiTileInner {

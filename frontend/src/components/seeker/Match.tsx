@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import type { ApiState } from '@/api/useApi';
 import { Band, bandLabel, isMatchLevel } from '@/components/common/Labels';
 import { AiMark } from '@/components/common/Ai';
+import { localizeAiNotice } from '@/components/common/AiNotice';
 import { ChevronDownIcon } from '@/components/common/icons';
 import { cx } from '@/components/common/Page';
 import ui from '@/components/common/ui.module.css';
@@ -273,7 +274,7 @@ export function ScoreNote({ notice }: { notice?: string }) {
         <p className={m.noticeLine}>
           <AiMark />
           <span>
-            {notice} {t('match.disclaimer')}
+            {localizeAiNotice(notice)} {t('match.disclaimer')}
           </span>
         </p>
       ) : (

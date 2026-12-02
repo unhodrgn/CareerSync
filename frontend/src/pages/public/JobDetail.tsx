@@ -1,8 +1,8 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { generatePath, Link, useLocation, useParams } from 'react-router';
 import { ApiError, api } from '@/api/client';
 import { errorCode, errorText } from '@/api/errors';
-import { useApi } from '@/api/useApi';
+import { useApi, type ApiState } from '@/api/useApi';
 import { aiConsentWithdrawn, consentPath, useAuth } from '@/auth/AuthContext';
 import { AiBusy, AiMark } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
@@ -38,12 +38,22 @@ import type { JobMatch } from '@/types/recommendation';
 export default function JobDetail() {
   const { jobId } = useParams();
   const id = Number(jobId);
+  const validId = Number.isInteger(id) && id > 0;
   const { user } = useAuth();
   const { isSaved, toggleSave } = useSavedJobs();
-  const job = useApi(() => api.job(id), [id, user?.id]);
+  const job = useApi(
+    () => (validId ? api.job(id) : Promise.reject(new ApiError(404, 'JOB_NOT_FOUND', 'Job not found'))),
+    [id, validId, user?.id],
+  );
   const seeker = user?.role === 'seeker';
   const [tab, setTab] = useState<'details' | 'match'>('details');
-  const match = useApi(() => (seeker ? loadMatch(id) : Promise.resolve(null)), [id, user?.id]);
+  useEffect(() => {
+    setTab('details');
+  }, [id]);
+  const match = useApi(
+    () => (seeker && validId ? loadSeekerContext(id) : Promise.resolve(null)),
+    [id, validId, seeker, user?.id],
+  );
   const matchData = match.state.status === 'ok' ? match.state.data : null;
 
   useDocumentTitle(job.state.status === 'ok' ? job.state.data.title : null);
@@ -118,10 +128,12 @@ export default function JobDetail() {
                 </h1>
 
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 18px', fontSize: 13, color: 'var(--ds-ink-2)' }}>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                    <MapPinIcon width={14} height={14} style={{ color: 'var(--ds-muted)', flex: 'none' }} />
-                    {data.location}
-                  </span>
+                  {data.location?.trim() && (
+                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
+                      <MapPinIcon width={14} height={14} style={{ color: 'var(--ds-muted)', flex: 'none' }} />
+                      {data.location}
+                    </span>
+                  )}
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                     <ClockIcon width={14} height={14} style={{ color: 'var(--ds-muted)', flex: 'none' }} />
                     {employmentLabel(data.employment_type)}
@@ -146,6 +158,7 @@ export default function JobDetail() {
                 {seeker ? (
                   <ApplyPanel
                     job={data}
+                    contextState={match.state}
                     onApplied={match.reload}
                     bookmark={
                       <button
@@ -167,12 +180,12 @@ export default function JobDetail() {
             {/* Right Deep Forest Score Panel */}
             <div
               className={w.forestPanel}
-              style={{ padding: '14px 12px', gap: 8, cursor: seeker ? 'pointer' : undefined }}
-              onClick={seeker ? () => setTab('match') : undefined}
-              role={seeker ? 'button' : undefined}
-              tabIndex={seeker ? 0 : undefined}
+              style={{ padding: '14px 12px', gap: 8, cursor: seeker && tab === 'details' ? 'pointer' : undefined }}
+              onClick={seeker && tab === 'details' ? () => setTab('match') : undefined}
+              role={seeker && tab === 'details' ? 'button' : undefined}
+              tabIndex={seeker && tab === 'details' ? 0 : undefined}
               onKeyDown={
-                seeker
+                seeker && tab === 'details'
                   ? (e) => {
                       if (e.key === 'Enter' || e.key === ' ') {
                         e.preventDefault();
@@ -184,7 +197,7 @@ export default function JobDetail() {
             >
               {seeker && view === 'score' && done && m ? (
                 <>
-                  <ScoreRing score={m.match_score!} size={84} stroke={5} unit="pts" surface="dark" colorMode="emerald" />
+                  <ScoreRing score={m.match_score!} size={84} stroke={5} surface="dark" colorMode="emerald" />
                   <strong style={{ fontSize: 14 }}>{m.match_level ? bandLabel(m.match_level) : t('match.heading')}</strong>
                   <ul className={w.forestChecklist}>
                     <li>
@@ -196,22 +209,22 @@ export default function JobDetail() {
                       {t('m6.jobDetail.criteriaEvaluated', { n: m.criteria.length })}
                     </li>
                   </ul>
-                  {tab === 'details' && (
-                    <span
-                      style={{
-                        display: 'inline-flex',
-                        alignItems: 'center',
-                        gap: 4,
-                        fontSize: 11.5,
-                        fontWeight: 600,
-                        color: 'var(--ds-ai-on-dark)',
-                        marginTop: 2,
-                      }}
-                    >
-                      {t('m6.jobDetail.viewMatchDetail')}
-                      <ArrowRightIcon width={12} height={12} />
-                    </span>
-                  )}
+                  <span
+                    aria-hidden={tab !== 'details'}
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 4,
+                      fontSize: 11.5,
+                      fontWeight: 600,
+                      color: 'var(--ds-ai-on-dark)',
+                      marginTop: 2,
+                      visibility: tab === 'details' ? 'visible' : 'hidden',
+                    }}
+                  >
+                    {t('m6.jobDetail.viewMatchDetail')}
+                    <ArrowRightIcon width={12} height={12} />
+                  </span>
                 </>
               ) : view === 'applied' ? (
                 <>
@@ -316,15 +329,32 @@ export default function JobDetail() {
 
           {seeker && tab === 'match' && (
             <>
-              {matchData && <MatchSection data={matchData} />}
-              {!(view === 'score' && done && m && m.criteria.length > 0) && (
-                <CriteriaSection jobId={data.id} scores={matchData?.match?.criteria} />
+              {match.state.status === 'loading' ? (
+                <section className={w.card}>
+                  <Loading rows={4} panel={false} />
+                </section>
+              ) : match.state.status === 'error' ? (
+                <ErrorPanel error={match.state.error} onRetry={match.reload} />
+              ) : (
+                <>
+                  {matchData && <MatchSection data={matchData} />}
+                  {!(view === 'score' && done && m && m.criteria.length > 0) && (
+                    <CriteriaSection jobId={data.id} scores={matchData?.match?.criteria} />
+                  )}
+                </>
               )}
             </>
           )}
         </div>
 
-        {seeker && <SeekerJobInsights key={data.id} jobId={data.id} cvState={matchData?.cv ?? null} />}
+        {seeker && (
+          <SeekerJobInsights
+            key={data.id}
+            jobId={data.id}
+            cvState={matchData?.cvState ?? null}
+            loading={match.state.status === 'loading'}
+          />
+        )}
       </div>
 
       {seeker && matchData?.match?.status === 'done' && (
@@ -336,10 +366,10 @@ export default function JobDetail() {
   );
 }
 
-function SeekerJobInsights({ jobId, cvState }: { jobId: number; cvState: CvState | null }) {
+function SeekerJobInsights({ jobId, cvState, loading }: { jobId: number; cvState: CvState | null; loading: boolean }) {
   const { user } = useAuth();
   const consentOff = !!user && aiConsentWithdrawn(user);
-  const canPrep = !consentOff && cvState !== 'none' && cvState !== 'unconfirmed';
+  const canPrep = !consentOff && !loading && cvState !== null && cvState !== 'none' && cvState !== 'unconfirmed';
   const [roadmapData, setRoadmapData] = useState<RoadmapOut | null>(null);
   const [roadmapBusy, setRoadmapBusy] = useState(false);
   const [roadmapError, setRoadmapError] = useState<unknown>(null);
@@ -366,6 +396,8 @@ function SeekerJobInsights({ jobId, cvState }: { jobId: number; cvState: CvState
     >
       {consentOff ? (
         <p className={designStyles.insightsNote}>{t('match.noConsent')}</p>
+      ) : loading ? (
+        <Loading rows={2} panel={false} />
       ) : !canPrep ? (
         <div className={designStyles.insightsSection}>
           <p className={designStyles.insightsNote}>
@@ -436,28 +468,31 @@ function CriteriaSection({ jobId, scores }: { jobId: number; scores?: JobMatch['
 
 type CvState = 'none' | 'unconfirmed' | 'confirmed' | 'unknown';
 
-interface MatchContext {
+interface SeekerJobContext {
   match: JobMatch;
+  application: ApplicationOut | null;
   applied: boolean;
-  cv: CvState | null;
+  cv: CvOut | null;
+  cvState: CvState;
 }
 
-async function loadMatch(jobId: number): Promise<MatchContext> {
-  const [match, mine] = await Promise.all([api.jobMatch(jobId), api.myApplications()]);
-  const applied = Array.isArray(mine) && mine.some((a) => a.job_id === jobId);
-  const cv = match?.status === 'none' && !applied ? await cvState() : null;
-  return { match, applied, cv };
+async function loadSeekerContext(jobId: number): Promise<SeekerJobContext> {
+  const [match, mine, cvResult] = await Promise.all([
+    api.jobMatch(jobId),
+    api.myApplications(),
+    api.myCv().then(
+      (cv): { cv: CvOut | null; state: CvState } => ({ cv, state: cv.confirmed ? 'confirmed' : 'unconfirmed' }),
+      (e: unknown): { cv: CvOut | null; state: CvState } => ({
+        cv: null,
+        state: errorCode(e) === 'CV_NOT_FOUND' ? 'none' : 'unknown',
+      }),
+    ),
+  ]);
+  const application = Array.isArray(mine) ? (mine.find((a) => a.job_id === jobId) ?? null) : null;
+  return { match, application, applied: application !== null, cv: cvResult.cv, cvState: cvResult.state };
 }
 
-async function cvState(): Promise<CvState> {
-  try {
-    return (await api.myCv()).confirmed ? 'confirmed' : 'unconfirmed';
-  } catch (e) {
-    return errorCode(e) === 'CV_NOT_FOUND' ? 'none' : 'unknown';
-  }
-}
-
-function MatchSection({ data }: { data: MatchContext }) {
+function MatchSection({ data }: { data: SeekerJobContext }) {
   const { match, applied } = data;
   const done = match?.status === 'done' && isScore(match.match_score);
   const view = matchView(match, done, applied);
@@ -511,7 +546,12 @@ function MatchSection({ data }: { data: MatchContext }) {
                           </div>
                         </div>
                       </div>
-                      <ImportanceTag level={c.importance} />
+                      <div style={{ display: 'flex', alignItems: 'center', gap: 10, flex: 'none' }}>
+                        <ImportanceTag level={c.importance} />
+                        {isScore(c.score) && (
+                          <ScoreRing score={c.score} size={36} stroke={3} unit="" colorMode={strong ? 'emerald' : 'auto'} />
+                        )}
+                      </div>
                     </div>
                   );
                 })}
@@ -529,7 +569,7 @@ function MatchSection({ data }: { data: MatchContext }) {
       ) : view === 'gateFail' ? (
         <p className={ui.caption}>{t('match.gateFail')}</p>
       ) : (
-        <NoScore cv={data.cv} />
+        <NoScore cv={data.cvState} />
       )}
       {!applied && hasGate(match?.required_gate) && (
         <div className={s.gateBlock}>
@@ -578,48 +618,55 @@ function GuestApply() {
   );
 }
 
-interface ApplyContext {
-  application: ApplicationOut | null;
-  cv: CvOut | null;
-}
-
-async function loadApplyContext(jobId: number): Promise<ApplyContext> {
-  const [mine, cv] = await Promise.all([
-    api.myApplications(),
-    api.myCv().catch((e: unknown) => {
-      if (errorCode(e) === 'CV_NOT_FOUND') return null;
-      throw e;
-    }),
-  ]);
-  return { application: mine.find((a) => a.job_id === jobId) ?? null, cv };
-}
-
-function ApplyPanel({ job, onApplied, bookmark }: { job: JobOut; onApplied: () => void; bookmark?: ReactNode }) {
+function ApplyPanel({
+  job,
+  contextState,
+  onApplied,
+  bookmark,
+}: {
+  job: JobOut;
+  contextState: ApiState<SeekerJobContext | null>;
+  onApplied: () => void;
+  bookmark?: ReactNode;
+}) {
   const { user } = useAuth();
   const location = useLocation();
-  const { state, setData } = useApi(() => loadApplyContext(job.id), [job.id]);
+  const [createdApp, setCreatedApp] = useState<ApplicationOut | null>(null);
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const focus = useConfirmFocus<HTMLButtonElement, HTMLDivElement, HTMLHeadingElement>(confirming);
 
-  if (state.status !== 'ok') {
-    return state.status === 'loading' ? <Loading rows={1} panel={false} /> : <ErrorPanel error={state.error} panel={false} />;
+  useEffect(() => {
+    setCreatedApp(null);
+    setConfirming(false);
+    setError(null);
+  }, [job.id]);
+
+  if (contextState.status !== 'ok' || !contextState.data) {
+    return contextState.status === 'error' ? (
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+        <ErrorPanel error={contextState.error} onRetry={onApplied} panel={false} />
+        {bookmark}
+      </div>
+    ) : (
+      <Loading rows={1} panel={false} />
+    );
   }
 
-  const { application, cv } = state.data;
+  const application = createdApp ?? contextState.data.application;
+  const { cv } = contextState.data;
   const apply = async () => {
     setBusy(true);
     setError(null);
     try {
       const created = await api.apply(job.id);
-      setData({ application: created, cv });
+      setCreatedApp(created);
       setConfirming(false);
       onApplied();
     } catch (e) {
       setError(e);
       if (errorCode(e) === 'ALREADY_APPLIED') {
-        setData(await loadApplyContext(job.id).catch(() => state.data));
         onApplied();
       }
     } finally {
@@ -646,7 +693,12 @@ function ApplyPanel({ job, onApplied, bookmark }: { job: JobOut; onApplied: () =
       </div>
     );
   } else if (job.expired) {
-    body = <p className={ui.caption}>{t('job.applyExpired')}</p>;
+    body = (
+      <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
+        <p className={ui.caption} style={{ margin: 0 }}>{t('job.applyExpired')}</p>
+        {bookmark}
+      </div>
+    );
   } else if (user && aiConsentWithdrawn(user)) {
     body = (
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
@@ -654,6 +706,7 @@ function ApplyPanel({ job, onApplied, bookmark }: { job: JobOut; onApplied: () =
         <Link to={consentPath(location.pathname)} className={w.btnEmerald} style={{ height: 34 }}>
           {t('job.applyWithdrawnAction')}
         </Link>
+        {bookmark}
       </div>
     );
   } else if (!cv) {
@@ -663,6 +716,7 @@ function ApplyPanel({ job, onApplied, bookmark }: { job: JobOut; onApplied: () =
         <Link to={paths.seeker.cv} className={w.btnEmerald} style={{ height: 34 }}>
           {t('job.applyNoCvAction')}
         </Link>
+        {bookmark}
       </div>
     );
   } else if (confirming) {
@@ -686,13 +740,14 @@ function ApplyPanel({ job, onApplied, bookmark }: { job: JobOut; onApplied: () =
           <span className={ui.tag}>{cv.confirmed ? t('job.applyCv', { v: cv.version }) : t('job.applyCvLatest')}</span>
         </div>
         {!cv.confirmed && <span className={ui.caption}>{t('job.applyCvUnconfirmed')}</span>}
-        <div style={{ display: 'flex', gap: 8 }}>
+        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
           <button type="button" className={w.btnEmerald} style={{ height: 34 }} disabled={busy} onClick={apply}>
             {busy ? t('job.applying') : t('job.applyConfirm')}
           </button>
           <button type="button" className={w.btnOutline} style={{ height: 34 }} disabled={busy} onClick={() => setConfirming(false)}>
             {t('common.cancel')}
           </button>
+          {bookmark}
         </div>
       </div>
     );
