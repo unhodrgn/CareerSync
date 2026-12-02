@@ -34,7 +34,7 @@ export const PREVIEW_CANDIDATES: PreviewCandidate[] = [
   {
     id: 'minh-anh',
     rank: '#1',
-    initials: 'MA',
+    initials: 'MK',
     nameKey: 'landingSaas.preview.cand1.name',
     metaKey: 'landingSaas.preview.cand1.meta',
     quoteKey: 'landingSaas.preview.cand1.quote',
@@ -45,7 +45,7 @@ export const PREVIEW_CANDIDATES: PreviewCandidate[] = [
   {
     id: 'quoc-bao',
     rank: '#2',
-    initials: 'QB',
+    initials: 'JP',
     nameKey: 'landingSaas.preview.cand2.name',
     metaKey: 'landingSaas.preview.cand2.meta',
     quoteKey: 'landingSaas.preview.cand2.quote',

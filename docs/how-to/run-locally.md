@@ -211,6 +211,18 @@ python scripts/seed_test_data.py
 
    The Compose `AI_MODE` is ignored by the script (it forces `rules`). Seeded evaluations then show in the running stack at once; log in with any account above.
 
+### 5c. Optional: the landing screenshot data
+
+`scripts/seed_landing.py` builds the data behind the five screenshots in `frontend/src/assets/landing/` (D97): CloudLab's "Senior Frontend Engineer" job with 48 fictional applicants (English and Korean names; three of them carry the CV lines the landing copy quotes), three more CloudLab jobs, a second fictional company with backend jobs that fit the demo CV, and applications, recommendations and an offer for `seeker2@demo.test`. All scores come from the rules scorer. It runs on top of `scripts/seed.py` and refuses any database whose name does not end in `_landing`, so give it its own Compose project (own volume and ports; the demo stack keeps running):
+
+```powershell
+$env:AI_MODE='rules'; $env:DB_NAME='careersync_landing'; $env:COMPOSE_DB_PORT='5436'; $env:COMPOSE_BACKEND_PORT='8002'; $env:COMPOSE_FRONTEND_PORT='3002'
+docker compose -p careersync-landing up -d --build db init backend frontend
+docker compose -p careersync-landing exec backend python /app/scripts/seed_landing.py
+```
+
+The applicants' accounts use the domain `landing.test` and the demo password. Open http://localhost:3002, then capture at a 1440 px wide viewport. `docker compose -p careersync-landing down -v` removes this stack and its data.
+
 ## 6. Run the backend (terminal 1)
 
 ```bash
