@@ -8,7 +8,7 @@ import { Empty, ErrorPanel, Loading } from '@/components/common/States';
 import ui from '@/components/common/ui.module.css';
 import { CandidateCv, CriterionEvidence } from '@/components/company/CandidateEvidence';
 import s from '@/components/company/comparison.module.css';
-import { t } from '@/i18n';
+import { getLocaleTag, t } from '@/i18n';
 import { paths } from '@/routes/paths';
 import type { ApplicantList, ApplicantRow, CriterionEvaluation, EvaluationOut } from '@/types/application';
 import { topRankedPair } from './Applicants';
@@ -203,7 +203,16 @@ function Comparison({ jobId }: { jobId: string }) {
 
 type DifferenceRow = { criterion: { id: number; name: string; weight: number }; left?: CriterionEvaluation; right?: CriterionEvaluation };
 
-const points = new Intl.NumberFormat('en-US', { maximumFractionDigits: 2 });
+const pointFormatters = new Map<string, Intl.NumberFormat>();
+function formatPoints(value: number): string {
+  const tag = getLocaleTag();
+  let formatter = pointFormatters.get(tag);
+  if (!formatter) {
+    formatter = new Intl.NumberFormat(tag, { maximumFractionDigits: 2 });
+    pointFormatters.set(tag, formatter);
+  }
+  return formatter.format(value);
+}
 const asNumber = (value: number | null | undefined) => typeof value === 'number' && Number.isFinite(value) ? value : null;
 
 function DifferenceSummary({ first, second, rows }: {
@@ -234,10 +243,10 @@ function DifferenceSummary({ first, second, rows }: {
   const secondName = second.row.name;
   const difference = Math.abs(leftFit - rightFit).toFixed(1);
   const leadingName = (gap: number) => gap > 0 ? firstName : secondName;
-  const scoreLabel = (score: number | undefined) => score === undefined ? '—' : t('apl.detail.score', { n: points.format(score) });
+  const scoreLabel = (score: number | undefined) => score === undefined ? '—' : t('apl.detail.score', { n: formatPoints(score) });
   const impactLabel = (gap: number | null) => gap === null ? t('compare.impactMissing')
     : Math.abs(gap) < 0.005 ? t('compare.impactEqual')
-      : t('compare.impactLead', { name: leadingName(gap), n: points.format(Math.abs(gap)) });
+      : t('compare.impactLead', { name: leadingName(gap), n: formatPoints(Math.abs(gap)) });
 
   return (
     <section className={cx(ui.panel, s.summary)} aria-labelledby="fit-explanation-title">
@@ -253,8 +262,8 @@ function DifferenceSummary({ first, second, rows }: {
           <div>
             <p className={s.leadPoints}>{t('compare.largestImpact', { criterion: lead.name })}</p>
             <p>{t('compare.leadScores', { first: firstName, firstScore: scoreLabel(lead.leftScore),
-              second: secondName, secondScore: scoreLabel(lead.rightScore), weight: points.format(lead.weight) })}</p>
-            <p>{t('compare.leadPoints', { name: leadingName(lead.gap), n: points.format(Math.abs(lead.gap)) })}</p>
+              second: secondName, secondScore: scoreLabel(lead.rightScore), weight: formatPoints(lead.weight) })}</p>
+            <p>{t('compare.leadPoints', { name: leadingName(lead.gap), n: formatPoints(Math.abs(lead.gap)) })}</p>
           </div>
           <EvidenceLink criterion={lead} />
         </div>
@@ -283,7 +292,7 @@ function DifferenceSummary({ first, second, rows }: {
               <th role="rowheader" scope="row">{row.name}</th>
               <td role="cell"><span className={s.mobileLabel}>{firstName}</span><span>{scoreLabel(row.leftScore)}</span></td>
               <td role="cell"><span className={s.mobileLabel}>{secondName}</span><span>{scoreLabel(row.rightScore)}</span></td>
-              <td role="cell"><span className={s.mobileLabel}>{t('compare.weightColumn')} </span>{points.format(row.weight)}%</td>
+              <td role="cell"><span className={s.mobileLabel}>{t('compare.weightColumn')} </span>{formatPoints(row.weight)}%</td>
               <td role="cell" className={s.impactResult}>{impactLabel(row.gap)}</td>
             </tr>
           ))}
@@ -296,12 +305,12 @@ function DifferenceSummary({ first, second, rows }: {
             <ul className={s.calculationSteps}>
               {impacts.map(row => (
                 <li key={row.id}><strong>{row.name}</strong>{' · '}
-                  ({row.leftScore} − {row.rightScore}) × {points.format(row.weight)}% ≈ {t('apl.detail.score', { n: signed(row.gap ?? 0) })}
+                  ({row.leftScore} − {row.rightScore}) × {formatPoints(row.weight)}% ≈ {t('apl.detail.score', { n: signed(row.gap ?? 0) })}
                 </li>
               ))}
             </ul>
             <p>{t('compare.roundingDifference', {
-              before: points.format(Math.abs(leftTotal - rightTotal)), left: leftFit.toFixed(1), right: rightFit.toFixed(1), after: difference,
+              before: formatPoints(Math.abs(leftTotal - rightTotal)), left: leftFit.toFixed(1), right: rightFit.toFixed(1), after: difference,
             })}</p>
             <p className={ui.caption}>{t('compare.roundingNote')}</p>
           </>
@@ -334,7 +343,7 @@ function evidenceId(criterionId: number) {
 
 function signed(value: number) {
   if (Math.abs(value) < 0.005) return '0';
-  return `${value < 0 ? '−' : '+'}${points.format(Math.abs(value))}`;
+  return `${value < 0 ? '−' : '+'}${formatPoints(Math.abs(value))}`;
 }
 
 function tieNote(first: ApplicantRow, second: ApplicantRow) {

@@ -148,7 +148,9 @@
   font-size: 13px;
   font-weight: 500;
   color: var(--ds-ink-2);
+  -webkit-appearance: none;
   appearance: none;
+  line-height: normal;
   cursor: pointer;
   box-shadow: 0 1px 2px rgb(17 19 21 / 0.03);
   transition: border-color 140ms var(--ease-out), color 140ms var(--ease-out), background-color 140ms var(--ease-out);

@@ -1,10 +1,15 @@
 import type { CSSProperties, ReactNode } from 'react';
 import { AiMark } from '@/components/common/Ai';
 import { SlidingPill } from '@/components/common/appMotion';
+import { t } from '@/i18n';
 import s from './DesignBlocks.module.css';
 
 export function initialsOf(name: string): string {
-  const parts = name.trim().split(/\s+/).filter(Boolean);
+  const parts = name
+    .trim()
+    .split(/\s+/)
+    .map((part) => part.replace(/^[^\p{L}\p{N}]+/u, ''))
+    .filter(Boolean);
   if (parts.length === 0) return 'CS';
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
@@ -86,7 +91,9 @@ export function ScoreRing({
   colorMode?: 'auto' | 'emerald' | 'blue';
 }) {
   const clamped = Math.max(0, Math.min(100, Math.floor(score)));
-  const resolvedUnit = unit ?? (size >= 56 ? 'pts' : '');
+  const localizedPoints = t('match.points').trim();
+  const resolvedUnit =
+    unit === '' ? '' : unit === undefined || unit === 'pts' ? (size >= 56 ? localizedPoints : '') : unit;
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
   const offset = circ * (1 - clamped / 100);
@@ -105,13 +112,14 @@ export function ScoreRing({
 
   const trackColor = surface === 'dark' ? 'rgb(255 255 255 / 0.16)' : 'var(--ds-line)';
   const textColor = surface === 'dark' ? 'var(--ds-on-match)' : 'var(--ds-ink)';
-  const fontSize = size >= 90 ? Math.round(size * 0.28) : Math.max(11, Math.round(size * 0.3));
+  const longUnit = resolvedUnit.length >= 4;
+  const fontSize = size >= 90 ? Math.round(size * (longUnit ? 0.25 : 0.28)) : Math.max(11, Math.round(size * (longUnit ? 0.26 : 0.3)));
 
   return (
     <span
       className={s.ringWrap}
       style={{ width: size, height: size }}
-      aria-label={`${clamped}${resolvedUnit ? ` ${resolvedUnit.trim()}` : ' pts'}`}
+      aria-label={`${clamped}${resolvedUnit ? ` ${resolvedUnit}` : t('match.points')}`}
     >
       <svg className={s.ringSvg} width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
         <circle cx={size / 2} cy={size / 2} r={r} fill="none" stroke={trackColor} strokeWidth={stroke} />

@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { Link } from 'react-router';
 import { AppMotionProvider } from '@/components/common/appMotion';
 import BrandLogo from '@/components/common/BrandLogo';
-import { t, type MessageKey } from '@/i18n';
+import LanguageSwitcher from '@/components/common/LanguageSwitcher';
+import { t, useLocale, type MessageKey } from '@/i18n';
 import { paths } from '@/routes/paths';
 import styles from './AuthFrame.module.css';
 
@@ -26,6 +27,7 @@ const FIELD: Record<FrameTone, { title: MessageKey; points: MessageKey[] }> = {
  * what the chosen side gets (`tone`), the form card on the gray content panel on the right.
  */
 export default function AuthFrame({ tone, headerEnd, children }: { tone: FrameTone; headerEnd?: ReactNode; children: ReactNode }) {
+  useLocale();
   const field = FIELD[tone];
   return (
     <AppMotionProvider>
@@ -36,6 +38,7 @@ export default function AuthFrame({ tone, headerEnd, children }: { tone: FrameTo
           </Link>
           <div className={styles.headerEnd}>
             <span className={styles.tagline}>{t('auth.tagline')}</span>
+            <LanguageSwitcher variant="landing" />
             {headerEnd}
           </div>
         </header>
