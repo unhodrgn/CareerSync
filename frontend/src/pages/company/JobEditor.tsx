@@ -657,7 +657,7 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
             >
               {studioBar.items.map((j) => (
                 <option key={j.id} value={j.id}>
-                  {j.title} ({j.status})
+                  {j.title} ({t(`jobStatus.${j.status}`)})
                 </option>
               ))}
             </select>

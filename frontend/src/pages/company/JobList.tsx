@@ -31,7 +31,7 @@ import {
 } from "@/components/common/icons";
 import { employmentLabel } from "@/components/common/Labels";
 import { Empty, ErrorPanel, Loading } from "@/components/common/States";
-import { t } from "@/i18n";
+import { getLocaleTag, t } from "@/i18n";
 import { paths } from "@/routes/paths";
 import w from "@/styles/workspace.module.css";
 import type { ApplicationStatus } from "@/types/application";
@@ -551,7 +551,7 @@ function ApplicationsChart({
     const dt = new Date(`${b.start_date}T00:00:00`);
     const label = Number.isNaN(dt.getTime())
       ? b.start_date
-      : dt.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+      : dt.toLocaleDateString(getLocaleTag(), { month: "short", day: "numeric" });
     return { label, count: b.count };
   });
 

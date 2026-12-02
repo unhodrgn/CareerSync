@@ -2,6 +2,7 @@ import { useId, useState } from 'react';
 import { Link } from 'react-router';
 import { homeFor, useAuth } from '@/auth/AuthContext';
 import BrandLogo from '@/components/common/BrandLogo';
+import LanguageSwitcher from '@/components/common/LanguageSwitcher';
 import {
   AlertIcon,
   ArrowRightIcon,
@@ -16,7 +17,7 @@ import {
   VideoIcon,
   XIcon,
 } from '@/components/common/icons';
-import { t, type MessageKey } from '@/i18n';
+import { t, useLocale, type MessageKey } from '@/i18n';
 import { paths } from '@/routes/paths';
 import applicantRankingShot from '@/assets/landing/applicant-ranking.webp';
 import cvEvidenceShot from '@/assets/landing/cv-evidence.webp';
@@ -114,6 +115,7 @@ export default function Home() {
 }
 
 function HomeContent() {
+  useLocale();
   const { user } = useAuth();
   const [openFaq, setOpenFaq] = useState<number>(0);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -162,6 +164,7 @@ function HomeContent() {
           </nav>
 
           <div className={s.navActions}>
+            <LanguageSwitcher variant="landing" />
             {!user && (
               <Link to={paths.login} className={s.navLoginLink}>
                 {t('shell.login')}

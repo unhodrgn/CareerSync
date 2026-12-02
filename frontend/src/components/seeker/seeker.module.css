@@ -130,8 +130,9 @@ a.jobTitle:hover {
   max-width: 46em;
 }
 
-/* The JD's own section heads (Responsibilities, Requirements …) are h2 under the job title, at the Heading size */
-.jd h2 {
+/* The JD's own section heads (Responsibilities, Requirements …) under the job description heading */
+.jd h2,
+.jd h3 {
   margin: var(--ds-space-6) 0 var(--ds-space-2);
   font-size: var(--ds-text-heading);
   font-weight: var(--ds-weight-bold);

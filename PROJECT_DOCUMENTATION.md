@@ -372,7 +372,7 @@ GET /api/talent-offers/sent (implemented) → [{"offer_id", "job_id", "job_title
 
 ## 5. Frontend
 
-Routes from `frontend/src/routes/router.tsx` (paths in `routes/paths.ts`); every HTTP call goes through `frontend/src/api/client.ts` (`api.*`). Role and consent are enforced by `auth/RequireRole.tsx`: guests go to `/login?next=…`, the wrong role goes to its own home, and a user whose consent text is outdated goes to `/consent` (D17). A seeker who withdrew AI consent is let through; the shell offers to consent again. The token is kept in `sessionStorage` (`auth/tokenStorage.ts`); a 401 on an authenticated call clears it. UI text comes from `src/i18n/` (`t()`); backend error codes map to English messages in `api/errors.ts`. All data is real (no mock data).
+Routes from `frontend/src/routes/router.tsx` (paths in `routes/paths.ts`); every HTTP call goes through `frontend/src/api/client.ts` (`api.*`). Role and consent are enforced by `auth/RequireRole.tsx`: guests go to `/login?next=…`, the wrong role goes to its own home, and a user whose consent text is outdated goes to `/consent` (D17). A seeker who withdrew AI consent is let through; the shell offers to consent again. The token is kept in `sessionStorage` (`auth/tokenStorage.ts`); a 401 on an authenticated call clears it. UI text comes from `src/i18n/` (`t()`) with runtime switching across English (`en`), Korean (`ko`), and Vietnamese (`vi`) via `LanguageSwitcher`; backend error codes map to localized UI messages in `api/errors.ts`. All data is real (no mock data).
 
 | Route                                              | Page (`src/pages/`)                                     | Role                                                      | Calls (`api.*`)                                                                                                                                                                |
 | -------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -599,7 +599,7 @@ The first group lives as constants in `ai/interview/types.py` (`InterviewLimits`
 - Imports: stdlib → third-party → `ai.*` → `app.*`.
 - Prompts: versioned Markdown under `ai/prompts/vN/`.
 - Frontend: `PascalCase.tsx` components, pages under `pages/seeker/*` and `pages/company/*`, all HTTP through `src/api/client.ts`.
-- Frontend UI text: never hardcoded in components; every string goes through `t(key)` from `src/i18n/` (`src/i18n/ko.ts` is the source of the keys; `DEFAULT_LOCALE` in `src/i18n/index.ts` selects `src/i18n/en.ts`, which is also the fallback, D94; keys type-checked). A new language is one new file `src/i18n/<locale>.ts` (`export default { ... } satisfies Messages`); no other file changes. Dates and numbers are formatted in `en-US`.
+- Frontend UI text: never hardcoded in components; every string goes through `t(key)` from `src/i18n/` (`src/i18n/ko.ts` is the source of the keys; `src/i18n/en.ts`, `src/i18n/ko.ts`, and `src/i18n/vi.ts` provide English, Korean, and Vietnamese UI translations, with `en` as fallback; keys type-checked via `satisfies Messages`). Initial locale is resolved by `src/components/common/locale.ts` from `localStorage` (`careersync.locale`) or browser language (`vi*` → `vi`, `ko*` → `ko`, otherwise `en`), and switched live via `LanguageSwitcher` (`LocaleProvider` / `useLocale()`). Dates and numbers are formatted with the active locale tag (`en-US`, `ko-KR`, `vi-VN`). Backend API notices, AI-generated text, and voice interview remain English (D94, D95).
 - Commits: imperative, capitalized English sentence.
 - Tests: pytest from the repo root; no DB, network or key needed (in-memory SQLite, hashing embedder, `FakeLLM`).
 
@@ -704,7 +704,7 @@ CareerSync/
         ├── auth/                # Login state and role guard
         ├── components/
         │   └── common/, layout/, seeker/, company/   # Shared UI, app shell and layouts, per-role UI
-        ├── i18n/                # UI text (en default, ko kept for keys, D94)
+        ├── i18n/                # UI text (en/ko/vi runtime switcher, browser detection + localStorage)
         ├── pages/
         │   └── public/, seeker/, company/
         ├── routes/              # Router and paths

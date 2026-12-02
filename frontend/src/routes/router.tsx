@@ -1,4 +1,4 @@
-import { lazy, Suspense, type ReactNode } from 'react';
+import { cloneElement, lazy, Suspense, type ReactElement } from 'react';
 import { createBrowserRouter } from 'react-router';
 import RequireRole from '@/auth/RequireRole';
 import BrowseLayout from '@/components/layout/BrowseLayout';
@@ -7,6 +7,7 @@ import { Loading } from '@/components/common/States';
 import CompanyLayout from '@/components/layout/CompanyLayout';
 import PublicLayout from '@/components/layout/PublicLayout';
 import SeekerLayout from '@/components/layout/SeekerLayout';
+import { useLocale } from '@/i18n';
 import Home from '@/pages/public/Home';
 import { paths } from './paths';
 import type { RouteHandle } from './title';
@@ -35,7 +36,17 @@ const Offers = lazy(() => import('@/pages/seeker/Offers'));
 const RecommendedJobs = lazy(() => import('@/pages/seeker/RecommendedJobs'));
 const Settings = lazy(() => import('@/pages/seeker/Settings'));
 
-const withSuspense = (node: ReactNode) => <Suspense fallback={<Loading rows={6} branded />}>{node}</Suspense>;
+// Clones the static route element when locale changes so every page re-renders with updated t() calls without remounting.
+function LocalePage({ element }: { element: ReactElement }) {
+  useLocale();
+  return cloneElement(element);
+}
+
+const withSuspense = (node: ReactElement) => (
+  <Suspense fallback={<Loading rows={6} branded />}>
+    <LocalePage element={node} />
+  </Suspense>
+);
 
 const title = (key: NonNullable<RouteHandle['title']>): RouteHandle => ({ title: key });
 
@@ -46,7 +57,7 @@ export const router = createBrowserRouter([
   {
     element: <PublicLayout />,
     children: [
-      { path: paths.home, element: <Home /> },
+      { path: paths.home, element: <LocalePage element={<Home />} /> },
       { path: paths.login, element: withSuspense(<Login />), handle: title('page.public.login.title'), errorElement: standaloneError },
       { path: paths.register, element: withSuspense(<Register />), handle: title('page.public.register.title'), errorElement: standaloneError },
       {

@@ -1,4 +1,4 @@
-import { t } from '@/i18n';
+import { getLocaleTag, t } from '@/i18n';
 
 // Date and label helpers shared by the app pages. Dates from the API are `YYYY-MM-DD` (deadline) or ISO datetimes.
 
@@ -10,9 +10,9 @@ function toLocalDate(value: string): Date {
   return m ? new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3])) : new Date(value);
 }
 
-/** `Oct 19, 2026` */
+/** Formats a date string using the active UI locale (e.g. `Oct 19, 2026`, `2026년 10월 19일`, `19 thg 10, 2026`). */
 export function formatDate(value: string): string {
-  return toLocalDate(value).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+  return toLocalDate(value).toLocaleDateString(getLocaleTag(), { year: 'numeric', month: 'short', day: 'numeric' });
 }
 
 /** Whole days from today to the date (0 = today, negative = past). */
