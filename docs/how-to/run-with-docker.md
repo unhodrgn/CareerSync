@@ -24,7 +24,7 @@ seeker2@demo.test on the next start without a reset.
 
 The first build downloads Python/Node dependencies and can take several minutes.
 Compose waits for PostgreSQL, runs Alembic and the idempotent seed script,
-then starts the backend and frontend. The init container exiting with code 0 is normal.
+then starts the backend, the evaluation `worker` and the frontend. The init container exiting with code 0 is normal.
 No host Python or Node installation is needed.
 
 Stop any locally running uvicorn/Vite processes (Ctrl+C) first: they use ports

@@ -276,6 +276,50 @@ def test_a_session_that_fails_to_start_closes_the_client_leaves_through_the_runn
     assert ctx.reasons == ["setup_failed: ConnectionError"] and left == ["agent_error"] and http.closed and ctx.deleted == 1
 
 
+def test_shutdown_closes_both_http_and_model_clients_and_logs_only_error_type(monkeypatch, caplog):
+    import logging
+
+    closed = []
+
+    class FakeHttp:
+        async def aclose(self):
+            closed.append("http")
+
+    class FakeModel:
+        async def aclose(self):
+            closed.append("model")
+
+    class BrokenSession:
+        turn_detection = "turn-detector-v1"
+
+        def on(self, _name):
+            return lambda fn: fn
+
+        async def start(self, **_):
+            raise RuntimeError("secret-token-should-not-appear-in-logs")
+
+    class FakeRunner:
+        names, timings = (), []
+
+        def __init__(self, *_, **__):
+            pass
+
+        async def open(self):
+            pass
+
+        async def leave(self, _reason):
+            pass
+
+    monkeypatch.setattr(voice, "make_clients", lambda *_: (FakeHttp(), FakeModel()))
+    monkeypatch.setattr(voice, "InterviewRunner", FakeRunner)
+    monkeypatch.setattr(voice, "build_session", lambda *_: BrokenSession())
+    with caplog.at_level(logging.ERROR, logger="interview_agent.voice"):
+        ctx, _reports = run_job(monkeypatch)
+    assert ctx.reasons == ["setup_failed: RuntimeError"]
+    assert closed == ["http", "model"]
+    assert "RuntimeError" in caplog.text and "secret-token-should-not-appear-in-logs" not in caplog.text
+
+
 def test_avatar_failure_closes_avatar_and_rebuilds_clean_audio_only_session(monkeypatch):
     from interview_agent.timing import SessionTiming
 

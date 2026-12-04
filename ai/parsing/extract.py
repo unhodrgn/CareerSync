@@ -3,6 +3,7 @@
 Input text is already PII-masked. Experience months and skill normalization are always computed
 in code, never trusted from the LLM.
 """
+import asyncio
 import logging
 import re
 import unicodedata
@@ -10,6 +11,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from ai.embedding.skills import SkillDictionary
+from ai.guardrails.cv_clean import clean_cv, escape_tags
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.profile import (
     Certificate,
@@ -386,13 +388,34 @@ def normalize_profile(profile: CvProfile, skills: SkillDictionary) -> CvProfile:
 def structure_cv(masked_text: str, skills: SkillDictionary, llm: LLMClient | None) -> tuple[CvProfile, str]:
     """Returns (profile, method). Method is "llm:<model>" or "rules"."""
     if llm is not None:
-        try:
-            profile = llm.complete_json(
-                _prompt("cv_structure.md"), f"<cv>\n{masked_text}\n</cv>", CvProfile, max_tokens=8000
-            )
-            return normalize_profile(profile, skills), f"llm:{llm.model}"
-        except LLMError as e:
-            log.warning("CV structuring by LLM failed, using rules: %s", type(e).__name__)
+        cleaned = clean_cv(masked_text)
+        if cleaned:
+            try:
+                profile = llm.complete_json(
+                    _prompt("cv_structure.md"), f"<cv>\n{cleaned.text}\n</cv>", CvProfile, max_tokens=8000
+                )
+                return normalize_profile(profile, skills), f"llm:{llm.model}"
+            except LLMError as e:
+                log.warning("CV structuring by LLM failed, using rules: %s", type(e).__name__)
+    return normalize_profile(structure_cv_rules(masked_text, skills), skills), "rules"
+
+
+async def structure_cv_async(masked_text: str, skills: SkillDictionary, llm: LLMClient | None) -> tuple[CvProfile, str]:
+    """Async counterpart to `structure_cv` so route handlers do not hold worker threads during LLM I/O."""
+    if llm is not None:
+        cleaned = clean_cv(masked_text)
+        if cleaned:
+            system = _prompt("cv_structure.md")
+            user = f"<cv>\n{cleaned.text}\n</cv>"
+            try:
+                acomplete = getattr(llm, "acomplete_json", None)
+                if acomplete is not None:
+                    profile = await acomplete(system, user, CvProfile, max_tokens=8000)
+                else:
+                    profile = await asyncio.to_thread(llm.complete_json, system, user, CvProfile, 8000)
+                return normalize_profile(profile, skills), f"llm:{llm.model}"
+            except LLMError as e:
+                log.warning("CV structuring by LLM failed, using rules: %s", type(e).__name__)
     return normalize_profile(structure_cv_rules(masked_text, skills), skills), "rules"
 
 
@@ -479,18 +502,38 @@ def fix_weights(items: list[SuggestedCriterion]) -> list[SuggestedCriterion]:
     return [i.model_copy(update={"weight": w}) for i, w in zip(items, weights, strict=True)]
 
 
+def _finalize_jd_analysis(result: JdAnalysis, min_years: int | None, skills: SkillDictionary) -> JdAnalysis:
+    result.profile.required_skills = skills.normalize_list(result.profile.required_skills)
+    result.profile.preferred_skills = skills.normalize_list(result.profile.preferred_skills)
+    if min_years is not None:
+        result.profile.min_years = min_years
+    result.criteria = fix_weights(result.criteria) or suggest_criteria(result.profile)
+    return result
+
+
 def analyze_jd(title: str, text: str, min_years: int | None, skills: SkillDictionary, llm: LLMClient | None) -> tuple[JdAnalysis, str]:
     if llm is not None:
         try:
             result = llm.complete_json(
-                _prompt("jd_analyze.md"), f"<title>{title}</title>\n<jd>\n{text}\n</jd>", JdAnalysis, max_tokens=4000
+                _prompt("jd_analyze.md"), f"<title>{escape_tags(title)}</title>\n<jd>\n{escape_tags(text)}\n</jd>", JdAnalysis, max_tokens=4000
             )
-            result.profile.required_skills = skills.normalize_list(result.profile.required_skills)
-            result.profile.preferred_skills = skills.normalize_list(result.profile.preferred_skills)
-            if min_years is not None:
-                result.profile.min_years = min_years
-            result.criteria = fix_weights(result.criteria) or suggest_criteria(result.profile)
-            return result, f"llm:{llm.model}"
+            return _finalize_jd_analysis(result, min_years, skills), f"llm:{llm.model}"
+        except LLMError as e:
+            log.warning("JD analysis by LLM failed, using rules: %s", type(e).__name__)
+    return analyze_jd_rules(title, text, min_years, skills), "rules"
+
+
+async def analyze_jd_async(title: str, text: str, min_years: int | None, skills: SkillDictionary, llm: LLMClient | None) -> tuple[JdAnalysis, str]:
+    if llm is not None:
+        system = _prompt("jd_analyze.md")
+        user = f"<title>{escape_tags(title)}</title>\n<jd>\n{escape_tags(text)}\n</jd>"
+        try:
+            acomplete = getattr(llm, "acomplete_json", None)
+            if acomplete is not None:
+                result = await acomplete(system, user, JdAnalysis, max_tokens=4000)
+            else:
+                result = await asyncio.to_thread(llm.complete_json, system, user, JdAnalysis, 4000)
+            return _finalize_jd_analysis(result, min_years, skills), f"llm:{llm.model}"
         except LLMError as e:
             log.warning("JD analysis by LLM failed, using rules: %s", type(e).__name__)
     return analyze_jd_rules(title, text, min_years, skills), "rules"

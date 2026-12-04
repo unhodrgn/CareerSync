@@ -7,6 +7,7 @@ guardrail (data/blocklist.yaml) and then the interview blocklist (data/interview
 questions: marriage, children, dating, religion, age, appearance, origin, family, politics, health), checked
 on the question, its intent and its tips; a hit drops the question. Fewer than MIN_QUESTIONS left → the template.
 """
+import asyncio
 import logging
 import re
 from collections.abc import Sequence
@@ -18,6 +19,7 @@ from pydantic import BaseModel, Field, field_validator
 from ai.embedding.model import Embedder
 from ai.guardrails.blocklist import Blocklist
 from ai.guardrails.criteria import check_criterion
+from ai.guardrails.cv_clean import clean_cv, escape_tags, unescape_quote
 from ai.guardrails.evidence import verify_quotes
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.extract import PROMPT_DIR
@@ -179,15 +181,18 @@ def interview_rules(
 
 
 def cv_excerpts(masked_text: str, query: str, embedder: Embedder) -> list[str]:
-    """Up to MAX_EXCERPTS chunks of the masked CV most relevant to the job."""
-    passages = retrieve(query, cv_chunks(masked_text), embedder, k=MAX_EXCERPTS, prefer=("project", "experience"))
+    """Up to MAX_EXCERPTS chunks of the cleaned masked CV most relevant to the job."""
+    cleaned = clean_cv(masked_text)
+    if not cleaned:
+        return []
+    passages = retrieve(query, cv_chunks(cleaned.text), embedder, k=MAX_EXCERPTS, prefer=("project", "experience"))
     return [p.chunk.text for p in passages]
 
 
 def _llm_input(job_title: str, job_text: str, criteria: list[CriterionInfo], excerpts: list[str]) -> str:
-    lines = [f"{c.id} | {c.name} | {c.category} | {c.description}" for c in criteria]
-    parts = ["<job>", job_title, job_text, "</job>", "<criteria>", *lines, "</criteria>"]
-    parts += ["<cv_excerpts>", "\n---\n".join(excerpts), "</cv_excerpts>"]
+    lines = [f"{c.id} | {escape_tags(c.name)} | {c.category} | {escape_tags(c.description)}" for c in criteria]
+    parts = ["<job>", escape_tags(job_title), escape_tags(job_text), "</job>", "<criteria>", *lines, "</criteria>"]
+    parts += ["<cv_excerpts>", "\n---\n".join(escape_tags(e) for e in excerpts), "</cv_excerpts>"]
     return "\n".join(parts)
 
 
@@ -221,23 +226,17 @@ def _select_single_per_criterion(questions: list[Question], preferred_depth: int
     return selected[:limit]
 
 
-def interview_llm(
-    job_title: str,
-    job_text: str,
+def _finalize_interview(
+    out: InterviewLlmOut,
     criteria: list[CriterionInfo],
-    excerpts: list[str],
     masked_text: str,
     blocklists: Sequence[Blocklist],
-    llm: LLMClient,
     *,
     depths: Sequence[int] = DEPTHS,
     fill_missing: bool = True,
     max_questions: int = MAX_BANK_QUESTIONS,
     single_depth: int | None = None,
 ) -> list[Question]:
-    """Validated LLM questions. Raises LLMError when fewer than MIN_QUESTIONS survive the checks."""
-    prompt = (PROMPT_DIR / "interview_questions.md").read_text(encoding="utf-8")
-    out = llm.complete_json(prompt, _llm_input(job_title, job_text, criteria, excerpts), InterviewLlmOut, max_tokens=8000)
     names = {c.id: c.name for c in criteria}
     kept, seen = [], set()
     for q in out.questions:
@@ -252,7 +251,8 @@ def interview_llm(
             _log_dropped("blocklist", "llm", cid)
             continue
         depth = q.depth if cid is not None and type(q.depth) is int and q.depth in DEPTHS else None
-        verified = verify_quotes([q.cv_quote], masked_text) if q.cv_quote else []
+        raw_quote = unescape_quote(q.cv_quote, masked_text) if q.cv_quote else None
+        verified = verify_quotes([raw_quote], masked_text) if raw_quote else []
         seen.add(text)
         kept.append(Question(text, cid, names.get(cid), q.kind, intent, tips, verified[0] if verified else None, depth))
     if len(kept) < MIN_QUESTIONS:
@@ -275,6 +275,69 @@ def interview_llm(
     if single_depth is not None:
         return _select_single_per_criterion(kept, single_depth, max_questions)
     return kept[:max_questions]
+
+
+def interview_llm(
+    job_title: str,
+    job_text: str,
+    criteria: list[CriterionInfo],
+    excerpts: list[str],
+    masked_text: str,
+    blocklists: Sequence[Blocklist],
+    llm: LLMClient,
+    *,
+    depths: Sequence[int] = DEPTHS,
+    fill_missing: bool = True,
+    max_questions: int = MAX_BANK_QUESTIONS,
+    single_depth: int | None = None,
+) -> list[Question]:
+    """Validated LLM questions. Raises LLMError when fewer than MIN_QUESTIONS survive the checks."""
+    prompt = (PROMPT_DIR / "interview_questions.md").read_text(encoding="utf-8")
+    out = llm.complete_json(prompt, _llm_input(job_title, job_text, criteria, excerpts), InterviewLlmOut, max_tokens=8000)
+    return _finalize_interview(
+        out,
+        criteria,
+        masked_text,
+        blocklists,
+        depths=depths,
+        fill_missing=fill_missing,
+        max_questions=max_questions,
+        single_depth=single_depth,
+    )
+
+
+async def interview_llm_async(
+    job_title: str,
+    job_text: str,
+    criteria: list[CriterionInfo],
+    excerpts: list[str],
+    masked_text: str,
+    blocklists: Sequence[Blocklist],
+    llm: LLMClient,
+    *,
+    depths: Sequence[int] = DEPTHS,
+    fill_missing: bool = True,
+    max_questions: int = MAX_BANK_QUESTIONS,
+    single_depth: int | None = None,
+) -> list[Question]:
+    """Async counterpart to `interview_llm`."""
+    prompt = (PROMPT_DIR / "interview_questions.md").read_text(encoding="utf-8")
+    user = _llm_input(job_title, job_text, criteria, excerpts)
+    acomplete = getattr(llm, "acomplete_json", None)
+    if acomplete is not None:
+        out = await acomplete(prompt, user, InterviewLlmOut, max_tokens=8000)
+    else:
+        out = await asyncio.to_thread(llm.complete_json, prompt, user, InterviewLlmOut, 8000)
+    return _finalize_interview(
+        out,
+        criteria,
+        masked_text,
+        blocklists,
+        depths=depths,
+        fill_missing=fill_missing,
+        max_questions=max_questions,
+        single_depth=single_depth,
+    )
 
 
 def make_questions(
@@ -315,6 +378,47 @@ def make_questions(
             )
         except LLMError as e:
             # The type only: the message of an LLM error can quote the model's output, which can quote CV lines (D65)
+            log.warning("interview questions by LLM failed, using the template: %s", type(e).__name__)
+    rule_depths = (single_depth,) if single_depth is not None else depths
+    return interview_rules(criteria, blocklists, depths=rule_depths, max_questions=max_questions), "rules"
+
+
+async def make_questions_async(
+    job_title: str,
+    job_text: str,
+    criteria: list[CriterionInfo],
+    masked_text: str,
+    embedder: Embedder,
+    blocklists: Sequence[Blocklist],
+    llm: LLMClient | None,
+    *,
+    depths: Sequence[int] = DEPTHS,
+    fill_missing: bool = True,
+    max_questions: int = MAX_BANK_QUESTIONS,
+    single_depth: int | None = None,
+) -> tuple[list[Question], str]:
+    """Async counterpart to `make_questions`."""
+    if llm is not None:
+        query = " ".join([job_title, *(c.name for c in criteria)])
+        try:
+            excerpts = await asyncio.to_thread(cv_excerpts, masked_text, query, embedder)
+            return (
+                await interview_llm_async(
+                    job_title,
+                    job_text,
+                    criteria,
+                    excerpts,
+                    masked_text,
+                    blocklists,
+                    llm,
+                    depths=depths,
+                    fill_missing=fill_missing,
+                    max_questions=max_questions,
+                    single_depth=single_depth,
+                ),
+                f"llm:{llm.model}",
+            )
+        except LLMError as e:
             log.warning("interview questions by LLM failed, using the template: %s", type(e).__name__)
     rule_depths = (single_depth,) if single_depth is not None else depths
     return interview_rules(criteria, blocklists, depths=rule_depths, max_questions=max_questions), "rules"

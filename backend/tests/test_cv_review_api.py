@@ -1,7 +1,7 @@
 """CV self-check `POST /api/cv/{profile_id}/review` (docs/DECISIONS.md D25)."""
 import os
 import threading
-from datetime import UTC, datetime
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -11,7 +11,7 @@ from ai.llm.client import LLMError
 from ai.tests.helpers import SAMPLE_CV
 from app.core.config import settings
 from app.core.errors import AppError
-from app.models import CareerContent, CvProfile, CvReview, User
+from app.models import CareerContent, CareerLlmLease, CvProfile, CvReview, User
 from app.services import ai_runtime, cv_review_service
 from tests.test_applications_api import confirm, seeker, upload
 
@@ -120,7 +120,9 @@ def test_llm_review_is_validated_cached_and_sees_masked_text_only(client, db, ll
     assert "자기소개 추가" in [i["title"] for i in body["improvements"]]
     assert "나이 기재" not in [i["title"] for i in body["improvements"]]  # blocklist
     [sent] = llm_mode.calls
-    assert "[EMAIL]" in sent and "jiwon.kim@example.com" not in sent and "김지원" not in sent and "010-1234" not in sent
+    assert "[EMAIL]" not in sent and "[DOB]" not in sent
+    assert "jiwon.kim@example.com" not in sent and "김지원" not in sent and "010-1234" not in sent
+    assert "MySQL" in sent and "FastAPI" in sent
     assert len(db.scalars(select(CvReview)).all()) == 1
 
     # Another version of the same document reuses the LLM part; its own rule findings are added
@@ -220,3 +222,45 @@ def test_pg_parallel_reviews_respect_the_daily_limit(client, db, llm_mode, monke
     assert len({db.get(CvProfile, i).cv_document_id for i in ids}) == 4
     assert _parallel(db, ids) == ["limited"] * 2 + ["llm:fake-llm"] * 2
     assert len(llm_mode.calls) == 2
+
+
+def test_review_llm_runs_outside_transaction_and_cleans_up_lease(client, db, monkeypatch):
+    observer_factory = sessionmaker(bind=db.get_bind(), autoflush=False, expire_on_commit=False)
+    observed = []
+
+    class ProbeReviewLLM(ReviewLLM):
+        def complete_json(self, system, user, schema, max_tokens=4000):
+            if "You review a job seeker's CV" not in system:
+                raise LLMError("not a CV review prompt")
+            tx_during_call = db.in_transaction()
+            obs = observer_factory()
+            try:
+                leases = list(obs.scalars(select(CareerLlmLease)))
+            finally:
+                obs.close()
+            observed.append((tx_during_call, len(leases)))
+            return super().complete_json(system, user, schema, max_tokens=max_tokens)
+
+    llm = ProbeReviewLLM()
+    monkeypatch.setattr(ai_runtime, "mode", lambda: "llm")
+    monkeypatch.setattr(ai_runtime, "llm", lambda: llm)
+    h, cv = _cv(client, db)
+    assert _review(client, h, cv["id"]).json()["method"] == "llm:fake-llm"
+    assert observed == [(False, 1)]
+    assert list(db.scalars(select(CareerLlmLease))) == []
+
+    # Failure also cleans up the lease; active lease on another resource counts toward daily limit
+    llm.fail = True
+    second = upload(client, h, SAMPLE_CV.replace("SQLD", "ADsP")).json()
+    assert _review(client, h, second["id"]).json()["method"] == "rules"
+    assert observed[-1] == (False, 1)
+    assert list(db.scalars(select(CareerLlmLease))) == []
+
+    llm.fail = False
+    monkeypatch.setattr(settings, "CAREER_DAILY_LLM_GENERATIONS", 2)
+    user = db.scalars(select(User).where(User.email == "kim@seeker.test")).one()
+    now = datetime.now(UTC)
+    db.add(CareerLlmLease(seeker_id=user.id, resource_key="other-inflight", lease_token="tok", lease_until=now + timedelta(seconds=60), created_at=now))
+    db.commit()
+    limited = _review(client, h, second["id"]).json()
+    assert (limited["method"], limited["limited"]) == ("rules", True)

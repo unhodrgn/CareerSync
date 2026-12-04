@@ -110,7 +110,7 @@ Rule-based scorers grade each company-defined criterion on the PII-masked CV tex
 | Frontend | React 19 · TypeScript · Vite · React Router · Motion (UI in English, Korean and Vietnamese with a language switch, D99; desktop-first) |
 | Backend | Python 3.11+ · FastAPI · SQLAlchemy 2 · Alembic · Pydantic 2 |
 | AI | Groq (`openai/gpt-oss-120b`, demo default) or Anthropic API behind `LLMClient` (`LLM_PROVIDER`, D91) · sentence-transformers (multilingual-e5-base) · PyMuPDF · Tesseract (local poster OCR) |
-| Database | PostgreSQL 16 (tests use in-memory SQLite) |
+| Database | PostgreSQL 16 with `pgvector` (tests use in-memory SQLite) |
 | Auth | JWT (PyJWT) · Argon2id |
 | Infrastructure | Docker Compose (full demo: database, backend, frontend, optional `agent` voice service) · Docker (PostgreSQL only, for the manual setup) · GitHub Actions (CI) |
 

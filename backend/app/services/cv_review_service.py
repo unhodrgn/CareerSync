@@ -4,33 +4,33 @@ Any own version, confirmed or not. Needs AI consent (`consent_ai_at`; the versio
 upload, D17). The LLM sees only the masked CV text, so its part is cached per CV document × PROMPT_VERSION ×
 method in `cv_reviews`; rule findings that depend on the edited profile are computed on every request.
 
-AI_MODE=rules: the rules review, not stored. AI_MODE=llm: a cached LLM review if any; otherwise one new LLM call
-under a lock on the seeker's `users` row, within CAREER_DAILY_LLM_GENERATIONS per day (KST), shared with the
-roadmap and interview questions. Over the limit the rules review comes back with `limited: true`; an LLM failure
-returns the rules review and stores nothing, so the next call retries.
+AI_MODE=rules: the rules review, not stored. AI_MODE=llm: a cached LLM review if any; otherwise a short
+transaction claims a lease in `career_llm_leases` within CAREER_DAILY_LLM_GENERATIONS per day (KST), releases
+the row lock before calling the LLM, then stores the result and deletes the lease in a second short transaction.
+Over the limit the rules review comes back with `limited: true`; an LLM failure returns the rules review and
+stores nothing, so the next call retries.
 """
 from datetime import UTC, date, datetime
 
-from sqlalchemy import select
+from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from ai.career.cv_review import CvReview, combine, make_llm_review, review_rules
 from ai.parsing.extract import PROMPT_VERSION
-from app.core.config import settings
 from app.core.errors import AppError
-from app.models import CvProfile, User
+from app.models import CareerLlmLease, CvProfile, User
 from app.models import CvReview as CvReviewRow
 from app.schemas.cv import CvReviewItem, CvReviewOut
 from app.services import ai_runtime, career_service, cv_service
 
 
-def _out(profile: CvProfile, review: CvReview, method: str, limited: bool) -> CvReviewOut:
+def _out(profile_id: int, review: CvReview, method: str, limited: bool) -> CvReviewOut:
     def items(xs):
         return [CvReviewItem(title=i.title, detail=i.detail, cv_quote=i.cv_quote, affects_scoring=i.affects_scoring) for i in xs]
 
     return CvReviewOut(
-        profile_id=profile.id,
+        profile_id=profile_id,
         strengths=items(review.strengths),
         improvements=items(review.improvements),
         method=method,
@@ -47,13 +47,13 @@ def _cached(db: Session, document_id: int) -> CvReviewRow | None:
     return db.scalars(q.order_by(CvReviewRow.created_at.desc(), CvReviewRow.id.desc())).first()
 
 
-def _store(db: Session, profile: CvProfile, method: str, content: dict) -> None:
+def _store(db: Session, document_id: int, seeker_id: int, method: str, content: dict) -> None:
     try:
         with db.begin_nested():
             db.add(
                 CvReviewRow(
-                    cv_document_id=profile.cv_document_id,
-                    seeker_id=profile.seeker_id,
+                    cv_document_id=document_id,
+                    seeker_id=seeker_id,
                     prompt_version=PROMPT_VERSION,
                     method=method,
                     content=content,
@@ -68,30 +68,62 @@ def review(db: Session, user: User, profile_id: int) -> CvReviewOut:
     profile = cv_service.get_own(db, user, profile_id)
     if user.consent_ai_at is None:
         raise AppError(409, "AI_CONSENT_REQUIRED", "You can get a CV check after consenting to AI analysis.")
+    seeker_id = user.id
+    pid = profile.id
+    document_id = profile.cv_document_id
     text = profile.document.masked_text
     data = cv_service.to_profile_data(profile)
     skills = ai_runtime.skills()
+    blocklists = career_service.interview_blocklists()
 
     def rules() -> CvReview:
         return review_rules(text, data, skills, date.today().strftime("%Y-%m"))
 
     if ai_runtime.mode() != "llm":
-        return _out(profile, rules(), "rules", False)
-    if (hit := _cached(db, profile.cv_document_id)) is not None:
-        return _out(profile, combine(CvReview.from_dict(hit.content), text, data, skills), hit.method, False)
+        return _out(pid, rules(), "rules", False)
+    if (hit := _cached(db, document_id)) is not None:
+        return _out(pid, combine(CvReview.from_dict(hit.content), text, data, skills), hit.method, False)
 
-    # One generation per seeker at a time, so the shared daily limit holds (the lock covers the LLM call, issue 29)
-    db.execute(select(User.id).where(User.id == user.id).with_for_update())
-    if (hit := _cached(db, profile.cv_document_id)) is not None:
+    resource_key = f"cv_review:{seeker_id}:{document_id}:{PROMPT_VERSION}"
+
+    def check_cached() -> CvReviewRow | None:
+        return _cached(db, document_id)
+
+    db.rollback()
+    status, payload = career_service.claim_llm_lease(db, seeker_id, resource_key, check_cached)
+    if status == "busy":
+        wait_status, wait_hit = career_service.wait_for_lease_result(db, resource_key, check_cached)
+        if wait_status == "cached" and wait_hit is not None:
+            return _out(pid, combine(CvReview.from_dict(wait_hit.content), text, data, skills), wait_hit.method, False)
+        if wait_status == "released":
+            status, payload = career_service.claim_llm_lease(db, seeker_id, resource_key, check_cached)
+        else:
+            return _out(pid, rules(), "rules", False)
+
+    if status == "cached" and payload is not None:
+        return _out(pid, combine(CvReview.from_dict(payload.content), text, data, skills), payload.method, False)
+    if status != "claimed":
+        return _out(pid, rules(), "rules", status == "limited")
+
+    token = payload
+    released = False
+    try:
+        llm_part, method = make_llm_review(text, blocklists, ai_runtime.llm())
+        if llm_part is None:
+            career_service.release_llm_lease(db, resource_key, token)
+            released = True
+            return _out(pid, rules(), "rules", False)
+        _store(db, document_id, seeker_id, method, llm_part.to_dict())
+        db.execute(
+            delete(CareerLlmLease).where(
+                CareerLlmLease.resource_key == resource_key,
+                CareerLlmLease.lease_token == token,
+            )
+        )
         db.commit()
-        return _out(profile, combine(CvReview.from_dict(hit.content), text, data, skills), hit.method, False)
-    if career_service.llm_generations_today(db, user.id) >= settings.CAREER_DAILY_LLM_GENERATIONS:
-        db.commit()
-        return _out(profile, rules(), "rules", True)
-    llm_part, method = make_llm_review(text, career_service.interview_blocklists(), ai_runtime.llm())
-    if llm_part is None:
-        db.commit()
-        return _out(profile, rules(), "rules", False)
-    _store(db, profile, method, llm_part.to_dict())
-    db.commit()
-    return _out(profile, combine(llm_part, text, data, skills), method, False)
+        released = True
+        return _out(pid, combine(llm_part, text, data, skills), method, False)
+    finally:
+        if not released:
+            db.rollback()
+            career_service.release_llm_lease(db, resource_key, token)

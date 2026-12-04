@@ -8,6 +8,7 @@ from datetime import UTC, datetime
 
 import pytest
 from fastapi.testclient import TestClient
+from sqlalchemy import text
 from sqlalchemy.orm import sessionmaker
 
 from app.core.config import env_or_default, settings
@@ -24,6 +25,9 @@ def db():
     url = env_or_default("TEST_DATABASE_URL", "sqlite://")
     engine = make_test_engine(url)  # refuses an unsafe PostgreSQL URL before any connection
     verify_identity(engine, url)  # PostgreSQL: SELECT current_database() must name the approved database, before anything is dropped
+    if engine.dialect.name == "postgresql":
+        with engine.begin() as conn:  # cv_document_chunks uses the pgvector type; create_all does not add extensions
+            conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
     Base.metadata.drop_all(engine)
     Base.metadata.create_all(engine)
     session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)()

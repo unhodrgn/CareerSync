@@ -1,4 +1,5 @@
 """Occupation-independent LLM extraction. Quote checks establish provenance, not semantic correctness."""
+import asyncio
 import json
 import unicodedata
 from pathlib import Path
@@ -19,12 +20,7 @@ def _normalize(text: str) -> str:
     return " ".join(unicodedata.normalize("NFC", text).split())
 
 
-def analyze_universal_jd(title: str, text: str, min_years: int | None, llm: LLMClient) -> JdAnalysis:
-    result = llm.complete_json(
-        PROMPT.read_text(encoding="utf-8"),
-        json.dumps({"target_title": title, "document": text}, ensure_ascii=False),
-        UniversalOutput, max_tokens=16000,
-    )
+def _finalize_universal_jd(text: str, min_years: int | None, result: UniversalOutput) -> JdAnalysis:
     source = _normalize(text)
     warnings = []
     requirements = []
@@ -65,3 +61,23 @@ def analyze_universal_jd(title: str, text: str, min_years: int | None, llm: LLMC
         result.profile.min_years = min_years
     return JdAnalysis(profile=result.profile, criteria=criteria, requirements=requirements,
                       requirement_schema=SCHEMA_VERSION, warnings=warnings)
+
+
+def analyze_universal_jd(title: str, text: str, min_years: int | None, llm: LLMClient) -> JdAnalysis:
+    result = llm.complete_json(
+        PROMPT.read_text(encoding="utf-8"),
+        json.dumps({"target_title": title, "document": text}, ensure_ascii=False),
+        UniversalOutput, max_tokens=16000,
+    )
+    return _finalize_universal_jd(text, min_years, result)
+
+
+async def analyze_universal_jd_async(title: str, text: str, min_years: int | None, llm: LLMClient) -> JdAnalysis:
+    system = PROMPT.read_text(encoding="utf-8")
+    user = json.dumps({"target_title": title, "document": text}, ensure_ascii=False)
+    acomplete = getattr(llm, "acomplete_json", None)
+    if acomplete is not None:
+        result = await acomplete(system, user, UniversalOutput, max_tokens=16000)
+    else:
+        result = await asyncio.to_thread(llm.complete_json, system, user, UniversalOutput, 16000)
+    return _finalize_universal_jd(text, min_years, result)

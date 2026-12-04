@@ -4,12 +4,19 @@ The mode is chosen only by `AI_MODE` (`rules`, the default in code, or `llm`); a
 enables the LLM. `get_llm_client()` returns None in `rules` mode. Every caller has a rule-based
 fallback for that case, so the app and the tests run without network access.
 """
+import asyncio
 import json
 import logging
 import os
+import random
 import re
+import threading
 import time
+from datetime import UTC, datetime
+from email.utils import parsedate_to_datetime
+from functools import lru_cache
 from typing import Any, Protocol, TypeVar
+from weakref import WeakKeyDictionary
 
 from pydantic import BaseModel, ValidationError
 
@@ -33,6 +40,9 @@ GROQ_CHAT_COMPLETIONS_URL = "https://api.groq.com/openai/v1/chat/completions"
 # Seconds per request; retries handle transient 429/5xx/network failures without blocking endlessly
 LLM_TIMEOUT_SECONDS = 30.0
 LLM_MAX_RETRIES = 2
+MAX_RETRY_DELAY_SECONDS = 30.0
+CIRCUIT_FAILURE_THRESHOLD = 5
+CIRCUIT_COOLDOWN_SECONDS = 30.0
 _RETRYABLE_STATUS = frozenset({429, 500, 502, 503, 504})
 # A response is usable only when the model finished on its own; refusal, truncation, pause_turn and a full
 # context window are failures
@@ -48,6 +58,65 @@ class LLMConfigError(RuntimeError):
     """AI_MODE is invalid, or AI_MODE=llm without LLM_API_KEY. Not an LLMError: callers must not fall back."""
 
 
+def _parse_retry_after(header: str | None) -> float | None:
+    """Parse HTTP Retry-After header (seconds or RFC 7231 date), clamped to [0, MAX_RETRY_DELAY_SECONDS]."""
+    if not header or not header.strip():
+        return None
+    raw = header.strip()
+    try:
+        seconds = float(raw)
+    except ValueError:
+        try:
+            target = parsedate_to_datetime(raw)
+        except (TypeError, ValueError):
+            return None
+        if target.tzinfo is None:
+            target = target.replace(tzinfo=UTC)
+        seconds = (target - datetime.now(UTC)).total_seconds()
+    return min(MAX_RETRY_DELAY_SECONDS, max(0.0, seconds))
+
+
+def _backoff_delay(attempt: int, base: float, retry_after: float | None = None) -> float:
+    """Retry delay honoring `Retry-After` if provided, otherwise exponential backoff with jitter."""
+    if retry_after is not None:
+        return min(MAX_RETRY_DELAY_SECONDS, max(0.0, retry_after))
+    if base <= 0:
+        return 0.0
+    exp = base * (2 ** attempt)
+    return min(MAX_RETRY_DELAY_SECONDS, exp * random.uniform(0.5, 1.5))
+
+
+class _CircuitBreaker:
+    """Thread-safe consecutive-failure circuit breaker to shed load when a provider is down or rate-limited."""
+
+    def __init__(
+        self,
+        failure_threshold: int = CIRCUIT_FAILURE_THRESHOLD,
+        cooldown_seconds: float = CIRCUIT_COOLDOWN_SECONDS,
+    ) -> None:
+        self.failure_threshold = max(1, failure_threshold)
+        self.cooldown_seconds = max(0.0, cooldown_seconds)
+        self._lock = threading.Lock()
+        self._failures = 0
+        self._opened_until = 0.0
+
+    def before_call(self) -> None:
+        with self._lock:
+            if self._opened_until and time.monotonic() < self._opened_until:
+                raise LLMError("LLM circuit breaker is open")
+
+    def record_success(self) -> None:
+        with self._lock:
+            self._failures = 0
+            self._opened_until = 0.0
+
+    def record_failure(self) -> None:
+        with self._lock:
+            self._failures += 1
+            if self._failures >= self.failure_threshold:
+                self._opened_until = time.monotonic() + self.cooldown_seconds
+
+
 class LLMClient(Protocol):
     model: str
 
@@ -59,7 +128,7 @@ class LLMClient(Protocol):
 class AnthropicClient:
     """Claude through the official SDK, with structured JSON output.
 
-    Every failure leaves `complete_json` as an LLMError, so each caller falls back to its rules or template.
+    Every failure leaves `complete_json` / `acomplete_json` as an LLMError, so each caller falls back cleanly.
     """
 
     def __init__(
@@ -72,12 +141,43 @@ class AnthropicClient:
         import anthropic
 
         self._anthropic = anthropic
+        self._api_key = api_key
+        self._timeout = timeout
         self._client = anthropic.Anthropic(api_key=api_key, timeout=timeout, max_retries=LLM_MAX_RETRIES)
+        self._async_clients: WeakKeyDictionary[asyncio.AbstractEventLoop, Any] = WeakKeyDictionary()
         self.model = model
         self.effort = effort
 
-    def complete_json(self, system: str, user: str, schema: type[T], max_tokens: int = 4000) -> T:
+    def _get_async_client(self):
+        loop = asyncio.get_running_loop()
+        client = self._async_clients.get(loop)
+        if client is None:
+            client = self._anthropic.AsyncAnthropic(
+                api_key=self._api_key, timeout=self._timeout, max_retries=LLM_MAX_RETRIES
+            )
+            self._async_clients[loop] = client
+        return client
+
+    def _handle_exception(self, e: BaseException) -> LLMError:
         sdk = self._anthropic
+        if isinstance(e, sdk.APIStatusError):
+            return LLMError(f"LLM API error {type(e).__name__} {e.status_code}: {e.message}")
+        if isinstance(e, sdk.APIConnectionError):
+            return LLMError(f"LLM connection error {type(e).__name__}")
+        if isinstance(e, sdk.AnthropicError):
+            return LLMError(f"LLM client error {type(e).__name__}: {e}")
+        if isinstance(e, ValueError):
+            return LLMError(f"LLM output failed validation: {e}")
+        log.exception("unexpected error from the LLM client")
+        return LLMError(f"LLM client failed unexpectedly: {type(e).__name__}: {e}")
+
+    @staticmethod
+    def _extract_output(response: Any, schema: type[T]) -> T:
+        if response.stop_reason not in _ANTHROPIC_FINISHED or response.parsed_output is None:
+            raise LLMError(f"LLM returned no usable output (stop_reason={response.stop_reason})")
+        return response.parsed_output  # type: ignore[return-value]
+
+    def complete_json(self, system: str, user: str, schema: type[T], max_tokens: int = 4000) -> T:
         try:
             response = self._client.messages.parse(
                 model=self.model,
@@ -87,26 +187,38 @@ class AnthropicClient:
                 output_config={"effort": self.effort},
                 output_format=schema,
             )
-        except sdk.APIStatusError as e:  # 400, 401, 403, 404, 413, 429, 5xx, 529 overloaded, ...
-            raise LLMError(f"LLM API error {type(e).__name__} {e.status_code}: {e.message}") from e
-        except sdk.APIConnectionError as e:  # also APITimeoutError
-            raise LLMError(f"LLM connection error {type(e).__name__}") from e
-        except sdk.AnthropicError as e:  # e.g. APIResponseValidationError, CredentialsError
-            raise LLMError(f"LLM client error {type(e).__name__}: {e}") from e
-        except ValueError as e:  # the JSON did not validate against the schema (pydantic.ValidationError)
-            raise LLMError(f"LLM output failed validation: {e}") from e
-        except Exception as e:  # noqa: BLE001  (e.g. a TypeError when the SDK and the parameters disagree)
-            log.exception("unexpected error from the LLM client")
-            raise LLMError(f"LLM client failed unexpectedly: {type(e).__name__}: {e}") from e
-        if response.stop_reason not in _ANTHROPIC_FINISHED or response.parsed_output is None:
-            raise LLMError(f"LLM returned no usable output (stop_reason={response.stop_reason})")
-        return response.parsed_output
+        except Exception as e:  # noqa: BLE001
+            raise self._handle_exception(e) from e
+        return self._extract_output(response, schema)
+
+    async def acomplete_json(self, system: str, user: str, schema: type[T], max_tokens: int = 4000) -> T:
+        client = self._get_async_client()
+        try:
+            response = await client.messages.parse(
+                model=self.model,
+                max_tokens=max_tokens,
+                system=system,
+                messages=[{"role": "user", "content": user}],
+                output_config={"effort": self.effort},
+                output_format=schema,
+            )
+        except Exception as e:  # noqa: BLE001
+            raise self._handle_exception(e) from e
+        return self._extract_output(response, schema)
+
+    def close(self) -> None:
+        self._client.close()
+
+    async def aclose(self) -> None:
+        for client in list(self._async_clients.values()):
+            await client.close()
+        self._async_clients.clear()
 
 
 class GroqClient:
-    """OpenAI-compatible Groq chat completions via `httpx`, with Pydantic JSON validation.
+    """OpenAI-compatible Groq chat completions via `httpx`, with Retry-After backoff, circuit breaker & async I/O.
 
-    Every failure leaves `complete_json` as an LLMError, so each caller falls back to its rules or template.
+    Every failure raises LLMError so callers fall back cleanly to rules or templates.
     """
 
     def __init__(
@@ -116,20 +228,35 @@ class GroqClient:
         effort: str = DEFAULT_EFFORT,
         timeout: float = LLM_TIMEOUT_SECONDS,
         max_retries: int = LLM_MAX_RETRIES,
+        circuit_failure_threshold: int = CIRCUIT_FAILURE_THRESHOLD,
+        circuit_cooldown_seconds: float = CIRCUIT_COOLDOWN_SECONDS,
     ):
         import httpx
 
         self._httpx = httpx
         self._client = httpx.Client(timeout=timeout)
+        self._async_client_override: Any = None
+        self._async_clients: WeakKeyDictionary[asyncio.AbstractEventLoop, Any] = WeakKeyDictionary()
         self.model = model
         self.effort = effort
         self.timeout = timeout
         self.max_retries = max_retries
         self._retry_backoff = 0.5
+        self._breaker = _CircuitBreaker(circuit_failure_threshold, circuit_cooldown_seconds)
         self._headers = {
             "Authorization": f"Bearer {api_key}",
             "Content-Type": "application/json",
         }
+
+    def _get_async_client(self):
+        if self._async_client_override is not None:
+            return self._async_client_override
+        loop = asyncio.get_running_loop()
+        client = self._async_clients.get(loop)
+        if client is None:
+            client = self._httpx.AsyncClient(timeout=self.timeout)
+            self._async_clients[loop] = client
+        return client
 
     def _build_payload(self, system: str, user: str, schema: type[T], max_tokens: int) -> dict[str, Any]:
         schema_json = json.dumps(schema.model_json_schema(), ensure_ascii=False)
@@ -151,35 +278,8 @@ class GroqClient:
             payload["reasoning_effort"] = self.effort
         return payload
 
-    def complete_json(self, system: str, user: str, schema: type[T], max_tokens: int = 4000) -> T:
-        payload = self._build_payload(system, user, schema, max_tokens)
-        httpx = self._httpx
-        response = None
-        for attempt in range(self.max_retries + 1):
-            try:
-                response = self._client.post(GROQ_CHAT_COMPLETIONS_URL, headers=self._headers, json=payload)
-            except httpx.TimeoutException as e:
-                if attempt < self.max_retries:
-                    time.sleep(self._retry_backoff * (attempt + 1))
-                    continue
-                raise LLMError(f"LLM connection error {type(e).__name__}") from e
-            except httpx.RequestError as e:
-                if attempt < self.max_retries:
-                    time.sleep(self._retry_backoff * (attempt + 1))
-                    continue
-                raise LLMError(f"LLM connection error {type(e).__name__}") from e
-            except Exception as e:  # noqa: BLE001
-                log.exception("unexpected error from the LLM client")
-                raise LLMError(f"LLM client failed unexpectedly: {type(e).__name__}: {e}") from e
-
-            if response.status_code in _RETRYABLE_STATUS and attempt < self.max_retries:
-                time.sleep(self._retry_backoff * (attempt + 1))
-                continue
-            if response.status_code >= 400:
-                raise LLMError(f"LLM API error HTTPStatusError {response.status_code}")
-            break
-
-        assert response is not None
+    @staticmethod
+    def _parse_response(response: Any, schema: type[T]) -> T:
         try:
             data = response.json()
         except ValueError as e:
@@ -201,6 +301,83 @@ class GroqClient:
             return schema.model_validate_json(cleaned)
         except (ValidationError, ValueError) as e:
             raise LLMError(f"LLM output failed validation: {e}") from e
+
+    def complete_json(self, system: str, user: str, schema: type[T], max_tokens: int = 4000) -> T:
+        self._breaker.before_call()
+        payload = self._build_payload(system, user, schema, max_tokens)
+        httpx = self._httpx
+        response = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                response = self._client.post(GROQ_CHAT_COMPLETIONS_URL, headers=self._headers, json=payload)
+            except (httpx.TimeoutException, httpx.RequestError) as e:
+                if attempt < self.max_retries:
+                    time.sleep(_backoff_delay(attempt, self._retry_backoff))
+                    continue
+                self._breaker.record_failure()
+                raise LLMError(f"LLM connection error {type(e).__name__}") from e
+            except Exception as e:  # noqa: BLE001
+                log.exception("unexpected error from the LLM client")
+                raise LLMError(f"LLM client failed unexpectedly: {type(e).__name__}: {e}") from e
+
+            if response.status_code in _RETRYABLE_STATUS:
+                if attempt < self.max_retries:
+                    retry_after = _parse_retry_after(response.headers.get("retry-after"))
+                    time.sleep(_backoff_delay(attempt, self._retry_backoff, retry_after))
+                    continue
+                self._breaker.record_failure()
+                raise LLMError(f"LLM API error HTTPStatusError {response.status_code}")
+            if response.status_code >= 400:
+                raise LLMError(f"LLM API error HTTPStatusError {response.status_code}")
+            break
+
+        assert response is not None
+        self._breaker.record_success()
+        return self._parse_response(response, schema)
+
+    async def acomplete_json(self, system: str, user: str, schema: type[T], max_tokens: int = 4000) -> T:
+        self._breaker.before_call()
+        payload = self._build_payload(system, user, schema, max_tokens)
+        httpx = self._httpx
+        client = self._get_async_client()
+        response = None
+        for attempt in range(self.max_retries + 1):
+            try:
+                response = await client.post(GROQ_CHAT_COMPLETIONS_URL, headers=self._headers, json=payload)
+            except (httpx.TimeoutException, httpx.RequestError) as e:
+                if attempt < self.max_retries:
+                    await asyncio.sleep(_backoff_delay(attempt, self._retry_backoff))
+                    continue
+                self._breaker.record_failure()
+                raise LLMError(f"LLM connection error {type(e).__name__}") from e
+            except Exception as e:  # noqa: BLE001
+                log.exception("unexpected error from the LLM client")
+                raise LLMError(f"LLM client failed unexpectedly: {type(e).__name__}: {e}") from e
+
+            if response.status_code in _RETRYABLE_STATUS:
+                if attempt < self.max_retries:
+                    retry_after = _parse_retry_after(response.headers.get("retry-after"))
+                    await asyncio.sleep(_backoff_delay(attempt, self._retry_backoff, retry_after))
+                    continue
+                self._breaker.record_failure()
+                raise LLMError(f"LLM API error HTTPStatusError {response.status_code}")
+            if response.status_code >= 400:
+                raise LLMError(f"LLM API error HTTPStatusError {response.status_code}")
+            break
+
+        assert response is not None
+        self._breaker.record_success()
+        return self._parse_response(response, schema)
+
+    def close(self) -> None:
+        self._client.close()
+
+    async def aclose(self) -> None:
+        if self._async_client_override is not None:
+            await self._async_client_override.aclose()
+        for client in list(self._async_clients.values()):
+            await client.aclose()
+        self._async_clients.clear()
 
 
 def ai_mode() -> str:

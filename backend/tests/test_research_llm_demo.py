@@ -5,7 +5,14 @@ from copy import deepcopy
 
 import pytest
 
-from app.services import research_llm_demo as r
+import importlib.util
+from pathlib import Path
+
+_SPEC = importlib.util.spec_from_file_location(
+    "research_llm_demo", Path(__file__).resolve().parents[2] / "scripts" / "research_llm_demo.py"
+)
+r = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(r)  # the script has no app imports: it is loaded from its path
 
 
 def fixture_bundle():
@@ -120,35 +127,3 @@ def test_disabled_live(monkeypatch):
     b = fixture_bundle()
     with pytest.raises(ValueError):
         r.evaluate_once(b, (1, 1), "IT01-A", ReplayClient(b["candidates"][0]))
-
-
-def test_route_disabled_and_auth(client, world, monkeypatch):
-    monkeypatch.delenv("CAREERSYNC_RESEARCH_UI", raising=False)
-    path = f"/api/jobs/{world['job'].id}/research-llm"
-    assert client.get(path).status_code == 401
-    assert client.get(path, headers=world["seeker"]).status_code == 403
-    response = client.get(path, headers=world["recruiter"])
-    assert response.status_code == 404 and response.json()["code"] == "RESEARCH_DISABLED"
-
-
-def test_route_owner_readonly(client, world, monkeypatch):
-    # Starlette's default TestClient peer is not loopback; create an explicit local peer.
-    from fastapi.testclient import TestClient
-    from app.main import app
-    from app.models import Evaluation
-    from app.db.session import get_db
-    from sqlalchemy import select, func
-
-    db = app.dependency_overrides[get_db]()
-    local = TestClient(app, client=("127.0.0.1", 50000))
-    monkeypatch.setenv("CAREERSYNC_RESEARCH_UI", "1")
-    monkeypatch.delenv("CAREERSYNC_RESEARCH_LIVE", raising=False)
-    monkeypatch.setattr(r, "load_bundle", fixture_bundle)
-    path = f"/api/jobs/{world['job'].id}/research-llm"
-    before = db.scalar(select(func.count()).select_from(Evaluation))
-    assert local.get(path, headers=world["rival"]).status_code == 404
-    res = local.get(path, headers=world["recruiter"])
-    assert res.status_code == 200 and res.headers["cache-control"] == "no-store"
-    assert len(res.json()["recorded"]) == 5
-    assert local.post(path+"/IT01-A", headers=world["recruiter"], json={"confirmed": True}).status_code == 403
-    assert db.scalar(select(func.count()).select_from(Evaluation)) == before

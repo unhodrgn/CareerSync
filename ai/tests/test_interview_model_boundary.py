@@ -29,7 +29,6 @@ from ai.interview import (
     make_bank,
     plan_view,
     prepare_turn,
-    rubric_request,
     safe_text,
     transcript_view,
 )
@@ -177,14 +176,11 @@ def test_the_turn_context_builders_cut_a_hostile_context():
     assert render(context.sections()) == text
 
 
-def test_prepare_turn_and_rubric_request_cut_a_hostile_answer_and_description():
+def test_prepare_turn_cuts_a_hostile_answer():
     engine = make_engine()
     engine.start()
     request = prepare_turn(engine, HOSTILE + " " + GOOD["warmup"])
     assert request is not None and isinstance(request.model_input, ModelInput) and not is_sensitive(request.user)
-    rubric = rubric_request(question="Java 경험을 설명해 주세요.", name="Java", category="skill", description=HOSTILE, importance="core", blocklists=BLOCKLISTS)
-    assert rubric is not None and not is_sensitive(rubric.user) and KEPT in rubric.user
-    assert rubric_request(question=HOSTILE.split(". ")[0], name="Java", category="skill", description="", importance="core", blocklists=BLOCKLISTS) is None
 
 
 def test_the_views_cut_a_hostile_transcript():
@@ -206,7 +202,6 @@ EXPECTED_CALLERS = {  # every file that refers to `complete_json`, with its reas
     "ai/parsing/universal_jd.py",  # occupation-independent JD parsing only; no interview data
     "ai/interview/boundary.py",  # the interview's one call, `ask`
     "ai/career/verification.py",  # recruiter CV-verification questions (main PR #30, D85): no interview data, the cleaned masked CV only
-    "backend/app/services/research_llm_demo.py",  # opt-in, hash-pinned fictional research inputs only; no session, transcript, or live interview data
 }
 EXPECTED_RUNTIME_USERS = {  # backend services that take the model client from `ai_runtime.llm()`
     "backend/app/services/career_service.py", "backend/app/services/cv_review_service.py", "backend/app/services/cv_service.py",
@@ -214,7 +209,6 @@ EXPECTED_RUNTIME_USERS = {  # backend services that take the model client from `
     "backend/app/services/interview_service.py",  # M4 S2: takes the client for the planning model call and hands it to interview_plan_service
     "backend/app/services/interview_feedback_service.py",  # M4 S3b: takes the client for the one feedback call and hands it to make_feedback
     "backend/app/services/verification_service.py",  # D85: hands the client to ai.career.verification
-    "backend/app/api/v1/applications.py",  # local-only research endpoint; fixed fictional CVs, explicit paid-run opt-in
 }
 INTERVIEW_BACKEND = {  # the modules outside ai/interview that import it: S2 plan and lifecycle, S3a ingest, S3b feedback; a new one is a review point
     "backend/app/services/interview_plan_service.py", "backend/app/services/interview_service.py", "backend/app/services/interview_ingest_service.py",
@@ -438,7 +432,7 @@ CLEAN_CV_CALLERS = {"cv_context.py", "plan.py", "validate.py"}  # who may call c
 RAW_SERIALIZATION = frozenset({"to_dict", "asdict", "astuple", "__dict__", "vars", "model_dump", "model_dump_json", "dumps", "dump"})
 RAW_OBJECTS = frozenset({"state", "plan", "engine", "turns", "turn"})  # objects whose str/repr/f-string is raw serialization too
 MODEL_INPUT_CALLS = frozenset(
-    {"compose", "ask", "GatedClient", "analyze_turn", "prepare_turn", "make_bank", "rubric_request", "make_feedback", "TurnContext"}
+    {"compose", "ask", "GatedClient", "analyze_turn", "prepare_turn", "make_bank", "make_feedback", "TurnContext"}
 )
 MODEL_FACING_MODULES = frozenset({"llm.py", "boundary.py", "cv_context.py", "views.py", "feedback.py"})  # in ai/interview: whole module
 PERSISTENCE_MODULES = {"engine.py", "state.py", "types.py"}  # in ai/interview: where to_dict legitimately lives
@@ -592,7 +586,6 @@ def test_no_model_input_builder_serializes_at_run_time(monkeypatch):
     answer = "REST API를 설계하고 Swagger로 문서화했습니다. 프로젝트에서 설계와 개발을 진행했습니다."
     assert prepare_turn(engine, answer) is not None and engine.turn_context("REST API를 설계했습니다").to_text()
     assert analyze_turn(FakeLLM({}), engine, answer).reason in {"schema", "ok", "llm_error"}
-    assert rubric_request(question="Java 경험을 설명해 주세요.", name="Java", category="skill", description="Java 사용 경험", importance="core", blocklists=BLOCKLISTS)
     assert make_bank("백엔드", "Java", [CriterionInfo(1, "Java", "skill", "")], CV, EMBEDDER, BLOCKLISTS, FakeLLM(BANK))
     assert transcript_view(engine.state) and plan_view(engine.state).items
     assert len(engine.state.turns) == transcript_before

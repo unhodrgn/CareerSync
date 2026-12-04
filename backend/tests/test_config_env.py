@@ -12,10 +12,17 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core import config
-from app.core.config import DEV_JWT_SECRET_KEY, DEV_TALENT_ID_SECRET, REPO_ROOT, env_or_default, settings
+from app.core.config import (
+    DEV_JWT_SECRET_KEY,
+    DEV_TALENT_ID_SECRET,
+    REPO_ROOT,
+    env_or_default,
+    settings,
+)
 from app.main import app
 
 ENV_NAMES = (
+    "APP_ENV",
     "DATABASE_URL",
     "DB_HOST",
     "DB_PORT",
@@ -52,6 +59,7 @@ def _url(s) -> str:
 
 # Variable, how to read it, value when missing or blank, a set value, what the set value gives
 SETTINGS = [
+    ("APP_ENV", lambda s: s.APP_ENV, "development", "production", "production"),
     ("JWT_SECRET_KEY", lambda s: s.JWT_SECRET_KEY, DEV_JWT_SECRET_KEY, " test jwt secret ", " test jwt secret "),
     ("TALENT_ID_SECRET", lambda s: s.TALENT_ID_SECRET, DEV_TALENT_ID_SECRET, "test-talent-secret", "test-talent-secret"),
     ("JWT_EXPIRE_MINUTES", lambda s: s.JWT_EXPIRE_MINUTES, 120, "45", 45),
@@ -153,3 +161,35 @@ def test_startup_names_only_the_secret_still_on_its_dev_value(monkeypatch, caplo
 
 def test_no_warning_when_both_secrets_are_set(monkeypatch, caplog):
     assert _secret_warnings(monkeypatch, caplog, "a-test-jwt-secret", "a-test-talent-secret") == []
+
+
+def test_example_placeholders_trigger_dev_secret_warning(monkeypatch, caplog):
+    [record] = _secret_warnings(
+        monkeypatch,
+        caplog,
+        "replace_with_a_secure_random_secret",
+        "replace_with_another_secure_random_secret",
+    )
+    assert "JWT_SECRET_KEY" in record.getMessage() and "TALENT_ID_SECRET" in record.getMessage()
+
+
+def test_production_refuses_dev_placeholder_or_short_secrets(monkeypatch):
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    for jwt_s, talent_s, expected_bad in (
+        (DEV_JWT_SECRET_KEY, "t" * 32, "JWT_SECRET_KEY"),
+        ("replace_with_a_secure_random_secret", "t" * 32, "JWT_SECRET_KEY"),
+        ("j" * 32, "short-secret", "TALENT_ID_SECRET"),
+    ):
+        monkeypatch.setattr(settings, "JWT_SECRET_KEY", jwt_s)
+        monkeypatch.setattr(settings, "TALENT_ID_SECRET", talent_s)
+        with pytest.raises(RuntimeError) as exc_info:
+            with TestClient(app):
+                pass
+        assert expected_bad in str(exc_info.value)
+        assert jwt_s not in str(exc_info.value)
+        assert talent_s not in str(exc_info.value)
+
+
+def test_production_starts_cleanly_with_strong_secrets(monkeypatch, caplog):
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    assert _secret_warnings(monkeypatch, caplog, "j" * 32, "t" * 32) == []
