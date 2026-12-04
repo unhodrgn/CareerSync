@@ -12,7 +12,7 @@ web
 
 Two co-equal audiences; neither side's needs automatically win. The shared-criteria mechanism that connects them is the product.
 
-- **Job seekers** (`seeker`; the UI is English (D94), Korean and Vietnamese CVs are accepted as input): upload a text PDF CV, check and confirm what the AI extracted, set preferences, browse jobs (also without logging in), get recommended jobs with a match score and band, apply and track status, prepare for a specific job (skill gaps / roadmap, interview practice questions, CV self-check), and answer anonymous offers from companies.
+- **Job seekers** (`seeker`; the UI is in English, Korean and Vietnamese (D99), and Korean and Vietnamese CVs are accepted as input): upload a text PDF CV, check and confirm what the AI extracted, set preferences, browse jobs (also without logging in), get recommended jobs with a match score and band, apply and track status, prepare for a specific job (skill gaps / roadmap, interview practice questions, CV self-check), and answer anonymous offers from companies.
 - **Recruiters** (`company`, one account = one company): keep a company profile and running projects, write job postings (with AI drafting and criteria suggestions), define their own evaluation criteria and weights, review applicants ranked by Fit with per-criterion evidence, change application status, browse anonymous opt-in talent and send offers.
 
 Near-term audience: this is a Soongsil University capstone prototype, demoed locally via Docker Compose.
@@ -45,21 +45,21 @@ Binding product rules that every screen must respect (see `docs/DECISIONS.md` fo
 - **Consent gates AI use** (D16, D17): AI consent, re-consent for a newer `CONSENT_VERSION`, and withdrawal each change what a seeker can do; screens must handle the 409 consent states.
 - Talent recommendation (anonymous list + offers) is in the demo (D29).
 - Criteria pass a legal guardrail on save (discriminatory criteria blocked with the law cited).
-- Frontend stack (existing): React 19, TypeScript, Vite, React Router 7. English UI, `lang="en"` (D94). All UI strings go through `t()` from `src/i18n` (default locale `en.ts`; `ko.ts` is kept as the source of the keys); no new dependencies without approval.
-- Devices: desktop-first web with responsive layouts introduced in PR #26; M6 is planned as a full frontend rebuild including the practice-interview UI (D88).
-- Decided since the first design pass (`docs/DECISIONS.md`): signed-in seekers see each criterion with an importance label (API `core` / `important` / `general`, shown as Core / Important / General; 핵심 / 중요 / 일반 before D94), never a number or weight (D30), and guests see criterion names only (D35); scores appear on recommended jobs, the job list and job detail when an evaluation already exists, never on applied jobs (D43, replacing D31); no 사업자등록번호 field (D32); public `/jobs` location/experience/employment filters and redesigned `JobCard` UI are kept per D88 (replacing D33 and D45), while saved jobs and company dashboard metrics remain out; CV/account deletion is deferred to a later phase (D34).
+- Frontend stack (existing): React 19, TypeScript, Vite, React Router 7. UI in English (default), Korean and Vietnamese with a runtime language switch; `<html lang>` follows the locale (D94, D99). All UI strings go through `t()` from `src/i18n` (`en.ts`, `ko.ts`, `vi.ts`; `ko.ts` is the source of the keys, English is the fallback); no new dependencies without approval.
+- Devices: desktop-first web with responsive layouts (D101); the M6 frontend rebuild, practice-interview UI included, has shipped (D88, D96).
+- Decided since the first design pass (`docs/DECISIONS.md`): signed-in seekers see each criterion with an importance label (API `core` / `important` / `general`, shown as Core / Important / General; 핵심 / 중요 / 일반 before D94), never a number or weight (D30), and guests see criterion names only (D35); scores appear on recommended jobs, the job list and job detail when an evaluation already exists, never on applied jobs (D43, replacing D31); no 사업자등록번호 field (D32); public `/jobs` location/experience/employment filters and redesigned `JobCard` UI are kept per D88 (replacing D33 and D45); saved jobs exist as client-local bookmarks (D88) and the company dashboard reads `GET /api/companies/me/overview`; CV/account deletion is deferred to a later phase (D34).
 - Undecided (do not design as if decided): the rest of Q11 (seeker profile fields 경력 수준 / 보유 기술 스택, a 기업 탐색 page).
 
 ## Brand Commitments
 
 - Name: **CareerSync**. Tagline in docs: 기업 맞춤형 AI 채용 매칭 플랫폼 (criteria-based hiring and job matching). Logo mark: drawn in `frontend/src/components/common/icons.tsx` (`LogoMark`); no separate asset file.
-- Voice: user-facing text is English (D94); claims stay factual (what the AI checked, what evidence exists), never promises of hiring outcomes.
+- Voice: user-facing text is written in English first and translated into Korean and Vietnamese for the UI (D94, D99); claims stay factual (what the AI checked, what evidence exists), never promises of hiring outcomes.
 - **Landing visual direction (D97):** the landing is light and template-style: a sky-gradient stage, a floating pill navigation, white sections with rounded cards, Jet Black and Emerald pills, Motion entrance and scroll effects, and screenshots of the running app with synthetic seed data next to the interactive preview. It replaces the earlier binding reference "EN V3 · Dual-Trail Outcome Flow" (confirmed by Long 2026-10-16) and the Dark Charcoal landing of D96. Its visuals guide later landing work; its sample content never overrides product rules: seekers never see weights, scores show as points, and nothing in the "None exist" list below is invented.
 
 ## Evidence on Hand
 
 - Market research: `docs/reference/CareerSync 시장조사 보고서.pdf` (README cites companies struggling most with finding candidates, 44.5%, and reviewing applications, 41.0%).
-- Plans: `docs/reference/CareerSync_과제계획서.pdf`, `docs/reference/CareerSync_설계서.pdf` (design document; not a source of decisions, D11).
+- Plans: `docs/reference/CareerSync_과제계획서.pdf`, `docs/reference/CareerSync_설계서.pdf` (design document; not a source of decisions, D87).
 - Demo data: `scripts/seed.py` (synthetic). Real CVs must never be used.
 - None exist, and must not be invented: testimonials, customer logos, usage numbers, accuracy benchmarks, pricing, partner companies.
 

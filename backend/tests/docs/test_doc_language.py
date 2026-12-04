@@ -2,8 +2,8 @@
 stays allowed (product and UI terms, law names, the README's Korean summary). Vietnamese is recognized by letters the
 docs have no other use for: ă â đ ê ô ơ ư ĩ ũ and the precomposed vowels with a dot below, hook or horn
 (U+1EA0–U+1EF9). Letters shared with French or Spanish (é, à, ã, …) pass, so "résumé" is fine. Lines are read in NFC,
-so a decomposed letter (o + combining marks) counts too. Excluded like every guard: docs/archive/, AUDIT_REPORT.md,
-ai/prompts/ (markdown.EXCLUDED)."""
+so a decomposed letter (o + combining marks) counts too. Excluded like every guard: ai/prompts/
+(markdown.EXCLUDED)."""
 import re
 import unicodedata
 

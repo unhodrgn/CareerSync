@@ -1,7 +1,8 @@
-"""Every D<n>, Q<n> and "issue <n>" a guarded doc mentions exists: D as a row of docs/DECISIONS.md §2, Q as an open
-question in §3 or closed by a §2 row, issue as a row of the PROJECT_DOCUMENTATION.md issues table. No ID is
-defined twice. D-ids in code comments must exist as well. Bare "#14"-style numbers (old PROGRESS numbering) are not
-checked, and DECISIONS rows are never rewritten to satisfy this guard."""
+"""Every D<n>, Q<n> and "issue <n>" a guarded doc mentions exists: D as a row of docs/DECISIONS.md §2 or of the
+decision log (docs/decisions-log.md, the original text of replaced and technical rows, D100), Q as an open question in
+§3 or closed by a decision row, issue as a row of the PROJECT_DOCUMENTATION.md issues table. No ID is defined twice in
+DECISIONS.md. D-ids in code comments must exist as well. Bare "#14"-style numbers (old PROGRESS numbering) are not
+checked, and a rule's meaning is never changed to satisfy this guard."""
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -12,6 +13,7 @@ D_REF = re.compile(r"\bD(\d{1,3})(?![0-9])")
 Q_REF = re.compile(r"\bQ(\d{1,3})(?![0-9])")
 ISSUE_REF = re.compile(r"\bissues?\s+(\d+(?:\s*(?:,|and|–|-|to)\s*\d+)*)", re.IGNORECASE)
 DECISIONS = "docs/DECISIONS.md"
+HISTORY = "docs/decisions-log.md"  # D100: a D here also counts as defined
 ISSUES = "PROJECT_DOCUMENTATION.md"
 CODE_DIRS = ("backend/app", "backend/tests", "ai", "interview_agent", "scripts", "frontend/src")
 # The guards' own samples use made-up IDs; fixtures are data
@@ -34,7 +36,7 @@ def _define(ids: dict[int, int], number: int, where: Doc, line: int, kind: str, 
         ids[number] = line
 
 
-def collect_ids(decisions: Doc, issues_doc: Doc) -> Ids:
+def collect_ids(decisions: Doc, issues_doc: Doc, history: Doc | None = None) -> Ids:
     ids = Ids()
     for table in tables(decisions):
         first = table.header[0].strip().lower()
@@ -44,6 +46,13 @@ def collect_ids(decisions: Doc, issues_doc: Doc) -> Ids:
                 ids.closed_questions |= {int(q) for q in Q_REF.findall(" ".join(cells[1:]))}
             elif first == "#" and (m := re.fullmatch(r"Q(\d+)", cells[0])):
                 _define(ids.open_questions, int(m.group(1)), decisions, line, "Q", ids.problems)
+    if history is not None:  # the log repeats current rules under the same number: not a duplicate
+        for table in tables(history):
+            if table.header[0].strip().lower() == "id":
+                for line, cells in table.rows:
+                    if m := re.fullmatch(r"D(\d+)", cells[0]):
+                        ids.decisions.setdefault(int(m.group(1)), line)
+                        ids.closed_questions |= {int(q) for q in Q_REF.findall(" ".join(cells[1:]))}
     for table in tables(issues_doc):
         if table.column("issue") is not None and table.column("status") is not None:
             for line, cells in table.rows:
@@ -109,7 +118,7 @@ def code_reference_problems(files: dict[str, str], ids: Ids) -> list[str]:
 
 
 def _ids() -> Ids:
-    return collect_ids(load(DECISIONS), load(ISSUES))
+    return collect_ids(load(DECISIONS), load(ISSUES), load(HISTORY))
 
 
 def test_ids_are_defined_once():

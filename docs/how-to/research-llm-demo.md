@@ -4,7 +4,7 @@ This is an opt-in research-only panel in the company Applicants page. It is not 
 
 ## Zero-cost demo
 
-1. Check out this branch in a separate working tree; preserve the existing root .env and DB. Use the same local development dependencies and DB (see docs/how-to/run-locally.md). The new endpoints require an authenticated company account owning the job page being opened.
+1. Use the normal local setup, dependencies and database (see [Run locally](run-locally.md)); keep the existing root .env and database. The new endpoints require an authenticated company account owning the job page being opened.
 2. Keep the private file CareerSync_IT01_private_v16.json outside the repository. Its byte SHA-256 must be 51a7f2f5e453e4cf35ffd9b0c2d19793743e0920d0eecf3a0a1e2e625958a214. The file contains the actual v14 IT01 B/C outputs, original inputs and prompts; it is not to be published. The original JD permission remains provisional. Do not redistribute or expose the server.
 3. In the backend terminal, set the following environment variables before startup (PowerShell; adjust the path).
    - `$env:CAREERSYNC_RESEARCH_UI="1"`
@@ -25,7 +25,7 @@ Only after verifying permission to send the real JD to the model provider, enabl
 From repo root with normal venv active, remove TEST_DATABASE_URL first (use in-memory SQLite):
 `python -m pytest backend/tests/test_research_llm_demo.py -q`
 Then `python -m pytest -q` and from frontend/ `npm ci` and `npm run build`.
-The new code is additive and the existing API paths/score calculation/interview engine are unchanged. The private bundle is not needed for synthetic CI tests. No live API test or full project CI was run during preparation; verify locally before sending PR. Existing CI triggers on pull_request and main push only.
+The research code is additive: the other API paths, the score calculation and the interview engine do not use it. The private bundle is not needed for the synthetic tests, which run in CI with the rest of the suite; the optional live run has no automated test.
 
 ## Research reporting
 

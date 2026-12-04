@@ -7,8 +7,18 @@ paths:
     reason: Placeholder for a prompt version folder (CLAUDE.md AI rule 11, PROJECT_DOCUMENTATION.md §7)
   - path: backend/.env
     reason: README troubleshooting warns against creating .env there
-  - path: docs/PROGRESS_BACKEND_AI.md
-    reason: D37 names the path the file was moved from (DECISIONS rows are history)
+  - path: docs/archive
+    reason: The tracker log of 04/12/2026 names the archive folder that D99 deleted
+  - path: docs/archive/PROGRESS_BACKEND_AI.md
+    reason: Q20 and Q23 cite the snapshot D99 deleted as their source (in the Git history)
+  - path: ai/prompts/v1
+    reason: The tracker log of 04/12/2026 names the v1 prompt folder that D99 deleted
+  - path: ai/prompts/v1/interview_questions.md
+    reason: The tracker log of 26/11/2026 names a v1 prompt that D99 deleted
+  - path: docs/reference/recruiting-agent-thesis-ko.md
+    reason: The tracker log of 04/12/2026 names the file D99 deleted
+  - path: docs/reference/figures
+    reason: The tracker log of 04/12/2026 names the folder D99 deleted
 
 # test_doc_ids.py: references to IDs that no longer exist and cannot be reworded
 ids: []
@@ -23,11 +33,7 @@ env_undocumented: []
 constants: []
 
 # test_doc_constants.py: old values quoted on purpose in a decision row that is never rewritten ("doc: NAME = value")
-constant_history:
-  - quote: "docs/DECISIONS.md: CONSENT_VERSION = 2026-10-13"
-    reason: D16 records the version of its time; D94 bumped it to 2026-11-26 (DECISIONS rows are history)
-  - quote: "docs/DECISIONS.md: INTERVIEW_CONSENT_VERSION = 2026-11-16"
-    reason: D65 records the version of its time; D94 bumped it to 2026-11-26 (DECISIONS rows are history)
+constant_history: []
 
 # test_doc_tree.py: top-level entries and folders (down to two levels below the root) left out of the CareerSync/ tree on purpose
 tree_omitted: []

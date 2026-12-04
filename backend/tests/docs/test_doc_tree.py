@@ -19,10 +19,10 @@ DEPTH = 2  # folders down to this many levels below the repo root must be listed
 # ui-design the git-ignored local UI reference screenshots: present locally, absent in a clean checkout.
 SKIP_DIRS = {".git", ".venv", "venv", "node_modules", "dist", "__pycache__", "test_data", "graphify-out", "ui-design"}
 HIDDEN_KEPT = {".github"}
-# Local secrets; the untracked audit report; untracked local tool config (MCP servers, installed agent skills): present
+# Local secrets; the local AI assistant instructions (CLAUDE.md, AGENTS.md); untracked local tool config (MCP servers, installed agent skills): present
 # on a developer's machine, absent in a clean checkout, so an allowlist entry for them would fail there as stale
 # A linked Git worktree has a .git pointer file rather than a .git directory.
-SKIP_FILES = {".git", ".env", "AUDIT_REPORT.md", "CLAUDE.md", ".mcp.json", "skills-lock.json"}
+SKIP_FILES = {".git", ".env", "CLAUDE.md", "AGENTS.md", ".mcp.json", "skills-lock.json"}
 BRANCH = re.compile(r"├── |└── ")
 INDENT = ("│   ", "    ")  # one level = 4 characters
 FIX_TREE = "Add it to the tree, or allowlist it in backend/tests/docs/allowlist.yaml [tree_omitted] with a reason."

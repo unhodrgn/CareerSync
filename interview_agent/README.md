@@ -1,6 +1,6 @@
 # Interview Agent (M5)
 
-The realtime interviewer of the seeker practice interview (`docs/DECISIONS.md` D51–D58, D80, D81, D90). It is a separate runtime with its own
+The realtime interviewer of the seeker practice interview (`docs/DECISIONS.md` D51–D58, D80, D81, D90; numbers DECISIONS.md does not list are technical decisions kept in `docs/decisions-log.md`). It is a separate runtime with its own
 virtual environment (D56). It runs the engine of `ai/interview/` in-process and reaches the backend only through the internal agent API. It never
 touches the database and never imports the backend. Stages S0 to S5 exist: the agent core, a text driver, the consent-withdrawal rule, the
 LiveKit voice worker with optional Anam Avatar presentation (`D90`, falling back gracefully to audio-only) and a developer test page (`devclient/`),

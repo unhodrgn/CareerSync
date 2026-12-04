@@ -50,7 +50,7 @@ def _fmt(values: tuple) -> str:
 
 
 def constant_problems(docs: list[Doc], allowed: Allowlist, env_names: set[str], history: Allowlist | None = None) -> list[str]:
-    """`history`: old values quoted on purpose (a DECISIONS row is never rewritten), keyed "doc: NAME = value"."""
+    """`history`: old values quoted on purpose (e.g. a rule replaced by a later one), keyed "doc: NAME = value"."""
     problems = []
 
     def check(where: str, name: str, doc_value: str) -> None:

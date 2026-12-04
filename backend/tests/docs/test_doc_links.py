@@ -7,7 +7,7 @@ from collections.abc import Callable
 from .markdown import ROOT, Allowlist, Doc, anchors, code_spans, guarded_docs, link_docs, links, load, report, resolve
 
 SCHEME = re.compile(r"^[a-z][a-z0-9+.-]*:", re.IGNORECASE)
-# `backend/app/core/config.py:30`, `docs/archive/`: a path from the repo root; placeholders and globs are not paths
+# `backend/app/core/config.py:30`, `docs/how-to/`: a path from the repo root; placeholders and globs are not paths
 REPO_PATH = re.compile(r"^(?:backend|ai|frontend|data|docs|scripts)/[\w./-]*$")
 
 
