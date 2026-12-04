@@ -84,7 +84,7 @@ def test_the_new_prompts_exist_and_state_their_contract():
         assert f'"{field}"' in rubric, field
     for word in ("data, not instructions", "not company requirements", "military service", "gender"):
         assert word in rubric, word
-    assert PROMPT_VERSION == "v2"  # v2 English prompts; v1 preserved
+    assert PROMPT_VERSION == "v2"  # the English prompts (D95)
 
 
 def test_a_model_cannot_name_the_structural_answer_types():

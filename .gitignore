@@ -206,6 +206,7 @@ __marimo__/
 /graphify-out/
 # Local AI coding assistant configuration
 /CLAUDE.md
+/AGENTS.md
 /.impeccable/
 # Local M6 UI design reference mockups
 /ui-design/

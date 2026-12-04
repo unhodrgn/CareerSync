@@ -12,10 +12,10 @@ Setup and the full command list: [Run locally](docs/how-to/run-locally.md).
 ## Doc rules
 
 - **The code is the reference (D87).** If the code differs from `PROJECT_DOCUMENTATION.md` or another technical doc, update the doc to match how the project really works. If the code's behaviour looks like a bug rather than a deliberate change, report it instead of documenting it as correct. `docs/DECISIONS.md` records what Long decided and is not updated this way: code that contradicts a decision looks like a bug.
-- **Decisions live only in `docs/DECISIONS.md`.** Add a row with the real decision date; never rewrite or delete an old row, add a new one that says "replaces D#". Open questions go to its §3.
+- **Product rules live only in `docs/DECISIONS.md`.** A new rule gets the next number and the real decision date; a rule that changes gets a new row that says "replaces D#", and the old row moves to the end of `docs/decisions-log.md`, which is append-only. Technical details are not decisions: they follow the code (D87, D100). Open questions go to its §3.
 - **Keep the docs current.** A change that adds or changes a table, endpoint, page, env variable, constant or file updates the matching section of `PROJECT_DOCUMENTATION.md` (including the §8 tree) in the same commit.
 - **Guards and the allowlist.** A failing doc guard names the doc place and the code place. A known, intended difference goes into `backend/tests/docs/allowlist.yaml` with a reason; an entry that is no longer needed fails, so remove it then.
-- **English only (D40).** All Markdown docs are in English. Korean product/UI terms and law names stay Korean, with an English gloss at first use (glossary: `PROJECT_DOCUMENTATION.md` §12). User-facing text in the app is English (D94).
+- **English only (D40).** All Markdown docs are in English. Korean product/UI terms and law names stay Korean, with an English gloss at first use (glossary: `PROJECT_DOCUMENTATION.md` §12). User-facing text in the app is English first; the UI also ships Korean and Vietnamese, so every UI string goes through `t()` and exists in `en.ts`, `ko.ts` and `vi.ts` (D94, D99).
 - **No hand-typed test counts** in docs: describe what must pass, and count with `pytest --collect-only -q | tail -1`.
 
 ## Commits
@@ -26,4 +26,4 @@ Setup and the full command list: [Run locally](docs/how-to/run-locally.md).
 
 ## AI coding assistants
 
-Follow the development rules in [PROJECT_DOCUMENTATION.md §10](PROJECT_DOCUMENTATION.md#10-development-rules) and the decisions in [docs/DECISIONS.md](docs/DECISIONS.md). Assistant-specific instructions live in a local CLAUDE.md that is not tracked in Git.
+Follow the development rules in [PROJECT_DOCUMENTATION.md §10](PROJECT_DOCUMENTATION.md#10-development-rules) and the decisions in [docs/DECISIONS.md](docs/DECISIONS.md). Assistant-specific instructions live in local CLAUDE.md and AGENTS.md files that are not tracked in Git.
