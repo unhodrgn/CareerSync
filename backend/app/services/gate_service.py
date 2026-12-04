@@ -5,10 +5,9 @@ Inputs: the CV version's masked text, its profile experiences (only as `verified
 when it is in the text) and `job_postings.min_experience_years`. The rules are in `ai.scoring.gate`; this module only
 reads the rows, memoizes within one request and shapes the response. Computed when read, never stored.
 """
-from datetime import date
-
 from ai.parsing.profile import CvProfile as ProfileData
 from ai.scoring.gate import RequiredGate, required_gate
+from app.core.time import kst_ym
 from app.models import CvProfile
 from app.schemas.gate import RequiredGateBrief, RequiredGateOut, RequirementCheckOut
 from app.services import cv_service
@@ -18,7 +17,7 @@ def compute(profile: CvProfile, min_years: int | None, data: ProfileData | None 
     """The gate of one CV version against one job's minimum. Pass `data` when the caller already has
     `cv_service.to_profile_data(profile)`."""
     data = data if data is not None else cv_service.to_profile_data(profile)
-    return required_gate(profile.document.masked_text, data.experiences, min_years, today or date.today().strftime("%Y-%m"))
+    return required_gate(profile.document.masked_text, data.experiences, min_years, today or kst_ym())
 
 
 class Gates:
@@ -26,7 +25,7 @@ class Gates:
     minimum), however many jobs or candidates the request goes through."""
 
     def __init__(self, today: str | None = None):
-        self.today = today or date.today().strftime("%Y-%m")
+        self.today = today or kst_ym()
         self._data: dict[int, ProfileData] = {}
         self._gates: dict[tuple[int, int | None], RequiredGate] = {}
 

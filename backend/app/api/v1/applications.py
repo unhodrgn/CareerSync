@@ -8,6 +8,7 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Query, Response, status
 
 from app.core.deps import CompanyUser, CurrentUser, DbSession
+from app.core.params import Int32Path
 from app.schemas.application import (
     ApplicantList,
     ApplicationCvSource,
@@ -31,7 +32,7 @@ router = APIRouter(tags=["applications"])
     status_code=status.HTTP_201_CREATED,
     summary="Apply with the latest confirmed CV; the AI evaluation runs in the background",
 )
-def apply(job_id: int, background: BackgroundTasks, db: DbSession, user: CurrentUser):
+def apply(job_id: Int32Path, background: BackgroundTasks, db: DbSession, user: CurrentUser):
     app, ev, token = svc.apply(db, user, job_id)
     if token is not None:
         evaluation_service.queue(background, db, ev.id, token)
@@ -49,7 +50,7 @@ def my_applications(db: DbSession, user: CurrentUser):
     summary="Applicants ranked by Fit (recruiter only; Fit uses the current weights), with optional quick filters",
 )
 def list_applicants(
-    job_id: int,
+    job_id: Int32Path,
     db: DbSession,
     user: CompanyUser,
     status_: Annotated[list[ApplicationStatusT] | None, Query(alias="status", description="Repeatable")] = None,
@@ -67,7 +68,7 @@ def list_applicants(
     response_model=ApplicationCvSource,
     summary="Masked extracted text from the CV version attached to this application (owner only)",
 )
-def get_cv_source(application_id: int, db: DbSession, user: CompanyUser, response: Response):
+def get_cv_source(application_id: Int32Path, db: DbSession, user: CompanyUser, response: Response):
     application = svc.get_owned(db, user, application_id)
     response.headers["Cache-Control"] = "no-store"
     return ApplicationCvSource(
@@ -82,7 +83,7 @@ def get_cv_source(application_id: int, db: DbSession, user: CompanyUser, respons
     response_model=EvaluationOut,
     summary="Per-criterion score, reason and evidence (recruiter only)",
 )
-def get_evaluation(application_id: int, db: DbSession, user: CompanyUser):
+def get_evaluation(application_id: Int32Path, db: DbSession, user: CompanyUser):
     return svc.evaluation(db, user, application_id)
 
 
@@ -91,7 +92,7 @@ def get_evaluation(application_id: int, db: DbSession, user: CompanyUser):
     response_model=EvaluationOut,
     summary="Re-run a failed evaluation, or a pending one queued over EVALUATION_STALE_MINUTES ago (409 while running)",
 )
-def retry_evaluation(application_id: int, background: BackgroundTasks, db: DbSession, user: CompanyUser):
+def retry_evaluation(application_id: Int32Path, background: BackgroundTasks, db: DbSession, user: CompanyUser):
     ev, token = svc.retry(db, user, application_id)
     evaluation_service.queue(background, db, ev.id, token)
     return svc.evaluation(db, user, application_id)
@@ -101,10 +102,10 @@ def retry_evaluation(application_id: int, background: BackgroundTasks, db: DbSes
     response_model=VerificationOut,
     summary="Up to three CV-grounded questions for the recruiter's interview",
 )
-def recruiter_verification_questions(application_id: int, db: DbSession, user: CompanyUser):
+def recruiter_verification_questions(application_id: Int32Path, db: DbSession, user: CompanyUser):
     return verification_service.generate(db, user, application_id)
 
 
 @router.put("/applications/{application_id}/status", response_model=ApplicationOut, summary="Recruiter changes the status")
-def set_status(application_id: int, body: StatusUpdate, db: DbSession, user: CompanyUser):
+def set_status(application_id: Int32Path, body: StatusUpdate, db: DbSession, user: CompanyUser):
     return svc.to_out(db, svc.set_status(db, user, application_id, body.status))

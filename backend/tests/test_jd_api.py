@@ -256,4 +256,5 @@ def test_analyze_dedups_snapshot_and_unmapped_warnings(client, world, db, monkey
     assert unmapped == ["Requirements not mapped to criteria: R1"]
     second = client.post(url, headers=world["recruiter"]).json()
     assert second["analysis"]["warnings"] == first["analysis"]["warnings"]
+    assert second["blocked"] == first["blocked"] and first["blocked"][0]["name"] == "30세 이하"
     assert db.query(JobRequirementAnalysis).filter_by(job_id=job_id).count() == 1

@@ -2,6 +2,7 @@
 from fastapi import APIRouter
 
 from app.core.deps import CompanyUser, DbSession, OptionalUser
+from app.core.params import Int32Path
 from app.models import JobPosting
 from app.schemas.criteria import (
     CheckRequest,
@@ -46,7 +47,7 @@ def _company_view(job: JobPosting) -> CriteriaSetOut:
     summary="Read a job's criteria; no login needed (owner: full rows; seeker: name + category + importance; "
     "guest: names only, published unexpired jobs)",
 )
-def get_criteria(job_id: int, db: DbSession, user: OptionalUser):
+def get_criteria(job_id: Int32Path, db: DbSession, user: OptionalUser):
     # Same visibility as GET /api/jobs/{job_id}: guests see published, unexpired jobs; logged-in users see published ones; owners also see drafts/closed
     job = job_service.get_visible_job(db, job_id, user)
     if user is not None and user.role == "company":
@@ -69,7 +70,7 @@ def get_criteria(job_id: int, db: DbSession, user: OptionalUser):
     response_model=CriteriaSetOut,
     summary="Replace the whole criteria set (after publish: weights and order only)",
 )
-def put_criteria(job_id: int, body: CriteriaSetIn, db: DbSession, user: CompanyUser):
+def put_criteria(job_id: Int32Path, body: CriteriaSetIn, db: DbSession, user: CompanyUser):
     job = svc.get_owned_job(db, job_id, user)
     return _company_view(svc.replace_set(db, job, body.items))
 
@@ -79,7 +80,7 @@ def put_criteria(job_id: int, body: CriteriaSetIn, db: DbSession, user: CompanyU
     response_model=CriteriaSetOut,
     summary="Copy another of the company's jobs' criteria into a draft job",
 )
-def copy_criteria(job_id: int, source_job_id: int, db: DbSession, user: CompanyUser):
+def copy_criteria(job_id: Int32Path, source_job_id: Int32Path, db: DbSession, user: CompanyUser):
     target = svc.get_owned_job(db, job_id, user)
     source = svc.get_owned_job(db, source_job_id, user)
     return _company_view(svc.copy_set(db, target, source))

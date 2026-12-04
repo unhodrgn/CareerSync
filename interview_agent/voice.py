@@ -197,8 +197,10 @@ async def start_avatar(
 async def restore_direct_audio_output(session: AgentSession, room: rtc.Room) -> bool:
     """Switch TTS output back to direct LiveKit room audio if an avatar disconnects mid-session."""
     try:
+        # No public API swaps the audio back (agents 1.8): the package export, as LiveKit's own examples use it. Pinned in the lock files;
+        # tests/test_voice_wiring.py fails if an upgrade moves it, and a failure here ends the interview cleanly (avatar_disconnected).
+        from livekit.agents.voice import _ParticipantAudioOutput
         from livekit.agents.voice.room_io import RoomOptions
-        from livekit.agents.voice.room_io._output import _ParticipantAudioOutput
 
         opts = RoomOptions(audio_output=True).get_audio_output_options()
         direct = _ParticipantAudioOutput(

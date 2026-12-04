@@ -11,6 +11,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
+from app.core.time import kst_today
 from app.models import Application, JobCriterion, JobPosting, User
 from app.models.job import EDITABLE_AFTER_PUBLISH, JobStatus
 from app.schemas.job import JobCreate, JobUpdate
@@ -21,7 +22,7 @@ def _not_found() -> AppError:
 
 
 def _check_deadline(deadline: date | None) -> None:
-    if deadline is not None and deadline < date.today():
+    if deadline is not None and deadline < kst_today():
         raise AppError(422, "DEADLINE_IN_PAST", "The deadline must be after today.")
 
 
@@ -68,7 +69,7 @@ def get_visible_job(db: Session, job_id: int, user: User | None) -> JobPosting:
     if job is None:
         raise _not_found()
     if user is None:
-        if job.status == JobStatus.PUBLISHED and (job.deadline is None or job.deadline >= date.today()):
+        if job.status == JobStatus.PUBLISHED and (job.deadline is None or job.deadline >= kst_today()):
             return job
         raise _not_found()
     if job.status == JobStatus.PUBLISHED or (user.role == "company" and job.company_id == user.company_id):
@@ -151,7 +152,7 @@ def list_public(db: Session, q: str | None, limit: int, offset: int) -> tuple[li
     """Published jobs whose deadline has not passed, newest first."""
     where = [
         JobPosting.status == JobStatus.PUBLISHED,
-        or_(JobPosting.deadline.is_(None), JobPosting.deadline >= date.today()),
+        or_(JobPosting.deadline.is_(None), JobPosting.deadline >= kst_today()),
     ]
     if q and q.strip():
         where.append(JobPosting.title.ilike(f"%{q.strip()}%"))

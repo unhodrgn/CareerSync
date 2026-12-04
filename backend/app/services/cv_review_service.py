@@ -10,7 +10,7 @@ the row lock before calling the LLM, then stores the result and deletes the leas
 Over the limit the rules review comes back with `limited: true`; an LLM failure returns the rules review and
 stores nothing, so the next call retries.
 """
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import delete, select
 from sqlalchemy.exc import IntegrityError
@@ -19,6 +19,7 @@ from sqlalchemy.orm import Session
 from ai.career.cv_review import CvReview, combine, make_llm_review, review_rules
 from ai.parsing.extract import PROMPT_VERSION
 from app.core.errors import AppError
+from app.core.time import kst_ym
 from app.models import CareerLlmLease, CvProfile, User
 from app.models import CvReview as CvReviewRow
 from app.schemas.cv import CvReviewItem, CvReviewOut
@@ -77,7 +78,7 @@ def review(db: Session, user: User, profile_id: int) -> CvReviewOut:
     blocklists = career_service.interview_blocklists()
 
     def rules() -> CvReview:
-        return review_rules(text, data, skills, date.today().strftime("%Y-%m"))
+        return review_rules(text, data, skills, kst_ym())
 
     if ai_runtime.mode() != "llm":
         return _out(pid, rules(), "rules", False)

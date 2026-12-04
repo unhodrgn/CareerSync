@@ -246,6 +246,7 @@ def test_the_seeker_api_is_one_router_module_that_main_wires_and_no_other_api_mo
 ROUTER_IMPORTS = {
     ("fastapi", "APIRouter"), ("fastapi", "Depends"), ("fastapi", "Path"), ("fastapi", "Query"), ("fastapi", "Request"), ("fastapi", "status"), ("typing", "Annotated"),
     ("app.core.allowed_methods", "all_methods_route_class"),
+    ("app.core.params", "Int32Path"),  # the shared 32-bit ID bound of every router (item 2.5)
     ("app.core.deps", "CurrentUser"), ("app.core.deps", "DbSession"), ("app.core.deps", "get_current_user"), ("app.core.errors", "AppError"),
     ("app.schemas.interview", "ConsentTextOut"), ("app.schemas.interview", "CreatedSessionOut"), ("app.schemas.interview", "HistoryPageOut"),
     ("app.schemas.interview", "FeedbackOut"), ("app.schemas.interview", "InterviewCreateIn"), ("app.schemas.interview", "JoinOut"), ("app.schemas.interview", "SessionOut"),

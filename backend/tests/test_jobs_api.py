@@ -1,5 +1,7 @@
 from datetime import date, timedelta
 
+from app.core.time import kst_today
+
 from .test_criteria_api import PLAN_EXAMPLE
 
 NEW_JOB = {
@@ -124,7 +126,7 @@ def test_public_list(client, world, db):
     a = make_published(client, h, title="백엔드 개발자")
     b = make_published(client, h, title="프론트엔드 개발자")
     create(client, h, title="작성 중인 공고")
-    expiring = make_published(client, h, title="곧 마감", deadline=date.today().isoformat())
+    expiring = make_published(client, h, title="곧 마감", deadline=kst_today().isoformat())
 
     page = client.get("/api/jobs", headers=world["seeker"]).json()
     assert [j["id"] for j in page["items"]] == [expiring["id"], b["id"], a["id"]]  # newest first, no draft

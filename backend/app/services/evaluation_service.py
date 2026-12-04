@@ -21,6 +21,7 @@ from ai.parsing.extract import PROMPT_VERSION
 from ai.scoring.fit import STRONG_SCORE, aggregate_fit, score_candidate
 from ai.scoring.types import Candidate, Criterion, JobContext
 from app.core.config import settings
+from app.core.time import kst_today
 from app.models import CriterionScore, CvProfile, Evaluation, JobPosting
 from app.models.application import EvaluationStatus
 from app.services import ai_runtime, criteria_service, cv_service
@@ -165,6 +166,7 @@ def evaluate(db: Session, ev: Evaluation, token: datetime) -> None:
             embedder=embedder,
             llm=llm,
             precomputed_vectors=precomputed,
+            today=kst_today(),
         )
 
         owner = _write_if_owner(

@@ -12,10 +12,10 @@ the masked CV text (CLAUDE.md AI rule 14), never the seeker-edited profile alone
 import hashlib
 import hmac
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import exists, func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from ai.parsing.extract import line_in_text, verified_experience
 from ai.parsing.sections import split_sections
@@ -23,6 +23,7 @@ from ai.scoring.gate import RequiredGate
 from ai.scoring.pref import JobFacts, pref_score
 from app.core.config import settings
 from app.core.errors import AppError
+from app.core.time import kst_day_start_utc, kst_ym
 from app.models import Application, Company, CvProfile, Evaluation, JobPosting, SeekerPreference, TalentOffer, User
 from app.models.application import EvaluationStatus
 from app.models.job import JobStatus
@@ -38,7 +39,6 @@ from app.services import (
     preference_service,
 )
 
-KST = timezone(timedelta(hours=9))
 
 
 @dataclass(frozen=True)
@@ -87,35 +87,61 @@ def _offers_by_seeker(db: Session, company_id: int) -> dict[int, list[TalentOffe
     return out
 
 
-def public_pool(db: Session, job: JobPosting) -> list[tuple[User, SeekerPreference, CvProfile]]:
-    """Seekers the company may see now: opted in, current AI consent, newest CV confirmed, not applied to the job."""
-    applied = exists().where(Application.job_id == job.id, Application.seeker_id == User.id)
+def _opted_in():
+    return (
+        User.role == "seeker",
+        SeekerPreference.profile_public.is_(True),
+        User.consent_ai_at.is_not(None),
+        User.consent_version >= settings.RECO_MIN_CONSENT_VERSION,
+    )
+
+
+def _visible(db: Session, *where) -> list[tuple[User, SeekerPreference, CvProfile]]:
+    """Opted-in seekers with current AI consent whose newest CV version (cv_service.latest) is confirmed, with
+    their preferences and CV loaded up front."""
+    newest = select(
+        CvProfile.id,
+        func.row_number()
+        .over(partition_by=CvProfile.seeker_id, order_by=(CvProfile.cv_document_id.desc(), CvProfile.version.desc()))
+        .label("n"),
+    ).subquery()
     rows = db.execute(
-        select(User, SeekerPreference)
+        select(User, SeekerPreference, CvProfile)
         .join(SeekerPreference, SeekerPreference.seeker_id == User.id)
-        .where(
-            User.role == "seeker",
-            SeekerPreference.profile_public.is_(True),
-            User.consent_ai_at.is_not(None),
-            User.consent_version >= settings.RECO_MIN_CONSENT_VERSION,
-            ~applied,
+        .join(CvProfile, CvProfile.seeker_id == User.id)
+        .join(newest, (newest.c.id == CvProfile.id) & (newest.c.n == 1))
+        .where(*_opted_in(), CvProfile.confirmed_at.is_not(None), *where)
+        .order_by(User.id)
+        .options(
+            selectinload(SeekerPreference.locations),
+            selectinload(SeekerPreference.employment_types),
+            selectinload(SeekerPreference.job_keywords),
+            *cv_service.PROFILE_LOAD,
         )
     ).all()
-    out = []
-    for user, pref in rows:
-        try:
-            profile = cv_service.latest_confirmed(db, user)
-        except AppError:
-            profile = None
-        if profile is not None:
-            out.append((user, pref, profile))
-    return out
+    return [(user, pref, profile) for user, pref, profile in rows]
+
+
+def _not_applied(job: JobPosting):
+    return ~exists().where(Application.job_id == job.id, Application.seeker_id == User.id)
+
+
+def public_pool(db: Session, job: JobPosting, seeker_id: int | None = None) -> list[tuple[User, SeekerPreference, CvProfile]]:
+    """Seekers the company may see now: opted in, current AI consent, newest CV confirmed, not applied to the job."""
+    return _visible(db, _not_applied(job), *([User.id == seeker_id] if seeker_id is not None else []))
+
+
+def pool_seeker_ids(db: Session, job: JobPosting) -> list[int]:
+    """IDs only of the opted-in seekers who have not applied (the CV check is left to public_pool)."""
+    return list(db.scalars(
+        select(User.id).join(SeekerPreference, SeekerPreference.seeker_id == User.id).where(*_opted_in(), _not_applied(job))
+    ))
 
 
 def queued_today(db: Session, company_id: int) -> int:
     """Evaluations of the company's jobs queued since 00:00 KST that no application references.
     Counts the seekers' own job recommendations too, so it errs on the side of fewer new evaluations."""
-    start = datetime.now(KST).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(UTC)
+    start = kst_day_start_utc()
     applied = exists().where(Application.job_id == Evaluation.job_id, Application.cv_profile_id == Evaluation.cv_profile_id)
     return db.scalar(
         select(func.count())
@@ -125,30 +151,16 @@ def queued_today(db: Session, company_id: int) -> int:
     )
 
 
-def visible_profile(db: Session, seeker_id: int) -> tuple[SeekerPreference, CvProfile] | None:
-    """The seeker's preferences and CV if a company may see their anonymous profile right now (Q10: never
-    after they turn the opt-in off or withdraw AI consent)."""
-    row = db.execute(
-        select(User, SeekerPreference)
-        .join(SeekerPreference, SeekerPreference.seeker_id == User.id)
-        .where(
-            User.id == seeker_id,
-            SeekerPreference.profile_public.is_(True),
-            User.consent_ai_at.is_not(None),
-            User.consent_version >= settings.RECO_MIN_CONSENT_VERSION,
-        )
-    ).first()
-    if row is None:
-        return None
-    try:
-        profile = cv_service.latest_confirmed(db, row[0])
-    except AppError:
-        profile = None
-    return (row[1], profile) if profile is not None else None
+def visible_profiles(db: Session, seeker_ids: list[int]) -> dict[int, tuple[SeekerPreference, CvProfile]]:
+    """Preferences and CV of each seeker a company may see right now (Q10: never after they turn the opt-in off
+    or withdraw AI consent); seekers it may not see are missing."""
+    if not seeker_ids:
+        return {}
+    return {user.id: (pref, profile) for user, pref, profile in _visible(db, User.id.in_(set(seeker_ids)))}
 
 
 def anonymous_profile(pref: SeekerPreference, profile: CvProfile, today: str | None = None) -> dict:
-    today = today or date.today().strftime("%Y-%m")
+    today = today or kst_ym()
     data = cv_service.to_profile_data(profile)
     text = profile.document.masked_text
     skills = ai_runtime.skills()
@@ -230,7 +242,9 @@ def recommend(db: Session, user: User, job_id: int, limit: int) -> TalentResult:
     evaluations = {
         ev.cv_profile_id: ev
         for ev in db.scalars(
-            select(Evaluation).where(Evaluation.job_id == job.id, Evaluation.cv_profile_id.in_([p.id for _, _, p, _ in passed]))
+            select(Evaluation)
+            .where(Evaluation.job_id == job.id, Evaluation.cv_profile_id.in_([p.id for _, _, p, _ in passed]))
+            .options(selectinload(Evaluation.scores))
         )
     }
     budget = settings.TALENT_MAX_NEW_EVALUATIONS
@@ -240,7 +254,7 @@ def recommend(db: Session, user: User, job_id: int, limit: int) -> TalentResult:
     loaded = criteria_service.load_for_scoring(db, job.id)
     weights = {c.id: c.effective_weight for c in loaded.items}
     names = {c.id: c.name for c in loaded.items}
-    today = date.today().strftime("%Y-%m")
+    today = kst_ym()
     ranked, queued, pending = [], [], 0
     for seeker, pref, profile, _ in passed:
         ev = evaluations.get(profile.id)
