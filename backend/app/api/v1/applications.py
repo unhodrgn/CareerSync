@@ -3,11 +3,13 @@
 Applying queues the evaluation as a background task; the recruiter's list shows it as pending
 until it is done. Status changes are recruiter actions only.
 """
+import os
 from typing import Annotated
 
-from fastapi import APIRouter, BackgroundTasks, Query, Response, status
+from fastapi import APIRouter, BackgroundTasks, Query, Request, Response, status
 
 from app.core.deps import CompanyUser, CurrentUser, DbSession
+from app.core.errors import AppError
 from app.core.params import Int32Path
 from app.schemas.application import (
     ApplicantList,
@@ -22,6 +24,7 @@ from app.schemas.gate import GateStatusT
 from app.schemas.verification import VerificationOut
 from app.services import application_service as svc
 from app.services import evaluation_service, verification_service
+from app.services import ai_runtime, job_service, research_llm_demo as research
 
 router = APIRouter(tags=["applications"])
 
@@ -109,3 +112,40 @@ def recruiter_verification_questions(application_id: Int32Path, db: DbSession, u
 @router.put("/applications/{application_id}/status", response_model=ApplicationOut, summary="Recruiter changes the status")
 def set_status(application_id: Int32Path, body: StatusUpdate, db: DbSession, user: CompanyUser):
     return svc.to_out(db, svc.set_status(db, user, application_id, body.status))
+
+
+def _local_research(request: Request, db: DbSession, user: CompanyUser, job_id: int):
+    # Off by default; bind both the backend and Vite to loopback for this local case.
+    if os.getenv("CAREERSYNC_RESEARCH_UI") != "1" or request.client is None or request.client.host not in ("127.0.0.1", "::1"):
+        raise AppError(404, "RESEARCH_DISABLED", "Local research mode is disabled.")
+    job_service.get_owned_job(db, job_id, user)
+    try:
+        return research.load_bundle()
+    except (OSError, KeyError, ValueError):
+        raise AppError(503, "RESEARCH_BUNDLE_INVALID", "Check the private research bundle path and hash.") from None
+
+
+@router.get("/jobs/{job_id}/research-llm", summary="Read-only local research case (not application scores)")
+def get_research_llm(job_id: Int32Path, request: Request, response: Response, db: DbSession, user: CompanyUser):
+    bundle = _local_research(request, db, user, job_id)
+    response.headers["Cache-Control"] = "no-store"
+    try:
+        return research.state(bundle, (user.id, job_id))
+    except (ValueError, KeyError, TypeError):
+        raise AppError(503, "RESEARCH_DATA_INVALID", "Recorded research data failed validation.") from None
+
+
+@router.post("/jobs/{job_id}/research-llm/{candidate_id}", summary="Explicit paid research run; fixed fictional CV only")
+def run_research_llm(job_id: Int32Path, candidate_id: str, body: research.LiveRequest,
+                     request: Request, response: Response, db: DbSession, user: CompanyUser):
+    bundle = _local_research(request, db, user, job_id)
+    response.headers["Cache-Control"] = "no-store"
+    if not research.live_allowed() or candidate_id not in research.IDS:
+        raise AppError(403, "RESEARCH_LIVE_DISABLED", "Live research is disabled or the ID is invalid.")
+    # LiveRequest requires confirmed=true; a failure never substitutes a different scorer.
+    try:
+        return research.evaluate_once(bundle, (user.id, job_id), candidate_id, ai_runtime.llm())
+    except ValueError:
+        raise AppError(409, "RESEARCH_RUN_REVIEW", "Check the model, effort, output or prior attempt before retrying.") from None
+    except Exception:
+        raise AppError(502, "RESEARCH_LLM_FAILED", "LLM call failed. No fallback or automatic retry; inspect API balance and settings.") from None

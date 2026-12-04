@@ -9,7 +9,6 @@ The LLM sees only the masked text. A strength needs a `cv_quote` that passes `ve
 an improvement keeps its quote only if it passes. Every item (title and detail) must pass the criteria blocklist
 and the interview blocklist; URLs are stripped. An LLM error, or no strength left, falls back to the rules.
 """
-import asyncio
 import logging
 import re
 from collections.abc import Sequence
@@ -261,21 +260,6 @@ def review_llm(text: str, blocklists: Sequence[Blocklist], llm: LLMClient) -> Cv
     return _validate_review(out, text, blocklists, cleaned)
 
 
-async def review_llm_async(text: str, blocklists: Sequence[Blocklist], llm: LLMClient) -> CvReview:
-    """Async counterpart to `review_llm`."""
-    cleaned = clean_cv(text)
-    if not cleaned:
-        raise LLMError("no usable CV content after cleaning")
-    system = (PROMPT_DIR / "cv_review.md").read_text(encoding="utf-8")
-    user = f"<cv>\n{cleaned.text}\n</cv>"
-    acomplete = getattr(llm, "acomplete_json", None)
-    if acomplete is not None:
-        out = await acomplete(system, user, CvReviewLlmOut, max_tokens=3000)
-    else:
-        out = await asyncio.to_thread(llm.complete_json, system, user, CvReviewLlmOut, 3000)
-    return _validate_review(out, text, blocklists, cleaned)
-
-
 def combine(llm_part: CvReview, text: str, profile: CvProfile, skills: SkillDictionary) -> CvReview:
     """An LLM review with the rule findings that affect scoring first (duplicate titles dropped)."""
     rules = scoring_checks(text, profile, skills)
@@ -293,10 +277,3 @@ def make_llm_review(text: str, blocklists: Sequence[Blocklist], llm: LLMClient) 
         return None, "rules"
 
 
-async def make_llm_review_async(text: str, blocklists: Sequence[Blocklist], llm: LLMClient) -> tuple[CvReview | None, str]:
-    """Async counterpart to `make_llm_review`."""
-    try:
-        return await review_llm_async(text, blocklists, llm), f"llm:{llm.model}"
-    except LLMError as e:
-        log.warning("CV review by LLM failed, using rules: %s", type(e).__name__)
-        return None, "rules"

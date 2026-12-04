@@ -21,7 +21,6 @@ from app.models.matching import (
     SeekerPreference,
     SeekerPreferredEmploymentType,
     SeekerPreferredLocation,
-    TalentAlias,
     TalentOffer,
 )
 from app.models.quota import DailyQuota, RateLimitBucket
@@ -59,7 +58,6 @@ __all__ = [
     "SeekerPreference",
     "SeekerPreferredEmploymentType",
     "SeekerPreferredLocation",
-    "TalentAlias",
     "TalentOffer",
     "User",
 ]

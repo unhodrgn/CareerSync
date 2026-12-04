@@ -10,7 +10,7 @@ from ai.embedding.model import configured_model, get_embedder
 from ai.llm.client import check_llm_config, llm_model, llm_provider
 from app.api.v1 import applications, auth, career, companies, criteria, cv, internal_interview, interview_sessions, jobs, preferences, recommendations, talent, users
 from app.core import no_store, validation_errors
-from app.core.config import PRODUCTION_SECRET_MIN_CHARS, dev_secrets_in_use, settings, weak_production_secrets
+from app.core.config import dev_secrets_in_use, settings
 from app.core.errors import AppError
 
 # uvicorn configures only its own loggers, so INFO lines reach the console through this one
@@ -42,13 +42,7 @@ async def lifespan(_: FastAPI):
         log.info("AI_MODE=llm, LLM_MODEL=%s, LLM_PROVIDER=%s", llm_model(), llm_provider())  # never the key
     else:
         log.info("AI_MODE=rules (no LLM calls)")
-    if settings.APP_ENV == "production":
-        if bad := weak_production_secrets():
-            raise RuntimeError(
-                f"Refusing to start in production with missing, placeholder, or short (<{PRODUCTION_SECRET_MIN_CHARS} chars) secrets: "
-                + ", ".join(bad)
-            )
-    elif names := dev_secrets_in_use():  # one line, names only, never the values
+    if names := dev_secrets_in_use():  # one line, names only, never the values; never refuses to start (D105)
         log.warning(
             "Built-in dev secret in use for %s (local development only; set a long random value for anything shared)",
             ", ".join(names),

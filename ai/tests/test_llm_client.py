@@ -426,30 +426,3 @@ def test_groq_client_circuit_breaker_opens_and_recovers(monkeypatch):
     assert calls == 3
 
 
-def test_groq_client_acomplete_json_retries_and_validates():
-    import asyncio
-
-    attempts = 0
-
-    async def handler(request: httpx.Request) -> httpx.Response:
-        nonlocal attempts
-        attempts += 1
-        assert request.headers["authorization"] == "Bearer gsk-async"
-        if attempts == 1:
-            return httpx.Response(429, headers={"Retry-After": "0"}, json={"error": "rate_limit"})
-        return httpx.Response(
-            200,
-            json={"choices": [{"finish_reason": "stop", "message": {"content": '{"answer": "async-ok"}'}}]},
-        )
-
-    async def run() -> _Out:
-        client = GroqClient(api_key="gsk-async", max_retries=1)
-        client._retry_backoff = 0
-        client._async_client_override = httpx.AsyncClient(transport=httpx.MockTransport(handler))
-        try:
-            return await client.acomplete_json("sys", "usr", _Out)
-        finally:
-            await client.aclose()
-
-    out = asyncio.run(run())
-    assert attempts == 2 and out == _Out(answer="async-ok")
