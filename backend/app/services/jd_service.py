@@ -100,6 +100,7 @@ def analyze(db: Session, user: User, job_id: int) -> JdAnalysisOut:
         if not take_analyze_llm_slot(db, job.company_id):
             llm, limited = None, True
     analysis, method = _analyze_source(job.title, job.description, job.min_experience_years, llm)
+    unscreened = analysis.model_dump(mode="json")  # stored before _screen, so a cache hit lists `blocked` again
     blocked = _screen(analysis)
     if analysis.requirement_schema:
         existing = db.scalar(
@@ -113,7 +114,7 @@ def analyze(db: Session, user: User, job_id: int) -> JdAnalysisOut:
         if existing is None:
             db.add(JobRequirementAnalysis(job_id=job.id, source_sha256=digest,
                                          schema_version=analysis.requirement_schema, method=method,
-                                         payload=analysis.model_dump(mode="json")))
+                                         payload=unscreened))
             db.commit()
     return JdAnalysisOut(job_id=job.id, analysis=analysis, blocked=blocked, method=method, limited=limited)
 

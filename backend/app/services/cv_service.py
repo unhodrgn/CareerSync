@@ -4,10 +4,10 @@ Flow: PDF → text → PII masking → structuring (LLM or rules) → seeker edi
 Only a confirmed profile can be used to apply. Every edit is a new profile version.
 """
 import hashlib
-from datetime import UTC, date, datetime
+from datetime import UTC, datetime
 
 from sqlalchemy import func, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from ai.guardrails.cv_clean import clean_cv
 from ai.parsing.extract import normalize_profile, structure_cv, total_experience_months
@@ -30,6 +30,7 @@ from app.models import (
 )
 from app.schemas.cv import CvOut
 from app.core.config import settings
+from app.core.time import kst_ym
 from app.services import ai_runtime, quota_service
 
 
@@ -96,6 +97,17 @@ def _fill_relational_profile(row: CvProfile, data: ProfileData) -> None:
     ]
 
 
+# Everything to_profile_data and the masked text read, loaded with the profiles in a few queries (not per row)
+PROFILE_LOAD = (
+    selectinload(CvProfile.document),
+    selectinload(CvProfile.skills),
+    selectinload(CvProfile.experiences),
+    selectinload(CvProfile.projects).selectinload(CvProject.techs),
+    selectinload(CvProfile.educations),
+    selectinload(CvProfile.certificates),
+)
+
+
 def to_profile_data(row: CvProfile) -> ProfileData:
     return ProfileData(
         skills=[item.skill_name for item in row.skills],
@@ -155,7 +167,7 @@ def to_out(p: CvProfile) -> CvOut:
         confirmed_at=p.confirmed_at,
         masked_kinds=list(p.document.masked_kinds or []),
         masked_text=p.document.masked_text or "",
-        total_experience_months=total_experience_months(data.experiences, date.today().strftime("%Y-%m")),
+        total_experience_months=total_experience_months(data.experiences, kst_ym()),
         created_at=p.created_at,
     )
 

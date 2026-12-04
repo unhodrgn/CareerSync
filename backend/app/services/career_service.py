@@ -14,7 +14,7 @@ import logging
 import secrets
 import time
 from collections.abc import Callable
-from datetime import UTC, date, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any, TypeVar
 
 from sqlalchemy import delete, func, select
@@ -28,6 +28,7 @@ from ai.guardrails.blocklist import Blocklist, load_blocklist
 from ai.parsing.extract import PROMPT_VERSION
 from app.core.config import settings
 from app.core.errors import AppError
+from app.core.time import kst_day_start_utc, kst_today
 from app.models import CareerContent, CareerLlmLease, CvProfile, CvReview, JobPosting, User
 from app.models.career import CareerContentKind
 from app.models.job import JobStatus
@@ -37,13 +38,12 @@ from app.services import ai_runtime, criteria_service, recommendation_service
 log = logging.getLogger(__name__)
 T = TypeVar("T")
 
-KST = timezone(timedelta(hours=9))
 NO_GAP_MESSAGE = "You have every skill and certificate this job asks for."
 
 
 def _open_job(db: Session, job_id: int) -> JobPosting:
     job = db.get(JobPosting, job_id)
-    if job is None or job.status != JobStatus.PUBLISHED or (job.deadline is not None and job.deadline < date.today()):
+    if job is None or job.status != JobStatus.PUBLISHED or (job.deadline is not None and job.deadline < kst_today()):
         raise AppError(404, "JOB_NOT_FOUND", "Job not found.")
     return job
 
@@ -63,7 +63,7 @@ def _cached(db: Session, seeker_id: int, job_id: int, cv_id: int, kind: str, llm
 def llm_generations_today(db: Session, seeker_id: int) -> int:
     """New LLM generations today (KST) counted against CAREER_DAILY_LLM_GENERATIONS: roadmaps, interview
     questions and CV reviews (D25) share the limit."""
-    start = datetime.now(KST).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(UTC)
+    start = kst_day_start_utc()
     career = db.scalar(
         select(func.count())
         .select_from(CareerContent)

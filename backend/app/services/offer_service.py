@@ -10,19 +10,19 @@
 - Contact details (`display_name`, email) reach the company only after `accepted`. The anonymous profile
   is shown only while the seeker is public with current AI consent (Q10); answering stays possible.
 """
-from datetime import UTC, datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import func, select, update
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from app.core.config import settings
 from app.core.errors import AppError
-from app.models import Company, JobPosting, TalentOffer, User
+from app.core.time import kst_day_start_utc
+from app.models import Company, TalentOffer, User
 from app.models.matching import TalentOfferStatus
 from app.schemas.offer import Contact, OfferCreate, OfferJob, SeekerOffer, SentOffer
 from app.services import talent_service
 
-KST = timezone(timedelta(hours=9))
 
 
 def _not_found() -> AppError:
@@ -39,7 +39,7 @@ def _expires_at(offer: TalentOffer) -> datetime:
 
 
 def sent_today(db: Session, company_id: int) -> int:
-    start = datetime.now(KST).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(UTC)
+    start = kst_day_start_utc()
     return db.scalar(
         select(func.count()).select_from(TalentOffer).where(TalentOffer.company_id == company_id, TalentOffer.created_at >= start)
     )
@@ -52,17 +52,15 @@ def create(db: Session, user: User, data: OfferCreate) -> TalentOffer:
     job = talent_service.published_own_job(db, user, data.job_id)
     db.execute(select(Company.id).where(Company.id == job.company_id).with_for_update())
 
-    found = next(
-        (
-            (seeker, pref, profile)
-            for seeker, pref, profile in talent_service.public_pool(db, job)
-            if talent_service.anonymous_id(job.company_id, seeker.id) == data.anonymous_id
-        ),
+    # The anonymous ID is a keyed hash: match it over IDs only, then load just that seeker
+    seeker_id = next(
+        (i for i in talent_service.pool_seeker_ids(db, job) if talent_service.anonymous_id(job.company_id, i) == data.anonymous_id),
         None,
     )
-    if found is None:
+    found = talent_service.public_pool(db, job, seeker_id) if seeker_id is not None else []
+    if not found:
         raise AppError(404, "TALENT_NOT_FOUND", "No candidate you can send an offer to was found.")
-    seeker, pref, profile = found
+    seeker, pref, profile = found[0]
     offers = list(db.scalars(select(TalentOffer).where(TalentOffer.company_id == job.company_id, TalentOffer.seeker_id == seeker.id)))
     blocking = talent_service.blocking_offer(offers, job.id)
     if blocking is not None and blocking.status == TalentOfferStatus.REJECTED:
@@ -93,6 +91,7 @@ def sent(db: Session, user: User, job_id: int | None) -> list[TalentOffer]:
     q = select(TalentOffer).where(TalentOffer.company_id == user.company_id)
     if job_id is not None:
         q = q.where(TalentOffer.job_id == job_id)
+    q = q.options(selectinload(TalentOffer.job), selectinload(TalentOffer.seeker))
     return list(db.scalars(q.order_by(TalentOffer.created_at.desc(), TalentOffer.id.desc())))
 
 
@@ -140,7 +139,10 @@ def mine(db: Session, user: User) -> list[TalentOffer]:
     _seeker_only(user)
     return list(
         db.scalars(
-            select(TalentOffer).where(TalentOffer.seeker_id == user.id).order_by(TalentOffer.created_at.desc(), TalentOffer.id.desc())
+            select(TalentOffer)
+            .where(TalentOffer.seeker_id == user.id)
+            .options(selectinload(TalentOffer.job), selectinload(TalentOffer.company))
+            .order_by(TalentOffer.created_at.desc(), TalentOffer.id.desc())
         )
     )
 
@@ -155,12 +157,8 @@ def respond(db: Session, user: User, offer_id: int, accept: bool) -> TalentOffer
 # ── Output ──
 
 
-def _job(db: Session, offer: TalentOffer) -> JobPosting | None:
-    return db.get(JobPosting, offer.job_id) if offer.job_id is not None else None
-
-
 def to_seeker_out(db: Session, offer: TalentOffer) -> SeekerOffer:
-    job = _job(db, offer)
+    job = offer.job
     return SeekerOffer(
         offer_id=offer.id,
         company_name=offer.company.name,
@@ -174,8 +172,16 @@ def to_seeker_out(db: Session, offer: TalentOffer) -> SeekerOffer:
 
 
 def to_sent_out(db: Session, offer: TalentOffer) -> SentOffer:
-    job = _job(db, offer)
-    visible = talent_service.visible_profile(db, offer.seeker_id)
+    return to_sent_outs(db, [offer])[0]
+
+
+def to_sent_outs(db: Session, offers: list[TalentOffer]) -> list[SentOffer]:
+    visible = talent_service.visible_profiles(db, [o.seeker_id for o in offers])
+    return [_sent_out(o, visible.get(o.seeker_id)) for o in offers]
+
+
+def _sent_out(offer: TalentOffer, visible) -> SentOffer:
+    job = offer.job
     accepted = offer.status == TalentOfferStatus.ACCEPTED
     return SentOffer(
         offer_id=offer.id,
