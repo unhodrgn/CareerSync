@@ -117,6 +117,14 @@ def test_id_guard_reports_a_duplicate_and_unknown_references():
     ]
 
 
+def test_id_guard_counts_the_decision_log():
+    history = "| ID | Date | Decision | Reason |\n|---|---|---|---|\n| D1 | 2026-10-13 | old | x |\n| D9 | 2026-10-13 | closes Q7 | x |\n"
+    decisions = DECISIONS.replace("| D2 | 2026-10-14 | again | z |\n", "")
+    ids = collect_ids(doc("docs/DECISIONS.md", decisions), doc("PROJECT_DOCUMENTATION.md", ISSUES), doc("docs/decisions-log.md", history))
+    assert ids.problems == []  # D1 in both files is not a duplicate
+    assert reference_problems([doc("README.md", "Per D9 (Q7 closed).")], ids, empty("ids", "ref")) == []
+
+
 # ── API ──
 
 
@@ -392,7 +400,7 @@ def test_tree_guard_reports_missing_entries_wrong_kinds_unlisted_folders_and_sta
 
 
 def test_repo_walk_skips_local_generated_and_tool_folders(tmp_path):
-    for rel in ("README.md", ".env", ".env.example", "AUDIT_REPORT.md", ".github/workflows/ci.yml", ".claude/x.json",
+    for rel in ("README.md", ".env", ".env.example", "AGENTS.md", ".github/workflows/ci.yml", ".claude/x.json",
                 ".venv/lib.py", "frontend/node_modules/m.js", "frontend/dist/i.js", "ai/__pycache__/a.pyc", "ai/a.py"):
         (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
         (tmp_path / rel).write_text("x", encoding="utf-8")
