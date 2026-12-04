@@ -13,9 +13,12 @@ REPO_ROOT = Path(__file__).resolve().parents[3]
 if os.getenv("CAREERSYNC_DOTENV", "1") != "0":
     load_dotenv(REPO_ROOT / ".env", override=False)
 
-# Built-in secrets for local development only; the backend logs a warning at startup while one is in use
+# Built-in secrets and placeholders for local development only; the backend logs a warning at startup while one is in use
 DEV_JWT_SECRET_KEY = "dev-only-secret-change-me-in-production-please"
 DEV_TALENT_ID_SECRET = "dev-only-talent-id-secret-change-me-in-production"
+PLACEHOLDER_JWT_SECRETS = frozenset({DEV_JWT_SECRET_KEY, "replace_with_a_secure_random_secret"})
+PLACEHOLDER_TALENT_SECRETS = frozenset({DEV_TALENT_ID_SECRET, "replace_with_another_secure_random_secret"})
+PRODUCTION_SECRET_MIN_CHARS = 32
 
 
 def env_or_default(name: str, default: str) -> str:
@@ -37,6 +40,7 @@ def _database_url() -> str:
 
 
 class Settings:
+    APP_ENV: str = env_or_default("APP_ENV", "development").lower()
     DATABASE_URL: str = _database_url()
     JWT_SECRET_KEY: str = env_or_default("JWT_SECRET_KEY", DEV_JWT_SECRET_KEY)
     JWT_ALGORITHM: str = "HS256"
@@ -67,6 +71,12 @@ class Settings:
     EVALUATION_STALE_MINUTES: int = 10
     # Automatic queues by recommendation per evaluation; apply and Analyze again are not limited
     EVALUATION_MAX_ATTEMPTS: int = 3
+    # Queue execution mode: "inline" uses FastAPI BackgroundTasks (default in code/tests); "worker" leaves pending rows for backend/app/worker.py
+    EVALUATION_QUEUE_MODE: str = env_or_default("EVALUATION_QUEUE_MODE", "inline").lower()
+    EVALUATION_WORKER_POLL_SECONDS: float = float(env_or_default("EVALUATION_WORKER_POLL_SECONDS", "1.0"))
+    EVALUATION_WORKER_CONCURRENCY: int = int(env_or_default("EVALUATION_WORKER_CONCURRENCY", "4"))
+    EVALUATION_WORKER_LEASE_SECONDS: int = 300
+    RATE_LIMIT_ENABLED: bool = env_or_default("RATE_LIMIT_ENABLED", "true").lower() not in ("0", "false", "no")
 
     # Job recommendation (docs/DECISIONS.md D2, D16): Final = FIT_WEIGHT·Fit + PREF_WEIGHT·Pref
     RECO_FIT_WEIGHT: float = 0.5
@@ -92,15 +102,22 @@ class Settings:
     # Career content (roadmap, interview questions; docs/DECISIONS.md D21): new LLM generations per seeker per day
     # (KST), only in AI_MODE=llm; cached content does not count. Over the limit the template is returned
     CAREER_DAILY_LLM_GENERATIONS: int = 10
+    CAREER_LLM_LEASE_SECONDS: int = 120
     LEARNING_RESOURCES_PATH: Path = Path(env_or_default("LEARNING_RESOURCES_PATH", str(REPO_ROOT / "data" / "learning_resources.yaml")))
 
-    # JD drafts (docs/DECISIONS.md D24): LLM drafts per company per day (KST), only in AI_MODE=llm. Counted in
-    # process memory: reset on restart, correct only with one backend process (uvicorn without --workers)
+    # JD drafts & company AI helpers (docs/DECISIONS.md D24, D89): stored per company per day (KST) in `daily_quotas`.
+    # Over the cap, rules fallback returns with `limited: true`.
     JD_DAILY_LLM_DRAFTS: int = 20
-    # Company criteria preview and verification questions (docs/DECISIONS.md D89): per company per day (KST),
-    # only in AI_MODE=llm, counted in process memory; over the cap, rules fallback returns with `limited: true`.
     COMPANY_DAILY_LLM_PREVIEWS: int = 20
     COMPANY_DAILY_LLM_VERIFICATIONS: int = 20
+    COMPANY_DAILY_LLM_ANALYSES: int = 20
+
+    # Seeker daily CV upload quota (KST) and fixed-window abuse rate limits stored in DB tables
+    CV_DAILY_UPLOADS: int = 10
+    AUTH_LOGIN_RATE_LIMIT: int = 20
+    AUTH_REGISTER_RATE_LIMIT: int = 10
+    PASSWORD_CHANGE_RATE_LIMIT: int = 10
+    POSTER_OCR_RATE_LIMIT: int = 15
 
     # Practice interview (docs/DECISIONS.md D57): reservations per seeker per KST day, kept in the database ledger
     # (`interview_quota`). A reservation is never refunded, and deleting a session does not give one back
@@ -155,9 +172,23 @@ settings = Settings()
 
 
 def dev_secrets_in_use() -> list[str]:
-    """Names (never values) of the secrets still on their built-in dev value, for the startup warning."""
+    """Names (never values) of the secrets still on their built-in dev or example placeholder value."""
     secrets = (
-        ("JWT_SECRET_KEY", settings.JWT_SECRET_KEY, DEV_JWT_SECRET_KEY),
-        ("TALENT_ID_SECRET", settings.TALENT_ID_SECRET, DEV_TALENT_ID_SECRET),
+        ("JWT_SECRET_KEY", settings.JWT_SECRET_KEY, PLACEHOLDER_JWT_SECRETS),
+        ("TALENT_ID_SECRET", settings.TALENT_ID_SECRET, PLACEHOLDER_TALENT_SECRETS),
     )
-    return [name for name, value, dev in secrets if value == dev]
+    return [name for name, value, placeholders in secrets if value in placeholders]
+
+
+def weak_production_secrets() -> list[str]:
+    """Names (never values) of secrets missing, placeholder, or shorter than PRODUCTION_SECRET_MIN_CHARS in production."""
+    dev_names = set(dev_secrets_in_use())
+    checks = (
+        ("JWT_SECRET_KEY", settings.JWT_SECRET_KEY),
+        ("TALENT_ID_SECRET", settings.TALENT_ID_SECRET),
+    )
+    return [
+        name
+        for name, value in checks
+        if name in dev_names or len(value.strip()) < PRODUCTION_SECRET_MIN_CHARS
+    ]

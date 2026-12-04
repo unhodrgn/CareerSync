@@ -3,7 +3,8 @@ from fastapi import APIRouter, status
 
 from app.core.deps import CurrentUser, DbSession
 from app.schemas.auth import AccountUpdateIn, ConsentIn, PasswordChangeIn, UserOut
-from app.services import auth_service, consent_service
+from app.core.config import settings
+from app.services import auth_service, consent_service, rate_limit_service
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -20,6 +21,9 @@ def update_me(body: AccountUpdateIn, db: DbSession, user: CurrentUser):
 
 @router.post("/me/password", status_code=status.HTTP_204_NO_CONTENT, summary="Change current user's password")
 def change_password(body: PasswordChangeIn, db: DbSession, user: CurrentUser):
+    rate_limit_service.check(
+        db, key=f"auth:password:{user.id}", limit=settings.PASSWORD_CHANGE_RATE_LIMIT, window_seconds=900
+    )
     auth_service.change_password(db, user, body)
 
 

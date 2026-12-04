@@ -12,7 +12,6 @@ import { Empty, ErrorPanel, Loading } from '@/components/common/States';
 import ui from '@/components/common/ui.module.css';
 import ApplicantDetail, { type DetailFocus } from '@/components/company/ApplicantDetail';
 import JobHeader from '@/components/company/JobHeader';
-import ResearchDemo from '@/components/company/ResearchDemo';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
 import { useDocumentTitle } from '@/routes/title';
@@ -170,7 +169,6 @@ function ApplicantsForJob({
   return (
     <div className={w.page}>
       {!standalone && <JobHeader job={job.state.data} />}
-      {import.meta.env.DEV && import.meta.env.VITE_CAREERSYNC_RESEARCH_UI === '1' && <ResearchDemo jobId={id} />}
 
       {/* Unified Job Switcher + Stage Pills + M6 Filter Card */}
       <div className={w.filterCard}>

@@ -5,15 +5,20 @@ RECO_MIN_CONSENT_VERSION or later, newest CV confirmed). Gaps are computed in co
 information and the masked CV text, never from the company's scores. Results are cached per seeker × job ×
 CV version × kind × PROMPT_VERSION × method in `career_contents`.
 
-AI_MODE=rules: the template, cached. AI_MODE=llm: a cached LLM result if any; otherwise one new LLM generation
-under a lock on the seeker's `users` row, within CAREER_DAILY_LLM_GENERATIONS per day (KST). Over the limit, or
-when the LLM fails, the template is returned and not cached.
+AI_MODE=rules: the template, cached. AI_MODE=llm: a cached LLM result if any; otherwise a short transaction
+claims a lease in `career_llm_leases` within CAREER_DAILY_LLM_GENERATIONS per day (KST), releases the row lock
+before calling the LLM, then stores the result and deletes the lease in a second short transaction. Over the
+limit, or when the LLM fails, the template is returned and not cached.
 """
+import logging
+import secrets
+import time
 from collections.abc import Callable
 from datetime import UTC, date, datetime, timedelta, timezone
+from typing import Any, TypeVar
 
-from sqlalchemy import func, select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy import delete, func, select
+from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from ai.career.gaps import Gap, find_gaps
@@ -23,11 +28,14 @@ from ai.guardrails.blocklist import Blocklist, load_blocklist
 from ai.parsing.extract import PROMPT_VERSION
 from app.core.config import settings
 from app.core.errors import AppError
-from app.models import CareerContent, CvProfile, CvReview, JobPosting, User
+from app.models import CareerContent, CareerLlmLease, CvProfile, CvReview, JobPosting, User
 from app.models.career import CareerContentKind
 from app.models.job import JobStatus
 from app.schemas.career import InterviewOut, RoadmapOut
 from app.services import ai_runtime, criteria_service, recommendation_service
+
+log = logging.getLogger(__name__)
+T = TypeVar("T")
 
 KST = timezone(timedelta(hours=9))
 NO_GAP_MESSAGE = "You have every skill and certificate this job asks for."
@@ -114,6 +122,105 @@ def _roadmap_content(gaps: list[Gap], steps: list[Step]) -> dict:
     }
 
 
+def _active_leases_count(db: Session, seeker_id: int, now: datetime) -> int:
+    return int(
+        db.scalar(
+            select(func.count())
+            .select_from(CareerLlmLease)
+            .where(CareerLlmLease.seeker_id == seeker_id, CareerLlmLease.lease_until > now)
+        )
+        or 0
+    )
+
+
+def claim_llm_lease(
+    db: Session,
+    seeker_id: int,
+    resource_key: str,
+    check_cached: Callable[[], T | None],
+    *,
+    lease_seconds: int | None = None,
+) -> tuple[str, Any]:
+    """T1 (short transaction): serialize quota check and lease insert under a brief User lock, then commit before any LLM call."""
+    ttl = settings.CAREER_LLM_LEASE_SECONDS if lease_seconds is None else lease_seconds
+    now = datetime.now(UTC)
+    db.execute(select(User.id).where(User.id == seeker_id).with_for_update())
+    db.execute(delete(CareerLlmLease).where(CareerLlmLease.lease_until <= now))
+    if (hit := check_cached()) is not None:
+        db.commit()
+        return "cached", hit
+    existing = db.scalar(
+        select(CareerLlmLease.id).where(CareerLlmLease.resource_key == resource_key, CareerLlmLease.lease_until > now)
+    )
+    if existing is not None:
+        db.commit()
+        return "busy", None
+    if llm_generations_today(db, seeker_id) + _active_leases_count(db, seeker_id, now) >= settings.CAREER_DAILY_LLM_GENERATIONS:
+        db.commit()
+        return "limited", None
+    token = secrets.token_hex(16)
+    lease = CareerLlmLease(
+        seeker_id=seeker_id,
+        resource_key=resource_key,
+        lease_token=token,
+        lease_until=now + timedelta(seconds=ttl),
+        created_at=now,
+    )
+    try:
+        with db.begin_nested():
+            db.add(lease)
+    except IntegrityError:
+        db.rollback()
+        return "busy", None
+    db.commit()
+    return "claimed", token
+
+
+def release_llm_lease(db: Session, resource_key: str, lease_token: str) -> None:
+    """Short cleanup transaction fenced by `lease_token`."""
+    try:
+        db.execute(
+            delete(CareerLlmLease).where(
+                CareerLlmLease.resource_key == resource_key,
+                CareerLlmLease.lease_token == lease_token,
+            )
+        )
+        db.commit()
+    except SQLAlchemyError as error:
+        db.rollback()
+        log.warning("career LLM lease release failed (%s)", type(error).__name__)
+
+
+def wait_for_lease_result(
+    db: Session,
+    resource_key: str,
+    check_cached: Callable[[], T | None],
+    *,
+    max_wait_seconds: float | None = None,
+) -> tuple[str, T | None]:
+    """Wait outside any transaction for another worker's lease on `resource_key` to finish."""
+    limit = min(30.0, float(settings.CAREER_LLM_LEASE_SECONDS)) if max_wait_seconds is None else max_wait_seconds
+    deadline = time.monotonic() + limit
+    while time.monotonic() < deadline:
+        if (hit := check_cached()) is not None:
+            db.rollback()
+            return "cached", hit
+        now = datetime.now(UTC)
+        active = db.scalar(
+            select(CareerLlmLease.id).where(CareerLlmLease.resource_key == resource_key, CareerLlmLease.lease_until > now)
+        )
+        db.rollback()
+        if active is None:
+            if (hit := check_cached()) is not None:
+                db.rollback()
+                return "cached", hit
+            db.rollback()
+            return "released", None
+        time.sleep(0.05)
+    db.rollback()
+    return "timeout", None
+
+
 def _serve(
     db: Session,
     user: User,
@@ -124,52 +231,80 @@ def _serve(
     llm_content: Callable[[], tuple[dict, str]],
 ) -> tuple[dict, str, bool]:
     """(content, method, limited): the cache first; then the template (AI_MODE=rules, cached) or one LLM
-    generation within the daily limit (AI_MODE=llm, cached unless it fell back to the template)."""
+    generation coordinated by a short-lived DB lease so no lock is held during the LLM call."""
+    seeker_id, job_id, profile_id = user.id, job.id, profile.id
     llm_mode = ai_runtime.mode() == "llm"
-    if (hit := _cached(db, user.id, job.id, profile.id, kind, llm_mode)) is not None:
+    if (hit := _cached(db, seeker_id, job_id, profile_id, kind, llm_mode)) is not None:
         return hit.content, hit.method, False
     if not llm_mode:
         content = rules_content()
-        _store(db, user.id, job.id, profile.id, kind, "rules", content)
+        _store(db, seeker_id, job_id, profile_id, kind, "rules", content)
         db.commit()
         return content, "rules", False
 
-    # One generation per seeker at a time: the limit holds and parallel calls do not pay twice.
-    # The lock is held during the LLM call (issue 29).
-    db.execute(select(User.id).where(User.id == user.id).with_for_update())
-    if (hit := _cached(db, user.id, job.id, profile.id, kind, llm_mode)) is not None:
+    resource_key = f"career:{kind}:{seeker_id}:{job_id}:{profile_id}:{PROMPT_VERSION}"
+
+    def check_cached() -> CareerContent | None:
+        return _cached(db, seeker_id, job_id, profile_id, kind, True)
+
+    db.rollback()
+    status, payload = claim_llm_lease(db, seeker_id, resource_key, check_cached)
+    if status == "busy":
+        wait_status, wait_hit = wait_for_lease_result(db, resource_key, check_cached)
+        if wait_status == "cached" and wait_hit is not None:
+            return wait_hit.content, wait_hit.method, False
+        if wait_status == "released":
+            status, payload = claim_llm_lease(db, seeker_id, resource_key, check_cached)
+        else:
+            return rules_content(), "rules", False
+
+    if status == "cached" and payload is not None:
+        return payload.content, payload.method, False
+    if status != "claimed":
+        return rules_content(), "rules", status == "limited"
+
+    token = payload
+    released = False
+    try:
+        content, method = llm_content()
+        if method != "rules":  # a template fallback after an LLM failure is not cached, so the next call retries
+            _store(db, seeker_id, job_id, profile_id, kind, method, content)
+        db.execute(
+            delete(CareerLlmLease).where(
+                CareerLlmLease.resource_key == resource_key,
+                CareerLlmLease.lease_token == token,
+            )
+        )
         db.commit()
-        return hit.content, hit.method, False
-    if llm_generations_today(db, user.id) >= settings.CAREER_DAILY_LLM_GENERATIONS:
-        db.commit()
-        return rules_content(), "rules", True
-    content, method = llm_content()
-    if method != "rules":  # a template fallback after an LLM failure is not cached, so the next call retries
-        _store(db, user.id, job.id, profile.id, kind, method, content)
-    db.commit()
-    return content, method, False
+        released = True
+        return content, method, False
+    finally:
+        if not released:
+            db.rollback()
+            release_llm_lease(db, resource_key, token)
 
 
 def roadmap(db: Session, user: User, job_id: int) -> RoadmapOut:
     profile = recommendation_service.check_seeker(db, user)
     job = _open_job(db, job_id)
-    criteria, job_text, cv_text = _context(db, job, profile)
+    job_title, job_description = job.title, job.description
+    criteria, _job_text, cv_text = _context(db, job, profile)
     skills = ai_runtime.skills()
-    gaps = find_gaps(criteria, job_text, cv_text, skills)
+    gaps = find_gaps(criteria, f"{job_title}\n{job_description}", cv_text, skills)
     if not gaps:
         # Nothing to learn: no LLM call, nothing cached, not counted
-        return RoadmapOut(job_id=job.id, method="rules", gaps=[], steps=[], message=NO_GAP_MESSAGE)
+        return RoadmapOut(job_id=job_id, method="rules", gaps=[], steps=[], message=NO_GAP_MESSAGE)
     resources = ai_runtime.resources()
 
     def llm_content() -> tuple[dict, str]:
         have = skills.find_in_text(cv_text)
-        steps, method = make_roadmap(gaps, job.title, job.description, criteria, have, resources, ai_runtime.llm())
+        steps, method = make_roadmap(gaps, job_title, job_description, criteria, have, resources, ai_runtime.llm())
         return _roadmap_content(gaps, steps), method
 
     content, method, limited = _serve(
         db, user, job, profile, CareerContentKind.ROADMAP, lambda: _roadmap_content(gaps, roadmap_rules(gaps, resources)), llm_content
     )
-    return RoadmapOut(job_id=job.id, method=method, limited=limited, **content)
+    return RoadmapOut(job_id=job_id, method=method, limited=limited, **content)
 
 
 # ── Interview questions ──
@@ -200,6 +335,7 @@ def _questions_content(questions: list[Question]) -> dict:
 def interview_questions(db: Session, user: User, job_id: int) -> InterviewOut:
     profile = recommendation_service.check_seeker(db, user)
     job = _open_job(db, job_id)
+    job_title, job_description = job.title, job.description
     criteria = [
         CriterionInfo(c.id, c.name, c.category, c.description) for c in criteria_service.load_for_scoring(db, job.id).items
     ]
@@ -209,8 +345,8 @@ def interview_questions(db: Session, user: User, job_id: int) -> InterviewOut:
     def llm_content() -> tuple[dict, str]:
         # Keep the D21 seeker text feature returning its legacy single-depth (level 2) bank, capped at MAX_QUESTIONS (10).
         questions, method = make_questions(
-            job.title,
-            job.description,
+            job_title,
+            job_description,
             criteria,
             masked_text,
             ai_runtime.embedder(),
@@ -232,4 +368,4 @@ def interview_questions(db: Session, user: User, job_id: int) -> InterviewOut:
         lambda: _questions_content(interview_rules(criteria, blocklists, depths=(2,), max_questions=MAX_QUESTIONS)),
         llm_content,
     )
-    return InterviewOut(job_id=job.id, method=method, limited=limited, **content)
+    return InterviewOut(job_id=job_id, method=method, limited=limited, **content)

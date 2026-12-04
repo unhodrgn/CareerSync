@@ -57,3 +57,16 @@ class CvReview(Base):
     method: Mapped[str] = mapped_column(String(80))
     content: Mapped[dict] = mapped_column(JsonType)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class CareerLlmLease(Base):
+    """Short-lived lease preventing duplicate concurrent LLM calls and enforcing daily limits without holding row locks."""
+
+    __tablename__ = "career_llm_leases"
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    seeker_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    resource_key: Mapped[str] = mapped_column(String(120), unique=True)
+    lease_token: Mapped[str] = mapped_column(String(64))
+    lease_until: Mapped[datetime] = mapped_column(DateTime(timezone=True), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

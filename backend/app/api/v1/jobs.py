@@ -9,7 +9,8 @@ from app.core.deps import CompanyUser, DbSession, OptionalUser
 from app.models import JobPosting
 from app.schemas.job import JobCreate, JobListItem, JobOut, JobPage, JobUpdate
 from app.schemas.cv import CriteriaPreviewIn, CriteriaPreviewOut, JdAnalysisOut, JdDraftIn, JdDraftOut, PosterTextOut
-from app.services import jd_service, job_service, poster_service
+from app.core.config import settings
+from app.services import jd_service, job_service, poster_service, rate_limit_service
 
 router = APIRouter(prefix="/jobs", tags=["jobs"])
 
@@ -88,12 +89,15 @@ def list_my_jobs(db: DbSession, user: CompanyUser):
     return _items(db, job_service.list_mine(db, user))
 
 @router.post("/criteria-preview", response_model=CriteriaPreviewOut, summary="Suggest criteria from unsaved job or project text (not persisted)")
-def preview_criteria(body: CriteriaPreviewIn, user: CompanyUser):
-    return jd_service.preview(body, user.company_id)
+def preview_criteria(body: CriteriaPreviewIn, db: DbSession, user: CompanyUser):
+    return jd_service.preview(db, body, user.company_id)
 
 
 @router.post("/poster-text", response_model=PosterTextOut, summary="Extract editable Korean/English text from a hiring poster")
-async def poster_text(file: UploadFile, user: CompanyUser):
+async def poster_text(file: UploadFile, db: DbSession, user: CompanyUser):
+    await run_in_threadpool(
+        rate_limit_service.check, db, key=f"jobs:poster:{user.company_id}", limit=settings.POSTER_OCR_RATE_LIMIT, window_seconds=600
+    )
     image = await file.read(poster_service.MAX_IMAGE_BYTES + 1)
     text = await run_in_threadpool(poster_service.extract_text, image, file.content_type)
     return PosterTextOut(text=text)

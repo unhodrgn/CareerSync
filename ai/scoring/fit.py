@@ -28,13 +28,25 @@ def score_candidate(
     embedder: Embedder,
     llm: LLMClient | None,
     today: date | None = None,
+    precomputed_vectors: Mapping[str, list[float]] | None = None,
 ) -> list[CriterionResult]:
     """Scores in the order of `criteria`. LLM criteria run in parallel."""
     criteria = list(criteria)
-    ctx = ScoringContext(job, skills, embedder, llm, (today or date.today()).strftime("%Y-%m"))
+    ctx = ScoringContext(
+        job,
+        skills,
+        embedder,
+        llm,
+        (today or date.today()).strftime("%Y-%m"),
+        _vectors_by_text=dict(precomputed_vectors) if precomputed_vectors else {},
+    )
     ctx.chunks(candidate)  # build once before threads share it
     results: dict[int, CriterionResult] = {}
     llm_items = [c for c in criteria if c.category in LLM_CATEGORIES and llm is not None]
+    if llm_items:
+        # Pre-warm both cleaned and raw passage vectors before threads run so each CV is embedded at most once
+        ctx.clean_chunk_vectors(candidate)
+        ctx.chunk_vectors(candidate)
     for c in criteria:
         if c not in llm_items:
             results[c.id] = score_one(c, candidate, ctx)

@@ -20,9 +20,10 @@ a clock.
 Nothing here logs a line of the interview, a name or an answer.
 """
 import asyncio
+import contextlib
 import logging
 import time
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Iterator
 
 from interview_agent.runner import InterviewRunner, Stopped
 
@@ -57,6 +58,8 @@ class VoiceController:
         self._silent_since: float | None = None  # None until the opening is over, and while the candidate speaks
         self._last_poll = clock()
         self._tasks: set[asyncio.Task] = set()
+        self._active_ops: set[asyncio.Task] = set()
+        self._runner_lock = asyncio.Lock()
 
     # ── What the transport tells it ──
 
@@ -77,70 +80,100 @@ class VoiceController:
         self._spawn(self._turn(text))
         return True
 
-    async def run_opening(self) -> None:
-        self.busy = True
+    @contextlib.contextmanager
+    def _track_op(self) -> Iterator[None]:
+        task = asyncio.current_task()
+        if task is not None:
+            self._active_ops.add(task)
         try:
-            if self.timing is not None:
-                self.timing.reply_handed_to_speech(opening=True)
-            await self._speak_one(GREETING)
-            lines = await self.runner.start()
-            await self._speak(lines)
-        except Stopped as stop:
-            await self._stopped(stop.reason)
-        except Exception as error:  # noqa: BLE001  (only the type is logged)
-            await self._failed(error)
+            yield
         finally:
-            self.busy = False
-            self._rearm_silence()
+            if task is not None:
+                self._active_ops.discard(task)
+
+    async def run_opening(self) -> None:
+        if self.done.is_set():
+            return
+        with self._track_op():
+            self.busy = True
+            try:
+                if self.done.is_set():
+                    return
+                if self.timing is not None:
+                    self.timing.reply_handed_to_speech(opening=True)
+                await self._speak_one(GREETING)
+                if self.done.is_set():
+                    return
+                async with self._runner_lock:
+                    if self.done.is_set():
+                        return
+                    lines = await self.runner.start()
+                if self.done.is_set():
+                    return
+                await self._speak(lines)
+            except asyncio.CancelledError:
+                raise
+            except Stopped as stop:
+                await self._stopped(stop.reason)
+            except Exception as error:  # noqa: BLE001  (only the type is logged)
+                await self._failed(error)
+            finally:
+                self.busy = False
+                self._rearm_silence()
 
     async def tick(self) -> None:
         """About once a second: the status poll, then the silence."""
         if self.done.is_set() or self.runner.engine is None:
             return
-        now = self.clock()
-        if now - self._last_poll >= self.status_poll_seconds:
-            self._last_poll = now
+        with self._track_op():
+            now = self.clock()
+            if now - self._last_poll >= self.status_poll_seconds:
+                self._last_poll = now
+                try:
+                    await self.runner.check()
+                except Stopped as stop:
+                    await self._stopped(stop.reason)
+                    return
+            if self.done.is_set() or self.busy or self._candidate_speaking or self._silent_since is None or self.runner.finished:
+                return
+            self.busy = True
+            rearm = False
+            lines: list[str] = []
             try:
-                await self.runner.check()
+                async with self._runner_lock:
+                    if self.done.is_set() or self._candidate_speaking or self._silent_since is None or self.runner.finished:
+                        return
+                    item_before = getattr(getattr(self.runner.engine, "state", None), "item_index", None)
+                    lines = await self.runner.silence(now - self._silent_since)
+                    if lines:
+                        item_after = getattr(getattr(self.runner.engine, "state", None), "item_index", None)
+                        advanced = item_after != item_before or self.runner.finished
+                        rearm = advanced
+                if lines and not self.done.is_set():
+                    if self.timing is not None:
+                        self.timing.reply_handed_to_speech(nudge=not rearm)
+                    await self._speak(lines)
+            except asyncio.CancelledError:
+                raise
             except Stopped as stop:
                 await self._stopped(stop.reason)
-                return
-        if self.busy or self._candidate_speaking or self._silent_since is None or self.runner.finished:
-            return
-        self.busy = True
-        item_before = getattr(getattr(self.runner.engine, "state", None), "item_index", None)
-        rearm = False
-        try:
-            lines = await self.runner.silence(now - self._silent_since)
-            if lines:
-                item_after = getattr(getattr(self.runner.engine, "state", None), "item_index", None)
-                advanced = item_after != item_before or self.runner.finished
-                rearm = advanced
-                if self.timing is not None:
-                    self.timing.reply_handed_to_speech(nudge=not advanced)
-                await self._speak(lines)
-        except Stopped as stop:
-            await self._stopped(stop.reason)
-        except Exception as error:  # noqa: BLE001
-            await self._failed(error)
-        finally:
-            self.busy = False
-            if rearm:
-                self._rearm_silence()
+            except Exception as error:  # noqa: BLE001
+                await self._failed(error)
+            finally:
+                self.busy = False
+                if rearm:
+                    self._rearm_silence()
 
     async def candidate_left(self, reason: str = "candidate_left") -> None:
         """The candidate went away, or the transport closed (`session_closed:<why>`): the runner posts the aborted end, nothing is spoken."""
         if self.done.is_set():
             return
         self.done.set()
-        current = asyncio.current_task()
-        pending = [task for task in list(self._tasks) if task is not current and not task.done()]
-        for task in pending:
-            task.cancel()
-        if pending:
-            await asyncio.gather(*pending, return_exceptions=True)
+        self._interrupt()
+        await self._cancel_inflight()
         try:
-            await self.runner.leave(reason)
+            async with self._runner_lock:
+                await self.runner.leave(reason)
         except Stopped as stop:
             await self._stopped(stop.reason)
             return
@@ -155,11 +188,19 @@ class VoiceController:
             self.outcome = outcome
         self.done.set()
         current = asyncio.current_task()
-        for task in list(self._tasks):
+        for task in list(self._tasks | self._active_ops):
             if task is not current and not task.done():
                 task.cancel()
 
     # ── Inside ──
+
+    async def _cancel_inflight(self) -> None:
+        current = asyncio.current_task()
+        pending = [task for task in list(self._tasks | self._active_ops) if task is not current and not task.done()]
+        for task in pending:
+            task.cancel()
+        if pending:
+            await asyncio.gather(*pending, return_exceptions=True)
 
     def _spawn(self, coro) -> None:
         task = asyncio.create_task(coro)
@@ -173,7 +214,12 @@ class VoiceController:
     async def _turn(self, text: str) -> None:
         calls_before = len(self.runner.timings)
         try:
-            lines = await self.runner.answer(text)
+            async with self._runner_lock:
+                if self.done.is_set():
+                    return
+                lines = await self.runner.answer(text)
+            if self.done.is_set():
+                return
             if self.timing is not None:
                 self.timing.runner_done(self.runner.timings[-1] if len(self.runner.timings) > calls_before else None)
                 if lines:
@@ -210,7 +256,8 @@ class VoiceController:
     async def _failed(self, error: Exception) -> None:
         log.error("the voice interview failed (%s)", type(error).__name__)
         try:
-            await self.runner.leave("agent_error")
+            async with self._runner_lock:
+                await self.runner.leave("agent_error")
         except Exception:  # noqa: BLE001
             pass
         self._interrupt()

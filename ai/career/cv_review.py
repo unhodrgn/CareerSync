@@ -9,6 +9,7 @@ The LLM sees only the masked text. A strength needs a `cv_quote` that passes `ve
 an improvement keeps its quote only if it passes. Every item (title and detail) must pass the criteria blocklist
 and the interview blocklist; URLs are stripped. An LLM error, or no strength left, falls back to the rules.
 """
+import asyncio
 import logging
 import re
 from collections.abc import Sequence
@@ -19,6 +20,7 @@ from pydantic import BaseModel, Field
 from ai.career.interview import allowed
 from ai.embedding.skills import SkillDictionary
 from ai.guardrails.blocklist import Blocklist
+from ai.guardrails.cv_clean import CleanCv, clean_cv, unescape_quote
 from ai.guardrails.evidence import verify_quotes
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.extract import _RANGE, PROMPT_DIR, line_in_text, verified_experience
@@ -210,13 +212,23 @@ def _clean(text: str, limit: int) -> str:
     return " ".join(_URL.sub("", text).split())[:limit]
 
 
-def _validate(raw: list[_LlmItem], text: str, blocklists: Sequence[Blocklist], quote_required: bool) -> list[ReviewItem]:
+def _validate(
+    raw: list[_LlmItem],
+    text: str,
+    blocklists: Sequence[Blocklist],
+    quote_required: bool,
+    cleaned: CleanCv | None = None,
+) -> list[ReviewItem]:
     out = []
     for item in raw:
         title, detail = _clean(item.title, 60), _clean(item.detail, 300)
         if not title or not detail:
             continue
-        quote = item.cv_quote.strip() if item.cv_quote else None
+        if cleaned is not None and (cleaned.mentions_removed(title) or cleaned.mentions_removed(detail)):
+            continue
+        quote = unescape_quote(item.cv_quote, text) if item.cv_quote else None
+        if quote and cleaned is not None and cleaned.mentions_removed(quote):
+            quote = None
         if quote and not verify_quotes([quote], text):
             quote = None
         if quote_required and quote is None:
@@ -231,15 +243,37 @@ def _validate(raw: list[_LlmItem], text: str, blocklists: Sequence[Blocklist], q
     return out
 
 
-def review_llm(text: str, blocklists: Sequence[Blocklist], llm: LLMClient) -> CvReview:
-    """The LLM part only (no rule findings); raises LLMError when nothing valid is left."""
-    out = llm.complete_json(
-        (PROMPT_DIR / "cv_review.md").read_text(encoding="utf-8"), f"<cv>\n{text}\n</cv>", CvReviewLlmOut, max_tokens=3000
-    )
-    strengths = _validate(out.strengths, text, blocklists, quote_required=True)
+def _validate_review(out: CvReviewLlmOut, text: str, blocklists: Sequence[Blocklist], cleaned: CleanCv) -> CvReview:
+    strengths = _validate(out.strengths, text, blocklists, quote_required=True, cleaned=cleaned)
     if not strengths:
         raise LLMError("no verified strength left")
-    return CvReview(tuple(strengths), tuple(_validate(out.improvements, text, blocklists, quote_required=False)))
+    return CvReview(tuple(strengths), tuple(_validate(out.improvements, text, blocklists, quote_required=False, cleaned=cleaned)))
+
+
+def review_llm(text: str, blocklists: Sequence[Blocklist], llm: LLMClient) -> CvReview:
+    """The LLM part only (no rule findings); raises LLMError when nothing valid is left."""
+    cleaned = clean_cv(text)
+    if not cleaned:
+        raise LLMError("no usable CV content after cleaning")
+    out = llm.complete_json(
+        (PROMPT_DIR / "cv_review.md").read_text(encoding="utf-8"), f"<cv>\n{cleaned.text}\n</cv>", CvReviewLlmOut, max_tokens=3000
+    )
+    return _validate_review(out, text, blocklists, cleaned)
+
+
+async def review_llm_async(text: str, blocklists: Sequence[Blocklist], llm: LLMClient) -> CvReview:
+    """Async counterpart to `review_llm`."""
+    cleaned = clean_cv(text)
+    if not cleaned:
+        raise LLMError("no usable CV content after cleaning")
+    system = (PROMPT_DIR / "cv_review.md").read_text(encoding="utf-8")
+    user = f"<cv>\n{cleaned.text}\n</cv>"
+    acomplete = getattr(llm, "acomplete_json", None)
+    if acomplete is not None:
+        out = await acomplete(system, user, CvReviewLlmOut, max_tokens=3000)
+    else:
+        out = await asyncio.to_thread(llm.complete_json, system, user, CvReviewLlmOut, 3000)
+    return _validate_review(out, text, blocklists, cleaned)
 
 
 def combine(llm_part: CvReview, text: str, profile: CvProfile, skills: SkillDictionary) -> CvReview:
@@ -254,6 +288,15 @@ def make_llm_review(text: str, blocklists: Sequence[Blocklist], llm: LLMClient) 
     """(LLM part, method) or (None, "rules") when the LLM failed."""
     try:
         return review_llm(text, blocklists, llm), f"llm:{llm.model}"
+    except LLMError as e:
+        log.warning("CV review by LLM failed, using rules: %s", type(e).__name__)
+        return None, "rules"
+
+
+async def make_llm_review_async(text: str, blocklists: Sequence[Blocklist], llm: LLMClient) -> tuple[CvReview | None, str]:
+    """Async counterpart to `make_llm_review`."""
+    try:
+        return await review_llm_async(text, blocklists, llm), f"llm:{llm.model}"
     except LLMError as e:
         log.warning("CV review by LLM failed, using rules: %s", type(e).__name__)
         return None, "rules"

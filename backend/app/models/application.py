@@ -6,7 +6,7 @@ computed at read time from the current weights.
 """
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, SmallInteger, String, Text, UniqueConstraint, func
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, SmallInteger, String, Text, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.db.session import Base
@@ -42,6 +42,7 @@ class Application(Base):
     status_updated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
+    job: Mapped["JobPosting"] = relationship()  # noqa: F821
     seeker: Mapped["User"] = relationship()  # noqa: F821
     cv_profile: Mapped["CvProfile"] = relationship()  # noqa: F821
 
@@ -58,6 +59,7 @@ class Evaluation(Base):
         UniqueConstraint("job_id", "cv_profile_id", name="uq_evaluations_job_profile"),
         CheckConstraint("status IN ('pending', 'done', 'failed')", name="ck_evaluations_status"),
         CheckConstraint("attempts >= 0", name="ck_evaluations_attempts"),
+        Index("ix_evaluations_status_queued_at", "status", "queued_at"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -73,6 +75,7 @@ class Evaluation(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     finished_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     queued_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    worker_lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     attempts: Mapped[int] = mapped_column(SmallInteger, default=0, server_default="0")
 
     scores: Mapped[list["CriterionScore"]] = relationship(back_populates="evaluation", cascade="all, delete-orphan")

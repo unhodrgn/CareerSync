@@ -38,3 +38,6 @@ class FakeLLM:
         if isinstance(r, Exception):
             raise r
         return schema.model_validate(r)
+
+    async def acomplete_json(self, system, user, schema, max_tokens=4000):
+        return self.complete_json(system, user, schema, max_tokens=max_tokens)

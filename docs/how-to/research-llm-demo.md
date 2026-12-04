@@ -1,5 +1,7 @@
 # Local LLM research case (IT01, v16)
 
+> **Currently not runnable.** The two research endpoints and the Applicants panel are not in the code. The module is in `scripts/research_llm_demo.py` and only its tests use it. The steps below describe the removed setup.
+
 This is an opt-in research-only panel in the company Applicants page. It is not the existing job's applicants/evaluation, not a production scorer, and does not connect to the LiveKit/Anam session. It never changes application status or writes scores to the DB. No private JD/CV or experiment output is stored in Git.
 
 ## Zero-cost demo

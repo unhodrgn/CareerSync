@@ -428,3 +428,87 @@ def test_candidate_left_cancels_inflight_turn_before_posting_leave():
     assert controller.outcome == "aborted"
     assert runner.left == ["candidate_left"]
     assert not controller._tasks
+
+
+def test_candidate_left_during_greeting_cancels_opening_without_starting_runner():
+    async def go():
+        controller, runner, voice, _ = make()
+        voice.hold = asyncio.Event()
+        opening = asyncio.create_task(controller.run_opening())
+        await asyncio.sleep(0.02)
+        await controller.candidate_left("candidate_left")
+        await asyncio.gather(opening, return_exceptions=True)
+        return controller, runner, voice
+
+    controller, runner, voice = run(go())
+    assert controller.outcome == "aborted"
+    assert voice.interrupts == 1
+    assert "start" not in runner.calls
+    assert runner.left == ["candidate_left"]
+
+
+def test_candidate_left_while_runner_start_inflight_never_speaks_first_question_or_races_leave():
+    async def go():
+        controller, runner, voice, _ = make()
+        start_entered = asyncio.Event()
+        release_start = asyncio.Event()
+
+        async def slow_start():
+            runner.calls.append("start")
+            start_entered.set()
+            await release_start.wait()
+            return ["첫 질문입니다."]
+
+        runner.start = slow_start
+        opening = asyncio.create_task(controller.run_opening())
+        await start_entered.wait()
+        leave_task = asyncio.create_task(controller.candidate_left("candidate_left"))
+        await asyncio.sleep(0.02)
+        release_start.set()
+        results = await asyncio.gather(opening, leave_task, return_exceptions=True)
+        assert results[1] is None
+        return controller, runner, voice
+
+    controller, runner, voice = run(go())
+    assert controller.outcome == "aborted"
+    assert voice.spoken == [GREETING]
+    assert runner.left == ["candidate_left"]
+
+
+def test_candidate_left_during_silence_tick_cancels_tick_and_posts_leave_cleanly():
+    async def go():
+        controller, runner, voice, clock = make(poll=1000.0)
+        await controller.run_opening()
+        voice.spoken.clear()
+        silence_entered = asyncio.Event()
+
+        async def slow_silence(seconds):
+            runner.calls.append(("silence", round(seconds, 1)))
+            silence_entered.set()
+            await asyncio.sleep(5.0)
+            return ["늦은 안내"]
+
+        runner.silence = slow_silence
+        clock.advance(21)
+        tick_task = asyncio.create_task(controller.tick())
+        await silence_entered.wait()
+        await controller.candidate_left("candidate_left")
+        await asyncio.gather(tick_task, return_exceptions=True)
+        return controller, runner, voice
+
+    controller, runner, voice = run(go())
+    assert controller.outcome == "aborted"
+    assert voice.spoken == []
+    assert runner.left == ["candidate_left"]
+
+
+def test_run_opening_after_candidate_left_is_a_noop():
+    async def go():
+        controller, runner, voice, _ = make()
+        await controller.candidate_left("candidate_left")
+        await controller.run_opening()
+        return controller, runner, voice
+
+    controller, runner, voice = run(go())
+    assert voice.spoken == []
+    assert "start" not in runner.calls

@@ -77,6 +77,21 @@ def test_an_empty_answer_is_an_error():
     assert error.value.code == "empty_output"
 
 
+def test_aclose_closes_the_underlying_llm_client():
+    closed = []
+
+    class ClosableLLM(FakeLLM):
+        async def aclose(self):
+            closed.append(True)
+
+    async def main():
+        client = GroqTurnClient(model="openai/gpt-oss-120b", timeout=1.0, loop=asyncio.get_running_loop(), llm=ClosableLLM())
+        await client.aclose()
+
+    asyncio.run(main())
+    assert closed == [True]
+
+
 def test_the_real_plugin_client_is_built_without_a_network_call():
     async def main():
         return GroqTurnClient(model="openai/gpt-oss-120b", timeout=3.0, loop=asyncio.get_running_loop(), api_key="gsk_test", reasoning_effort="low")

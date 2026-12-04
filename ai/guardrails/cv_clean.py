@@ -80,6 +80,23 @@ class CleanCv:
         return any(line in norm for line in self.removed)
 
 
+def escape_tags(text: str) -> str:
+    """Neutralize XML/HTML angle brackets before placing untrusted text inside prompt tags."""
+    return (text or "").replace("<", "‹").replace(">", "›")
+
+
+def unescape_quote(quote: str, original_text: str) -> str:
+    """Map an escaped quote back to its verbatim line in `original_text` when angle brackets were neutralized."""
+    stripped = (quote or "").strip()
+    if not stripped or ("‹" not in stripped and "›" not in stripped):
+        return stripped
+    for line in (original_text or "").splitlines():
+        raw = line.strip()
+        if raw and escape_tags(raw) == stripped:
+            return raw
+    return stripped.replace("‹", "<").replace("›", ">")
+
+
 def _norm(text: str) -> str:
     return " ".join(unicodedata.normalize("NFC", text).split()).lower()
 
@@ -152,7 +169,7 @@ def clean_cv(masked_text: str | None) -> CleanCv:
             pending = 0
             kept = cut_sensitive(line)
             if kept:
-                out.append(kept.replace("<", "‹").replace(">", "›"))
+                out.append(escape_tags(kept))
             if _norm(kept) != _norm(line):  # something of the line, or all of it, was taken out
                 removed.append(line)
     text = "\n".join(out)

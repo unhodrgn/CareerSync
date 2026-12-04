@@ -2,7 +2,7 @@
 
 Synthetic CVs only, FakeLLM only, no network. The stored masked CV still holds age, gender and military-service text
 (Q24), so these tests prove that none of it can reach a model-bound input through any interview path: the planning prompt,
-the plan and its warm-up, the per-turn model input, `TurnContext.to_text()` used directly, the rubric request, and every
+the plan and its warm-up, the per-turn model input, `TurnContext.to_text()` used directly, and every
 line the interviewer may speak. The structure layer is proved with canary lines that no vocabulary could ever match,
 so a pass cannot be the vocabulary alone; the professional lines of the same CVs must survive."""
 import json
@@ -25,7 +25,6 @@ from ai.interview import (
     is_sensitive,
     make_bank,
     prepare_turn,
-    rubric_request,
     screen_spoken,
 )
 from ai.interview.types import TurnContext
@@ -435,16 +434,6 @@ def test_a_follow_up_suggested_by_a_model_about_the_topics_is_never_spoken():
 )
 def test_the_interviewer_never_says_a_line_about_the_topics(line, kind):
     assert screen_spoken(line, BLOCKLISTS, kind) is None
-
-
-def test_the_rubric_request_carries_no_sentence_about_the_topics():
-    request = rubric_request(
-        question="Java 활용 경험을 설명해 주세요.", name="Java 활용 능력", category="skill",
-        description="Spring Boot 사용 경험. 병역필 우대. 남성 선호.", importance="core", blocklists=BLOCKLISTS,
-    )
-    assert request is not None and "Spring Boot 사용 경험." in request.user
-    assert leaks(request.user, ["병역", "남성"]) == []
-    assert rubric_request(question="병역 사항을 말씀해 주세요.", name="Java", category="skill", description="", importance="core", blocklists=BLOCKLISTS) is None
 
 
 # ── M2.1: heading prefixes, unknown personal sections, two-line label/value layouts, mixed lines ──

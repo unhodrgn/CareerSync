@@ -8,7 +8,7 @@ import yaml
 from .markdown import ROOT
 
 SHARED = ("INTERVIEW_AGENT_SECRET", "LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET")
-NO_DEFAULT_VALUES = (*SHARED, "GROQ_API_KEY", "ANAM_API_KEY", "ANAM_AVATAR_ID")  # keys and secrets: Compose may pass them on, the file never carries a value
+NO_DEFAULT_VALUES = (*SHARED, "JWT_SECRET_KEY", "TALENT_ID_SECRET", "GROQ_API_KEY", "ANAM_API_KEY", "ANAM_AVATAR_ID")  # keys and secrets: Compose may pass them on, the file never carries a value
 
 
 def compose() -> dict:

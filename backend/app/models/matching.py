@@ -123,6 +123,22 @@ class TalentOffer(Base):
     job: Mapped["JobPosting | None"] = relationship()  # noqa: F821
 
 
+class TalentAlias(Base):
+    """Cached per-company anonymous alias lookup for O(1) offer creation."""
+
+    __tablename__ = "talent_aliases"
+    __table_args__ = (
+        UniqueConstraint("company_id", "seeker_id", name="uq_talent_aliases_company_seeker"),
+        UniqueConstraint("company_id", "anonymous_id", name="uq_talent_aliases_company_anon"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    company_id: Mapped[int] = mapped_column(ForeignKey("companies.id", ondelete="CASCADE"), index=True)
+    seeker_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    anonymous_id: Mapped[str] = mapped_column(String(32))
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
 class CompanyProject(Base):
     __tablename__ = "company_projects"
 

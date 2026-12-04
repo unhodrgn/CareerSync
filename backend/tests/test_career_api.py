@@ -3,7 +3,7 @@ fallbacks, who may call."""
 import os
 import re
 import threading
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 import pytest
 from sqlalchemy import select
@@ -11,7 +11,7 @@ from sqlalchemy.orm import sessionmaker
 
 from ai.llm.client import LLMError
 from app.core.config import settings
-from app.models import CareerContent, CvProfile, JobPosting, User
+from app.models import CareerContent, CareerLlmLease, CvProfile, JobPosting, User
 from app.services import ai_runtime, career_service
 
 from .test_applications_api import upload
@@ -356,3 +356,55 @@ def test_interview_questions_stay_single_depth_when_llm_returns_all_three_depths
     criterion_ids = _criterion_ids(client, world, job_id)
     assert len(body["questions"]) == len(criterion_ids) + 1
     assert all("깊이 2 질문입니다." in q["question"] for q in body["questions"] if q["criterion_id"] is not None)
+
+
+def test_llm_runs_outside_transaction_with_lease_cleaned_up_and_expiry_respected(client, db, world, monkeypatch):
+    observer_factory = sessionmaker(bind=db.get_bind(), autoflush=False, expire_on_commit=False)
+    observed = []
+
+    class ProbeLLM(CareerLLM):
+        def complete_json(self, system, user, schema, max_tokens=4000):
+            if "<gaps>" not in user and "<cv_excerpts>" not in user:
+                raise LLMError("only career content here")
+            tx_during_call = db.in_transaction()
+            obs = observer_factory()
+            try:
+                leases = list(obs.scalars(select(CareerLlmLease)))
+            finally:
+                obs.close()
+            observed.append((tx_during_call, len(leases)))
+            return super().complete_json(system, user, schema, max_tokens=max_tokens)
+
+    llm = ProbeLLM()
+    monkeypatch.setattr(ai_runtime, "mode", lambda: "llm")
+    monkeypatch.setattr(ai_runtime, "llm", lambda: llm)
+    user, h = _seeker(client, db)
+    job_a = _job(client, world, title="Job A")
+    job_b = _job(client, world, title="Job B")
+
+    assert _roadmap(client, h, job_a).json()["method"] == "llm:fake-llm"
+    assert observed == [(False, 1)]
+    assert list(db.scalars(select(CareerLlmLease))) == []
+
+    # Failed LLM call also releases the lease immediately
+    llm.fail = True
+    assert _roadmap(client, h, job_b).json()["method"] == "rules"
+    assert observed[-1] == (False, 1)
+    assert list(db.scalars(select(CareerLlmLease))) == []
+
+    # An expired lease does not block generation or consume daily quota, while an active lease counts
+    llm.fail = False
+    monkeypatch.setattr(settings, "CAREER_DAILY_LLM_GENERATIONS", 2)
+    now = datetime.now(UTC)
+    db.add(CareerLlmLease(seeker_id=user.id, resource_key="expired-key", lease_token="t0", lease_until=now - timedelta(seconds=10), created_at=now))
+    db.commit()
+    assert _roadmap(client, h, job_b).json()["method"] == "llm:fake-llm"  # 2nd stored today (1st was job_a)
+    assert list(db.scalars(select(CareerLlmLease))) == []
+
+    # Active in-flight lease counts toward the daily cap
+    monkeypatch.setattr(settings, "CAREER_DAILY_LLM_GENERATIONS", 3)
+    job_c = _job(client, world, title="Job C")
+    db.add(CareerLlmLease(seeker_id=user.id, resource_key="active-other", lease_token="t1", lease_until=now + timedelta(seconds=60), created_at=now))
+    db.commit()
+    limited = _roadmap(client, h, job_c).json()
+    assert (limited["method"], limited["limited"]) == ("rules", True)
