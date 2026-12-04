@@ -11,6 +11,9 @@ WORKDIR /app
 COPY interview_agent/requirements.linux.lock.txt /app/interview_agent/requirements.linux.lock.txt
 RUN python -m pip install --no-deps -r /app/interview_agent/requirements.linux.lock.txt \
     && python -m pip check
+# Everything after this runs as a non-root user, the model check included, so any cache it fills is that user's.
+RUN useradd --create-home --uid 10001 app
+USER app
 # Local model files, at build time so the container needs no manual step. In livekit-agents 1.8.12 no installed plugin has anything to
 # download (Silero VAD ships inside its wheel; the v1-mini turn-detector fallback is inside livekit-local-inference), so the first
 # command is a no-op that stays correct if a plugin starts to download. The second loads both models: a missing file fails the build.

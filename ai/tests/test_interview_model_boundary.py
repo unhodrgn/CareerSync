@@ -202,6 +202,7 @@ EXPECTED_CALLERS = {  # every file that refers to `complete_json`, with its reas
     "ai/parsing/universal_jd.py",  # occupation-independent JD parsing only; no interview data
     "ai/interview/boundary.py",  # the interview's one call, `ask`
     "ai/career/verification.py",  # recruiter CV-verification questions (main PR #30, D85): no interview data, the cleaned masked CV only
+    "backend/app/services/research_llm_demo.py",  # opt-in, hash-pinned fictional research inputs only; no session, transcript, or live interview data
 }
 EXPECTED_RUNTIME_USERS = {  # backend services that take the model client from `ai_runtime.llm()`
     "backend/app/services/career_service.py", "backend/app/services/cv_review_service.py", "backend/app/services/cv_service.py",
@@ -209,6 +210,7 @@ EXPECTED_RUNTIME_USERS = {  # backend services that take the model client from `
     "backend/app/services/interview_service.py",  # M4 S2: takes the client for the planning model call and hands it to interview_plan_service
     "backend/app/services/interview_feedback_service.py",  # M4 S3b: takes the client for the one feedback call and hands it to make_feedback
     "backend/app/services/verification_service.py",  # D85: hands the client to ai.career.verification
+    "backend/app/api/v1/applications.py",  # local-only research endpoint; fixed fictional CVs, explicit paid-run opt-in
 }
 INTERVIEW_BACKEND = {  # the modules outside ai/interview that import it: S2 plan and lifecycle, S3a ingest, S3b feedback; a new one is a review point
     "backend/app/services/interview_plan_service.py", "backend/app/services/interview_service.py", "backend/app/services/interview_ingest_service.py",

@@ -6,7 +6,6 @@ amounts, URLs, email addresses and phone numbers drop the sentence, and so does 
 (data/blocklist.yaml). Dropped sentences are returned with the reason. An LLM error, or no 자격 요건 left after
 screening, falls back to the template. Only company data goes in; no seeker data, so no PII.
 """
-import asyncio
 import logging
 import re
 from dataclasses import dataclass, field
@@ -222,17 +221,6 @@ def draft_llm(inp: DraftInput, llm: LLMClient) -> JdDraft:
     return _to_draft(out)
 
 
-async def draft_llm_async(inp: DraftInput, llm: LLMClient) -> JdDraft:
-    system = (PROMPT_DIR / "jd_draft.md").read_text(encoding="utf-8")
-    user = _llm_input(inp)
-    acomplete = getattr(llm, "acomplete_json", None)
-    if acomplete is not None:
-        out = await acomplete(system, user, JdDraftLlmOut, max_tokens=3000)
-    else:
-        out = await asyncio.to_thread(llm.complete_json, system, user, JdDraftLlmOut, 3000)
-    return _to_draft(out)
-
-
 def make_draft(inp: DraftInput, skills: SkillDictionary, blocklist: Blocklist, llm: LLMClient | None) -> tuple[JdDraft, str]:
     """The screened draft and its method (`llm:<model>` or `rules`)."""
     if llm is not None:
@@ -246,14 +234,3 @@ def make_draft(inp: DraftInput, skills: SkillDictionary, blocklist: Blocklist, l
     return screen(draft_rules(inp, skills), blocklist), "rules"
 
 
-async def make_draft_async(inp: DraftInput, skills: SkillDictionary, blocklist: Blocklist, llm: LLMClient | None) -> tuple[JdDraft, str]:
-    """Async counterpart to `make_draft`."""
-    if llm is not None:
-        try:
-            draft = screen(await draft_llm_async(inp, llm), blocklist)
-            if draft.requirements:
-                return draft, f"llm:{llm.model}"
-            log.warning("JD draft by LLM has no requirements left after screening, using the template")
-        except LLMError as e:
-            log.warning("JD draft by LLM failed, using the template: %s", type(e).__name__)
-    return screen(draft_rules(inp, skills), blocklist), "rules"

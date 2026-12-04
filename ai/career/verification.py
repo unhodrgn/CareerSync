@@ -3,7 +3,6 @@
 Only professionally relevant quotes from the PII-masked and scrubbed CV are used.
 The algorithm returns up to three questions and may legitimately return none.
 """
-import asyncio
 import logging
 import re
 from dataclasses import dataclass
@@ -219,32 +218,3 @@ def generate_questions(
     ][:MAX_QUESTIONS], "rules"
 
 
-async def generate_questions_async(
-    job_title: str,
-    job_description: str,
-    criteria: Sequence[CriterionInfo],
-    masked_cv: str,
-    blocklists: Sequence[Blocklist],
-    llm: LLMClient | None,
-) -> tuple[list[VerificationQuestion], str]:
-    candidates = evidence_candidates(masked_cv, criteria)
-    if not candidates:
-        return [], "rules"
-    if llm is not None:
-        system, user_prompt = _prepare_prompt(job_title, job_description, criteria, candidates)
-        try:
-            acomplete = getattr(llm, "acomplete_json", None)
-            if acomplete is not None:
-                output = await acomplete(system, user_prompt, _LlmResult, max_tokens=1500)
-            else:
-                output = await asyncio.to_thread(llm.complete_json, system, user_prompt, _LlmResult, 1500)
-            valid = _validate_questions(output, masked_cv, criteria, candidates, blocklists)
-            if valid:
-                return valid[:MAX_QUESTIONS], f"llm:{llm.model}"
-        except LLMError:
-            log.warning("Recruiter question generation failed; falling back to rules")
-    return [
-        q
-        for q in _rules(candidates)
-        if _safe_output(q.question, q.reason, q.check_points, blocklists)
-    ][:MAX_QUESTIONS], "rules"

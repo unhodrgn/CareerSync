@@ -18,7 +18,6 @@ DEV_JWT_SECRET_KEY = "dev-only-secret-change-me-in-production-please"
 DEV_TALENT_ID_SECRET = "dev-only-talent-id-secret-change-me-in-production"
 PLACEHOLDER_JWT_SECRETS = frozenset({DEV_JWT_SECRET_KEY, "replace_with_a_secure_random_secret"})
 PLACEHOLDER_TALENT_SECRETS = frozenset({DEV_TALENT_ID_SECRET, "replace_with_another_secure_random_secret"})
-PRODUCTION_SECRET_MIN_CHARS = 32
 
 
 def env_or_default(name: str, default: str) -> str:
@@ -40,7 +39,6 @@ def _database_url() -> str:
 
 
 class Settings:
-    APP_ENV: str = env_or_default("APP_ENV", "development").lower()
     DATABASE_URL: str = _database_url()
     JWT_SECRET_KEY: str = env_or_default("JWT_SECRET_KEY", DEV_JWT_SECRET_KEY)
     JWT_ALGORITHM: str = "HS256"
@@ -178,17 +176,3 @@ def dev_secrets_in_use() -> list[str]:
         ("TALENT_ID_SECRET", settings.TALENT_ID_SECRET, PLACEHOLDER_TALENT_SECRETS),
     )
     return [name for name, value, placeholders in secrets if value in placeholders]
-
-
-def weak_production_secrets() -> list[str]:
-    """Names (never values) of secrets missing, placeholder, or shorter than PRODUCTION_SECRET_MIN_CHARS in production."""
-    dev_names = set(dev_secrets_in_use())
-    checks = (
-        ("JWT_SECRET_KEY", settings.JWT_SECRET_KEY),
-        ("TALENT_ID_SECRET", settings.TALENT_ID_SECRET),
-    )
-    return [
-        name
-        for name, value in checks
-        if name in dev_names or len(value.strip()) < PRODUCTION_SECRET_MIN_CHARS
-    ]

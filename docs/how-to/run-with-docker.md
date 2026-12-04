@@ -24,7 +24,7 @@ seeker2@demo.test on the next start without a reset.
 
 The first build downloads Python/Node dependencies and can take several minutes.
 Compose waits for PostgreSQL, runs Alembic and the idempotent seed script,
-then starts the backend, the evaluation `worker` and the frontend. The init container exiting with code 0 is normal.
+then starts the backend, the evaluation `worker`, the hourly interview `retention` job and the frontend. The init container exiting with code 0 is normal.
 No host Python or Node installation is needed.
 
 Stop any locally running uvicorn/Vite processes (Ctrl+C) first: they use ports
@@ -58,7 +58,9 @@ openai/gpt-oss-120b, using LLM_API_KEY or GROQ_API_KEY fallback); Python code st
 keeps rules as its unset fallback. With AI_MODE=llm and no key, the backend does not
 start; in rules mode the key is ignored.
 EMBEDDING_MODEL defaults to intfloat/multilingual-e5-base (docs/DECISIONS.md D26); the
-model is downloaded once into the model-cache volume and kept across restarts.
+model is downloaded once into the hf-cache volume and kept across restarts. The containers run as a
+non-root user; the older `model-cache` volume (owned by root) is no longer used, so the model downloads
+once more, and `docker volume rm careersync_model-cache` frees its space.
 
 ```powershell
 docker compose logs --tail=100 init backend frontend

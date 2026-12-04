@@ -333,8 +333,8 @@ def test_the_documentation_states_the_scheduler_requirement_and_claims_no_automa
     import re
 
     doc = (Path(__file__).resolve().parents[2] / "PROJECT_DOCUMENTATION.md").read_text(encoding="utf-8")
-    assert "Nothing in the app or Compose runs it on a schedule" in doc and "purge_interviews.py" in doc
-    assert "Until it does, expired data is hidden, but not all of it is deleted" in doc
+    assert "Under Compose the `retention` service runs it every hour" in doc and "purge_interviews.py" in doc
+    assert "Until one runs, expired data is hidden, but not all of it is deleted" in doc
     claim = re.compile(r"automatic\w*\s+(?:\w+\s+){0,3}(?:delet|purg|remov)|(?:delet|purg|remov)\w*\s+(?:\w+\s+){0,3}automatic", re.IGNORECASE)
     assert claim.search(doc) is None, claim.search(doc)
 

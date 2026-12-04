@@ -10,9 +10,10 @@ def test_every_id_parameter_is_bounded():
     for path, operations in app.openapi()["paths"].items():
         for method, operation in operations.items():
             for p in operation.get("parameters", []):
-                if p["in"] in ("path", "query") and p["name"].endswith("_id"):
+                schema = p["schema"].get("anyOf", [p["schema"]])[0]
+                # an integer ID only: the research case's `candidate_id` is a fixed string (IT01-A … IT01-E)
+                if p["in"] in ("path", "query") and p["name"].endswith("_id") and schema.get("type") == "integer":
                     checked += 1
-                    schema = p["schema"].get("anyOf", [p["schema"]])[0]
                     if (schema.get("minimum"), schema.get("maximum")) != (-(2**31), 2**31 - 1):
                         unbounded.append(f"{method.upper()} {path} {p['name']}")
     assert not unbounded

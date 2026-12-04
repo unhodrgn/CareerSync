@@ -7,7 +7,6 @@ guardrail (data/blocklist.yaml) and then the interview blocklist (data/interview
 questions: marriage, children, dating, religion, age, appearance, origin, family, politics, health), checked
 on the question, its intent and its tips; a hit drops the question. Fewer than MIN_QUESTIONS left → the template.
 """
-import asyncio
 import logging
 import re
 from collections.abc import Sequence
@@ -306,40 +305,6 @@ def interview_llm(
     )
 
 
-async def interview_llm_async(
-    job_title: str,
-    job_text: str,
-    criteria: list[CriterionInfo],
-    excerpts: list[str],
-    masked_text: str,
-    blocklists: Sequence[Blocklist],
-    llm: LLMClient,
-    *,
-    depths: Sequence[int] = DEPTHS,
-    fill_missing: bool = True,
-    max_questions: int = MAX_BANK_QUESTIONS,
-    single_depth: int | None = None,
-) -> list[Question]:
-    """Async counterpart to `interview_llm`."""
-    prompt = (PROMPT_DIR / "interview_questions.md").read_text(encoding="utf-8")
-    user = _llm_input(job_title, job_text, criteria, excerpts)
-    acomplete = getattr(llm, "acomplete_json", None)
-    if acomplete is not None:
-        out = await acomplete(prompt, user, InterviewLlmOut, max_tokens=8000)
-    else:
-        out = await asyncio.to_thread(llm.complete_json, prompt, user, InterviewLlmOut, 8000)
-    return _finalize_interview(
-        out,
-        criteria,
-        masked_text,
-        blocklists,
-        depths=depths,
-        fill_missing=fill_missing,
-        max_questions=max_questions,
-        single_depth=single_depth,
-    )
-
-
 def make_questions(
     job_title: str,
     job_text: str,
@@ -383,42 +348,3 @@ def make_questions(
     return interview_rules(criteria, blocklists, depths=rule_depths, max_questions=max_questions), "rules"
 
 
-async def make_questions_async(
-    job_title: str,
-    job_text: str,
-    criteria: list[CriterionInfo],
-    masked_text: str,
-    embedder: Embedder,
-    blocklists: Sequence[Blocklist],
-    llm: LLMClient | None,
-    *,
-    depths: Sequence[int] = DEPTHS,
-    fill_missing: bool = True,
-    max_questions: int = MAX_BANK_QUESTIONS,
-    single_depth: int | None = None,
-) -> tuple[list[Question], str]:
-    """Async counterpart to `make_questions`."""
-    if llm is not None:
-        query = " ".join([job_title, *(c.name for c in criteria)])
-        try:
-            excerpts = await asyncio.to_thread(cv_excerpts, masked_text, query, embedder)
-            return (
-                await interview_llm_async(
-                    job_title,
-                    job_text,
-                    criteria,
-                    excerpts,
-                    masked_text,
-                    blocklists,
-                    llm,
-                    depths=depths,
-                    fill_missing=fill_missing,
-                    max_questions=max_questions,
-                    single_depth=single_depth,
-                ),
-                f"llm:{llm.model}",
-            )
-        except LLMError as e:
-            log.warning("interview questions by LLM failed, using the template: %s", type(e).__name__)
-    rule_depths = (single_depth,) if single_depth is not None else depths
-    return interview_rules(criteria, blocklists, depths=rule_depths, max_questions=max_questions), "rules"

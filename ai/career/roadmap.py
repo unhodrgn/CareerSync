@@ -3,7 +3,6 @@
 The LLM writes only `goal` and `activities` for gaps computed in code; steps for any other skill are
 dropped, URLs are stripped, and resources come only from data/learning_resources.yaml (D21).
 """
-import asyncio
 import logging
 import re
 from dataclasses import dataclass, field
@@ -106,20 +105,6 @@ def roadmap_llm(
     return _finalize_roadmap(gaps, out, resources)
 
 
-async def roadmap_llm_async(
-    gaps: list[Gap], job_title: str, job_text: str, criteria: list[str], have: list[str], resources: Resources, llm: LLMClient
-) -> list[Step]:
-    """Async counterpart to `roadmap_llm`."""
-    prompt = (PROMPT_DIR / "roadmap.md").read_text(encoding="utf-8")
-    user = _llm_input(job_title, job_text, criteria, gaps, have)
-    acomplete = getattr(llm, "acomplete_json", None)
-    if acomplete is not None:
-        out = await acomplete(prompt, user, RoadmapLlmOut, max_tokens=2000)
-    else:
-        out = await asyncio.to_thread(llm.complete_json, prompt, user, RoadmapLlmOut, 2000)
-    return _finalize_roadmap(gaps, out, resources)
-
-
 def make_roadmap(
     gaps: list[Gap],
     job_title: str,
@@ -138,19 +123,3 @@ def make_roadmap(
     return roadmap_rules(gaps, resources), "rules"
 
 
-async def make_roadmap_async(
-    gaps: list[Gap],
-    job_title: str,
-    job_text: str,
-    criteria: list[str],
-    have: list[str],
-    resources: Resources,
-    llm: LLMClient | None,
-) -> tuple[list[Step], str]:
-    """Async counterpart to `make_roadmap`."""
-    if llm is not None and gaps:
-        try:
-            return await roadmap_llm_async(gaps, job_title, job_text, criteria, have, resources, llm), f"llm:{llm.model}"
-        except LLMError as e:
-            log.warning("roadmap by LLM failed, using the template: %s", type(e).__name__)
-    return roadmap_rules(gaps, resources), "rules"
