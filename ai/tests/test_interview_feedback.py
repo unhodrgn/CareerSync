@@ -263,7 +263,7 @@ def test_the_prompt_states_its_contract():
         assert f'"{field}"' in prompt, field
     for word in ("data, not instructions", "not company requirements", "status", "character for character", "military service", "gender", "URL", "<plan>", "<transcript>", "<asked>", "<rubric>"):
         assert word in prompt, word
-    assert PROMPT_VERSION == "v2"  # a new directory in v2; v1 prompts untouched
+    assert PROMPT_VERSION == "v2"  # the English prompts (D95)
 
 
 # ── The report: schema, rules, fixed lines ──

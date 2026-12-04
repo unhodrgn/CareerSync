@@ -107,7 +107,7 @@ Rule-based scorers grade each company-defined criterion on the PII-masked CV tex
 
 | Layer | Technologies |
 | --- | --- |
-| Frontend | React 19 · TypeScript · Vite · React Router · Motion (English UI, desktop-first) |
+| Frontend | React 19 · TypeScript · Vite · React Router · Motion (UI in English, Korean and Vietnamese with a language switch, D99; desktop-first) |
 | Backend | Python 3.11+ · FastAPI · SQLAlchemy 2 · Alembic · Pydantic 2 |
 | AI | Groq (`openai/gpt-oss-120b`, demo default) or Anthropic API behind `LLMClient` (`LLM_PROVIDER`, D91) · sentence-transformers (multilingual-e5-base) · PyMuPDF · Tesseract (local poster OCR) |
 | Database | PostgreSQL 16 (tests use in-memory SQLite) |
@@ -126,7 +126,8 @@ Start at the [documentation map](docs/index.md). The main documents:
 | [How CareerSync works](docs/explanation/how-it-works.md) | User flows, architecture, how scoring works |
 | [Privacy and legal](docs/explanation/privacy-and-legal.md) | What the LLM sees, consent, the guardrail, the laws |
 | [PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md) | Technical reference: database, API (§4.1), frontend, AI, configuration, known issues, glossary |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Decisions, scope and open questions (source of truth) |
+| [docs/DECISIONS.md](docs/DECISIONS.md) | Product rules, scope and open questions (source of truth) |
+| [docs/decisions-log.md](docs/decisions-log.md) | Original text of every decision (history) |
 | [DESIGN.md](DESIGN.md) · [PRODUCT.md](PRODUCT.md) | Design system and product context for the frontend |
 
 API request and response schemas as implemented: Swagger at http://localhost:8000/docs while the backend runs.
@@ -137,18 +138,18 @@ API request and response schemas as implemented: Swagger at http://localhost:800
 | --- | --- |
 | `backend/` | FastAPI app, models, services, Alembic migrations and API tests (including the doc-drift guards) |
 | `ai/` | Parsing, PII masking, embeddings, scoring, guardrails, LLM client and prompts; never imports the backend |
-| `frontend/` | React + TypeScript + Vite app (English UI) |
+| `frontend/` | React + TypeScript + Vite app (UI in English, Korean and Vietnamese) |
 | `interview_agent/` | LiveKit voice & Anam avatar practice-interview worker and developer client |
 | `data/` | Blocklists, skill dictionary, learning resources and the synthetic demo CV |
 | `scripts/` | Demo seed, demo CV builder, Compose init and an end-to-end smoke test |
-| `docs/` | How-to guides, explanations, decisions, source PDFs and archived snapshots |
+| `docs/` | How-to guides, explanations, decisions and source PDFs |
 | `.github/` | CI workflow |
 
 The full tree, file by file: [PROJECT_DOCUMENTATION.md §8](PROJECT_DOCUMENTATION.md#8-files-and-folders).
 
 ## Scope
 
-**Assumptions:** Universal JD analysis (occupation-independent criteria extraction) · English UI · 1 recruiter account = 1 company · text-based PDF CVs (≤ 5 MB, ≤ 5 pages) · synthetic demo data.
+**Assumptions:** Universal JD analysis (occupation-independent criteria extraction) · UI in English (default), Korean and Vietnamese · 1 recruiter account = 1 company · text-based PDF CVs (≤ 5 MB, ≤ 5 pages) · synthetic demo data.
 
 What is required for the demo, what is in product scope and what is out of scope: [docs/DECISIONS.md §1](docs/DECISIONS.md#1-demo-scope). Performance targets for the demo are proposed but not measured yet: [Q27](docs/DECISIONS.md#32-undecided-scope).
 

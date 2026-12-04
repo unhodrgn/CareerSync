@@ -45,7 +45,7 @@ CLAIMS = (
     Claim("importance", r"핵심 ≥ (\d+), 중요 ≥ (\d+)", lambda: (s.IMPORTANCE_HIGH, s.IMPORTANCE_MID), f"{CONFIG} IMPORTANCE_HIGH, IMPORTANCE_MID"),
     Claim(
         "match-bands",
-        r"매우 적합(?:\*\*)? (?:Final )?≥ (\d+) · (?:\*\*)?적합(?:\*\*)? (\d+)–(\d+) · (?:\*\*)?참고(?:\*\*)? (\d+)–(\d+)",
+        r"(\d+) or more Strong match, (\d+)–(\d+) Good match, (\d+)–(\d+) Possible match",
         _bands,
         f"{CONFIG} RECO_BAND_HIGH, RECO_BAND_MID; the lowest Final from RECO_*_WEIGHT and RECO_MIN_*",
     ),
@@ -66,17 +66,17 @@ CLAIMS = (
     ),
     Claim(
         "reco-caps-d16",
-        r"at most \*\*(\d+)\*\* evaluations queued per call.*?\*\*(\d+)\*\*/seeker/day.*?at most \*\*(\d+)\*\* times",
-        lambda: (s.RECO_MAX_NEW_EVALUATIONS, s.RECO_DAILY_NEW_EVALUATIONS, s.EVALUATION_MAX_ATTEMPTS),
-        f"{CONFIG} RECO_MAX_NEW_EVALUATIONS, RECO_DAILY_NEW_EVALUATIONS, EVALUATION_MAX_ATTEMPTS",
+        r"queues at most (\d+) new evaluations, and in `AI_MODE=llm` at most (\d+) per seeker per day",
+        lambda: (s.RECO_MAX_NEW_EVALUATIONS, s.RECO_DAILY_NEW_EVALUATIONS),
+        f"{CONFIG} RECO_MAX_NEW_EVALUATIONS, RECO_DAILY_NEW_EVALUATIONS",
     ),
     Claim(
         "talent-caps-d19",
-        r"(\d+) queued per call \(always\), (\d+)/company/day",
+        r"at most (\d+) new evaluations per call and, in `AI_MODE=llm`, (\d+) per company per day",
         lambda: (s.TALENT_MAX_NEW_EVALUATIONS, s.TALENT_DAILY_NEW_EVALUATIONS),
         f"{CONFIG} TALENT_MAX_NEW_EVALUATIONS, TALENT_DAILY_NEW_EVALUATIONS",
     ),
-    Claim("offer-limit-d20", r"At most (\d+) offers/company/day", lambda: (s.OFFER_DAILY_LIMIT,), f"{CONFIG} OFFER_DAILY_LIMIT"),
+    Claim("offer-limit-d20", r"at most (\d+) offers per company per day", lambda: (s.OFFER_DAILY_LIMIT,), f"{CONFIG} OFFER_DAILY_LIMIT"),
     Claim("offer-expiry-d20", r"expires after (\d+) days", lambda: (s.OFFER_EXPIRY_DAYS,), f"{CONFIG} OFFER_EXPIRY_DAYS"),
-    Claim("jd-drafts-d24", r"\*\*(\d+) LLM drafts/company/day KST\*\*", lambda: (s.JD_DAILY_LLM_DRAFTS,), f"{CONFIG} JD_DAILY_LLM_DRAFTS"),
+    Claim("jd-drafts-d24", r"drafts have a daily limit per company \((\d+)\)", lambda: (s.JD_DAILY_LLM_DRAFTS,), f"{CONFIG} JD_DAILY_LLM_DRAFTS"),
 )
