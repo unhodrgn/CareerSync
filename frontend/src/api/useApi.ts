@@ -3,9 +3,7 @@ import { cached, remember } from './cache';
 import { withSignal } from './client';
 
 export type ApiState<T> =
-  | { status: 'loading'; data: null; error: null }
-  | { status: 'ok'; data: T; error: null }
-  | { status: 'error'; data: null; error: unknown };
+  { status: 'loading'; data: null; error: null } | { status: 'ok'; data: T; error: null } | { status: 'error'; data: null; error: unknown };
 
 export interface ApiResult<T> {
   state: ApiState<T>;

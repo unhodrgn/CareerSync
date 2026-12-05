@@ -47,10 +47,12 @@ export default function Register() {
     return key && (submitted || touched[field]) ? t(key) : null;
   };
 
-  const set = <K extends keyof RegisterValues>(key: K, field: RegisterField) => (value: RegisterValues[K]) => {
-    setValues((v) => ({ ...v, [key]: value }));
-    setServerErrors((e) => ({ ...e, [field]: undefined }));
-  };
+  const set =
+    <K extends keyof RegisterValues>(key: K, field: RegisterField) =>
+    (value: RegisterValues[K]) => {
+      setValues((v) => ({ ...v, [key]: value }));
+      setServerErrors((e) => ({ ...e, [field]: undefined }));
+    };
   const touch = (field: RegisterField) => () => setTouched((tch) => ({ ...tch, [field]: true }));
 
   const setGoogleMode = (on: boolean) =>
@@ -173,7 +175,18 @@ export default function Register() {
     } else if (error.code === 'VALIDATION') {
       const { fields, form } = serverIssues(error);
       setServerErrors(fields);
-      if (form.length) setFormError(form.length === 1 ? form[0] : <ul>{form.map((m) => <li key={m}>{m}</li>)}</ul>);
+      if (form.length)
+        setFormError(
+          form.length === 1 ? (
+            form[0]
+          ) : (
+            <ul>
+              {form.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          ),
+        );
       const first = ORDER.find((f) => fields[f] !== undefined);
       if (first) refs.current[first]?.focus();
     } else if (error.code === 'NETWORK') {
@@ -210,9 +223,7 @@ export default function Register() {
                 <label key={r} className={styles.role} data-role={r}>
                   <input type="radio" name="role" value={r} checked={role === r} onChange={() => switchRole(r)} />
                   <span className={styles.roleName}>{t(r === 'seeker' ? 'auth.register.seeker' : 'auth.register.company')}</span>
-                  <span className={styles.roleDesc}>
-                    {t(r === 'seeker' ? 'auth.register.seekerDesc' : 'auth.register.companyDesc')}
-                  </span>
+                  <span className={styles.roleDesc}>{t(r === 'seeker' ? 'auth.register.seekerDesc' : 'auth.register.companyDesc')}</span>
                 </label>
               ))}
             </div>
@@ -249,43 +260,43 @@ export default function Register() {
           {google ? (
             <p className={styles.googleEmail}>{t('auth.google.email', { email: google.email })}</p>
           ) : (
-          <>
-          <TextField
-            label={t('auth.field.email')}
-            type="email"
-            value={values.email}
-            onChange={set('email', 'email')}
-            onBlur={touch('email')}
-            error={errorFor('email')}
-            autoComplete="email"
-            inputRef={(el) => {
-              refs.current.email = el;
-            }}
-          />
-          <PasswordField
-            label={t('auth.field.password')}
-            hint={t('auth.field.passwordHint')}
-            value={values.password}
-            onChange={set('password', 'password')}
-            onBlur={touch('password')}
-            error={errorFor('password')}
-            autoComplete="new-password"
-            inputRef={(el) => {
-              refs.current.password = el;
-            }}
-          />
-          <PasswordField
-            label={t('auth.field.passwordConfirm')}
-            value={values.confirm}
-            onChange={set('confirm', 'confirm')}
-            onBlur={touch('confirm')}
-            error={errorFor('confirm')}
-            autoComplete="new-password"
-            inputRef={(el) => {
-              refs.current.confirm = el;
-            }}
-          />
-          </>
+            <>
+              <TextField
+                label={t('auth.field.email')}
+                type="email"
+                value={values.email}
+                onChange={set('email', 'email')}
+                onBlur={touch('email')}
+                error={errorFor('email')}
+                autoComplete="email"
+                inputRef={(el) => {
+                  refs.current.email = el;
+                }}
+              />
+              <PasswordField
+                label={t('auth.field.password')}
+                hint={t('auth.field.passwordHint')}
+                value={values.password}
+                onChange={set('password', 'password')}
+                onBlur={touch('password')}
+                error={errorFor('password')}
+                autoComplete="new-password"
+                inputRef={(el) => {
+                  refs.current.password = el;
+                }}
+              />
+              <PasswordField
+                label={t('auth.field.passwordConfirm')}
+                value={values.confirm}
+                onChange={set('confirm', 'confirm')}
+                onBlur={touch('confirm')}
+                error={errorFor('confirm')}
+                autoComplete="new-password"
+                inputRef={(el) => {
+                  refs.current.confirm = el;
+                }}
+              />
+            </>
           )}
           <ConsentGroup
             values={{ privacy: values.privacy, ai: values.ai }}

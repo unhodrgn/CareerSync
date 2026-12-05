@@ -24,21 +24,10 @@
   --ds-shadow-pop: var(--mkt-light-shadow);
 
   /* Landing luminous Emerald CTA & Jet Black pill depth */
-  --ds-emerald-gradient: linear-gradient(
-    180deg,
-    var(--mkt-emerald-bright) 0%,
-    var(--ds-emerald) 55%,
-    var(--ds-emerald-hover) 100%
-  );
-  --ds-emerald-shadow:
-    0 6px 18px rgb(20 170 122 / 0.24),
-    inset 0 1px 0 rgb(255 255 255 / 0.35);
-  --ds-emerald-shadow-hover:
-    0 8px 22px rgb(20 170 122 / 0.32),
-    inset 0 1px 0 rgb(255 255 255 / 0.4);
-  --ds-ink-shadow:
-    0 4px 12px rgb(17 19 21 / 0.16),
-    inset 0 1px 0 rgb(255 255 255 / 0.12);
+  --ds-emerald-gradient: linear-gradient(180deg, var(--mkt-emerald-bright) 0%, var(--ds-emerald) 55%, var(--ds-emerald-hover) 100%);
+  --ds-emerald-shadow: 0 6px 18px rgb(20 170 122 / 0.24), inset 0 1px 0 rgb(255 255 255 / 0.35);
+  --ds-emerald-shadow-hover: 0 8px 22px rgb(20 170 122 / 0.32), inset 0 1px 0 rgb(255 255 255 / 0.4);
+  --ds-ink-shadow: 0 4px 12px rgb(17 19 21 / 0.16), inset 0 1px 0 rgb(255 255 255 / 0.12);
 
   /* Landing Deep Forest ambient gradient (.compareCardAfter / .aiTile) */
   --ds-forest-gradient:

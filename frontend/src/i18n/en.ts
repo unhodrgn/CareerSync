@@ -89,18 +89,22 @@ export default {
   'match.criteria': 'Criteria',
   'match.prefUnset': 'Not set',
   'match.prefUnknown': 'Unavailable',
-  'match.prefUnsetNote': 'You have not set preferences, so the preference score counts as 100 in the match score. Setting preferences may lower the match score.',
+  'match.prefUnsetNote':
+    'You have not set preferences, so the preference score counts as 100 in the match score. Setting preferences may lower the match score.',
   'match.disclaimer': 'The score is not a chance of being hired. The weights set by the company are not shown.',
   'match.guide.title': 'How to read the scores',
-  'match.guide.match': 'The match score (0–100) combines your CV score against the criteria the company set for this job with your preference score.',
-  'match.guide.bands': 'Strong match {high}–100 · Good match {mid}–{highBelow} · Possible match {low}–{midBelow}. Below {low}, only the number is shown.',
+  'match.guide.match':
+    'The match score (0–100) combines your CV score against the criteria the company set for this job with your preference score.',
+  'match.guide.bands':
+    'Strong match {high}–100 · Good match {mid}–{highBelow} · Possible match {low}–{midBelow}. Below {low}, only the number is shown.',
   'match.guide.categories':
     'A category score (skills, experience, …) is the plain, unweighted average of the criterion scores in that category. The match score uses the company’s weights, so it cannot be recalculated from the category scores.',
   'match.guide.preference':
     'The preference score is the share of the preferences you set (location, employment type, job keywords) that this job matches. If you set none, it counts as 100 and is shown as “Not set”.',
   'match.guide.private': 'The company sets the criteria. Per-criterion weights and the evaluation evidence are not shown.',
   'match.pending': 'The match score for this job is being analyzed. Check back in a moment.',
-  'match.none': 'This job has no match score yet. Scores appear only for jobs that match your preferences and have finished analysis in Recommended jobs.',
+  'match.none':
+    'This job has no match score yet. Scores appear only for jobs that match your preferences and have finished analysis in Recommended jobs.',
   'match.noneGeneric':
     'This job has no match score yet. Scores appear only when you have a confirmed CV and AI analysis consent, for jobs that have finished analysis in Recommended jobs.',
   'match.noCv': 'No confirmed CV, so no match score can be shown. Upload your CV, check it and save it to get it analyzed.',
@@ -213,7 +217,8 @@ export default {
   'blocked.noCv.body': 'You need a CV whose AI-extracted content you have checked and saved.',
   'blocked.noCv.action': 'Go to My CV',
   'blocked.consent.title': 'AI analysis consent is needed',
-  'blocked.consent.bodyWithdrawn': 'You withdrew AI analysis consent. This feature analyzes your CV with AI, so you need to consent again to use it.',
+  'blocked.consent.bodyWithdrawn':
+    'You withdrew AI analysis consent. This feature analyzes your CV with AI, so you need to consent again to use it.',
   'blocked.consent.bodyUpdated': 'The consent text has changed. Agree to the updated text to use this feature.',
   'blocked.consent.action': 'Review consent',
 
@@ -250,7 +255,8 @@ export default {
   'job.talentProfile': 'Who we look for',
   'job.projects': 'Current projects',
   'job.criteria': 'Criteria for this job',
-  'job.criteriaLead': 'Importance (Core, Important, General) follows the weights set by the company; the weights themselves are not shown. Scores appear only for jobs that have finished analysis.',
+  'job.criteriaLead':
+    'Importance (Core, Important, General) follows the weights set by the company; the weights themselves are not shown. Scores appear only for jobs that have finished analysis.',
   'job.criteriaGuestLead': 'Log in as a job seeker to also see categories and importance.',
   'job.criteriaNone': 'No criteria yet.',
   'job.applyTitle': 'Apply',
@@ -285,7 +291,8 @@ export default {
   'reco.noCv.body': 'Jobs can be recommended once you have a CV whose AI-extracted content you have checked and saved.',
   'reco.noCv.action': 'Go to My CV',
   'reco.empty.title': 'No jobs to recommend right now',
-  'reco.empty.body': 'No job matches your preferences and fits the criteria well enough. Try widening your preferred locations or job keywords.',
+  'reco.empty.body':
+    'No job matches your preferences and fits the criteria well enough. Try widening your preferred locations or job keywords.',
   'reco.empty.action': 'Change preferences',
   'reco.pendingOnly.title': 'Analyzing jobs to recommend',
   'reco.pendingOnly.body': 'Jobs appear here as their analysis finishes. Refresh in a moment.',
@@ -358,7 +365,8 @@ export default {
   'prep.tab.interview': 'Interview questions',
   'prep.tab.review': 'CV check',
   'prep.gaps.title': 'Skills and certificates not in your CV',
-  'prep.gaps.lead': 'Skills and certificates named in the job’s criteria and description that were not found in your original CV. This is unrelated to the company’s scores.',
+  'prep.gaps.lead':
+    'Skills and certificates named in the job’s criteria and description that were not found in your original CV. This is unrelated to the company’s scores.',
   'prep.gaps.missing': 'Not in your CV',
   'prep.kind.skill': 'Skill',
   'prep.kind.certificate': 'Certificate',
@@ -411,7 +419,8 @@ export default {
   'offers.accept': 'Accept',
   'offers.decline': 'Decline',
   'offers.acceptTitle': 'Accepting shares only this',
-  'offers.acceptBody': 'Your name ({name}) and email ({email}) are shared with {company}. Your original CV and other information are not shared.',
+  'offers.acceptBody':
+    'Your name ({name}) and email ({email}) are shared with {company}. Your original CV and other information are not shared.',
   'offers.acceptConfirm': 'Accept and share contact',
   'offers.declineTitle': 'Decline this offer?',
   'offers.declineBody': 'If you decline, {company} cannot send you another offer for this job. They can still make offers for other jobs.',
@@ -429,7 +438,8 @@ export default {
   'pref.locationsPlaceholder': 'e.g. Seoul',
   'pref.types': 'Employment type',
   'pref.keywords': 'Job keywords',
-  'pref.keywordsHint': 'A match counts when the keyword appears in the job title or description. Latin words match as whole words. Up to 10.',
+  'pref.keywordsHint':
+    'A match counts when the keyword appears in the job title or description. Latin words match as whole words. Up to 10.',
   'pref.keywordsPlaceholder': 'e.g. Backend',
   'pref.limit': 'You can add up to 10.',
   'pref.tooShort': 'Enter at least 2 characters.',
@@ -446,9 +456,11 @@ export default {
   'pref.public.saving': 'Updating…',
   'pref.public.turnedOn': 'You are now visible.',
   'pref.public.turnedOff': 'Visibility turned off.',
-  'pref.public.withdrawn': 'While AI analysis consent is withdrawn, you will not appear in talent recommendations, even with visibility on, until you consent again.',
+  'pref.public.withdrawn':
+    'While AI analysis consent is withdrawn, you will not appear in talent recommendations, even with visibility on, until you consent again.',
   'pref.public.shown': 'What companies see',
-  'pref.public.shownBody': 'Anonymous ID, skills, years of experience found in your original CV, job titles, technologies used in projects, degree and major, certificates, preferences',
+  'pref.public.shownBody':
+    'Anonymous ID, skills, years of experience found in your original CV, job titles, technologies used in projects, degree and major, certificates, preferences',
   'pref.public.hidden': 'What companies do not see',
   'pref.public.hiddenBody': 'Name, email, school names, company names, project names and descriptions, dates, your original CV',
 
@@ -547,7 +559,8 @@ export default {
   'editor.jdPlaceholder': 'Describe the company, responsibilities, requirements and preferred qualifications.',
   'editor.aiDraft': 'Write a draft',
   'editor.draft.title': 'Job draft',
-  'editor.draft.lead': 'The draft uses your keywords and notes, the company introduction and who you look for, and the projects you pick. It is not saved; after inserting it into the description you can edit it.',
+  'editor.draft.lead':
+    'The draft uses your keywords and notes, the company introduction and who you look for, and the projects you pick. It is not saved; after inserting it into the description you can edit it.',
   'editor.draft.keywords': 'Keywords',
   'editor.draft.keywordsPlaceholder': 'e.g. Kubernetes',
   'editor.draft.notes': 'Notes',
@@ -560,7 +573,8 @@ export default {
   'editor.draft.requirements': 'Requirements',
   'editor.draft.preferred': 'Preferred qualifications',
   'editor.draft.dropped': 'Sentences left out of the draft: {n}',
-  'editor.draft.droppedLead': 'Sentences with salary or amounts, contact details, URLs or possibly discriminatory content are left out of the draft.',
+  'editor.draft.droppedLead':
+    'Sentences with salary or amounts, contact details, URLs or possibly discriminatory content are left out of the draft.',
   'editor.draft.apply': 'Insert into description',
   'editor.draft.applied': 'The draft was inserted into the description. Save to keep it.',
   'editor.criteria': 'Criteria',
@@ -602,15 +616,18 @@ export default {
   'editor.unsaved': 'You have unsaved changes.',
   'editor.publish': 'Publish',
   'editor.publishing': 'Publishing…',
-  'editor.publishHint': 'To publish, you need a job description and criteria (1–{max}, weights totaling {total}). Publish also saves any unsaved changes.',
+  'editor.publishHint':
+    'To publish, you need a job description and criteria (1–{max}, weights totaling {total}). Publish also saves any unsaved changes.',
   'editor.published': 'Published. The job now appears in the job list and accepts applications.',
   'editor.publishTitle': 'Publish this job?',
-  'editor.publishBody': 'Once published, the job appears in the job list and accepts applications. Applicant scores are calculated from the current content.',
+  'editor.publishBody':
+    'Once published, the job appears in the job list and accepts applications. Applicant scores are calculated from the current content.',
   'editor.publishLocked': 'Cannot change after publishing',
   'editor.publishEditable': 'Can still change after publishing',
   'editor.publishLockedCriteria': 'Adding or deleting criteria, and criterion names, categories and descriptions',
   'editor.publishEditableWeights': 'Weight of each criterion',
-  'editor.publishFinal': 'After publishing you cannot unpublish or delete the job; you can only close it. A closed job cannot be published again.',
+  'editor.publishFinal':
+    'After publishing you cannot unpublish or delete the job; you can only close it. A closed job cannot be published again.',
   'editor.publishUnsaved': 'Unsaved changes are saved too.',
   'editor.reweigh.known':
     '{n} applicants have been analyzed. Saving recalculates Fit with the new weights right away, which may change the applicant ranking and the match scores job seekers see. Per-criterion scores stay the same.',
@@ -636,7 +653,8 @@ export default {
   'editor.deleteBody': 'A deleted job cannot be restored.',
   'editor.deleteConfirm': 'Delete',
   'editor.preview.seeker': 'Criteria as job seekers see them',
-  'editor.preview.seekerNote': 'Name, category, importance and the job seeker’s own per-criterion scores · weights hidden. Importance appears after saving.',
+  'editor.preview.seekerNote':
+    'Name, category, importance and the job seeker’s own per-criterion scores · weights hidden. Importance appears after saving.',
   'editor.weights.title': 'Weight by criterion',
   'editor.weights.total': 'Total weight',
   'editor.weights.untitled': 'Untitled criterion',
@@ -668,13 +686,17 @@ export default {
   'gate.basisNote.stated': 'Total experience as stated in the CV. Employment periods were not verified separately.',
   'gate.basisNote.none': 'No employment periods or total experience were found in the CV.',
   'gate.evidence': 'CV evidence',
-  'gate.seeker.fail': 'AI check: shown as not meeting the minimum experience. You can still apply directly; the recruiter confirms final eligibility.',
-  'gate.seeker.review': 'Your CV’s experience information is not enough to decide, so the recruiter may check it. You can still apply directly.',
-  'gate.company.note': 'Reference information flagged by the AI. Application status and ranking do not change; the recruiter makes the final decision.',
+  'gate.seeker.fail':
+    'AI check: shown as not meeting the minimum experience. You can still apply directly; the recruiter confirms final eligibility.',
+  'gate.seeker.review':
+    'Your CV’s experience information is not enough to decide, so the recruiter may check it. You can still apply directly.',
+  'gate.company.note':
+    'Reference information flagged by the AI. Application status and ranking do not change; the recruiter makes the final decision.',
   'gate.col': 'Min. experience',
   'gate.cellLabel': 'Minimum experience: {status}',
   'gate.filter': 'Min. experience',
-  'gate.filter.note': 'The minimum experience filter only changes the visible list. It never rejects applicants or changes application status.',
+  'gate.filter.note':
+    'The minimum experience filter only changes the visible list. It never rejects applicants or changes application status.',
   'apl.col.rank': 'Rank',
   'apl.col.name': 'Applicant',
   'apl.col.fit': 'Match',
@@ -697,16 +719,22 @@ export default {
   'compare.impactLead': '{name} ahead by {n} pts',
   'compare.impactEqual': 'No score gap',
   'compare.impactMissing': 'Not enough data to calculate the effect.',
-  'compare.roundingDifference': 'Before rounding the gap is {before} pts. After rounding each applicant’s score, it is {left} vs {right} pts, a gap of {after} pts.',
+  'compare.roundingDifference':
+    'Before rounding the gap is {before} pts. After rounding each applicant’s score, it is {left} vs {right} pts, a gap of {after} pts.',
   'compare.leadPoints': 'After weighting, {name} is ahead by {n} pts.',
   'compare.evidenceLink': 'View evidence for {criterion}',
   'compare.showCalculation': 'Show calculation',
-  'compare.tie': 'The overall match scores are equal. This result does not include an individual reason for the order of the two applicants.',
-  'compare.tieStrong': 'The overall match scores are tied. The number of criteria scored 75 or more differs: {first} for #1, {second} for #2.',
-  'compare.tieEarlier': 'The overall match scores and the number of criteria scored 75 or more are equal. The earlier applicant ranks higher.',
-  'compare.roundingNote': 'Contributions are calculated with the current effective weights. Weights in the table may be rounded for display. Each applicant’s overall match score is rounded to one decimal place.',
+  'compare.tie':
+    'The overall match scores are equal. This result does not include an individual reason for the order of the two applicants.',
+  'compare.tieStrong':
+    'The overall match scores are tied. The number of criteria scored 75 or more differs: {first} for #1, {second} for #2.',
+  'compare.tieEarlier':
+    'The overall match scores and the number of criteria scored 75 or more are equal. The earlier applicant ranks higher.',
+  'compare.roundingNote':
+    'Contributions are calculated with the current effective weights. Weights in the table may be rounded for display. Each applicant’s overall match score is rounded to one decimal place.',
   'compare.scoringBasis': 'How the score was set',
-  'compare.skillFormula': 'Verified skill rule · {skill} mentioned {base} pts + experience/projects {count} × {bonus} pts (max {cap} pts) = {score} pts.',
+  'compare.skillFormula':
+    'Verified skill rule · {skill} mentioned {base} pts + experience/projects {count} × {bonus} pts (max {cap} pts) = {score} pts.',
   'compare.skillRelated': '{skill} · {score} pts based on related skill {related}.',
   'compare.skillMissing': '{skill} · {score} pts: no evidence of this skill or a related one was found.',
   'compare.skillAverage': 'Average of the skill scores, rounded to a whole number: ({scores}) ÷ {count} → {score} pts.',
@@ -715,7 +743,8 @@ export default {
   'compare.storedLlm': 'Model evaluation. The explanation above was stored at evaluation time.',
   'compare.storedRule': 'Rule evaluation. The stored result does not include the calculation inputs in detail.',
   'compare.storedResult': 'Showing the stored scores and explanation. The calculation inputs are not available in detail.',
-  'compare.rawNote': 'Criterion scores before weighting. Per-criterion contributions cannot be determined, so they are not added up as an overall match gap.',
+  'compare.rawNote':
+    'Criterion scores before weighting. Per-criterion contributions cannot be determined, so they are not added up as an overall match gap.',
   'compare.gateNote': 'The minimum experience requirement is separate reference information and does not change the ranking.',
   'compare.candidate': '#{rank} {name}',
   'compare.matrix': 'Evidence comparison',
@@ -758,7 +787,8 @@ export default {
   'apl.detail.outcome': 'Decision',
   'apl.detail.confirm.passed': 'Change to Passed?',
   'apl.detail.confirm.rejected': 'Change to Not selected?',
-  'apl.detail.confirmBody': 'The job seeker sees this right away in their applications. You can still undo it afterwards to restore the previous status.',
+  'apl.detail.confirmBody':
+    'The job seeker sees this right away in their applications. You can still undo it afterwards to restore the previous status.',
   'apl.detail.confirmDo.passed': 'Change to Passed',
   'apl.detail.confirmDo.rejected': 'Change to Not selected',
   'apl.detail.undo': 'Undo',
@@ -778,9 +808,11 @@ export default {
   'apl.detail.failed': 'Analysis failed. You can request it again.',
   'apl.detail.excluded': 'Criteria left out of the calculation by the latest guardrail: {names}',
 
-  'talent.lead': 'Job seekers who opted in to visibility and match this job’s criteria and their own preferences. They stay anonymous until they accept an offer.',
+  'talent.lead':
+    'Job seekers who opted in to visibility and match this job’s criteria and their own preferences. They stay anonymous until they accept an offer.',
   'talent.pending': 'Candidates still being analyzed ({n}) will appear when analysis finishes.',
-  'talent.anonNote': 'Names, emails, school names, company names and project names are hidden. Accepting an offer shares only the name and email.',
+  'talent.anonNote':
+    'Names, emails, school names, company names and project names are hidden. Accepting an offer shares only the name and email.',
   'talent.limit': 'You can send up to 20 offers a day; an offer expires after 14 days without a reply.',
   'talent.notPublished': 'Talent recommendations are available only for published jobs.',
   'talent.empty.title': 'No candidates to recommend right now',
@@ -903,7 +935,8 @@ export default {
   'auth.login.expired': 'Your session has expired. Please log in again.',
   'auth.google.or': 'or',
   'auth.google.signupTitle': 'Finish signing up with Google',
-  'auth.google.signupLead': 'Choose your account type, check your name and agree to the terms. You will log in with Google, so no password is needed.',
+  'auth.google.signupLead':
+    'Choose your account type, check your name and agree to the terms. You will log in with Google, so no password is needed.',
   'auth.google.email': 'Google account: {email}',
   'auth.google.useEmail': 'Sign up with email and password instead',
   'm6.settings.googleOnly': 'You log in with Google, so this account has no password to change.',
@@ -1039,7 +1072,8 @@ export default {
 
   'source.title': 'Automatic requirement analysis',
   'source.ariaLabel': 'Suggest criteria from source material',
-  'source.lead': 'Suggests criteria from a job posting or a project specification. The source text is never saved or published automatically.',
+  'source.lead':
+    'Suggests criteria from a job posting or a project specification. The source text is never saved or published automatically.',
   'source.type': 'Source type',
   'source.type.job_posting': 'Job posting',
   'source.type.project_spec': 'Project specification',
@@ -1120,22 +1154,16 @@ export default {
   'landingSaas.preview.humanNote': 'AI scores against your criteria; only your team changes application status.',
   'landingSaas.preview.cand1.name': 'Mina Kim',
   'landingSaas.preview.cand1.meta': 'Interview prep ready · 5 yr experience',
-  'landingSaas.preview.cand1.quote':
-    'Led the migration of a 140k-line React codebase to strict TypeScript across 4 product squads',
-  'landingSaas.preview.cand1.verify':
-    'Ask about bundle-size regression targets during the strict TypeScript rollout',
+  'landingSaas.preview.cand1.quote': 'Led the migration of a 140k-line React codebase to strict TypeScript across 4 product squads',
+  'landingSaas.preview.cand1.verify': 'Ask about bundle-size regression targets during the strict TypeScript rollout',
   'landingSaas.preview.cand2.name': 'Jiho Park',
   'landingSaas.preview.cand2.meta': '2 of 3 claims checked · 4 yr experience',
-  'landingSaas.preview.cand2.quote':
-    'Raised Playwright and Vitest integration coverage from 35% to 78% before release',
-  'landingSaas.preview.cand2.verify':
-    'Confirm whether CI runtime stayed under 6 minutes after expanding integration suites',
+  'landingSaas.preview.cand2.quote': 'Raised Playwright and Vitest integration coverage from 35% to 78% before release',
+  'landingSaas.preview.cand2.verify': 'Confirm whether CI runtime stayed under 6 minutes after expanding integration suites',
   'landingSaas.preview.cand3.name': 'Sarah Lim',
   'landingSaas.preview.cand3.meta': 'Shortlisted · 6 yr experience',
-  'landingSaas.preview.cand3.quote':
-    'Maintained shared React UI tokens and accessibility checks used by 5 product teams',
-  'landingSaas.preview.cand3.verify':
-    'Verify token governance process when breaking changes affect downstream teams',
+  'landingSaas.preview.cand3.quote': 'Maintained shared React UI tokens and accessibility checks used by 5 product teams',
+  'landingSaas.preview.cand3.verify': 'Verify token governance process when breaking changes affect downstream teams',
   'landingSaas.preview.seeker.matchTitle': 'Your match for this role',
   'landingSaas.preview.seeker.pointsUnit': 'pts',
   'landingSaas.preview.seeker.band': 'Strong match',
@@ -1146,10 +1174,8 @@ export default {
   'landingSaas.preview.seeker.gapLabel': 'Missing from CV',
   'landingSaas.preview.seeker.gapValue': 'Airflow — named in the job posting, not found in your CV',
   'landingSaas.preview.seeker.prepTitle': 'AI practice interview ready',
-  'landingSaas.preview.seeker.prepDesc':
-    'Practice LiveKit + Anam questions tailored to CloudLab’s criteria before you apply.',
-  'landingSaas.preview.seeker.privacyNote':
-    'AI never decides. Company criterion weights and internal evaluation evidence stay private.',
+  'landingSaas.preview.seeker.prepDesc': 'Practice LiveKit + Anam questions tailored to CloudLab’s criteria before you apply.',
+  'landingSaas.preview.seeker.privacyNote': 'AI never decides. Company criterion weights and internal evaluation evidence stay private.',
 
   'landingSaas.trust.aria': 'Core platform safeguards',
   'landingSaas.trust.pii': 'PII-masked CV analysis',
@@ -1160,19 +1186,13 @@ export default {
 
   'landingSaas.compare.heading': 'Screening by gut feel misses strong talent and wastes interviews',
   'landingSaas.compare.beforeTitle': 'Without CareerSync',
-  'landingSaas.compare.before1':
-    'Each reviewer weighs a CV differently, so rankings shift depending on who reads them',
-  'landingSaas.compare.before2':
-    'Unverified CV claims pass unnoticed until late-stage engineering interviews',
-  'landingSaas.compare.before3':
-    'Candidates apply blind without knowing which skills matter or what their CV lacks',
+  'landingSaas.compare.before1': 'Each reviewer weighs a CV differently, so rankings shift depending on who reads them',
+  'landingSaas.compare.before2': 'Unverified CV claims pass unnoticed until late-stage engineering interviews',
+  'landingSaas.compare.before3': 'Candidates apply blind without knowing which skills matter or what their CV lacks',
   'landingSaas.compare.afterTitle': 'With CareerSync',
-  'landingSaas.compare.after1':
-    'One weighted rubric confirmed by your team scores every applicant consistently',
-  'landingSaas.compare.after2':
-    'PII masking strips personal identifiers before any language model evaluates CV text',
-  'landingSaas.compare.after3':
-    'Seekers see their match band and exact CV skill gaps before submitting',
+  'landingSaas.compare.after1': 'One weighted rubric confirmed by your team scores every applicant consistently',
+  'landingSaas.compare.after2': 'PII masking strips personal identifiers before any language model evaluates CV text',
+  'landingSaas.compare.after3': 'Seekers see their match band and exact CV skill gaps before submitting',
 
   'landingSaas.bento.heading': 'One shared rubric. Built for both sides of hiring.',
   'landingSaas.bento.card1.title': 'A shortlist you can defend',
@@ -1236,8 +1256,7 @@ export default {
     'Seekers see their match score and band (Strong match, Good match, Possible match), unweighted category scores, and skill gaps for open roles—never company weights or internal evaluation evidence.',
 
   'landingSaas.bottom.title': 'See the evidence behind your next hire',
-  'landingSaas.bottom.sub':
-    'Create a team or seeker account in seconds, or open the seeded workspace to test the full flow.',
+  'landingSaas.bottom.sub': 'Create a team or seeker account in seconds, or open the seeded workspace to test the full flow.',
   'landingSaas.bottom.ctaPrimary': 'Start hiring',
   'landingSaas.bottom.ctaSecondary': 'Browse open jobs',
 
@@ -1447,7 +1466,8 @@ export default {
   'm6.apps.prepare': 'Prepare',
   'm6.apps.viewJob': 'View job',
   'm6.apps.openPrep': 'Skill roadmap & questions',
-  'm6.apps.footerNote': 'Showing {shown} of {total} · Status changes only when a recruiter updates it (match scores are hidden after applying).',
+  'm6.apps.footerNote':
+    'Showing {shown} of {total} · Status changes only when a recruiter updates it (match scores are hidden after applying).',
 
   'm6.cv.openToWork': 'Open to work',
   'm6.cv.confirmedVer': 'Confirmed · v{v}',
@@ -1468,7 +1488,8 @@ export default {
   'm6.cv.suggestedFixesCount': '{n} suggested fixes',
   'm6.cv.rerunCheck': 'Re-run AI self-check',
   'm6.cv.whySummary': 'Why this summary',
-  'm6.cv.whySummaryBody': 'Rule checks verify headings, employment periods, and project technologies directly against your masked PDF text so scoring stays transparent.',
+  'm6.cv.whySummaryBody':
+    'Rule checks verify headings, employment periods, and project technologies directly against your masked PDF text so scoring stays transparent.',
   'm6.cv.strengthsTitle': 'Strengths and evidence',
   'm6.cv.maskedPii': 'Masked PII before analysis: {kinds}',
   'm6.cv.maskedReady': 'Masked text ready',
@@ -1543,7 +1564,8 @@ export default {
   'm6.sInt.deleteConfirmBody': 'This permanently removes the session transcript and rubric feedback.',
   'm6.sInt.deleteConfirmDo': 'Delete session',
   'm6.sInt.feedbackReadyTitle': 'Generate post-interview feedback',
-  'm6.sInt.feedbackReadyBody': 'Review strengths backed by exact transcript quotes, uncovered topics, and learning resources (practice feedback has no scores or hiring verdicts).',
+  'm6.sInt.feedbackReadyBody':
+    'Review strengths backed by exact transcript quotes, uncovered topics, and learning resources (practice feedback has no scores or hiring verdicts).',
   'm6.sInt.feedbackLoadBtn': 'Load feedback report',
   'm6.sInt.feedbackEmptyTitle': 'Select a completed interview session',
   'm6.sInt.feedbackEmptyBody': 'Complete an interview or pick one from History to inspect rubric-based strengths and improvement pointers.',
@@ -1561,7 +1583,8 @@ export default {
   'm6.sInt.statusConnected': 'Connected. Waiting for the AI interviewer…',
   'm6.sInt.statusAvatarJoined': 'Avatar joined. Preparing video and voice…',
   'm6.sInt.statusAgentJoined': 'AI Interviewer joined. Speak naturally when greeted.',
-  'm6.sInt.statusAgentTimeout': 'The AI interviewer did not join within 20 seconds. You can end this session or wait if the worker is starting up.',
+  'm6.sInt.statusAgentTimeout':
+    'The AI interviewer did not join within 20 seconds. You can end this session or wait if the worker is starting up.',
   'm6.sInt.statusEnded': 'Interview ended. Your rubric feedback is ready to review.',
   'm6.sInt.statusSessionFinished': 'Session {status}. Feedback is ready.',
   'm6.sInt.lobbyHeading': 'Configure your mock interview',
@@ -1631,7 +1654,8 @@ export default {
   'm6.settings.privacyFeat4Title': 'Anonymous talent pool',
   'm6.settings.privacyFeat4Desc': 'Allows anonymous matching when you turn on talent visibility.',
   'm6.settings.withdrawSectionTitle': 'Manage AI consent',
-  'm6.settings.withdrawSectionDesc': 'You can withdraw consent at any time. Existing data stays intact, and you can re-consent whenever you want.',
+  'm6.settings.withdrawSectionDesc':
+    'You can withdraw consent at any time. Existing data stays intact, and you can re-consent whenever you want.',
   'm6.settings.prefVisiblePill': 'Visible anonymously',
   'm6.settings.prefHiddenPill': 'Hidden',
   'm6.settings.changePhoto': 'Change photo',
@@ -1675,7 +1699,8 @@ export default {
   'm6.cJobs.queuedScoring': 'Queued for AI scoring',
   'm6.cJobs.studioLabel': 'Criteria studio',
   'm6.cJobs.studioTitle': 'Turn a JD into weighted criteria',
-  'm6.cJobs.studioDesc': 'Upload a job poster or draft from scratch. CareerSync suggests weighted criteria summing to 100% and checks legal hiring guardrails automatically.',
+  'm6.cJobs.studioDesc':
+    'Upload a job poster or draft from scratch. CareerSync suggests weighted criteria summing to 100% and checks legal hiring guardrails automatically.',
   'm6.cJobs.openStudio': 'Open Criteria studio',
   'm6.cJobs.newDraft': 'New job draft',
   'm6.cJobs.pipelineStage': 'Pipeline by stage',
@@ -1700,7 +1725,8 @@ export default {
   'm6.cJobs.sixWeekTotal': '6-week total',
   'm6.cJobs.weeklyAvg': 'Weekly avg',
   'm6.cJobs.onboardTitle': 'Set up your hiring pipeline in 3 steps',
-  'm6.cJobs.onboardLead': 'Complete your company profile and publish your first role with weighted criteria to start receiving ranked applicants.',
+  'm6.cJobs.onboardLead':
+    'Complete your company profile and publish your first role with weighted criteria to start receiving ranked applicants.',
   'm6.cJobs.onboardStep1': 'Complete company profile',
   'm6.cJobs.onboardStep2': 'Create job & weighted criteria',
   'm6.cJobs.onboardStep3': 'Publish & screen applicants',
@@ -1734,7 +1760,8 @@ export default {
   'm6.aplDetail.expandAll': 'Expand all',
   'm6.aplDetail.collapseAll': 'Collapse all',
   'm6.aplDetail.maskedCv': 'Masked candidate CV',
-  'm6.aplDetail.compareTop2Desc': 'Compare this candidate side-by-side against any other evaluated applicant on CV evidence, criterion weights, and score formulas.',
+  'm6.aplDetail.compareTop2Desc':
+    'Compare this candidate side-by-side against any other evaluated applicant on CV evidence, criterion weights, and score formulas.',
   'm6.aplDetail.compareTop2Btn': 'Compare candidates side-by-side',
   'm6.aplDetail.regenQuestions': 'Regenerate questions',
   'm6.aplDetail.verifyQuoteBadge': 'Verify quote',
@@ -1742,7 +1769,8 @@ export default {
   'm6.talentPool.title': 'Talent pool',
   'm6.talentPool.tabDiscover': 'Discover talent',
   'm6.talentPool.tabOffers': 'Sent offers',
-  'm6.talentPool.subtitle': 'Browse opted-in seekers matched anonymously against your published job criteria. Identities stay hidden until an offer is accepted.',
+  'm6.talentPool.subtitle':
+    'Browse opted-in seekers matched anonymously against your published job criteria. Identities stay hidden until an offer is accepted.',
   'm6.talentPool.matchRole': 'Match talent against role',
   'm6.talentPool.anonHint': 'Identities stay anonymous until a candidate accepts your offer.',
   'm6.talentPool.noRoleTitle': 'No published role yet',
@@ -1770,7 +1798,8 @@ export default {
   'm6.cInt.filterInterview': 'Interview ({n})',
   'm6.cInt.filterReviewing': 'In review ({n})',
   'm6.cInt.emptyTitle': 'Generate CV-backed verification questions',
-  'm6.cInt.emptyBody': 'AI selects up to 3 skills or project claims from this applicant’s CV and suggests targeted questions with what to listen for.',
+  'm6.cInt.emptyBody':
+    'AI selects up to 3 skills or project claims from this applicant’s CV and suggests targeted questions with what to listen for.',
   'm6.cInt.copyAll': 'Copy all',
   'm6.cInt.copiedAll': 'Copied',
   'm6.cInt.noFilteredApplicants': 'No applicants in this stage.',

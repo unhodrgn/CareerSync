@@ -66,11 +66,13 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
   return (
     <div className={w.page}>
       <div className={designStyles.segmented} role="tablist" aria-label={t('m6.settings.navAria')} style={{ justifySelf: 'start' }}>
-        {([
-          ['account', t('m6.settings.tabAccount')],
-          ['preferences', t('m6.settings.tabPreferences')],
-          ['privacy', t('m6.settings.tabPrivacy')],
-        ] as const).map(([key, label]) => (
+        {(
+          [
+            ['account', t('m6.settings.tabAccount')],
+            ['preferences', t('m6.settings.tabPreferences')],
+            ['privacy', t('m6.settings.tabPrivacy')],
+          ] as const
+        ).map(([key, label]) => (
           <button
             key={key}
             type="button"
@@ -120,9 +122,7 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
                     {withdrawn ? t('account.withdrawn') : `${t('account.aiAgreed')} · v${user.consent_version ?? '—'}`}
                   </StatusPill>
                 </div>
-                <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>
-                  {t('m6.settings.privacyFeaturesTitle')}
-                </p>
+                <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>{t('m6.settings.privacyFeaturesTitle')}</p>
               </div>
               <span
                 aria-hidden="true"
@@ -162,9 +162,7 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
                     )}
                     {t(feat.titleKey)}
                   </div>
-                  <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--ds-muted)' }}>
-                    {t(feat.descKey)}
-                  </p>
+                  <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--ds-muted)' }}>{t(feat.descKey)}</p>
                 </div>
               ))}
             </div>
@@ -183,7 +181,16 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
                 }}
               >
                 {justWithdrew && (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, color: 'var(--ds-emerald-text)', fontSize: 13.5, fontWeight: 600 }}>
+                  <span
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 6,
+                      color: 'var(--ds-emerald-text)',
+                      fontSize: 13.5,
+                      fontWeight: 600,
+                    }}
+                  >
                     <CheckIcon width={16} height={16} />
                     {t('account.withdrawnDone')}
                   </span>

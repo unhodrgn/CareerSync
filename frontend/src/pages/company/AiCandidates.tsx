@@ -112,7 +112,11 @@ export default function AiCandidates({ initialTab }: { initialTab?: 'discover' |
                 <Empty
                   title={t('m6.talentPool.noRoleTitle')}
                   body={t('m6.talentPool.noRoleBody')}
-                  action={<Link to={paths.company.jobNew} className={w.btnInk}>{t('m6.cJobs.createJob')}</Link>}
+                  action={
+                    <Link to={paths.company.jobNew} className={w.btnInk}>
+                      {t('m6.cJobs.createJob')}
+                    </Link>
+                  }
                 />
               ) : (
                 activeTalentJobId !== null && <TalentBoard key={activeTalentJobId} jobId={activeTalentJobId} />

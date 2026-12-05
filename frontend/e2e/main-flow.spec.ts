@@ -33,11 +33,17 @@ test('a seeker signs up, uploads and confirms a CV, and applies', async ({ page 
   const chooser = page.waitForEvent('filechooser');
   await page.getByRole('button', { name: t('cv.upload.pick') }).click();
   await (await chooser).setFiles(CV);
-  await page.getByRole('button', { name: t('cv.confirm') }).first().click();
+  await page
+    .getByRole('button', { name: t('cv.confirm') })
+    .first()
+    .click();
   await expect(page.getByText(t('m6.cv.confirmedVer', { v: '' }), { exact: false }).first()).toBeVisible();
 
   await page.goto('/jobs');
-  await page.getByRole('link', { name: t('jobs.detailsFor', { title: JOB }) }).first().click();
+  await page
+    .getByRole('link', { name: t('jobs.detailsFor', { title: JOB }) })
+    .first()
+    .click();
   await page.getByRole('button', { name: t('job.apply'), exact: true }).click();
   await page.getByRole('button', { name: t('job.applyConfirm') }).click();
   await expect(page.getByText(t('job.applied')).first()).toBeVisible();
@@ -47,7 +53,12 @@ test('the company sees the new applicant with a score', async ({ page }) => {
   await logIn(page, 'hr@nextcode.test', 'demo1234');
   await expect(page).toHaveURL(/\/company/);
   await page.goto('/company/jobs');
-  await page.locator('article').filter({ hasText: JOB }).first().getByRole('link', { name: t('m6.cJobs.applicantsBtn') }).click();
+  await page
+    .locator('article')
+    .filter({ hasText: JOB })
+    .first()
+    .getByRole('link', { name: t('m6.cJobs.applicantsBtn') })
+    .click();
   // The worker scores the application in rules mode; the ranking polls until the score is in
   const row = page.getByRole('row').filter({ hasText: email });
   await expect(row).toBeVisible();

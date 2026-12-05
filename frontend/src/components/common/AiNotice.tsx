@@ -27,9 +27,7 @@ export function AiNotice({ notice, method, inBox = false }: { notice: string; me
   return (
     <p className={ui.aiNotice}>
       {/* Inside an AI box the box's own label (AI analysis / AI generated) already marks it */}
-      {!inBox && (
-        <AiMark />
-      )}
+      {!inBox && <AiMark />}
       <span>{text}</span>
       {label && <span className={ui.aiMethod}>{label}</span>}
     </p>

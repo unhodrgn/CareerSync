@@ -85,7 +85,11 @@ export default function Applicants() {
         <Empty
           title={t('m6.apl.noRoleTitle')}
           body={t('m6.apl.noRoleBody')}
-          action={<Link to={paths.company.jobNew} className={w.btnInk}>{t('m6.cJobs.createJob')}</Link>}
+          action={
+            <Link to={paths.company.jobNew} className={w.btnInk}>
+              {t('m6.cJobs.createJob')}
+            </Link>
+          }
         />
       </div>
     );
@@ -231,7 +235,13 @@ function ApplicantsForJob({
               );
             })}
             {query.trim() && (
-              <button type="button" className={w.filterPill} data-active="true" onClick={clearQueryParam} aria-label={t('m6.apl.clearSearch')}>
+              <button
+                type="button"
+                className={w.filterPill}
+                data-active="true"
+                onClick={clearQueryParam}
+                aria-label={t('m6.apl.clearSearch')}
+              >
                 {t('m6.apl.activeSearchChip', { q: query.trim() })} ×
               </button>
             )}
@@ -239,76 +249,88 @@ function ApplicantsForJob({
         </div>
 
         <div className={w.applicantsFilterGrid} data-filtered={filtered ? 'true' : undefined}>
-        <div className={w.filterField}>
-          <span className={w.filterLabel}>{t('m6.apl.searchLabel')}</span>
-          <div className={w.searchRel}>
-            <SearchIcon width={14} height={14} className={w.searchIconInline} />
-            <input
-              type="search"
-              className={w.searchInputPadded}
-              value={query}
-              placeholder={t('m6.apl.searchPlaceholder')}
-              aria-label={t('m6.apl.searchLabel')}
-              onChange={(e) => setQuery(e.target.value)}
-            />
+          <div className={w.filterField}>
+            <span className={w.filterLabel}>{t('m6.apl.searchLabel')}</span>
+            <div className={w.searchRel}>
+              <SearchIcon width={14} height={14} className={w.searchIconInline} />
+              <input
+                type="search"
+                className={w.searchInputPadded}
+                value={query}
+                placeholder={t('m6.apl.searchPlaceholder')}
+                aria-label={t('m6.apl.searchLabel')}
+                onChange={(e) => setQuery(e.target.value)}
+              />
+            </div>
           </div>
-        </div>
 
-        <label className={w.filterField}>
-          <span className={w.filterLabel}>{t('apl.filter.minFit')}</span>
-          <select className={w.filterSelect} value={minFit ?? ''} onChange={(e) => setMinFit(e.target.value ? Number(e.target.value) : undefined)}>
-            <option value="">{t('apl.filter.all')}</option>
-            {MIN_FITS.map((n) => (
-              <option key={n} value={n}>
-                {t('apl.filter.minFitValue', { n })}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        <label className={w.filterField}>
-          <span className={w.filterLabel}>{t('apl.filter.eval')}</span>
-          <select className={w.filterSelect} value={evalFilter ?? ''} onChange={(e) => setEvalFilter((e.target.value || undefined) as EvaluationStatus | undefined)}>
-            <option value="">{t('apl.filter.all')}</option>
-            {EVAL_STATUSES.map((x) => (
-              <option key={x} value={x}>
-                {t(`evalStatus.${x}`)}
-              </option>
-            ))}
-          </select>
-        </label>
-
-        {gated ? (
           <label className={w.filterField}>
-            <span className={w.filterLabel}>{t('gate.filter')}</span>
-            <select className={w.filterSelect} value={gateFilter ?? ''} onChange={(e) => setGateFilter((e.target.value || undefined) as GateStatusT | undefined)}>
+            <span className={w.filterLabel}>{t('apl.filter.minFit')}</span>
+            <select
+              className={w.filterSelect}
+              value={minFit ?? ''}
+              onChange={(e) => setMinFit(e.target.value ? Number(e.target.value) : undefined)}
+            >
               <option value="">{t('apl.filter.all')}</option>
-              {GATE_STATUSES.map((x) => (
-                <option key={x} value={x}>
-                  {t(`gate.status.${x}`)}
+              {MIN_FITS.map((n) => (
+                <option key={n} value={n}>
+                  {t('apl.filter.minFitValue', { n })}
                 </option>
               ))}
             </select>
           </label>
-        ) : (
-          <div />
-        )}
 
-        {filtered && (
-          <button
-            type="button"
-            className={`${w.btnOutline} ${w.btnSm}`}
-            onClick={() => {
-              setStatusFilter([]);
-              setMinFit(undefined);
-              setEvalFilter(undefined);
-              setGateFilter(undefined);
-              clearQueryParam();
-            }}
-          >
-            {t('apl.filter.reset')}
-          </button>
-        )}
+          <label className={w.filterField}>
+            <span className={w.filterLabel}>{t('apl.filter.eval')}</span>
+            <select
+              className={w.filterSelect}
+              value={evalFilter ?? ''}
+              onChange={(e) => setEvalFilter((e.target.value || undefined) as EvaluationStatus | undefined)}
+            >
+              <option value="">{t('apl.filter.all')}</option>
+              {EVAL_STATUSES.map((x) => (
+                <option key={x} value={x}>
+                  {t(`evalStatus.${x}`)}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {gated ? (
+            <label className={w.filterField}>
+              <span className={w.filterLabel}>{t('gate.filter')}</span>
+              <select
+                className={w.filterSelect}
+                value={gateFilter ?? ''}
+                onChange={(e) => setGateFilter((e.target.value || undefined) as GateStatusT | undefined)}
+              >
+                <option value="">{t('apl.filter.all')}</option>
+                {GATE_STATUSES.map((x) => (
+                  <option key={x} value={x}>
+                    {t(`gate.status.${x}`)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          ) : (
+            <div />
+          )}
+
+          {filtered && (
+            <button
+              type="button"
+              className={`${w.btnOutline} ${w.btnSm}`}
+              onClick={() => {
+                setStatusFilter([]);
+                setMinFit(undefined);
+                setEvalFilter(undefined);
+                setGateFilter(undefined);
+                clearQueryParam();
+              }}
+            >
+              {t('apl.filter.reset')}
+            </button>
+          )}
         </div>
       </div>
 
@@ -318,7 +340,11 @@ function ApplicantsForJob({
         <Board
           data={list.state.data}
           criteriaCount={job.state.data.criteria_count}
-          canCompare={comparisonList.state.status === 'ok' && comparisonList.state.data.job_id === id && Boolean(topRankedPair(comparisonList.state.data))}
+          canCompare={
+            comparisonList.state.status === 'ok' &&
+            comparisonList.state.data.job_id === id &&
+            Boolean(topRankedPair(comparisonList.state.data))
+          }
           compareStatus={comparisonList.state.status}
           query={query}
           selected={selected}
@@ -332,7 +358,12 @@ function ApplicantsForJob({
         />
       )}
       {list.state.status === 'ok' && !searching && (
-        <Pager total={list.state.data.filtered_count} limit={PAGE} offset={offset} onChange={(next) => setPageAt({ key: pageKey, offset: next })} />
+        <Pager
+          total={list.state.data.filtered_count}
+          limit={PAGE}
+          offset={offset}
+          onChange={(next) => setPageAt({ key: pageKey, offset: next })}
+        />
       )}
     </div>
   );
@@ -362,9 +393,7 @@ function Board({
   filtered: boolean;
 }) {
   const q = query.trim().toLowerCase();
-  const items = q
-    ? data.items.filter((r) => r.name.toLowerCase().includes(q) || r.email.toLowerCase().includes(q))
-    : data.items;
+  const items = q ? data.items.filter((r) => r.name.toLowerCase().includes(q) || r.email.toLowerCase().includes(q)) : data.items;
 
   const index = items.findIndex((r) => r.application_id === selected);
   const current = index >= 0 ? items[index] : null;
@@ -434,23 +463,30 @@ function Board({
           <div className={w.flexRowSm}>
             {pendingCount > 0 && (
               <>
-                <AiBusy as="span">
-                  {t('m6.apl.inProgress', { n: pendingCount })}
-                </AiBusy>
+                <AiBusy as="span">{t('m6.apl.inProgress', { n: pendingCount })}</AiBusy>
                 <button type="button" className={`${w.btnOutline} ${w.btnSm}`} onClick={onRefresh}>
                   <RefreshIcon width={14} height={14} /> {t('common.refresh')}
                 </button>
               </>
             )}
             {canCompare ? (
-              <Link className={`${w.btnEmerald} ${w.btnSm}`} to={generatePath(paths.company.applicantComparison, { jobId: String(data.job_id) })}>
+              <Link
+                className={`${w.btnEmerald} ${w.btnSm}`}
+                to={generatePath(paths.company.applicantComparison, { jobId: String(data.job_id) })}
+              >
                 <UsersIcon width={14} height={14} />
                 {t('compare.title')}
                 <ArrowRightIcon width={14} height={14} />
               </Link>
             ) : (
               <span style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>
-                {t(compareStatus === 'loading' ? 'compare.checking' : compareStatus === 'error' ? 'compare.unavailable' : 'compare.notEnough')}
+                {t(
+                  compareStatus === 'loading'
+                    ? 'compare.checking'
+                    : compareStatus === 'error'
+                      ? 'compare.unavailable'
+                      : 'compare.notEnough',
+                )}
               </span>
             )}
           </div>
@@ -489,7 +525,9 @@ function Board({
                       onClick={() => openRow(a.application_id)}
                       onKeyDown={(e) => onRowKey(e, i, a.application_id)}
                     >
-                      <td data-label={t('apl.col.rank')} style={{ fontWeight: 700, color: 'var(--ds-muted)', whiteSpace: 'nowrap' }}>#{a.rank ?? '—'}</td>
+                      <td data-label={t('apl.col.rank')} style={{ fontWeight: 700, color: 'var(--ds-muted)', whiteSpace: 'nowrap' }}>
+                        #{a.rank ?? '—'}
+                      </td>
                       <td data-label={t('apl.col.name')}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                           <InitialsAvatar name={a.name} size={34} />
@@ -536,9 +574,7 @@ function Board({
           </div>
         )}
         {data.excluded_criteria.length > 0 && (
-          <p className={ui.caption}>
-            {t('apl.detail.excluded', { names: data.excluded_criteria.map((c) => c.name).join(', ') })}
-          </p>
+          <p className={ui.caption}>{t('apl.detail.excluded', { names: data.excluded_criteria.map((c) => c.name).join(', ') })}</p>
         )}
       </section>
 

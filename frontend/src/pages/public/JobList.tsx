@@ -70,7 +70,9 @@ export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boo
     { cacheKey: `jobs:${query}|${location}|${experience}|${employment}|${offset}` },
   );
   const visibleJobs = state.status === 'ok' ? state.data.items : [];
-  const locations = [...new Set([location, ...(state.status === 'ok' ? state.data.locations : [])].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'en'));
+  const locations = [...new Set([location, ...(state.status === 'ok' ? state.data.locations : [])].filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, 'en'),
+  );
   const seeker = user?.role === 'seeker';
   const scores = useListScores(state.status === 'ok' ? visibleJobs : null, seeker);
   const scoresShown = scores != null && Array.isArray(scores.items) && scores.items.length > 0;
@@ -158,15 +160,10 @@ export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boo
           )}
         </div>
 
-        {state.status === 'ok' && (
-          <span className={h.floatingCount}>
-            {t('jobs.count', { n: state.data.total })}
-          </span>
-        )}
+        {state.status === 'ok' && <span className={h.floatingCount}>{t('jobs.count', { n: state.data.total })}</span>}
       </form>
       <div className={sidebar ? h.discovery : undefined}>
         <div className={h.discoveryResults}>
-
           {state.status === 'loading' && <Loading />}
           {state.status === 'error' && <ErrorPanel error={state.error} onRetry={reload} />}
           {state.status === 'ok' && (
@@ -226,13 +223,7 @@ function JobCards({ jobs, scores }: { jobs: JobListItem[]; scores: JobScoreList 
   return (
     <JobCardList grid count={jobs.length} label={t('jobs.title')}>
       {jobs.map((job) => (
-        <JobCard
-          key={job.id}
-          to={generatePath(paths.jobDetail, { jobId: String(job.id) })}
-          job={job}
-          browse
-          scores={byId.get(job.id)}
-        />
+        <JobCard key={job.id} to={generatePath(paths.jobDetail, { jobId: String(job.id) })} job={job} browse scores={byId.get(job.id)} />
       ))}
     </JobCardList>
   );
@@ -261,9 +252,6 @@ function useListPreferences(scoresShown: boolean, seeker: boolean, userId: numbe
 function useListScores(jobs: JobListItem[] | null, seeker: boolean): JobScoreList | null {
   const ids = jobs?.map((job) => job.id) ?? [];
   const key = ids.join(',');
-  const { state } = useApi(
-    () => (seeker && ids.length > 0 ? api.recommendationMatches(ids) : Promise.resolve(null)),
-    [key, seeker],
-  );
+  const { state } = useApi(() => (seeker && ids.length > 0 ? api.recommendationMatches(ids) : Promise.resolve(null)), [key, seeker]);
   return seeker && state.status === 'ok' ? state.data : null;
 }

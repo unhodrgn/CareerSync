@@ -75,16 +75,8 @@ export const SEEKER_PREVIEW_CATEGORIES: SeekerCategoryScore[] = [
 export const SEEKER_PREVIEW_MATCH_SCORE = 89;
 
 export const COMPARE_ITEMS: Record<'before' | 'after', MessageKey[]> = {
-  before: [
-    'landingSaas.compare.before1',
-    'landingSaas.compare.before2',
-    'landingSaas.compare.before3',
-  ],
-  after: [
-    'landingSaas.compare.after1',
-    'landingSaas.compare.after2',
-    'landingSaas.compare.after3',
-  ],
+  before: ['landingSaas.compare.before1', 'landingSaas.compare.before2', 'landingSaas.compare.before3'],
+  after: ['landingSaas.compare.after1', 'landingSaas.compare.after2', 'landingSaas.compare.after3'],
 };
 
 export const WALKTHROUGH_METRICS: { valKey: MessageKey; labelKey: MessageKey }[] = [

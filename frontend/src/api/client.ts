@@ -4,7 +4,17 @@ import type { ResearchState, ResearchResult } from '@/types/research';
 import { clearApiCache } from '@/api/cache';
 import { hasSession } from '@/auth/session';
 import type { ApplicantFilters, ApplicantList, ApplicationOut, ApplicationStatus, EvaluationOut } from '@/types/application';
-import type { AccountUpdateIn, AuthProvidersOut, ConsentIn, GoogleRegisterIn, LoginIn, PasswordChangeIn, RegisterIn, TokenOut, UserOut } from '@/types/auth';
+import type {
+  AccountUpdateIn,
+  AuthProvidersOut,
+  ConsentIn,
+  GoogleRegisterIn,
+  LoginIn,
+  PasswordChangeIn,
+  RegisterIn,
+  TokenOut,
+  UserOut,
+} from '@/types/auth';
 import type { InterviewOut, RoadmapOut } from '@/types/career';
 import type { AppErrorBody, ValidationIssue } from '@/types/common';
 import type { VerificationOut } from '@/types/verification';
@@ -17,17 +27,23 @@ import type {
   JoinOut,
   SessionOut,
 } from '@/types/interview';
-import type {
-  CompanyOut,
-  CompanyOverviewOut,
-  CompanyProjectIn,
-  CompanyProjectOut,
-  CompanyPublicOut,
-  CompanyUpdate,
-} from '@/types/company';
+import type { CompanyOut, CompanyOverviewOut, CompanyProjectIn, CompanyProjectOut, CompanyPublicOut, CompanyUpdate } from '@/types/company';
 import type { CheckResult, CriteriaSetOut, CriteriaView, CriterionIn } from '@/types/criteria';
 import type { CvOut, CvReviewOut, CvUpdate } from '@/types/cv';
-import type { CriteriaPreviewIn, CriteriaPreviewOut, JdAnalysisOut, JdDraftIn, JdDraftOut, EmploymentType, JobCreate, JobListItem, JobOut, JobPage, JobUpdate, PosterTextOut } from '@/types/job';
+import type {
+  CriteriaPreviewIn,
+  CriteriaPreviewOut,
+  JdAnalysisOut,
+  JdDraftIn,
+  JdDraftOut,
+  EmploymentType,
+  JobCreate,
+  JobListItem,
+  JobOut,
+  JobPage,
+  JobUpdate,
+  PosterTextOut,
+} from '@/types/job';
 import type { PreferenceIn, PreferenceOut } from '@/types/preference';
 import type { JobMatch, JobScoreList, RecommendationList } from '@/types/recommendation';
 import type { OfferCreate, SeekerOffer, SentOffer, TalentList } from '@/types/talent';
@@ -160,7 +176,8 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
 export const api = {
   researchLlm: (jobId: number) => request<ResearchState>('GET', `/jobs/${jobId}/research-llm`),
-  runResearchLlm: (jobId: number, candidateId: string) => request<ResearchResult>('POST', `/jobs/${jobId}/research-llm/${encodeURIComponent(candidateId)}`, { confirmed: true }),
+  runResearchLlm: (jobId: number, candidateId: string) =>
+    request<ResearchResult>('POST', `/jobs/${jobId}/research-llm/${encodeURIComponent(candidateId)}`, { confirmed: true }),
   register: (body: RegisterIn) => request<UserOut>('POST', '/auth/register', body),
   login: (body: LoginIn) => request<TokenOut>('POST', '/auth/login', body),
   logout: () => request<void>('POST', '/auth/logout'),
@@ -176,7 +193,14 @@ export const api = {
 
   // Jobs (public; the session is used when there is one)
   jobs: (
-    params: { q?: string; limit?: number; offset?: number; location?: string; employment_type?: EmploymentType; experience?: 'entry' | 'experienced' } = {},
+    params: {
+      q?: string;
+      limit?: number;
+      offset?: number;
+      location?: string;
+      employment_type?: EmploymentType;
+      experience?: 'entry' | 'experienced';
+    } = {},
   ) => request<JobPage>('GET', `/jobs${query(params)}`),
   job: (jobId: number) => request<JobOut>('GET', `/jobs/${jobId}`),
   jobCriteria: (jobId: number) => request<CriteriaView>('GET', `/jobs/${jobId}/criteria`),
@@ -251,7 +275,8 @@ export const api = {
   applicationCvSource: (id: number) =>
     request<{ application_id: number; job_id: number; text: string }>('GET', `/applications/${id}/cv-source`),
   evaluation: (applicationId: number) => request<EvaluationOut>('GET', `/applications/${applicationId}/evaluation`),
-  verificationQuestions: (applicationId: number) => request<VerificationOut>('POST', `/applications/${applicationId}/verification-questions`),
+  verificationQuestions: (applicationId: number) =>
+    request<VerificationOut>('POST', `/applications/${applicationId}/verification-questions`),
   retryEvaluation: (applicationId: number) => request<EvaluationOut>('POST', `/applications/${applicationId}/evaluation/retry`),
   setApplicationStatus: (applicationId: number, status: ApplicationStatus) =>
     request<ApplicationOut>('PUT', `/applications/${applicationId}/status`, { status }),
@@ -266,7 +291,8 @@ export const api = {
   updateMyCompany: (body: CompanyUpdate) => request<CompanyOut>('PUT', '/companies/me', body),
   myProjects: () => request<CompanyProjectOut[]>('GET', '/companies/me/projects'),
   createProject: (body: CompanyProjectIn) => request<CompanyProjectOut>('POST', '/companies/me/projects', body),
-  updateProject: (projectId: number, body: CompanyProjectIn) => request<CompanyProjectOut>('PUT', `/companies/me/projects/${projectId}`, body),
+  updateProject: (projectId: number, body: CompanyProjectIn) =>
+    request<CompanyProjectOut>('PUT', `/companies/me/projects/${projectId}`, body),
   deleteProject: (projectId: number) => request<void>('DELETE', `/companies/me/projects/${projectId}`),
 
   // AI interviews (seeker voice + Anam avatar, D63, D90, D93)
@@ -274,7 +300,10 @@ export const api = {
   createInterviewSession: (jobId: number, body: InterviewCreateIn) =>
     request<CreatedSessionOut>('POST', `/jobs/${jobId}/interview-sessions`, body),
   interviewSessions: (params?: { job_id?: number; limit?: number; before_id?: number }) =>
-    request<HistoryPageOut>('GET', `/interview-sessions${query({ job_id: params?.job_id, limit: params?.limit, before_id: params?.before_id })}`),
+    request<HistoryPageOut>(
+      'GET',
+      `/interview-sessions${query({ job_id: params?.job_id, limit: params?.limit, before_id: params?.before_id })}`,
+    ),
   interviewSession: (sessionId: number) => request<SessionOut>('GET', `/interview-sessions/${sessionId}`),
   endInterviewSession: (sessionId: number) => request<SessionOut>('POST', `/interview-sessions/${sessionId}/end`),
   deleteInterviewSession: (sessionId: number) => request<void>('DELETE', `/interview-sessions/${sessionId}`),

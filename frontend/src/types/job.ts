@@ -96,7 +96,13 @@ export interface JdRequirement {
 
 export interface JdAnalysisOut {
   job_id: number;
-  analysis: { profile: Record<string, unknown>; criteria: SuggestedCriterion[]; requirements?: JdRequirement[]; requirement_schema?: string | null; warnings?: string[] };
+  analysis: {
+    profile: Record<string, unknown>;
+    criteria: SuggestedCriterion[];
+    requirements?: JdRequirement[];
+    requirement_schema?: string | null;
+    warnings?: string[];
+  };
   blocked: BlockedSuggestion[];
   method: string;
   notice: string;
@@ -114,7 +120,9 @@ export interface CriteriaPreviewIn {
 export interface CriteriaPreviewOut extends Omit<JdAnalysisOut, 'job_id'> {
   limited?: boolean;
 }
-export interface PosterTextOut { text: string; }
+export interface PosterTextOut {
+  text: string;
+}
 
 export interface JdDraftIn {
   keywords: string[];

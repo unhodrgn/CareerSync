@@ -1,18 +1,7 @@
 import { useId, useState } from 'react';
-import {
-  AlertIcon,
-  CheckCircleIcon,
-  ShieldLockIcon,
-  SparkleIcon,
-  VideoIcon,
-} from '@/components/common/icons';
+import { AlertIcon, CheckCircleIcon, ShieldLockIcon, SparkleIcon, VideoIcon } from '@/components/common/icons';
 import { t } from '@/i18n';
-import {
-  PREVIEW_CANDIDATES,
-  PREVIEW_CRITERIA,
-  SEEKER_PREVIEW_CATEGORIES,
-  SEEKER_PREVIEW_MATCH_SCORE,
-} from './landingData';
+import { PREVIEW_CANDIDATES, PREVIEW_CRITERIA, SEEKER_PREVIEW_CATEGORIES, SEEKER_PREVIEW_MATCH_SCORE } from './landingData';
 import s from './Home.module.css';
 
 type PreviewPerspective = 'teams' | 'seekers';
@@ -22,8 +11,7 @@ export default function LandingPreview() {
   const [selectedCandidateId, setSelectedCandidateId] = useState<string>(PREVIEW_CANDIDATES[0].id);
   const baseId = useId();
 
-  const selectedCandidate =
-    PREVIEW_CANDIDATES.find((c) => c.id === selectedCandidateId) ?? PREVIEW_CANDIDATES[0];
+  const selectedCandidate = PREVIEW_CANDIDATES.find((c) => c.id === selectedCandidateId) ?? PREVIEW_CANDIDATES[0];
 
   const teamsTabId = `${baseId}-tab-teams`;
   const seekersTabId = `${baseId}-tab-seekers`;
@@ -84,12 +72,7 @@ export default function LandingPreview() {
           </div>
 
           {perspective === 'teams' ? (
-            <div
-              id={teamsPanelId}
-              role="tabpanel"
-              aria-labelledby={teamsTabId}
-              className={s.teamsSplit}
-            >
+            <div id={teamsPanelId} role="tabpanel" aria-labelledby={teamsTabId} className={s.teamsSplit}>
               <div className={s.candList}>
                 {PREVIEW_CANDIDATES.map((candidate) => {
                   const isSelected = candidate.id === selectedCandidate.id;
@@ -165,12 +148,7 @@ export default function LandingPreview() {
               </div>
             </div>
           ) : (
-            <div
-              id={seekersPanelId}
-              role="tabpanel"
-              aria-labelledby={seekersTabId}
-              className={s.seekerSplit}
-            >
+            <div id={seekersPanelId} role="tabpanel" aria-labelledby={seekersTabId} className={s.seekerSplit}>
               <div className={s.matchForestBox}>
                 <div className={s.matchBoxLabel}>{t('landingSaas.preview.seeker.matchTitle')}</div>
                 <div className={s.matchBoxScoreRow}>

@@ -60,7 +60,15 @@ const LAYOUTS: Draw[] = [
     return (
       <>
         <circle cx={cx} cy={cy} r={22 + r() * 8} fill={a} />
-        <rect x={20 - s / 2} y={20 - s / 2} width={s} height={s} rx={2} fill={b} transform={`rotate(${Math.floor(r() * 4) * 22.5} 20 20)`} />
+        <rect
+          x={20 - s / 2}
+          y={20 - s / 2}
+          width={s}
+          height={s}
+          rx={2}
+          fill={b}
+          transform={`rotate(${Math.floor(r() * 4) * 22.5} 20 20)`}
+        />
       </>
     );
   },

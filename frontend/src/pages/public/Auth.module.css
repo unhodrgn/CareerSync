@@ -170,7 +170,9 @@
 
 .role:has(input:focus-visible) {
   border-color: var(--ds-focus);
-  box-shadow: inset 0 0 0 1px var(--ds-focus), var(--ds-halo);
+  box-shadow:
+    inset 0 0 0 1px var(--ds-focus),
+    var(--ds-halo);
 }
 
 .roleName {
@@ -211,9 +213,17 @@
 }
 
 @media (max-width: 480px) {
-  .card { padding: 20px 16px; }
-  .roleOptions { grid-template-columns: minmax(0, 1fr); }
-  .headerLink, .headerButton { padding-inline: 12px; white-space: nowrap; }
+  .card {
+    padding: 20px 16px;
+  }
+  .roleOptions {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .headerLink,
+  .headerButton {
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
 }
 
 /* Sign in with Google (D107): Google draws the button inside the slot */

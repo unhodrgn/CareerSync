@@ -2,18 +2,22 @@ import { afterEach, beforeEach, describe, expect, test, vi } from 'vitest';
 import { api, ApiError, SESSION_EXPIRED_EVENT } from './client';
 
 type Reply = { status: number; body?: unknown };
-const json = ({ status, body }: Reply) => new Response(status === 204 ? null : JSON.stringify(body ?? {}), { status, headers: { 'Content-Type': 'application/json' } });
+const json = ({ status, body }: Reply) =>
+  new Response(status === 204 ? null : JSON.stringify(body ?? {}), { status, headers: { 'Content-Type': 'application/json' } });
 
 /** `fetch` answering each path from its own queue of replies; records the calls. */
 function server(replies: Record<string, Reply[]>) {
   const calls: string[] = [];
-  vi.stubGlobal('fetch', vi.fn(async (url: string, init?: RequestInit) => {
-    const path = `${init?.method ?? 'GET'} ${url}`;
-    calls.push(path);
-    const queue = replies[path];
-    if (!queue?.length) throw new Error(`unexpected ${path}`);
-    return json(queue.length > 1 ? queue.shift()! : queue[0]);
-  }));
+  vi.stubGlobal(
+    'fetch',
+    vi.fn(async (url: string, init?: RequestInit) => {
+      const path = `${init?.method ?? 'GET'} ${url}`;
+      calls.push(path);
+      const queue = replies[path];
+      if (!queue?.length) throw new Error(`unexpected ${path}`);
+      return json(queue.length > 1 ? queue.shift()! : queue[0]);
+    }),
+  );
   return calls;
 }
 
@@ -30,7 +34,10 @@ afterEach(() => {
 describe('session refresh (D109)', () => {
   test('a 401 on a signed-in call renews the session once and repeats the call', async () => {
     signIn();
-    const calls = server({ 'GET /api/users/me': [{ status: 401 }, { status: 200, body: { id: 7 } }], 'POST /api/auth/refresh': [{ status: 200 }] });
+    const calls = server({
+      'GET /api/users/me': [{ status: 401 }, { status: 200, body: { id: 7 } }],
+      'POST /api/auth/refresh': [{ status: 200 }],
+    });
     await expect(api.me()).resolves.toEqual({ id: 7 });
     expect(calls).toEqual(['GET /api/users/me', 'POST /api/auth/refresh', 'GET /api/users/me']);
     expect(expired).not.toHaveBeenCalled();
@@ -49,20 +56,29 @@ describe('session refresh (D109)', () => {
 
   test("another tab's refresh (409) is worth a retry too", async () => {
     signIn();
-    server({ 'GET /api/users/me': [{ status: 401 }, { status: 200, body: { id: 7 } }], 'POST /api/auth/refresh': [{ status: 409, body: { code: 'REFRESH_IN_PROGRESS', message: '' } }] });
+    server({
+      'GET /api/users/me': [{ status: 401 }, { status: 200, body: { id: 7 } }],
+      'POST /api/auth/refresh': [{ status: 409, body: { code: 'REFRESH_IN_PROGRESS', message: '' } }],
+    });
     await expect(api.me()).resolves.toEqual({ id: 7 });
   });
 
   test('a session that cannot be renewed ends: the error comes back and the app is told', async () => {
     signIn();
-    const calls = server({ 'GET /api/users/me': [{ status: 401, body: { detail: 'Authentication required.' } }], 'POST /api/auth/refresh': [{ status: 401, body: { code: 'SESSION_EXPIRED', message: '' } }] });
+    const calls = server({
+      'GET /api/users/me': [{ status: 401, body: { detail: 'Authentication required.' } }],
+      'POST /api/auth/refresh': [{ status: 401, body: { code: 'SESSION_EXPIRED', message: '' } }],
+    });
     await expect(api.me()).rejects.toMatchObject({ status: 401 });
     expect(calls).toEqual(['GET /api/users/me', 'POST /api/auth/refresh']);
     expect(expired).toHaveBeenCalledTimes(1);
   });
 
   test('a guest and the login route never try to refresh', async () => {
-    const calls = server({ 'GET /api/users/me': [{ status: 401 }], 'POST /api/auth/login': [{ status: 401, body: { code: 'INVALID_CREDENTIALS', message: '' } }] });
+    const calls = server({
+      'GET /api/users/me': [{ status: 401 }],
+      'POST /api/auth/login': [{ status: 401, body: { code: 'INVALID_CREDENTIALS', message: '' } }],
+    });
     await expect(api.me()).rejects.toBeInstanceOf(ApiError);
     signIn();
     await expect(api.login({ email: 'a@b.test', password: 'x' })).rejects.toMatchObject({ code: 'INVALID_CREDENTIALS' });

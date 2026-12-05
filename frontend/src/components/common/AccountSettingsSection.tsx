@@ -204,13 +204,7 @@ export default function AccountSettingsSection({
     <div className={w.stackMd}>
       {/* Profile & Account Details Card */}
       <section className={w.card} style={{ padding: '22px 26px', display: 'grid', gap: 18 }}>
-        <input
-          ref={avatarInputRef}
-          type="file"
-          accept="image/png,image/jpeg,image/webp"
-          hidden
-          onChange={(e) => void onAvatarPicked(e)}
-        />
+        <input ref={avatarInputRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => void onAvatarPicked(e)} />
 
         <div
           style={{
@@ -259,12 +253,7 @@ export default function AccountSettingsSection({
                   {avatarBusy ? t('m6.settings.uploadingPhoto') : t('m6.settings.changePhoto')}
                 </button>
                 {user.avatar_data_url && (
-                  <button
-                    type="button"
-                    className={`${w.btnOutline} ${w.btnSm}`}
-                    disabled={avatarBusy}
-                    onClick={() => void removeAvatar()}
-                  >
+                  <button type="button" className={`${w.btnOutline} ${w.btnSm}`} disabled={avatarBusy} onClick={() => void removeAvatar()}>
                     <TrashIcon width={13} height={13} />
                     {t('m6.settings.removePhoto')}
                   </button>

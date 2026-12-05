@@ -88,7 +88,11 @@ export default function RecommendedJobs() {
     const list = savedIds
       .map((id) => jobById.get(id))
       .filter((j): j is JobListItem => !!j)
-      .filter((j) => (!modeFilter || j.employment_type === modeFilter) && (!q || j.title.toLowerCase().includes(q) || j.company_name.toLowerCase().includes(q)));
+      .filter(
+        (j) =>
+          (!modeFilter || j.employment_type === modeFilter) &&
+          (!q || j.title.toLowerCase().includes(q) || j.company_name.toLowerCase().includes(q)),
+      );
     if (sortBy === 'deadline') {
       return [...list].sort((a, b) => (a.deadline ?? '9999').localeCompare(b.deadline ?? '9999'));
     }
@@ -235,7 +239,11 @@ export default function RecommendedJobs() {
                       icon="blocked"
                       title={t('m6.jobs.noMatchTitle')}
                       body={t('reco.empty.body')}
-                      action={<Link to={paths.seeker.preferences} className={w.btnInk}>{t('reco.empty.action')}</Link>}
+                      action={
+                        <Link to={paths.seeker.preferences} className={w.btnInk}>
+                          {t('reco.empty.action')}
+                        </Link>
+                      }
                     />
                   ) : (
                     filteredRecos.map((job) => {
@@ -415,9 +423,7 @@ export default function RecommendedJobs() {
                     </div>
                     <div className={w.forestPanel}>
                       <strong style={{ fontSize: 13.5 }}>{t(`appStatus.${a.status}`)}</strong>
-                      <span style={{ fontSize: 11.5, color: 'var(--ds-on-match-muted)' }}>
-                        {t('m6.jobs.recruiterStatusNote')}
-                      </span>
+                      <span style={{ fontSize: 11.5, color: 'var(--ds-on-match-muted)' }}>{t('m6.jobs.recruiterStatusNote')}</span>
                     </div>
                   </article>
                 ))
@@ -454,9 +460,7 @@ export default function RecommendedJobs() {
                 </div>
                 <div className={designStyles.insightsMetric}>
                   <span className={designStyles.insightsMetricLabel}>{t('m6.jobs.topMatch')}</span>
-                  <strong className={designStyles.insightsMetricVal}>
-                    {topScore !== null ? `${topScore}${t('match.points')}` : '—'}
-                  </strong>
+                  <strong className={designStyles.insightsMetricVal}>{topScore !== null ? `${topScore}${t('match.points')}` : '—'}</strong>
                 </div>
               </div>
 
@@ -466,9 +470,7 @@ export default function RecommendedJobs() {
                   {prefs && (
                     <p className={designStyles.insightsNote}>
                       {t('m6.jobs.talentPoolLabel')} <strong>{prefs.profile_public ? t('m6.jobs.on') : t('m6.jobs.off')}</strong>.{' '}
-                      {!prefs.profile_public && (
-                        <Link to={paths.seeker.preferences}>{t('m6.jobs.enableSettings')}</Link>
-                      )}
+                      {!prefs.profile_public && <Link to={paths.seeker.preferences}>{t('m6.jobs.enableSettings')}</Link>}
                     </p>
                   )}
                 </div>

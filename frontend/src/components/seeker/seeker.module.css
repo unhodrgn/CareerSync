@@ -450,7 +450,9 @@ a.jobTitle:hover {
   gap: var(--ds-space-2);
   border-radius: var(--ds-radius-pill);
   background: var(--ds-surface);
-  box-shadow: var(--ds-shadow-pop), 0 0 0 1px var(--ds-line);
+  box-shadow:
+    var(--ds-shadow-pop),
+    0 0 0 1px var(--ds-line);
 }
 
 .saveBarText {
@@ -1118,7 +1120,9 @@ a.jobTitle:hover {
 }
 
 @media (max-width: 880px) {
-  .detail, .prepGrid, .stepCols {
+  .detail,
+  .prepGrid,
+  .stepCols {
     grid-template-columns: minmax(0, 1fr);
   }
 
@@ -1131,7 +1135,8 @@ a.jobTitle:hover {
   }
 }
 
-.accountGrid, .companyOverview {
+.accountGrid,
+.companyOverview {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
@@ -1149,15 +1154,37 @@ a.jobTitle:hover {
 }
 
 @media (max-width: 660px) {
-  .accountGrid, .companyOverview, .projectList, .entry, .editGrid,
-  .reviewCols, .offer, .offerPast, .dl {
+  .accountGrid,
+  .companyOverview,
+  .projectList,
+  .entry,
+  .editGrid,
+  .reviewCols,
+  .offer,
+  .offerPast,
+  .dl {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .offerSide { justify-items: start; text-align: left; }
-  .offerActions, .saveBar, .saveRow, .cvHead, .toggleRow, .facts div { flex-wrap: wrap; }
-  .dl { gap: 4px; }
-  .dl dd { margin-bottom: 10px; overflow-wrap: anywhere; }
+  .offerSide {
+    justify-items: start;
+    text-align: left;
+  }
+  .offerActions,
+  .saveBar,
+  .saveRow,
+  .cvHead,
+  .toggleRow,
+  .facts div {
+    flex-wrap: wrap;
+  }
+  .dl {
+    gap: 4px;
+  }
+  .dl dd {
+    margin-bottom: 10px;
+    overflow-wrap: anywhere;
+  }
 }
 
 .applicationList {
@@ -1240,7 +1267,9 @@ a.jobTitle:hover {
   display: grid;
   place-items: center;
   cursor: pointer;
-  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  transition:
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
 }
 
 .originalClose:hover {

@@ -35,7 +35,15 @@ export async function renderGoogleButton(parent: HTMLElement, clientId: string, 
   const id = await loadScript();
   id.initialize({ client_id: clientId, callback: (response) => onCredential(response.credential), ux_mode: 'popup' });
   parent.replaceChildren();
-  id.renderButton(parent, { type: 'standard', theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', locale: getLocale(), width: Math.min(parent.clientWidth || 400, 400) });
+  id.renderButton(parent, {
+    type: 'standard',
+    theme: 'outline',
+    size: 'large',
+    text: 'continue_with',
+    shape: 'pill',
+    locale: getLocale(),
+    width: Math.min(parent.clientWidth || 400, 400),
+  });
 }
 
 /**

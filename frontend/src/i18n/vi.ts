@@ -89,22 +89,31 @@ export default {
   'match.criteria': 'Tiêu chí',
   'match.prefUnset': 'Chưa thiết lập',
   'match.prefUnknown': 'Không khả dụng',
-  'match.prefUnsetNote': 'Vì bạn chưa thiết lập điều kiện mong muốn, phần này đang được tính mặc định là 100 trong điểm phù hợp. Khi bạn thiết lập thêm điều kiện, điểm phù hợp có thể giảm xuống.',
+  'match.prefUnsetNote':
+    'Vì bạn chưa thiết lập điều kiện mong muốn, phần này đang được tính mặc định là 100 trong điểm phù hợp. Khi bạn thiết lập thêm điều kiện, điểm phù hợp có thể giảm xuống.',
   'match.disclaimer': 'Điểm số này không phản ánh tỷ lệ trúng tuyển. Trọng số tiêu chí do doanh nghiệp thiết lập sẽ không hiển thị.',
   'match.guide.title': 'Cách đọc điểm số',
-  'match.guide.match': 'Điểm phù hợp (thang 0–100) kết hợp mức độ khớp CV của bạn với các tiêu chí vị trí này yêu cầu và điểm điều kiện mong muốn.',
-  'match.guide.bands': 'Rất phù hợp: {high}–100 · Phù hợp: {mid}–{highBelow} · Có thể phù hợp: {low}–{midBelow}. Dưới {low} điểm chỉ hiển thị số.',
-  'match.guide.categories': 'Điểm từng nhóm tiêu chí (kỹ năng, kinh nghiệm, …) là trung bình cộng không trọng số của các tiêu chí trong nhóm đó. Điểm phù hợp tổng thể có áp dụng trọng số riêng của doanh nghiệp, nên không thể cộng lại trực tiếp từ điểm từng nhóm.',
-  'match.guide.preference': 'Điểm điều kiện mong muốn thể hiện tỷ lệ các mục bạn đã thiết lập (địa điểm, hình thức làm việc, từ khóa công việc) khớp với vị trí này. Nếu bạn chưa thiết lập mục nào, điểm sẽ tính là 100 và hiển thị “Chưa thiết lập”.',
+  'match.guide.match':
+    'Điểm phù hợp (thang 0–100) kết hợp mức độ khớp CV của bạn với các tiêu chí vị trí này yêu cầu và điểm điều kiện mong muốn.',
+  'match.guide.bands':
+    'Rất phù hợp: {high}–100 · Phù hợp: {mid}–{highBelow} · Có thể phù hợp: {low}–{midBelow}. Dưới {low} điểm chỉ hiển thị số.',
+  'match.guide.categories':
+    'Điểm từng nhóm tiêu chí (kỹ năng, kinh nghiệm, …) là trung bình cộng không trọng số của các tiêu chí trong nhóm đó. Điểm phù hợp tổng thể có áp dụng trọng số riêng của doanh nghiệp, nên không thể cộng lại trực tiếp từ điểm từng nhóm.',
+  'match.guide.preference':
+    'Điểm điều kiện mong muốn thể hiện tỷ lệ các mục bạn đã thiết lập (địa điểm, hình thức làm việc, từ khóa công việc) khớp với vị trí này. Nếu bạn chưa thiết lập mục nào, điểm sẽ tính là 100 và hiển thị “Chưa thiết lập”.',
   'match.guide.private': 'Bộ tiêu chí do doanh nghiệp thiết lập. Trọng số từng tiêu chí và dẫn chứng chấm điểm sẽ không được hiển thị.',
   'match.pending': 'Hệ thống đang phân tích độ phù hợp cho vị trí này. Bạn hãy quay lại sau ít phút.',
-  'match.none': 'Vị trí này chưa có điểm phù hợp. Điểm chỉ hiển thị với các việc làm khớp điều kiện mong muốn và đã phân tích xong trong mục Việc làm gợi ý.',
-  'match.noneGeneric': 'Vị trí này chưa có điểm phù hợp. Điểm chỉ hiển thị khi bạn đã xác nhận CV, đồng ý phân tích AI và vị trí đã phân tích xong trong mục Việc làm gợi ý.',
+  'match.none':
+    'Vị trí này chưa có điểm phù hợp. Điểm chỉ hiển thị với các việc làm khớp điều kiện mong muốn và đã phân tích xong trong mục Việc làm gợi ý.',
+  'match.noneGeneric':
+    'Vị trí này chưa có điểm phù hợp. Điểm chỉ hiển thị khi bạn đã xác nhận CV, đồng ý phân tích AI và vị trí đã phân tích xong trong mục Việc làm gợi ý.',
   'match.noCv': 'Chưa thể hiển thị điểm phù hợp vì bạn chưa xác nhận CV. Hãy tải CV lên, kiểm tra và lưu lại để bắt đầu phân tích.',
-  'match.cvUnconfirmed': 'Chưa thể hiển thị điểm phù hợp vì bản CV mới nhất chưa được xác nhận. Hãy kiểm tra và lưu lại trong mục CV của tôi.',
+  'match.cvUnconfirmed':
+    'Chưa thể hiển thị điểm phù hợp vì bản CV mới nhất chưa được xác nhận. Hãy kiểm tra và lưu lại trong mục CV của tôi.',
   'match.noConsent': 'Điểm phù hợp tạm ẩn do bạn đã rút lại đồng ý phân tích AI. Hãy đồng ý lại để tiếp tục phân tích.',
   'match.applied': 'Điểm phù hợp không hiển thị đối với các vị trí bạn đã ứng tuyển.',
-  'match.gateFail': 'Hồ sơ chưa đáp ứng số năm kinh nghiệm tối thiểu nên AI không chạy phân tích gợi ý. Bạn vẫn có thể ứng tuyển trực tiếp.',
+  'match.gateFail':
+    'Hồ sơ chưa đáp ứng số năm kinh nghiệm tối thiểu nên AI không chạy phân tích gợi ý. Bạn vẫn có thể ứng tuyển trực tiếp.',
   'band.very': 'Rất phù hợp',
   'band.good': 'Phù hợp',
   'band.ref': 'Có thể phù hợp',
@@ -210,7 +219,8 @@ export default {
   'blocked.noCv.body': 'Bạn cần kiểm tra và lưu lại nội dung CV do AI trích xuất trước khi sử dụng tính năng này.',
   'blocked.noCv.action': 'Đến CV của tôi',
   'blocked.consent.title': 'Cần đồng ý phân tích AI',
-  'blocked.consent.bodyWithdrawn': 'Bạn đã rút lại đồng ý phân tích AI. Vì tính năng này cần AI đánh giá CV của bạn, hãy đồng ý lại để tiếp tục.',
+  'blocked.consent.bodyWithdrawn':
+    'Bạn đã rút lại đồng ý phân tích AI. Vì tính năng này cần AI đánh giá CV của bạn, hãy đồng ý lại để tiếp tục.',
   'blocked.consent.bodyUpdated': 'Điều khoản đồng ý vừa được cập nhật. Hãy đồng ý với phiên bản mới để tiếp tục sử dụng tính năng này.',
   'blocked.consent.action': 'Xem điều khoản',
 
@@ -247,15 +257,18 @@ export default {
   'job.talentProfile': 'Chân dung ứng viên',
   'job.projects': 'Dự án đang triển khai',
   'job.criteria': 'Tiêu chí đánh giá',
-  'job.criteriaLead': 'Mức độ ưu tiên (Cốt lõi, Quan trọng, Cơ bản) phản ánh trọng số do doanh nghiệp thiết lập; tỷ trọng cụ thể sẽ không hiển thị. Điểm số chỉ xuất hiện khi vị trí này đã phân tích xong.',
+  'job.criteriaLead':
+    'Mức độ ưu tiên (Cốt lõi, Quan trọng, Cơ bản) phản ánh trọng số do doanh nghiệp thiết lập; tỷ trọng cụ thể sẽ không hiển thị. Điểm số chỉ xuất hiện khi vị trí này đã phân tích xong.',
   'job.criteriaGuestLead': 'Đăng nhập bằng tài khoản người tìm việc để xem đầy đủ nhóm tiêu chí và mức độ ưu tiên.',
   'job.criteriaNone': 'Chưa có tiêu chí đánh giá.',
   'job.applyTitle': 'Ứng tuyển',
   'job.apply': 'Ứng tuyển',
-  'job.applyLead': 'Hồ sơ sẽ được gửi kèm bản CV đã xác nhận của bạn. Sau khi ứng tuyển, doanh nghiệp có thể xem họ tên, email và kết quả đánh giá CV.',
+  'job.applyLead':
+    'Hồ sơ sẽ được gửi kèm bản CV đã xác nhận của bạn. Sau khi ứng tuyển, doanh nghiệp có thể xem họ tên, email và kết quả đánh giá CV.',
   'job.applyCv': 'CV đã xác nhận · Phiên bản {v}',
   'job.applyCvLatest': 'CV đã xác nhận gần nhất',
-  'job.applyCvUnconfirmed': 'Những chỉnh sửa mới nhất của bạn chưa được xác nhận. Hệ thống sẽ dùng bản CV đã xác nhận gần nhất để ứng tuyển.',
+  'job.applyCvUnconfirmed':
+    'Những chỉnh sửa mới nhất của bạn chưa được xác nhận. Hệ thống sẽ dùng bản CV đã xác nhận gần nhất để ứng tuyển.',
   'job.applyConfirm': 'Ứng tuyển với CV này',
   'job.applying': 'Đang gửi hồ sơ…',
   'job.applied': 'Đã ứng tuyển',
@@ -272,7 +285,8 @@ export default {
   'job.prep': 'Chuẩn bị ứng tuyển',
 
   'reco.title': 'Việc làm gợi ý',
-  'reco.lead': 'Danh sách việc làm được chọn lọc bằng cách đối chiếu CV đã xác nhận và điều kiện mong muốn của bạn với tiêu chí của từng doanh nghiệp.',
+  'reco.lead':
+    'Danh sách việc làm được chọn lọc bằng cách đối chiếu CV đã xác nhận và điều kiện mong muốn của bạn với tiêu chí của từng doanh nghiệp.',
   'reco.pending': 'Còn {n} tin đang được phân tích và sẽ hiển thị tại đây ngay khi hoàn tất.',
   'reco.groupCount': '{n}',
   'reco.prepPreview': 'Xem kế hoạch chuẩn bị',
@@ -282,12 +296,14 @@ export default {
   'reco.noCv.body': 'Hệ thống sẽ gợi ý việc làm phù hợp sau khi bạn kiểm tra và lưu nội dung CV do AI trích xuất.',
   'reco.noCv.action': 'Đến CV của tôi',
   'reco.empty.title': 'Chưa có việc làm gợi ý',
-  'reco.empty.body': 'Chưa có tin tuyển dụng nào khớp điều kiện mong muốn và tiêu chí đánh giá của bạn. Bạn hãy thử mở rộng địa điểm hoặc từ khóa công việc.',
+  'reco.empty.body':
+    'Chưa có tin tuyển dụng nào khớp điều kiện mong muốn và tiêu chí đánh giá của bạn. Bạn hãy thử mở rộng địa điểm hoặc từ khóa công việc.',
   'reco.empty.action': 'Sửa điều kiện mong muốn',
   'reco.pendingOnly.title': 'Đang phân tích việc làm gợi ý',
   'reco.pendingOnly.body': 'Việc làm phù hợp sẽ xuất hiện tại đây ngay khi phân tích xong. Bạn hãy làm mới trang sau ít phút.',
   'reco.prefs.label': 'Điều kiện mong muốn',
-  'reco.prefs.none': 'Bạn chưa thiết lập mục này nên hệ thống không lọc theo địa điểm, hình thức làm việc hay vị trí, và phần mong muốn được tính mặc định là 100 điểm. Khi bạn thiết lập điều kiện cụ thể, điểm phù hợp có thể giảm xuống.',
+  'reco.prefs.none':
+    'Bạn chưa thiết lập mục này nên hệ thống không lọc theo địa điểm, hình thức làm việc hay vị trí, và phần mong muốn được tính mặc định là 100 điểm. Khi bạn thiết lập điều kiện cụ thể, điểm phù hợp có thể giảm xuống.',
   'reco.prefs.more': 'Xem thêm {n} điều kiện',
   'reco.prefs.moreShort': '+{n}',
   'reco.prefs.edit': 'Sửa điều kiện mong muốn',
@@ -296,7 +312,8 @@ export default {
   'reco.talentHintAction': 'Bật trong Điều kiện mong muốn',
 
   'cv.title': 'CV của tôi',
-  'cv.lead': 'Tải tệp PDF lên để AI tự động tách thành từng mục. Bạn chỉ cần rà soát và lưu lại để dùng khi ứng tuyển và nhận việc làm gợi ý.',
+  'cv.lead':
+    'Tải tệp PDF lên để AI tự động tách thành từng mục. Bạn chỉ cần rà soát và lưu lại để dùng khi ứng tuyển và nhận việc làm gợi ý.',
   'cv.upload.title': 'Tải CV định dạng PDF',
   'cv.upload.body': 'Hãy tải lên tệp PDF dạng văn bản (có thể bôi đen chữ). Hệ thống không đọc được tệp PDF dạng ảnh scan.',
   'cv.upload.pick': 'Chọn tệp PDF',
@@ -338,7 +355,8 @@ export default {
   'cv.major': 'Chuyên ngành',
   'cv.source': 'Bản gốc',
   'cv.rule.title': 'Chỉ văn bản PDF gốc được dùng để đánh giá',
-  'cv.rule.body': 'Khi doanh nghiệp đánh giá hoặc hệ thống gợi ý việc làm, điểm số chỉ tính dựa trên nội dung có thật trong tệp PDF gốc. Việc chỉnh sửa tại đây chỉ giúp hệ thống nhận diện rõ hơn, không bổ sung kinh nghiệm ngoài bản gốc.',
+  'cv.rule.body':
+    'Khi doanh nghiệp đánh giá hoặc hệ thống gợi ý việc làm, điểm số chỉ tính dựa trên nội dung có thật trong tệp PDF gốc. Việc chỉnh sửa tại đây chỉ giúp hệ thống nhận diện rõ hơn, không bổ sung kinh nghiệm ngoài bản gốc.',
   'cv.versionAi': 'Nội dung AI trích xuất',
   'cv.versionSeeker': 'Bạn đã kiểm tra & chỉnh sửa',
   'cv.check.title': 'Kiểm tra CV',
@@ -353,7 +371,8 @@ export default {
   'prep.tab.interview': 'Câu hỏi phỏng vấn',
   'prep.tab.review': 'Kiểm tra CV',
   'prep.gaps.title': 'Kỹ năng & chứng chỉ chưa có trong CV',
-  'prep.gaps.lead': 'Những kỹ năng và chứng chỉ có trong mô tả công việc hoặc tiêu chí tuyển dụng nhưng chưa xuất hiện trong bản gốc CV của bạn. Phần này độc lập với điểm đánh giá của doanh nghiệp.',
+  'prep.gaps.lead':
+    'Những kỹ năng và chứng chỉ có trong mô tả công việc hoặc tiêu chí tuyển dụng nhưng chưa xuất hiện trong bản gốc CV của bạn. Phần này độc lập với điểm đánh giá của doanh nghiệp.',
   'prep.gaps.missing': 'Chưa có trong CV',
   'prep.kind.skill': 'Kỹ năng',
   'prep.kind.certificate': 'Chứng chỉ',
@@ -366,22 +385,26 @@ export default {
   'prep.roadmap.resources': 'Tài liệu chính thức',
   'prep.roadmap.noResources': 'Chưa có tài liệu chính thức đi kèm.',
   'prep.q.title': 'Câu hỏi phỏng vấn dự kiến ({n})',
-  'prep.q.lead': 'Bộ câu hỏi được tạo dựa trên mô tả công việc, tiêu chí tuyển dụng và nội dung CV của bạn (sau khi đã ẩn thông tin cá nhân).',
+  'prep.q.lead':
+    'Bộ câu hỏi được tạo dựa trên mô tả công việc, tiêu chí tuyển dụng và nội dung CV của bạn (sau khi đã ẩn thông tin cá nhân).',
   'prep.q.kind.technical': 'Chuyên môn',
   'prep.q.kind.experience': 'Kinh nghiệm',
   'prep.q.kind.behavioral': 'Phối hợp & thái độ',
   'prep.q.intent': 'Mục đích câu hỏi',
   'prep.q.tips': 'Gợi ý chuẩn bị',
   'prep.review.title': 'Kiểm tra CV',
-  'prep.review.lead': 'Tổng hợp điểm mạnh và điểm cần cải thiện từ bản gốc CV mới nhất của bạn. Phần này không chấm điểm và hiển thị giống nhau ở mọi vị trí.',
+  'prep.review.lead':
+    'Tổng hợp điểm mạnh và điểm cần cải thiện từ bản gốc CV mới nhất của bạn. Phần này không chấm điểm và hiển thị giống nhau ở mọi vị trí.',
   'prep.review.strengths': 'Điểm mạnh',
   'prep.review.improvements': 'Cần cải thiện',
   'prep.review.affects': 'Ảnh hưởng đánh giá',
-  'prep.review.affectsNote': 'Các mục gắn nhãn “Ảnh hưởng đánh giá” là những điểm có thể khiến hệ thống đánh giá của doanh nghiệp không tìm thấy dẫn chứng phù hợp.',
+  'prep.review.affectsNote':
+    'Các mục gắn nhãn “Ảnh hưởng đánh giá” là những điểm có thể khiến hệ thống đánh giá của doanh nghiệp không tìm thấy dẫn chứng phù hợp.',
   'prep.review.none': 'Không có.',
 
   'apps.title': 'Hồ sơ ứng tuyển',
-  'apps.lead': 'Theo dõi các vị trí bạn đã ứng tuyển và trạng thái xét duyệt hiện tại. Mọi trạng thái đều do nhà tuyển dụng cập nhật, AI không bao giờ tự thay đổi.',
+  'apps.lead':
+    'Theo dõi các vị trí bạn đã ứng tuyển và trạng thái xét duyệt hiện tại. Mọi trạng thái đều do nhà tuyển dụng cập nhật, AI không bao giờ tự thay đổi.',
   'apps.col.job': 'Công việc',
   'apps.col.applied': 'Ngày ứng tuyển',
   'apps.col.status': 'Trạng thái',
@@ -390,7 +413,8 @@ export default {
   'apps.empty.action': 'Xem việc làm',
 
   'offers.title': 'Lời mời',
-  'offers.lead': 'Khi bạn bật hiển thị trong gợi ý ứng viên, doanh nghiệp chỉ thấy hồ sơ ẩn danh và có thể gửi lời mời cho bạn. Danh tính của bạn luôn được bảo mật cho đến khi bạn chấp nhận.',
+  'offers.lead':
+    'Khi bạn bật hiển thị trong gợi ý ứng viên, doanh nghiệp chỉ thấy hồ sơ ẩn danh và có thể gửi lời mời cho bạn. Danh tính của bạn luôn được bảo mật cho đến khi bạn chấp nhận.',
   'offers.publicOn': 'Hồ sơ của bạn đang hiển thị ẩn danh trong gợi ý ứng viên.',
   'offers.publicOff': 'Hồ sơ của bạn hiện đang ẩn khỏi gợi ý ứng viên. Bạn vẫn có thể phản hồi các lời mời đã nhận trước đó.',
   'offers.publicLink': 'Cài đặt hiển thị',
@@ -404,10 +428,12 @@ export default {
   'offers.accept': 'Chấp nhận',
   'offers.decline': 'Từ chối',
   'offers.acceptTitle': 'Thông tin sẽ được chia sẻ khi chấp nhận',
-  'offers.acceptBody': 'Chỉ họ tên ({name}) và email ({email}) của bạn được chia sẻ với {company}. Bản gốc CV và các thông tin khác vẫn được giữ kín.',
+  'offers.acceptBody':
+    'Chỉ họ tên ({name}) và email ({email}) của bạn được chia sẻ với {company}. Bản gốc CV và các thông tin khác vẫn được giữ kín.',
   'offers.acceptConfirm': 'Chấp nhận & chia sẻ liên hệ',
   'offers.declineTitle': 'Từ chối lời mời này?',
-  'offers.declineBody': 'Nếu bạn từ chối, {company} sẽ không thể gửi lại lời mời cho vị trí này nữa, nhưng vẫn có thể liên hệ bạn cho các vị trí khác.',
+  'offers.declineBody':
+    'Nếu bạn từ chối, {company} sẽ không thể gửi lại lời mời cho vị trí này nữa, nhưng vẫn có thể liên hệ bạn cho các vị trí khác.',
   'offers.declineConfirm': 'Từ chối',
   'offers.responding': 'Đang gửi…',
   'offers.revealed': 'Đã chia sẻ: họ tên, email',
@@ -422,7 +448,8 @@ export default {
   'pref.locationsPlaceholder': 'VD: Seoul',
   'pref.types': 'Hình thức làm việc',
   'pref.keywords': 'Từ khóa công việc',
-  'pref.keywordsHint': 'Tính là khớp khi từ khóa xuất hiện trong tiêu đề hoặc mô tả công việc. Từ tiếng Anh/Latinh sẽ được đối chiếu nguyên từ. Tối đa 10 mục.',
+  'pref.keywordsHint':
+    'Tính là khớp khi từ khóa xuất hiện trong tiêu đề hoặc mô tả công việc. Từ tiếng Anh/Latinh sẽ được đối chiếu nguyên từ. Tối đa 10 mục.',
   'pref.keywordsPlaceholder': 'VD: Backend',
   'pref.limit': 'Bạn chỉ có thể thêm tối đa 10 mục.',
   'pref.tooShort': 'Vui lòng nhập ít nhất 2 ký tự.',
@@ -430,7 +457,8 @@ export default {
   'pref.save': 'Lưu điều kiện',
   'pref.saving': 'Đang lưu…',
   'pref.public.title': 'Hiển thị ẩn danh với nhà tuyển dụng',
-  'pref.public.lead': 'Khi bật, doanh nghiệp có thể xem hồ sơ ẩn danh và gửi lời mời cho bạn. Danh tính của bạn luôn được giữ kín cho đến khi bạn chấp nhận lời mời.',
+  'pref.public.lead':
+    'Khi bật, doanh nghiệp có thể xem hồ sơ ẩn danh và gửi lời mời cho bạn. Danh tính của bạn luôn được giữ kín cho đến khi bạn chấp nhận lời mời.',
   'pref.public.since': 'Hiển thị từ {date}',
   'pref.public.off': 'Đang ẩn',
   'pref.public.confirmTitle': 'Bật hiển thị ẩn danh trong gợi ý ứng viên?',
@@ -438,9 +466,11 @@ export default {
   'pref.public.saving': 'Đang cập nhật…',
   'pref.public.turnedOn': 'Đã bật hiển thị hồ sơ.',
   'pref.public.turnedOff': 'Đã tắt hiển thị hồ sơ.',
-  'pref.public.withdrawn': 'Vì bạn đã rút lại đồng ý phân tích AI, hồ sơ sẽ tạm không xuất hiện trong gợi ý ứng viên (ngay cả khi đang bật hiển thị) cho đến khi bạn đồng ý lại.',
+  'pref.public.withdrawn':
+    'Vì bạn đã rút lại đồng ý phân tích AI, hồ sơ sẽ tạm không xuất hiện trong gợi ý ứng viên (ngay cả khi đang bật hiển thị) cho đến khi bạn đồng ý lại.',
   'pref.public.shown': 'Doanh nghiệp sẽ thấy',
-  'pref.public.shownBody': 'Mã ẩn danh, kỹ năng, số năm kinh nghiệm từ CV gốc, chức danh, công nghệ dự án, bằng cấp và chuyên ngành, chứng chỉ, điều kiện mong muốn',
+  'pref.public.shownBody':
+    'Mã ẩn danh, kỹ năng, số năm kinh nghiệm từ CV gốc, chức danh, công nghệ dự án, bằng cấp và chuyên ngành, chứng chỉ, điều kiện mong muốn',
   'pref.public.hidden': 'Doanh nghiệp không thấy',
   'pref.public.hiddenBody': 'Họ tên, email, tên trường, tên công ty, tên và mô tả dự án, mốc thời gian, bản CV gốc',
 
@@ -528,7 +558,8 @@ export default {
   'editor.employment': 'Hình thức làm việc',
   'editor.minExperience': 'Kinh nghiệm tối thiểu (năm)',
   'editor.minExperienceHint': 'Để trống để hiển thị là “Mới vào nghề”.',
-  'editor.minExperienceGate': 'Số năm kinh nghiệm tối thiểu được dùng làm điều kiện bắt buộc khi AI gợi ý việc làm. Nếu CV thiếu hoặc không nhất quán về kinh nghiệm, hệ thống sẽ gắn cờ để bạn kiểm tra thêm. Điều kiện này không chặn ứng viên nộp trực tiếp và quyết định cuối cùng vẫn thuộc về nhà tuyển dụng.',
+  'editor.minExperienceGate':
+    'Số năm kinh nghiệm tối thiểu được dùng làm điều kiện bắt buộc khi AI gợi ý việc làm. Nếu CV thiếu hoặc không nhất quán về kinh nghiệm, hệ thống sẽ gắn cờ để bạn kiểm tra thêm. Điều kiện này không chặn ứng viên nộp trực tiếp và quyết định cuối cùng vẫn thuộc về nhà tuyển dụng.',
   'editor.location': 'Địa điểm',
   'editor.salary': 'Mức lương',
   'editor.salaryHint': 'Do bạn tự nhập. Bản nháp AI sẽ không bao giờ tự điền mức lương.',
@@ -538,7 +569,8 @@ export default {
   'editor.jdPlaceholder': 'Giới thiệu doanh nghiệp, nhiệm vụ chính, yêu cầu bắt buộc và điểm cộng ưu tiên.',
   'editor.aiDraft': 'Viết bản nháp',
   'editor.draft.title': 'Bản nháp',
-  'editor.draft.lead': 'Bản nháp được tạo từ từ khóa, ghi chú, phần giới thiệu doanh nghiệp, hình mẫu ứng viên và các dự án bạn chọn. Bản nháp chưa được lưu — sau khi chèn vào JD, bạn có thể chỉnh sửa lại.',
+  'editor.draft.lead':
+    'Bản nháp được tạo từ từ khóa, ghi chú, phần giới thiệu doanh nghiệp, hình mẫu ứng viên và các dự án bạn chọn. Bản nháp chưa được lưu — sau khi chèn vào JD, bạn có thể chỉnh sửa lại.',
   'editor.draft.keywords': 'Từ khóa',
   'editor.draft.keywordsPlaceholder': 'VD: Kubernetes',
   'editor.draft.notes': 'Ghi chú',
@@ -551,11 +583,13 @@ export default {
   'editor.draft.requirements': 'Yêu cầu công việc',
   'editor.draft.preferred': 'Yêu cầu ưu tiên',
   'editor.draft.dropped': 'Đã lược bỏ {n} câu khỏi bản nháp',
-  'editor.draft.droppedLead': 'Những câu chứa mức lương hoặc số tiền, thông tin liên hệ, URL hay nội dung có nguy cơ phân biệt đối xử sẽ tự động bị loại khỏi bản nháp.',
+  'editor.draft.droppedLead':
+    'Những câu chứa mức lương hoặc số tiền, thông tin liên hệ, URL hay nội dung có nguy cơ phân biệt đối xử sẽ tự động bị loại khỏi bản nháp.',
   'editor.draft.apply': 'Chèn vào JD',
   'editor.draft.applied': 'Đã chèn bản nháp vào mô tả công việc. Nhớ bấm Lưu để giữ lại.',
   'editor.criteria': 'Tiêu chí',
-  'editor.criteriaLead': 'Tối đa 10 tiêu chí, tổng trọng số bằng 100. Khi lưu, bộ lọc tuân thủ sẽ chặn các tiêu chí có nguy cơ phân biệt đối xử.',
+  'editor.criteriaLead':
+    'Tối đa 10 tiêu chí, tổng trọng số bằng 100. Khi lưu, bộ lọc tuân thủ sẽ chặn các tiêu chí có nguy cơ phân biệt đối xử.',
   'editor.criteriaEmpty': 'Chưa có tiêu chí nào. Hãy tự thêm hoặc để AI gợi ý từ mô tả công việc.',
   'editor.suggest': 'Gợi ý tiêu chí từ JD',
   'editor.suggest.running': 'Đang phân tích JD…',
@@ -593,22 +627,29 @@ export default {
   'editor.unsaved': 'Có thay đổi chưa lưu.',
   'editor.publish': 'Đăng tin',
   'editor.publishing': 'Đang đăng tin…',
-  'editor.publishHint': 'Để đăng tin, cần có mô tả công việc và 1–{max} tiêu chí với tổng trọng số bằng {total}. Khi đăng, mọi thay đổi chưa lưu cũng được lưu lại.',
+  'editor.publishHint':
+    'Để đăng tin, cần có mô tả công việc và 1–{max} tiêu chí với tổng trọng số bằng {total}. Khi đăng, mọi thay đổi chưa lưu cũng được lưu lại.',
   'editor.published': 'Đã đăng tin. Vị trí này đã hiển thị công khai và bắt đầu nhận hồ sơ.',
   'editor.publishTitle': 'Đăng tin tuyển dụng này?',
-  'editor.publishBody': 'Sau khi đăng, tin sẽ hiển thị công khai và bắt đầu nhận hồ sơ ứng tuyển. Điểm ứng viên sẽ được tính dựa trên nội dung hiện tại.',
+  'editor.publishBody':
+    'Sau khi đăng, tin sẽ hiển thị công khai và bắt đầu nhận hồ sơ ứng tuyển. Điểm ứng viên sẽ được tính dựa trên nội dung hiện tại.',
   'editor.publishLocked': 'Không thể sửa sau khi đăng',
   'editor.publishEditable': 'Vẫn sửa được sau khi đăng',
   'editor.publishLockedCriteria': 'Thêm hoặc xóa tiêu chí; sửa tên, danh mục và mô tả tiêu chí',
   'editor.publishEditableWeights': 'Trọng số của từng tiêu chí',
   'editor.publishFinal': 'Sau khi đăng, bạn không thể gỡ hoặc xóa tin mà chỉ có thể đóng tin. Tin đã đóng không thể mở lại.',
   'editor.publishUnsaved': 'Các thay đổi chưa lưu cũng sẽ được lưu cùng lúc.',
-  'editor.reweigh.known': 'Đã có {n} ứng viên được phân tích. Khi lưu, điểm phù hợp sẽ được tính lại ngay theo trọng số mới, có thể làm thay đổi thứ hạng và điểm mà ứng viên nhìn thấy. Điểm từng tiêu chí giữ nguyên.',
-  'editor.reweigh.unknown': 'Không thể tải thống kê ứng viên. Nếu đã có ứng viên được phân tích, điểm phù hợp sẽ được tính lại ngay theo trọng số mới khi lưu, có thể làm thay đổi thứ hạng và điểm mà ứng viên nhìn thấy. Điểm từng tiêu chí giữ nguyên.',
-  'editor.reweigh.maybe': 'Nếu đã có ứng viên được phân tích, điểm phù hợp sẽ được tính lại ngay theo trọng số mới khi lưu, có thể làm thay đổi thứ hạng và điểm mà ứng viên nhìn thấy. Điểm từng tiêu chí giữ nguyên.',
+  'editor.reweigh.known':
+    'Đã có {n} ứng viên được phân tích. Khi lưu, điểm phù hợp sẽ được tính lại ngay theo trọng số mới, có thể làm thay đổi thứ hạng và điểm mà ứng viên nhìn thấy. Điểm từng tiêu chí giữ nguyên.',
+  'editor.reweigh.unknown':
+    'Không thể tải thống kê ứng viên. Nếu đã có ứng viên được phân tích, điểm phù hợp sẽ được tính lại ngay theo trọng số mới khi lưu, có thể làm thay đổi thứ hạng và điểm mà ứng viên nhìn thấy. Điểm từng tiêu chí giữ nguyên.',
+  'editor.reweigh.maybe':
+    'Nếu đã có ứng viên được phân tích, điểm phù hợp sẽ được tính lại ngay theo trọng số mới khi lưu, có thể làm thay đổi thứ hạng và điểm mà ứng viên nhìn thấy. Điểm từng tiêu chí giữ nguyên.',
   'editor.reweighTitle': 'Lưu trọng số mới?',
-  'editor.reweighBody.known': 'Điểm phù hợp của {n} ứng viên sẽ được tính lại theo trọng số mới, có thể thay đổi thứ hạng và điểm ứng viên nhìn thấy. Điểm từng tiêu chí giữ nguyên.',
-  'editor.reweighBody.unknown': 'Nếu đã có ứng viên được phân tích, điểm phù hợp của họ sẽ được tính lại theo trọng số mới, có thể thay đổi thứ hạng và điểm ứng viên nhìn thấy. Điểm từng tiêu chí giữ nguyên.',
+  'editor.reweighBody.known':
+    'Điểm phù hợp của {n} ứng viên sẽ được tính lại theo trọng số mới, có thể thay đổi thứ hạng và điểm ứng viên nhìn thấy. Điểm từng tiêu chí giữ nguyên.',
+  'editor.reweighBody.unknown':
+    'Nếu đã có ứng viên được phân tích, điểm phù hợp của họ sẽ được tính lại theo trọng số mới, có thể thay đổi thứ hạng và điểm ứng viên nhìn thấy. Điểm từng tiêu chí giữ nguyên.',
   'editor.reweighConfirm': 'Lưu thay đổi',
   'editor.toApplicants': 'Xem xếp hạng ứng viên',
   'editor.lockedHint': 'Tin đang đăng chỉ sửa được hạn nộp hồ sơ, địa điểm, mức lương và trọng số tiêu chí.',
@@ -622,7 +663,8 @@ export default {
   'editor.deleteBody': 'Bản nháp đã xóa không thể khôi phục.',
   'editor.deleteConfirm': 'Xóa',
   'editor.preview.seeker': 'Tiêu chí hiển thị với ứng viên',
-  'editor.preview.seekerNote': 'Hiển thị tên, danh mục, mức ưu tiên và điểm từng tiêu chí của chính ứng viên · ẩn trọng số. Mức ưu tiên hiện sau khi lưu.',
+  'editor.preview.seekerNote':
+    'Hiển thị tên, danh mục, mức ưu tiên và điểm từng tiêu chí của chính ứng viên · ẩn trọng số. Mức ưu tiên hiện sau khi lưu.',
   'editor.weights.title': 'Phân bổ trọng số',
   'editor.weights.total': 'Tổng trọng số',
   'editor.weights.untitled': 'Tiêu chí chưa đặt tên',
@@ -654,9 +696,12 @@ export default {
   'gate.basisNote.stated': 'Lấy theo tổng số năm kinh nghiệm ghi trong CV; chưa xác minh riêng từng giai đoạn làm việc.',
   'gate.basisNote.none': 'Không tìm thấy mốc thời gian hay tổng kinh nghiệm trong CV.',
   'gate.evidence': 'Dẫn chứng từ CV',
-  'gate.seeker.fail': 'AI nhận định bạn chưa đạt kinh nghiệm tối thiểu. Bạn vẫn có thể ứng tuyển trực tiếp; nhà tuyển dụng sẽ xem xét và quyết định cuối cùng.',
-  'gate.seeker.review': 'CV chưa đủ thông tin để xác minh số năm kinh nghiệm nên nhà tuyển dụng có thể cần kiểm tra lại. Bạn vẫn có thể ứng tuyển trực tiếp.',
-  'gate.company.note': 'Thông tin tham khảo do AI gắn cờ, không ảnh hưởng đến trạng thái hay thứ hạng. Quyết định cuối cùng thuộc về nhà tuyển dụng.',
+  'gate.seeker.fail':
+    'AI nhận định bạn chưa đạt kinh nghiệm tối thiểu. Bạn vẫn có thể ứng tuyển trực tiếp; nhà tuyển dụng sẽ xem xét và quyết định cuối cùng.',
+  'gate.seeker.review':
+    'CV chưa đủ thông tin để xác minh số năm kinh nghiệm nên nhà tuyển dụng có thể cần kiểm tra lại. Bạn vẫn có thể ứng tuyển trực tiếp.',
+  'gate.company.note':
+    'Thông tin tham khảo do AI gắn cờ, không ảnh hưởng đến trạng thái hay thứ hạng. Quyết định cuối cùng thuộc về nhà tuyển dụng.',
   'gate.col': 'KN tối thiểu',
   'gate.cellLabel': 'Kinh nghiệm tối thiểu: {status}',
   'gate.filter': 'KN tối thiểu',
@@ -683,16 +728,19 @@ export default {
   'compare.impactLead': '{name} dẫn trước {n} điểm',
   'compare.impactEqual': 'Bằng điểm',
   'compare.impactMissing': 'Chưa đủ dữ liệu để tính mức ảnh hưởng.',
-  'compare.roundingDifference': 'Trước khi làm tròn, mức chênh lệch là {before} điểm. Sau khi làm tròn điểm từng ứng viên, kết quả là {left} so với {right} điểm (chênh {after} điểm).',
+  'compare.roundingDifference':
+    'Trước khi làm tròn, mức chênh lệch là {before} điểm. Sau khi làm tròn điểm từng ứng viên, kết quả là {left} so với {right} điểm (chênh {after} điểm).',
   'compare.leadPoints': 'Sau khi nhân trọng số, {name} dẫn trước {n} điểm.',
   'compare.evidenceLink': 'Xem dẫn chứng cho {criterion}',
   'compare.showCalculation': 'Xem cách tính',
   'compare.tie': 'Hai ứng viên có điểm phù hợp tổng bằng nhau. Kết quả này không ghi lý do riêng cho thứ tự xếp hạng.',
   'compare.tieStrong': 'Điểm phù hợp tổng bằng nhau, nhưng số tiêu chí đạt từ 75 điểm trở lên khác nhau: #1 đạt {first}, #2 đạt {second}.',
   'compare.tieEarlier': 'Điểm phù hợp tổng và số tiêu chí từ 75 điểm trở lên đều bằng nhau. Ứng viên nộp hồ sơ sớm hơn được xếp trên.',
-  'compare.roundingNote': 'Mức đóng góp được tính theo trọng số hiện hành (trọng số trong bảng có thể làm tròn để dễ nhìn). Điểm phù hợp tổng của mỗi ứng viên được làm tròn đến 1 chữ số thập phân.',
+  'compare.roundingNote':
+    'Mức đóng góp được tính theo trọng số hiện hành (trọng số trong bảng có thể làm tròn để dễ nhìn). Điểm phù hợp tổng của mỗi ứng viên được làm tròn đến 1 chữ số thập phân.',
   'compare.scoringBasis': 'Cơ sở tính điểm',
-  'compare.skillFormula': 'Quy tắc kỹ năng đã xác minh · đề cập {skill}: {base} điểm + kinh nghiệm/dự án {count} × {bonus} điểm (tối đa {cap} điểm) = {score} điểm.',
+  'compare.skillFormula':
+    'Quy tắc kỹ năng đã xác minh · đề cập {skill}: {base} điểm + kinh nghiệm/dự án {count} × {bonus} điểm (tối đa {cap} điểm) = {score} điểm.',
   'compare.skillRelated': '{skill} · {score} điểm (tính theo kỹ năng liên quan: {related}).',
   'compare.skillMissing': '{skill} · {score} điểm: chưa thấy dẫn chứng về kỹ năng này hoặc kỹ năng liên quan.',
   'compare.skillAverage': 'Trung bình điểm các kỹ năng, làm tròn thành số nguyên: ({scores}) ÷ {count} → {score} điểm.',
@@ -701,7 +749,8 @@ export default {
   'compare.storedLlm': 'Đánh giá bằng mô hình AI. Phần giải thích trên được lưu tại thời điểm chấm.',
   'compare.storedRule': 'Đánh giá theo quy tắc. Kết quả đã lưu không kèm dữ liệu đầu vào chi tiết của phép tính.',
   'compare.storedResult': 'Đang hiển thị điểm và giải thích đã lưu; không có dữ liệu đầu vào chi tiết của phép tính.',
-  'compare.rawNote': 'Đây là điểm tiêu chí trước khi áp dụng trọng số nên không thể tính mức đóng góp riêng để cộng thành chênh lệch điểm tổng.',
+  'compare.rawNote':
+    'Đây là điểm tiêu chí trước khi áp dụng trọng số nên không thể tính mức đóng góp riêng để cộng thành chênh lệch điểm tổng.',
   'compare.gateNote': 'Yêu cầu kinh nghiệm tối thiểu chỉ mang tính tham khảo riêng, không làm thay đổi thứ hạng.',
   'compare.candidate': '#{rank} {name}',
   'compare.matrix': 'So sánh dẫn chứng',
@@ -744,7 +793,8 @@ export default {
   'apl.detail.outcome': 'Quyết định',
   'apl.detail.confirm.passed': 'Chuyển sang trạng thái Đạt?',
   'apl.detail.confirm.rejected': 'Chuyển sang trạng thái Không đạt?',
-  'apl.detail.confirmBody': 'Ứng viên sẽ thấy ngay thay đổi này trong mục Hồ sơ ứng tuyển. Bạn vẫn có thể hoàn tác để khôi phục trạng thái trước.',
+  'apl.detail.confirmBody':
+    'Ứng viên sẽ thấy ngay thay đổi này trong mục Hồ sơ ứng tuyển. Bạn vẫn có thể hoàn tác để khôi phục trạng thái trước.',
   'apl.detail.confirmDo.passed': 'Chuyển sang Đạt',
   'apl.detail.confirmDo.rejected': 'Chuyển sang Không đạt',
   'apl.detail.undo': 'Hoàn tác',
@@ -764,13 +814,16 @@ export default {
   'apl.detail.failed': 'Phân tích thất bại. Bạn có thể yêu cầu phân tích lại.',
   'apl.detail.excluded': 'Tiêu chí bị loại khỏi phép tính theo bộ lọc tuân thủ mới nhất: {names}',
 
-  'talent.lead': 'Các ứng viên đã bật hiển thị và phù hợp với tiêu chí của vị trí này lẫn điều kiện mong muốn của họ. Danh tính được ẩn cho đến khi họ chấp nhận lời mời.',
+  'talent.lead':
+    'Các ứng viên đã bật hiển thị và phù hợp với tiêu chí của vị trí này lẫn điều kiện mong muốn của họ. Danh tính được ẩn cho đến khi họ chấp nhận lời mời.',
   'talent.pending': 'Còn {n} ứng viên đang phân tích và sẽ xuất hiện ngay khi hoàn tất.',
-  'talent.anonNote': 'Họ tên, email, tên trường, tên công ty và tên dự án đều được ẩn. Khi ứng viên chấp nhận lời mời, hệ thống chỉ chia sẻ họ tên và email.',
+  'talent.anonNote':
+    'Họ tên, email, tên trường, tên công ty và tên dự án đều được ẩn. Khi ứng viên chấp nhận lời mời, hệ thống chỉ chia sẻ họ tên và email.',
   'talent.limit': 'Bạn có thể gửi tối đa 20 lời mời mỗi ngày; lời mời tự động hết hạn sau 14 ngày nếu chưa có phản hồi.',
   'talent.notPublished': 'Gợi ý ứng viên chỉ mở cho tin đang đăng.',
   'talent.empty.title': 'Chưa có ứng viên gợi ý',
-  'talent.empty.body': 'Những ứng viên đã bật hiển thị và phù hợp với tiêu chí của vị trí này cùng điều kiện mong muốn của họ sẽ xuất hiện tại đây.',
+  'talent.empty.body':
+    'Những ứng viên đã bật hiển thị và phù hợp với tiêu chí của vị trí này cùng điều kiện mong muốn của họ sẽ xuất hiện tại đây.',
   'talent.skills': 'Kỹ năng',
   'talent.experience': 'Kinh nghiệm',
   'talent.experienceValue': '{n} năm (xác minh từ CV gốc)',
@@ -784,7 +837,8 @@ export default {
   'talent.none': 'Không có',
   'talent.offer': 'Gửi lời mời',
   'talent.composer.label': 'Lời nhắn gửi ứng viên (không bắt buộc)',
-  'talent.composer.placeholder': 'Giới thiệu ngắn gọn về vị trí và đội ngũ. Thông tin liên hệ sẽ hiện trong mục Lời mời đã gửi khi ứng viên chấp nhận.',
+  'talent.composer.placeholder':
+    'Giới thiệu ngắn gọn về vị trí và đội ngũ. Thông tin liên hệ sẽ hiện trong mục Lời mời đã gửi khi ứng viên chấp nhận.',
   'talent.composer.count': '{n}/1000',
   'talent.composer.send': 'Gửi lời mời',
   'talent.composer.sending': 'Đang gửi…',
@@ -814,7 +868,8 @@ export default {
   'cprof.save': 'Lưu thông tin',
   'cprof.preview': 'Xem như ứng viên',
   'cprof.projects': 'Dự án đang triển khai',
-  'cprof.projectsLead': 'Chỉ hiển thị trên hồ sơ doanh nghiệp công khai và làm nguồn tham khảo khi AI tạo bản nháp JD; không dùng để chấm điểm.',
+  'cprof.projectsLead':
+    'Chỉ hiển thị trên hồ sơ doanh nghiệp công khai và làm nguồn tham khảo khi AI tạo bản nháp JD; không dùng để chấm điểm.',
   'cprof.projectsEmpty': 'Chưa có dự án nào.',
   'cprof.addProject': 'Thêm dự án',
   'cprof.editProject': 'Sửa {name}',
@@ -889,7 +944,8 @@ export default {
   'auth.login.expired': 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
   'auth.google.or': 'hoặc',
   'auth.google.signupTitle': 'Hoàn tất đăng ký bằng Google',
-  'auth.google.signupLead': 'Chọn loại tài khoản, kiểm tra tên và đồng ý với điều khoản. Bạn sẽ đăng nhập bằng Google nên không cần mật khẩu.',
+  'auth.google.signupLead':
+    'Chọn loại tài khoản, kiểm tra tên và đồng ý với điều khoản. Bạn sẽ đăng nhập bằng Google nên không cần mật khẩu.',
   'auth.google.email': 'Tài khoản Google: {email}',
   'auth.google.useEmail': 'Đăng ký bằng email và mật khẩu',
   'm6.settings.googleOnly': 'Bạn đăng nhập bằng Google nên tài khoản này không có mật khẩu để đổi.',
@@ -914,9 +970,11 @@ export default {
   'auth.consent.hide': 'Ẩn chi tiết',
   'auth.consent.draftNote': 'Bản dự thảo, chưa phải văn bản chính thức.',
   'auth.consent.privacy': 'Đồng ý thu thập và sử dụng dữ liệu cá nhân',
-  'auth.consent.privacyBody': 'Dữ liệu thu thập: email, mật khẩu (được mã hóa khi lưu trữ), họ tên, tên doanh nghiệp (với tài khoản doanh nghiệp) và thông tin trích xuất từ CV do ứng viên tải lên.\nMục đích sử dụng: quản lý tài khoản, xử lý và đánh giá hồ sơ ứng tuyển, đồng thời gợi ý việc làm phù hợp.\nThời gian lưu trữ: sẽ được công bố chính thức.\nBạn có quyền từ chối, tuy nhiên sẽ không thể hoàn tất đăng ký tài khoản nếu không đồng ý.',
+  'auth.consent.privacyBody':
+    'Dữ liệu thu thập: email, mật khẩu (được mã hóa khi lưu trữ), họ tên, tên doanh nghiệp (với tài khoản doanh nghiệp) và thông tin trích xuất từ CV do ứng viên tải lên.\nMục đích sử dụng: quản lý tài khoản, xử lý và đánh giá hồ sơ ứng tuyển, đồng thời gợi ý việc làm phù hợp.\nThời gian lưu trữ: sẽ được công bố chính thức.\nBạn có quyền từ chối, tuy nhiên sẽ không thể hoàn tất đăng ký tài khoản nếu không đồng ý.',
   'auth.consent.ai': 'Đồng ý với thông báo phân tích bằng AI',
-  'auth.consent.aiBody': 'CV chỉ được AI phân tích sau khi đã ẩn các thông tin cá nhân như họ tên và thông tin liên hệ.\nQuá trình phân tích bằng AI chỉ diễn ra khi bạn chủ động đồng ý, nhằm hỗ trợ đánh giá hồ sơ ứng tuyển và gợi ý việc làm phù hợp.\nKết quả từ AI chỉ mang tính tham khảo. Mọi quyết định tuyển dụng — bao gồm duyệt đạt hay không chọn — đều do nhà tuyển dụng trực tiếp thực hiện.\nỨng viên có thể rút lại đồng ý bất cứ lúc nào; sau khi rút lại, hệ thống sẽ ngừng thực hiện mọi phân tích AI mới.',
+  'auth.consent.aiBody':
+    'CV chỉ được AI phân tích sau khi đã ẩn các thông tin cá nhân như họ tên và thông tin liên hệ.\nQuá trình phân tích bằng AI chỉ diễn ra khi bạn chủ động đồng ý, nhằm hỗ trợ đánh giá hồ sơ ứng tuyển và gợi ý việc làm phù hợp.\nKết quả từ AI chỉ mang tính tham khảo. Mọi quyết định tuyển dụng — bao gồm duyệt đạt hay không chọn — đều do nhà tuyển dụng trực tiếp thực hiện.\nỨng viên có thể rút lại đồng ý bất cứ lúc nào; sau khi rút lại, hệ thống sẽ ngừng thực hiện mọi phân tích AI mới.',
 
   'auth.field.seekerTitle': 'Một bản CV,\ngợi ý ngay việc làm phù hợp',
   'auth.field.seekerPoint1': 'Phân tích trực tiếp nội dung CV gốc sau khi đã ẩn thông tin cá nhân.',
@@ -957,7 +1015,8 @@ export default {
 
   'landing.spine.label': 'Tiêu chí chung',
   'landing.spine.title': 'Một bộ tiêu chí\nkết nối cả hai phía',
-  'landing.spine.lead': 'Cùng một bộ tiêu chí của doanh nghiệp vừa tính điểm phù hợp cho người tìm việc bên trái, vừa xếp hạng ứng viên bên phải.',
+  'landing.spine.lead':
+    'Cùng một bộ tiêu chí của doanh nghiệp vừa tính điểm phù hợp cho người tìm việc bên trái, vừa xếp hạng ứng viên bên phải.',
   'landing.spine.toSeeker': 'Cho người tìm việc',
   'landing.spine.toEmployer': 'Xếp hạng ứng viên',
   'landing.spine.hub.resume': 'CV',
@@ -1014,7 +1073,8 @@ export default {
   'landing.applicant.b.weakness': 'Chưa có dẫn chứng về kinh nghiệm vận hành AWS',
 
   'landing.trust.title': 'Bảo mật dữ liệu & quyền đồng ý:',
-  'landing.trust.body': 'Gợi ý ứng viên chỉ bao gồm những người đã bật hiển thị hồ sơ và luôn giữ ẩn danh cho đến khi họ chấp nhận lời mời. Phân tích AI chỉ chạy khi người dùng chủ động đồng ý.',
+  'landing.trust.body':
+    'Gợi ý ứng viên chỉ bao gồm những người đã bật hiển thị hồ sơ và luôn giữ ẩn danh cho đến khi họ chấp nhận lời mời. Phân tích AI chỉ chạy khi người dùng chủ động đồng ý.',
   'landing.trust.decision': 'Quyết định tuyển dụng cuối cùng luôn thuộc về nhà tuyển dụng.',
   'landing.footer.copyright': '© 2026 CareerSync. Nền tảng kết nối tuyển dụng bằng AI theo tiêu chí của từng doanh nghiệp.',
   'landing.footer.terms': 'Điều khoản dịch vụ',
@@ -1022,7 +1082,8 @@ export default {
 
   'source.title': 'Phân tích yêu cầu tự động',
   'source.ariaLabel': 'Gợi ý tiêu chí từ tài liệu nguồn',
-  'source.lead': 'Tự động gợi ý tiêu chí đánh giá từ tin tuyển dụng hoặc tài liệu đặc tả dự án. Nội dung gốc sẽ không tự động lưu hay đăng công khai.',
+  'source.lead':
+    'Tự động gợi ý tiêu chí đánh giá từ tin tuyển dụng hoặc tài liệu đặc tả dự án. Nội dung gốc sẽ không tự động lưu hay đăng công khai.',
   'source.type': 'Loại tài liệu',
   'source.type.job_posting': 'Tin tuyển dụng',
   'source.type.project_spec': 'Đặc tả dự án',
@@ -1080,7 +1141,8 @@ export default {
   'landingSaas.nav.menuClose': 'Đóng menu điều hướng',
 
   'landingSaas.hero.title': 'Xếp hạng ứng viên bằng dẫn chứng từ CV',
-  'landingSaas.hero.sub': 'CareerSync biến JD thành bộ tiêu chí có trọng số, chấm điểm từng CV kèm đúng dòng trích dẫn làm căn cứ — đồng thời giúp ứng viên thấy rõ mức độ phù hợp và lộ trình chuẩn bị ngay trên cùng bộ tiêu chí đó.',
+  'landingSaas.hero.sub':
+    'CareerSync biến JD thành bộ tiêu chí có trọng số, chấm điểm từng CV kèm đúng dòng trích dẫn làm căn cứ — đồng thời giúp ứng viên thấy rõ mức độ phù hợp và lộ trình chuẩn bị ngay trên cùng bộ tiêu chí đó.',
   'landingSaas.hero.ctaPrimary': 'Bắt đầu ngay',
   'landingSaas.hero.ctaSecondary': 'Xem việc làm',
   'landingSaas.hero.trust': 'Ẩn thông tin cá nhân trước khi AI xử lý · Con người quyết định · Dùng thử ngay',
@@ -1121,7 +1183,8 @@ export default {
   'landingSaas.preview.seeker.gapValue': 'Airflow — được yêu cầu trong JD nhưng chưa có trong CV của bạn',
   'landingSaas.preview.seeker.prepTitle': 'Sẵn sàng phỏng vấn thử với AI',
   'landingSaas.preview.seeker.prepDesc': 'Luyện trả lời câu hỏi qua LiveKit + Anam bám sát tiêu chí của CloudLab trước khi nộp hồ sơ.',
-  'landingSaas.preview.seeker.privacyNote': 'AI không ra quyết định tuyển dụng. Trọng số tiêu chí và dẫn chứng nội bộ của doanh nghiệp luôn được bảo mật.',
+  'landingSaas.preview.seeker.privacyNote':
+    'AI không ra quyết định tuyển dụng. Trọng số tiêu chí và dẫn chứng nội bộ của doanh nghiệp luôn được bảo mật.',
 
   'landingSaas.trust.aria': 'Cam kết bảo mật và minh bạch',
   'landingSaas.trust.pii': 'Phân tích CV ẩn thông tin cá nhân',
@@ -1142,27 +1205,35 @@ export default {
 
   'landingSaas.bento.heading': 'Một bộ tiêu chí chung. Thiết kế cho cả hai phía.',
   'landingSaas.bento.card1.title': 'Danh sách rút gọn đầy đủ căn cứ',
-  'landingSaas.bento.card1.desc': 'Mỗi điểm phù hợp đều tách rõ theo từng tiêu chí và dẫn thẳng về dòng nguyên văn đã kiểm chứng trên CV ẩn thông tin cá nhân.',
+  'landingSaas.bento.card1.desc':
+    'Mỗi điểm phù hợp đều tách rõ theo từng tiêu chí và dẫn thẳng về dòng nguyên văn đã kiểm chứng trên CV ẩn thông tin cá nhân.',
   'landingSaas.bento.card2.title': 'Thiết lập tiêu chí trong vài phút',
-  'landingSaas.bento.card2.desc': 'Dán JD hoặc tải ảnh poster tuyển dụng để tạo nhanh bộ tiêu chí kèm kiểm tra quy chuẩn pháp lý, rồi phân bổ trọng số đủ 100%.',
+  'landingSaas.bento.card2.desc':
+    'Dán JD hoặc tải ảnh poster tuyển dụng để tạo nhanh bộ tiêu chí kèm kiểm tra quy chuẩn pháp lý, rồi phân bổ trọng số đủ 100%.',
   'landingSaas.bento.card3.title': 'Phỏng vấn tập trung xác minh',
-  'landingSaas.bento.card3.desc': 'Câu hỏi xác minh chuyên sâu giúp kiểm chứng các kinh nghiệm chưa rõ số liệu, còn ứng viên có thể luyện tập trước cùng avatar AI trên LiveKit và Anam.',
+  'landingSaas.bento.card3.desc':
+    'Câu hỏi xác minh chuyên sâu giúp kiểm chứng các kinh nghiệm chưa rõ số liệu, còn ứng viên có thể luyện tập trước cùng avatar AI trên LiveKit và Anam.',
   'landingSaas.bento.card4.title': 'Độ phù hợp minh bạch cho ứng viên',
-  'landingSaas.bento.card4.desc': 'Ứng viên thấy rõ mức độ phù hợp, điểm theo từng mục (chưa tính trọng số) và kỹ năng còn thiếu trong CV — cùng lời mời ứng tuyển ẩn danh chỉ hé lộ danh tính khi bạn đồng ý.',
+  'landingSaas.bento.card4.desc':
+    'Ứng viên thấy rõ mức độ phù hợp, điểm theo từng mục (chưa tính trọng số) và kỹ năng còn thiếu trong CV — cùng lời mời ứng tuyển ẩn danh chỉ hé lộ danh tính khi bạn đồng ý.',
   'landingSaas.bento.card4.cta': 'Xem việc làm đang mở',
 
   'landingSaas.quote': 'Mỗi điểm số đều dẫn về một dòng trong CV. Mọi khoảng trống đều thành một câu hỏi.',
 
   'landingSaas.steps.heading': 'Cách hoạt động',
   'landingSaas.steps.s1.title': 'Thiết lập tiêu chí có trọng số',
-  'landingSaas.steps.s1.desc': 'Tạo nhanh bộ tiêu chí từ JD hoặc ảnh poster tuyển dụng. Tiêu chí mang tính phân biệt đối xử sẽ tự động bị chặn kèm trích dẫn quy định pháp luật.',
+  'landingSaas.steps.s1.desc':
+    'Tạo nhanh bộ tiêu chí từ JD hoặc ảnh poster tuyển dụng. Tiêu chí mang tính phân biệt đối xử sẽ tự động bị chặn kèm trích dẫn quy định pháp luật.',
   'landingSaas.steps.s2.title': 'Xem bảng xếp hạng kèm dẫn chứng',
-  'landingSaas.steps.s2.desc': 'Xem điểm từng tiêu chí cùng trích dẫn nguyên văn đã đối chiếu trên CV ẩn thông tin cá nhân, và linh hoạt điều chỉnh trọng số bất cứ lúc nào.',
+  'landingSaas.steps.s2.desc':
+    'Xem điểm từng tiêu chí cùng trích dẫn nguyên văn đã đối chiếu trên CV ẩn thông tin cá nhân, và linh hoạt điều chỉnh trọng số bất cứ lúc nào.',
   'landingSaas.steps.s3.title': 'Xác minh thông tin và quyết định',
-  'landingSaas.steps.s3.desc': 'Dùng ngay câu hỏi xác minh gợi ý trong buổi phỏng vấn, so sánh trực tiếp các ứng viên tiềm năng và tự tay cập nhật trạng thái tuyển dụng.',
+  'landingSaas.steps.s3.desc':
+    'Dùng ngay câu hỏi xác minh gợi ý trong buổi phỏng vấn, so sánh trực tiếp các ứng viên tiềm năng và tự tay cập nhật trạng thái tuyển dụng.',
 
   'landingSaas.walkthrough.title': 'Tuyển Kỹ sư Frontend Cao cấp tại CloudLab',
-  'landingSaas.walkthrough.desc': 'Trải nghiệm trọn vẹn quy trình từ bộ tiêu chí JD có trọng số đến danh sách rút gọn đã kiểm chứng trên dữ liệu mẫu của NextCode và CloudLab.',
+  'landingSaas.walkthrough.desc':
+    'Trải nghiệm trọn vẹn quy trình từ bộ tiêu chí JD có trọng số đến danh sách rút gọn đã kiểm chứng trên dữ liệu mẫu của NextCode và CloudLab.',
   'landingSaas.walkthrough.badge': 'Kịch bản mẫu',
   'landingSaas.walkthrough.m1Label': 'Ứng viên đã chấm điểm',
   'landingSaas.walkthrough.m1Val': '48',
@@ -1175,24 +1246,32 @@ export default {
 
   'landingSaas.faq.heading': 'Câu hỏi thường gặp',
   'landingSaas.faq.q1': 'Điểm của ứng viên được tính như thế nào?',
-  'landingSaas.faq.a1': 'Mỗi CV được chấm dựa trên bộ tiêu chí bạn đã xác nhận cho vị trí tuyển dụng. Từng tiêu chí có điểm riêng, tính theo tỷ lệ trọng số bạn chọn và gắn liền với đúng dòng trích dẫn trên CV làm căn cứ.',
+  'landingSaas.faq.a1':
+    'Mỗi CV được chấm dựa trên bộ tiêu chí bạn đã xác nhận cho vị trí tuyển dụng. Từng tiêu chí có điểm riêng, tính theo tỷ lệ trọng số bạn chọn và gắn liền với đúng dòng trích dẫn trên CV làm căn cứ.',
   'landingSaas.faq.q2': 'AI có quyết định ai trúng tuyển không?',
-  'landingSaas.faq.a2': 'Không. CareerSync không bao giờ tự động duyệt đạt hay loại bất kỳ ứng viên nào. Chỉ nhà tuyển dụng mới cập nhật trạng thái hồ sơ; AI chỉ hỗ trợ chấm điểm từng tiêu chí, trích dẫn CV đã ẩn thông tin cá nhân và gợi ý câu hỏi xác minh.',
+  'landingSaas.faq.a2':
+    'Không. CareerSync không bao giờ tự động duyệt đạt hay loại bất kỳ ứng viên nào. Chỉ nhà tuyển dụng mới cập nhật trạng thái hồ sơ; AI chỉ hỗ trợ chấm điểm từng tiêu chí, trích dẫn CV đã ẩn thông tin cá nhân và gợi ý câu hỏi xác minh.',
   'landingSaas.faq.q3': 'Phỏng vấn AI sẽ hỏi những gì?',
-  'landingSaas.faq.a3': 'Phỏng vấn thử xây dựng bộ câu hỏi bám sát tiêu chí của vị trí, hỏi lần lượt từng câu theo cấp độ ứng viên chọn (Nhập môn, Thực hành hoặc Chuyên sâu) và đào sâu các kinh nghiệm trong CV — hoàn toàn không chấm điểm hay đánh giá đỗ trượt.',
+  'landingSaas.faq.a3':
+    'Phỏng vấn thử xây dựng bộ câu hỏi bám sát tiêu chí của vị trí, hỏi lần lượt từng câu theo cấp độ ứng viên chọn (Nhập môn, Thực hành hoặc Chuyên sâu) và đào sâu các kinh nghiệm trong CV — hoàn toàn không chấm điểm hay đánh giá đỗ trượt.',
   'landingSaas.faq.q4': 'Tính năng phỏng vấn sử dụng công nghệ nào?',
-  'landingSaas.faq.a4': 'Âm thanh và avatar hình ảnh (tùy chọn) vận hành trên LiveKit và Anam, có sẵn chế độ dự phòng chỉ dùng giọng nói. Mọi lời thoại đều được ẩn thông tin cá nhân trước khi AI phân tích.',
+  'landingSaas.faq.a4':
+    'Âm thanh và avatar hình ảnh (tùy chọn) vận hành trên LiveKit và Anam, có sẵn chế độ dự phòng chỉ dùng giọng nói. Mọi lời thoại đều được ẩn thông tin cá nhân trước khi AI phân tích.',
   'landingSaas.faq.q5': 'Có thể sửa tiêu chí sau khi đã chấm điểm không?',
-  'landingSaas.faq.a5': 'Sau khi đăng tin, bạn vẫn có thể điều chỉnh trọng số các tiêu chí miễn tổng bằng 100%. Bảng xếp hạng ứng viên hiện có sẽ tự động tính lại tức thì, nhất quán mà không cần chạy lại phân tích AI.',
+  'landingSaas.faq.a5':
+    'Sau khi đăng tin, bạn vẫn có thể điều chỉnh trọng số các tiêu chí miễn tổng bằng 100%. Bảng xếp hạng ứng viên hiện có sẽ tự động tính lại tức thì, nhất quán mà không cần chạy lại phân tích AI.',
   'landingSaas.faq.q6': 'Ứng viên sẽ nhìn thấy những gì?',
-  'landingSaas.faq.a6': 'Ứng viên thấy điểm phù hợp cùng phân loại (Rất phù hợp, Phù hợp, Có thể phù hợp), điểm theo từng mục (chưa tính trọng số) và các kỹ năng còn thiếu ở vị trí đang mở — hoàn toàn không thấy trọng số hay dẫn chứng đánh giá nội bộ của doanh nghiệp.',
+  'landingSaas.faq.a6':
+    'Ứng viên thấy điểm phù hợp cùng phân loại (Rất phù hợp, Phù hợp, Có thể phù hợp), điểm theo từng mục (chưa tính trọng số) và các kỹ năng còn thiếu ở vị trí đang mở — hoàn toàn không thấy trọng số hay dẫn chứng đánh giá nội bộ của doanh nghiệp.',
 
   'landingSaas.bottom.title': 'Thấy rõ căn cứ cho quyết định tuyển dụng tiếp theo',
-  'landingSaas.bottom.sub': 'Tạo tài khoản doanh nghiệp hoặc ứng viên trong vài giây, hoặc dùng thử bản mẫu để trải nghiệm trọn vẹn quy trình.',
+  'landingSaas.bottom.sub':
+    'Tạo tài khoản doanh nghiệp hoặc ứng viên trong vài giây, hoặc dùng thử bản mẫu để trải nghiệm trọn vẹn quy trình.',
   'landingSaas.bottom.ctaPrimary': 'Bắt đầu tuyển dụng',
   'landingSaas.bottom.ctaSecondary': 'Xem việc làm đang mở',
 
-  'landingSaas.footer.desc': 'Nền tảng tuyển dụng và kết nối việc làm theo tiêu chí — nơi mọi điểm số AI đều minh bạch căn cứ và mọi quyết định đều thuộc về con người.',
+  'landingSaas.footer.desc':
+    'Nền tảng tuyển dụng và kết nối việc làm theo tiêu chí — nơi mọi điểm số AI đều minh bạch căn cứ và mọi quyết định đều thuộc về con người.',
   'landingSaas.footer.colProduct': 'Sản phẩm',
   'landingSaas.footer.colWorkspaces': 'Không gian',
   'landingSaas.footer.forTeams': 'Cho nhà tuyển dụng',
@@ -1219,11 +1298,15 @@ export default {
   'landingSaas.depth.deep': 'Chuyên sâu',
   'landingSaas.compare.toggleAria': 'So sánh sàng lọc hồ sơ khi chưa dùng và khi dùng CareerSync',
   'landingSaas.workspaces.heading': 'Hai không gian, một bộ tiêu chí',
-  'landingSaas.workspaces.sub': 'Nhà tuyển dụng xem bảng xếp hạng kèm dòng trích dẫn CV phía sau mỗi điểm số. Ứng viên thấy rõ mức độ phù hợp, kỹ năng còn thiếu và lộ trình chuẩn bị trên cùng bộ tiêu chí.',
-  'landingSaas.workspaces.teamsDesc': 'Xếp hạng ứng viên theo bộ tiêu chí có trọng số của riêng bạn, kèm tóm tắt độ phù hợp từ AI và trích dẫn CV cho từng hồ sơ.',
-  'landingSaas.workspaces.seekersDesc': 'Gợi ý việc làm kèm điểm và mức độ phù hợp, điểm theo từng mục (chưa tính trọng số) cùng các kỹ năng CV bạn còn thiếu.',
+  'landingSaas.workspaces.sub':
+    'Nhà tuyển dụng xem bảng xếp hạng kèm dòng trích dẫn CV phía sau mỗi điểm số. Ứng viên thấy rõ mức độ phù hợp, kỹ năng còn thiếu và lộ trình chuẩn bị trên cùng bộ tiêu chí.',
+  'landingSaas.workspaces.teamsDesc':
+    'Xếp hạng ứng viên theo bộ tiêu chí có trọng số của riêng bạn, kèm tóm tắt độ phù hợp từ AI và trích dẫn CV cho từng hồ sơ.',
+  'landingSaas.workspaces.seekersDesc':
+    'Gợi ý việc làm kèm điểm và mức độ phù hợp, điểm theo từng mục (chưa tính trọng số) cùng các kỹ năng CV bạn còn thiếu.',
   'landingSaas.trustSection.heading': 'Bảo mật gắn liền trong từng điểm số',
-  'landingSaas.trustSection.sub': 'Thông tin cá nhân luôn được ẩn trước khi AI đọc CV, mọi trích dẫn đều đối chiếu trực tiếp trên bản đã ẩn thông tin, và chỉ nhà tuyển dụng mới có quyền thay đổi trạng thái hồ sơ.',
+  'landingSaas.trustSection.sub':
+    'Thông tin cá nhân luôn được ẩn trước khi AI đọc CV, mọi trích dẫn đều đối chiếu trực tiếp trên bản đã ẩn thông tin, và chỉ nhà tuyển dụng mới có quyền thay đổi trạng thái hồ sơ.',
   'landingSaas.rules.heading': 'Nguyên tắc sản phẩm có thể kiểm chứng',
   'landingSaas.rules.sub': 'Mỗi con số dưới đây đều là quy chuẩn vận hành thật của sản phẩm, không phải lời quảng cáo.',
   'landingSaas.rules.r1Val': '10',
@@ -1331,7 +1414,8 @@ export default {
   'm6.jobs.trackApp': 'Theo dõi hồ sơ',
   'm6.jobs.openRole': 'Đang tuyển',
   'm6.jobs.noAppsTitle': 'Chưa có hồ sơ ứng tuyển nào',
-  'm6.jobs.noAppsBody': 'Ứng tuyển một vị trí để theo dõi tiến trình xử lý của nhà tuyển dụng tại đây. Điểm phù hợp sẽ tự động ẩn sau khi bạn nộp hồ sơ.',
+  'm6.jobs.noAppsBody':
+    'Ứng tuyển một vị trí để theo dõi tiến trình xử lý của nhà tuyển dụng tại đây. Điểm phù hợp sẽ tự động ẩn sau khi bạn nộp hồ sơ.',
   'm6.jobs.prepare': 'Chuẩn bị',
   'm6.jobs.recruiterStatusNote': 'Nhà tuyển dụng quyết định',
   'm6.jobs.overviewTitle': 'Tổng quan phù hợp',
@@ -1390,7 +1474,8 @@ export default {
   'm6.apps.prepare': 'Chuẩn bị',
   'm6.apps.viewJob': 'Xem tin',
   'm6.apps.openPrep': 'Lộ trình kỹ năng & câu hỏi',
-  'm6.apps.footerNote': 'Hiển thị {shown}/{total} · Trạng thái chỉ đổi khi nhà tuyển dụng cập nhật (điểm phù hợp được ẩn sau khi nộp hồ sơ).',
+  'm6.apps.footerNote':
+    'Hiển thị {shown}/{total} · Trạng thái chỉ đổi khi nhà tuyển dụng cập nhật (điểm phù hợp được ẩn sau khi nộp hồ sơ).',
 
   'm6.cv.openToWork': 'Sẵn sàng nhận lời mời',
   'm6.cv.confirmedVer': 'Đã xác nhận · v{v}',
@@ -1411,7 +1496,8 @@ export default {
   'm6.cv.suggestedFixesCount': '{n} gợi ý cải thiện',
   'm6.cv.rerunCheck': 'Chạy lại rà soát CV',
   'm6.cv.whySummary': 'Cách tổng hợp kết quả này',
-  'm6.cv.whySummaryBody': 'Hệ thống đối chiếu trực tiếp các mục, mốc thời gian làm việc và công nghệ dự án trên bản PDF đã ẩn thông tin cá nhân để kết quả chấm điểm luôn minh bạch.',
+  'm6.cv.whySummaryBody':
+    'Hệ thống đối chiếu trực tiếp các mục, mốc thời gian làm việc và công nghệ dự án trên bản PDF đã ẩn thông tin cá nhân để kết quả chấm điểm luôn minh bạch.',
   'm6.cv.strengthsTitle': 'Điểm mạnh & dẫn chứng',
   'm6.cv.maskedPii': 'Đã ẩn thông tin cá nhân: {kinds}',
   'm6.cv.maskedReady': 'Đã ẩn thông tin cá nhân',
@@ -1444,7 +1530,8 @@ export default {
   'm6.cv.copyText': 'Sao chép nội dung',
   'm6.cv.copied': 'Đã sao chép',
 
-  'm6.sInt.subtitle': 'Luyện phỏng vấn trực tiếp bằng giọng nói & avatar Anam AI, tự động ẩn thông tin cá nhân và nhận xét chi tiết theo tiêu chí.',
+  'm6.sInt.subtitle':
+    'Luyện phỏng vấn trực tiếp bằng giọng nói & avatar Anam AI, tự động ẩn thông tin cá nhân và nhận xét chi tiết theo tiêu chí.',
   'm6.sInt.consentTitle': 'Cần đồng ý sử dụng AI',
   'm6.sInt.consentBody': 'Bạn đã rút lại đồng ý sử dụng AI. Hãy đồng ý lại để luyện phỏng vấn bằng giọng nói & avatar.',
   'm6.sInt.consentAction': 'Xem lại đồng ý AI',
@@ -1470,7 +1557,8 @@ export default {
   'm6.sInt.unmuteMic': 'Bật micro',
   'm6.sInt.endBtn': 'Kết thúc phỏng vấn',
   'm6.sInt.topicsTitle': 'Chủ đề & hội thoại trực tiếp',
-  'm6.sInt.transcriptEmpty': 'Nội dung trao đổi (đã ẩn thông tin cá nhân) sẽ tự động cập nhật tại đây sau mỗi 2 giây khi buổi phỏng vấn bắt đầu.',
+  'm6.sInt.transcriptEmpty':
+    'Nội dung trao đổi (đã ẩn thông tin cá nhân) sẽ tự động cập nhật tại đây sau mỗi 2 giây khi buổi phỏng vấn bắt đầu.',
   'm6.sInt.roleAgent': 'Người phỏng vấn AI',
   'm6.sInt.roleYou': 'Bạn',
   'm6.sInt.historyEmptyTitle': 'Chưa có phiên phỏng vấn nào',
@@ -1486,7 +1574,8 @@ export default {
   'm6.sInt.deleteConfirmBody': 'Thao tác này sẽ xóa vĩnh viễn bản ghi hội thoại và nhận xét của phiên phỏng vấn này.',
   'm6.sInt.deleteConfirmDo': 'Xóa phiên',
   'm6.sInt.feedbackReadyTitle': 'Tạo nhận xét sau phỏng vấn',
-  'm6.sInt.feedbackReadyBody': 'Xem điểm mạnh kèm trích dẫn từ buổi trao đổi, các chủ đề chưa đề cập và tài liệu ôn tập (chỉ mang tính luyện tập, không chấm điểm hay đánh giá đạt/không đạt).',
+  'm6.sInt.feedbackReadyBody':
+    'Xem điểm mạnh kèm trích dẫn từ buổi trao đổi, các chủ đề chưa đề cập và tài liệu ôn tập (chỉ mang tính luyện tập, không chấm điểm hay đánh giá đạt/không đạt).',
   'm6.sInt.feedbackLoadBtn': 'Xem báo cáo nhận xét',
   'm6.sInt.feedbackEmptyTitle': 'Chọn phiên phỏng vấn đã hoàn thành',
   'm6.sInt.feedbackEmptyBody': 'Hoàn thành buổi phỏng vấn hoặc chọn phiên đã luyện trong Lịch sử để xem điểm mạnh và gợi ý cải thiện.',
@@ -1504,7 +1593,8 @@ export default {
   'm6.sInt.statusConnected': 'Đã kết nối. Đang chờ người phỏng vấn AI…',
   'm6.sInt.statusAvatarJoined': 'Avatar đã kết nối. Đang chuẩn bị hình ảnh và giọng nói…',
   'm6.sInt.statusAgentJoined': 'Người phỏng vấn AI đã sẵn sàng. Hãy trả lời tự nhiên khi được chào hỏi.',
-  'm6.sInt.statusAgentTimeout': 'Người phỏng vấn AI chưa phản hồi sau 20 giây. Bạn có thể kết thúc phiên hoặc đợi thêm trong lúc hệ thống khởi động.',
+  'm6.sInt.statusAgentTimeout':
+    'Người phỏng vấn AI chưa phản hồi sau 20 giây. Bạn có thể kết thúc phiên hoặc đợi thêm trong lúc hệ thống khởi động.',
   'm6.sInt.statusEnded': 'Buổi phỏng vấn đã kết thúc. Báo cáo nhận xét của bạn đã sẵn sàng.',
   'm6.sInt.statusSessionFinished': 'Phiên phỏng vấn: {status}. Nhận xét đã sẵn sàng.',
   'm6.sInt.lobbyHeading': 'Thiết lập buổi phỏng vấn thử',
@@ -1574,7 +1664,8 @@ export default {
   'm6.settings.privacyFeat4Title': 'Nguồn ứng viên ẩn danh',
   'm6.settings.privacyFeat4Desc': 'Cho phép nhà tuyển dụng tìm thấy hồ sơ ẩn danh của bạn khi bạn bật chế độ hiển thị.',
   'm6.settings.withdrawSectionTitle': 'Quản lý quyền sử dụng AI',
-  'm6.settings.withdrawSectionDesc': 'Bạn có thể rút lại đồng ý bất cứ lúc nào. Dữ liệu hiện có vẫn được giữ nguyên và bạn có thể bật lại bất cứ khi nào cần.',
+  'm6.settings.withdrawSectionDesc':
+    'Bạn có thể rút lại đồng ý bất cứ lúc nào. Dữ liệu hiện có vẫn được giữ nguyên và bạn có thể bật lại bất cứ khi nào cần.',
   'm6.settings.prefVisiblePill': 'Hiển thị ẩn danh',
   'm6.settings.prefHiddenPill': 'Đang ẩn',
   'm6.settings.changePhoto': 'Đổi ảnh',
@@ -1618,7 +1709,8 @@ export default {
   'm6.cJobs.queuedScoring': 'Đang chờ AI chấm điểm',
   'm6.cJobs.studioLabel': 'Thiết lập tiêu chí',
   'm6.cJobs.studioTitle': 'Chuyển JD thành tiêu chí có trọng số',
-  'm6.cJobs.studioDesc': 'Tải ảnh tin tuyển dụng hoặc soạn JD từ đầu. CareerSync tự động gợi ý bộ tiêu chí tổng trọng số 100% và rà soát quy định tuyển dụng hợp lệ.',
+  'm6.cJobs.studioDesc':
+    'Tải ảnh tin tuyển dụng hoặc soạn JD từ đầu. CareerSync tự động gợi ý bộ tiêu chí tổng trọng số 100% và rà soát quy định tuyển dụng hợp lệ.',
   'm6.cJobs.openStudio': 'Mở thiết lập tiêu chí',
   'm6.cJobs.newDraft': 'Tạo bản nháp mới',
   'm6.cJobs.pipelineStage': 'Hồ sơ theo giai đoạn',
@@ -1643,7 +1735,8 @@ export default {
   'm6.cJobs.sixWeekTotal': 'Tổng 6 tuần',
   'm6.cJobs.weeklyAvg': 'Trung bình/tuần',
   'm6.cJobs.onboardTitle': 'Bắt đầu tuyển dụng trong 3 bước',
-  'm6.cJobs.onboardLead': 'Hoàn thiện hồ sơ doanh nghiệp và đăng tin đầu tiên kèm tiêu chí có trọng số để nhận danh sách ứng viên xếp hạng tự động.',
+  'm6.cJobs.onboardLead':
+    'Hoàn thiện hồ sơ doanh nghiệp và đăng tin đầu tiên kèm tiêu chí có trọng số để nhận danh sách ứng viên xếp hạng tự động.',
   'm6.cJobs.onboardStep1': 'Hoàn thiện hồ sơ doanh nghiệp',
   'm6.cJobs.onboardStep2': 'Tạo tin & tiêu chí có trọng số',
   'm6.cJobs.onboardStep3': 'Đăng tin & sàng lọc ứng viên',
@@ -1677,7 +1770,8 @@ export default {
   'm6.aplDetail.expandAll': 'Mở tất cả',
   'm6.aplDetail.collapseAll': 'Thu gọn tất cả',
   'm6.aplDetail.maskedCv': 'CV đã ẩn thông tin',
-  'm6.aplDetail.compareTop2Desc': 'Đối chiếu trực tiếp ứng viên này với một ứng viên đã đánh giá khác về dẫn chứng CV, trọng số tiêu chí và điểm chi tiết.',
+  'm6.aplDetail.compareTop2Desc':
+    'Đối chiếu trực tiếp ứng viên này với một ứng viên đã đánh giá khác về dẫn chứng CV, trọng số tiêu chí và điểm chi tiết.',
   'm6.aplDetail.compareTop2Btn': 'So sánh song song',
   'm6.aplDetail.regenQuestions': 'Tạo lại câu hỏi',
   'm6.aplDetail.verifyQuoteBadge': 'Xác minh trích dẫn',
@@ -1685,7 +1779,8 @@ export default {
   'm6.talentPool.title': 'Nguồn ứng viên',
   'm6.talentPool.tabDiscover': 'Khám phá ứng viên',
   'm6.talentPool.tabOffers': 'Lời mời đã gửi',
-  'm6.talentPool.subtitle': 'Khám phá ứng viên ẩn danh phù hợp với tiêu chí các vị trí đang tuyển. Danh tính chỉ hiển thị khi ứng viên chấp nhận lời mời.',
+  'm6.talentPool.subtitle':
+    'Khám phá ứng viên ẩn danh phù hợp với tiêu chí các vị trí đang tuyển. Danh tính chỉ hiển thị khi ứng viên chấp nhận lời mời.',
   'm6.talentPool.matchRole': 'Tìm ứng viên theo vị trí',
   'm6.talentPool.anonHint': 'Danh tính được giữ kín cho đến khi ứng viên chấp nhận lời mời.',
   'm6.talentPool.noRoleTitle': 'Chưa có vị trí nào đang đăng',
@@ -1699,7 +1794,8 @@ export default {
   'm6.cInt.noRoleTitle': 'Chưa có vị trí nào đang đăng',
   'm6.cInt.noRoleBody': 'Đăng tin tuyển dụng trước để nhận hồ sơ ứng viên và tạo câu hỏi xác minh bằng AI.',
   'm6.cInt.noApplicantsTitle': 'Chưa có ứng viên nào cho vị trí này',
-  'm6.cInt.noApplicantsBody': 'Sau khi ứng viên nộp hồ sơ và hoàn tất đánh giá AI, bạn có thể tạo câu hỏi xác minh riêng cho từng người tại đây.',
+  'm6.cInt.noApplicantsBody':
+    'Sau khi ứng viên nộp hồ sơ và hoàn tất đánh giá AI, bạn có thể tạo câu hỏi xác minh riêng cho từng người tại đây.',
   'm6.cInt.backOverview': 'Quay lại tổng quan',
   'm6.cInt.applicantsCount': 'Ứng viên ({n})',
   'm6.cInt.openFullEval': 'Xem đánh giá chi tiết',

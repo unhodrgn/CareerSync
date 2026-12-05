@@ -19,7 +19,13 @@ export type ExperienceDisplay = { kind: 'stated'; months: number } | { kind: 'pe
 
 export function experienceDisplay(experienceMonths: number, gate: RequiredGateOut | null | undefined): ExperienceDisplay {
   const check = decidingCheck(gate);
-  if (check && check.basis === 'stated' && typeof check.candidate_months === 'number' && Number.isFinite(check.candidate_months) && check.candidate_months >= 0) {
+  if (
+    check &&
+    check.basis === 'stated' &&
+    typeof check.candidate_months === 'number' &&
+    Number.isFinite(check.candidate_months) &&
+    check.candidate_months >= 0
+  ) {
     return { kind: 'stated', months: check.candidate_months };
   }
   return { kind: 'periods', months: experienceMonths };
@@ -49,7 +55,11 @@ export function durationText(months: number, stated = false): DurationText {
  */
 export type MatchView = 'score' | 'pending' | 'applied' | 'gateFail' | 'noScore';
 
-export function matchView(match: Pick<JobMatch, 'status' | 'required_gate'> | null | undefined, hasScore: boolean, applied: boolean): MatchView {
+export function matchView(
+  match: Pick<JobMatch, 'status' | 'required_gate'> | null | undefined,
+  hasScore: boolean,
+  applied: boolean,
+): MatchView {
   if (match?.status === 'done' && hasScore) return 'score';
   if (match?.status === 'pending' && !applied) return 'pending';
   if (applied) return 'applied';
