@@ -35,7 +35,7 @@ export default function Talent() {
 }
 
 export function TalentBoard({ jobId: id, showHeader = false }: { jobId: number; showHeader?: boolean }) {
-  const job = useApi(() => api.job(id), [id]);
+  const job = useApi(() => api.job(id), [id], { cacheKey: `job:${id}` });
   const talent = useApi(() => api.talent(id), [id]);
   usePolling(talent.state.status === 'ok' && talent.state.data.pending_count > 0, talent.refresh);
   useDocumentTitle(showHeader && job.state.status === 'ok' ? job.state.data.title : null);

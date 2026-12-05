@@ -52,7 +52,7 @@ export default function Applicants() {
   const [params, setParams] = useSearchParams();
   const routeJobId = jobId ? Number(jobId) : Number(params.get('jobId')) || null;
 
-  const jobs = useApi(() => api.myJobs(), []);
+  const jobs = useApi(() => api.myJobs(), [], { cacheKey: 'myJobs' });
   const activeJobs = useMemo(
     () => (jobs.state.status === 'ok' ? jobs.state.data.filter((j) => j.status === 'published' || j.status === 'closed') : []),
     [jobs.state],
@@ -116,7 +116,7 @@ function ApplicantsForJob({
   activeJobs: { id: number; title: string; status: string }[];
   onSwitchJob: (nextId: number) => void;
 }) {
-  const job = useApi(() => api.job(id), [id]);
+  const job = useApi(() => api.job(id), [id], { cacheKey: `job:${id}` });
   const [params, setParams] = useSearchParams();
   const [query, setQuery] = useState(() => params.get('q') ?? '');
   const [statusFilter, setStatusFilter] = useState<ApplicationStatus[]>([]);

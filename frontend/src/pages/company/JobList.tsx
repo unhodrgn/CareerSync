@@ -67,7 +67,7 @@ const APP_TONE: Record<ApplicationStatus, PillTone> = {
  */
 export default function JobList() {
   const { user } = useAuth();
-  const { state, reload } = useApi(() => api.myCompanyOverview(), []);
+  const { state, reload } = useApi(() => api.myCompanyOverview(), [], { cacheKey: 'companyOverview' });
   const [statusFilter, setStatusFilter] = useState<
     "all" | "published" | "draft" | "closed"
   >("all");

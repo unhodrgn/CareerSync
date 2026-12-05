@@ -46,11 +46,11 @@ export default function RecommendedJobs() {
   }, [params]);
 
   const { savedIds, isSaved, toggleSave } = useSavedJobs();
-  const { state: recoState, reload, refresh } = useApi(() => api.recommendations(50), []);
+  const { state: recoState, reload, refresh } = useApi(() => api.recommendations(50), [], { cacheKey: 'recommendations:50' });
   usePolling(recoState.status === 'ok' && recoState.data.pending_count > 0, refresh);
-  const { state: prefsState } = useApi(() => api.myPreferences(), []);
-  const { state: jobsState } = useApi(() => api.jobs({ limit: 100 }), []);
-  const { state: appsState } = useApi(() => api.myApplications(), []);
+  const { state: prefsState } = useApi(() => api.myPreferences(), [], { cacheKey: 'myPreferences' });
+  const { state: jobsState } = useApi(() => api.jobs({ limit: 100 }), [], { cacheKey: 'jobs:limit100' });
+  const { state: appsState } = useApi(() => api.myApplications(), [], { cacheKey: 'myApplications' });
 
   const prefs = prefsState.status === 'ok' ? prefsState.data : null;
   const prefsStatus = preferenceStatus(prefsState);

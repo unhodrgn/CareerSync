@@ -45,6 +45,7 @@ export default function JobDetail() {
   const job = useApi(
     () => (validId ? api.job(id) : Promise.reject(new ApiError(404, 'JOB_NOT_FOUND', 'Job not found'))),
     [id, validId, user?.id],
+    { cacheKey: validId ? `job:${id}` : undefined },
   );
   const seeker = user?.role === 'seeker';
   const [tab, setTab] = useState<'details' | 'match'>('details');
@@ -584,7 +585,7 @@ function MatchSection({ data }: { data: SeekerJobContext }) {
 }
 
 function MatchBreakdown({ match }: { match: JobMatch }) {
-  const { state } = useApi(() => api.myPreferences(), []);
+  const { state } = useApi(() => api.myPreferences(), [], { cacheKey: 'myPreferences' });
   return <ScoreBreakdown categories={match.categories} preference={match.preference_score} prefs={preferenceStatus(state)} hideTitle />;
 }
 

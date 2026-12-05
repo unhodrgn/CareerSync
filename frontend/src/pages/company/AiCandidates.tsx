@@ -26,7 +26,7 @@ export default function AiCandidates({ initialTab }: { initialTab?: 'discover' |
   const activeTab = isOffersRoute ? 'offers' : tabParam === 'offers' ? 'offers' : localTab;
 
   const initialJobId = Number(params.get('jobId')) || null;
-  const jobs = useApi(() => api.myJobs(), []);
+  const jobs = useApi(() => api.myJobs(), [], { cacheKey: 'myJobs' });
   const [selectedJobId, setSelectedJobId] = useState<number | null>(initialJobId);
 
   const publishedJobs = useMemo(

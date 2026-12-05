@@ -381,7 +381,7 @@ GET /api/talent-offers/sent (implemented) → [{"offer_id", "job_id", "job_title
 
 ## 5. Frontend
 
-Routes from `frontend/src/routes/router.tsx` (paths in `routes/paths.ts`); every HTTP call goes through `frontend/src/api/client.ts` (`api.*`). Role and consent are enforced by `auth/RequireRole.tsx`: guests go to `/login?next=…`, the wrong role goes to its own home, and a user whose consent text is outdated goes to `/consent` (D17). A seeker who withdrew AI consent is let through; the shell offers to consent again. The token is kept in `sessionStorage` (`auth/tokenStorage.ts`); a 401 on an authenticated call clears it. UI text comes from `src/i18n/` (`t()`) with runtime switching across English (`en`), Korean (`ko`), and Vietnamese (`vi`) via `LanguageSwitcher`; backend error codes map to localized UI messages in `api/errors.ts`. All data is real (no mock data).
+Routes from `frontend/src/routes/router.tsx` (paths in `routes/paths.ts`); every HTTP call goes through `frontend/src/api/client.ts` (`api.*`). Pages load data with `api/useApi.ts`: a request still running when the page's parameters change or the page closes is aborted; with a `cacheKey` the last answer shows at once and a fresh one loads behind it (in memory only, at most 50 answers, emptied whenever the token changes, `api/cache.ts`). Read pages use it (job list and detail, company jobs and overview, recommendations, applications, preferences); AI-generated content and editing pages do not. Role and consent are enforced by `auth/RequireRole.tsx`: guests go to `/login?next=…`, the wrong role goes to its own home, and a user whose consent text is outdated goes to `/consent` (D17). A seeker who withdrew AI consent is let through; the shell offers to consent again. The token is kept in `sessionStorage` (`auth/tokenStorage.ts`); a 401 on an authenticated call clears it. UI text comes from `src/i18n/` (`t()`) with runtime switching across English (`en`), Korean (`ko`), and Vietnamese (`vi`) via `LanguageSwitcher`; backend error codes map to localized UI messages in `api/errors.ts`. All data is real (no mock data).
 
 | Route                                              | Page (`src/pages/`)                                     | Role                                                      | Calls (`api.*`)                                                                                                                                                                |
 | -------------------------------------------------- | ------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -708,7 +708,7 @@ CareerSync/
     ├── tests/                   # Unit tests run with Node's built-in runner (node --test; via backend/tests/test_frontend_node_unit.py)
     └── src/
         ├── App.tsx, main.tsx
-        ├── api/                 # Fetch client and error texts
+        ├── api/                 # Fetch client, error texts, useApi (abort, in-memory cache), usePolling
         ├── assets/brand/        # CareerSync brand SVGs, icons and reference image
         ├── assets/fonts/        # Pretendard (with its license)
         ├── assets/landing/      # Landing screenshots of the running app (synthetic seed data, WebP)
