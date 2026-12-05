@@ -4,6 +4,7 @@ import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from ai.embedding.model import configured_model, get_embedder
@@ -52,6 +53,11 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="CareerSync API", lifespan=lifespan)
+if settings.CORS_ALLOW_ORIGINS:  # none by default: the frontend calls /api on its own origin (D109)
+    app.add_middleware(
+        CORSMiddleware, allow_origins=list(settings.CORS_ALLOW_ORIGINS), allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Authorization", "Content-Type"],
+    )
 
 app.include_router(auth.router, prefix="/api")
 app.include_router(users.router, prefix="/api")

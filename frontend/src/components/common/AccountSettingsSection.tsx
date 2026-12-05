@@ -63,7 +63,9 @@ export default function AccountSettingsSection({
   emailHint: string;
   headerActions?: ReactNode;
 }) {
-  const { user, setUser } = useAuth();
+  const { user, setUser, logoutAll } = useAuth();
+  const [allBusy, setAllBusy] = useState(false);
+  const [allError, setAllError] = useState<string | null>(null);
 
   // Avatar state
   const avatarInputRef = useRef<HTMLInputElement>(null);
@@ -184,6 +186,17 @@ export default function AccountSettingsSection({
       setPwError(errorText(err));
     } finally {
       setPwBusy(false);
+    }
+  };
+
+  const endAllSessions = async () => {
+    setAllBusy(true);
+    setAllError(null);
+    try {
+      await logoutAll(); // signed out here too: the route guard takes the user to the login page
+    } catch (err) {
+      setAllError(errorText(err));
+      setAllBusy(false);
     }
   };
 
@@ -342,7 +355,7 @@ export default function AccountSettingsSection({
             <h2 style={{ margin: 0, fontSize: 17.5, fontWeight: 700 }}>{t('m6.settings.securityTitle')}</h2>
             <p style={{ margin: '3px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>{t('m6.settings.securitySub')}</p>
           </div>
-          {!pwOpen && (
+          {!pwOpen && !user?.google_only && (
             <button
               type="button"
               className={`${w.btnOutline} ${w.btnSm}`}
@@ -353,6 +366,8 @@ export default function AccountSettingsSection({
             </button>
           )}
         </div>
+
+        {user?.google_only && <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>{t('m6.settings.googleOnly')}</p>}
 
         {pwSaved && !pwOpen && (
           <p className={ui.done} role="status" style={{ margin: 0 }}>
@@ -436,6 +451,14 @@ export default function AccountSettingsSection({
             </div>
           </form>
         )}
+
+        <div className={w.rowBetween} style={{ gap: 12, paddingTop: 14, borderTop: '1px solid var(--ds-line-soft)' }}>
+          <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>{t('m6.settings.logoutAllHint')}</p>
+          <button type="button" className={`${w.btnOutline} ${w.btnSm}`} disabled={allBusy} onClick={() => void endAllSessions()}>
+            {allBusy ? t('m6.settings.loggingOutAll') : t('m6.settings.logoutAll')}
+          </button>
+        </div>
+        {allError && <InlineError>{allError}</InlineError>}
       </section>
     </div>
   );

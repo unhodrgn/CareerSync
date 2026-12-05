@@ -50,8 +50,9 @@ CLAIMS = (
         f"{CONFIG} RECO_BAND_HIGH, RECO_BAND_MID; the lowest Final from RECO_*_WEIGHT and RECO_MIN_*",
     ),
     Claim("match-bands-short", r"Final ≥ (\d+) / (\d+)–(\d+) / (\d+)–(\d+)", _bands, f"{CONFIG} RECO_BAND_HIGH, RECO_BAND_MID"),
-    Claim("token-hours", r"(\d+) h access token", lambda: (s.JWT_EXPIRE_MINUTES / 60,), f"{CONFIG} JWT_EXPIRE_MINUTES"),
-    Claim("token-expired-hours", r"expired after (\d+) hours", lambda: (s.JWT_EXPIRE_MINUTES / 60,), f"{CONFIG} JWT_EXPIRE_MINUTES"),
+    Claim("token-minutes", r"(\d+) min access token", lambda: (s.JWT_EXPIRE_MINUTES,), f"{CONFIG} JWT_EXPIRE_MINUTES"),
+    Claim("refresh-days", r"(\d+)-day refresh token", lambda: (s.REFRESH_TOKEN_DAYS,), f"{CONFIG} REFRESH_TOKEN_DAYS"),
+    Claim("session-ended-days", r"the session ended \((\d+) days after", lambda: (s.REFRESH_TOKEN_DAYS,), f"{CONFIG} REFRESH_TOKEN_DAYS"),
     Claim(
         "pdf-pages-mb",
         r"≤ (\d+) pages, ≤ (\d+) MB",
