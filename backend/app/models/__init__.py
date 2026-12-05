@@ -17,6 +17,7 @@ from app.models.job import JobPosting, JobRequirementAnalysis
 from app.models.matching import (
     CompanyProject,
     CompanyProjectTech,
+    SavedJob,
     SeekerJobKeyword,
     SeekerPreference,
     SeekerPreferredEmploymentType,
@@ -54,6 +55,7 @@ __all__ = [
     "JobPosting",
     "JobRequirementAnalysis",
     "RateLimitBucket",
+    "SavedJob",
     "SeekerJobKeyword",
     "SeekerPreference",
     "SeekerPreferredEmploymentType",

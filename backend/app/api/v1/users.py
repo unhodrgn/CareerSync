@@ -1,10 +1,11 @@
-"""Current user, account settings, and consent."""
+"""Current user, account settings, consent and saved jobs."""
 from fastapi import APIRouter, status
 
 from app.core.deps import CurrentUser, DbSession
-from app.schemas.auth import AccountUpdateIn, ConsentIn, PasswordChangeIn, UserOut
+from app.core.params import Int32Path
+from app.schemas.auth import AccountUpdateIn, ConsentIn, PasswordChangeIn, SavedJobsOut, UserOut
 from app.core.config import settings
-from app.services import auth_service, consent_service, rate_limit_service
+from app.services import auth_service, consent_service, rate_limit_service, saved_job_service
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -39,3 +40,18 @@ def consent(body: ConsentIn, db: DbSession, user: CurrentUser):
 )
 def withdraw_ai_consent(db: DbSession, user: CurrentUser):
     return consent_service.withdraw_ai(db, user)
+
+
+@router.get("/me/saved-jobs", response_model=SavedJobsOut, summary="Ids of the seeker's saved jobs, newest first (D108)")
+def saved_jobs(db: DbSession, user: CurrentUser):
+    return SavedJobsOut(job_ids=saved_job_service.job_ids(db, user))
+
+
+@router.put("/me/saved-jobs/{job_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Save a job the seeker can see (idempotent)")
+def save_job(job_id: Int32Path, db: DbSession, user: CurrentUser):
+    saved_job_service.save(db, user, job_id)
+
+
+@router.delete("/me/saved-jobs/{job_id}", status_code=status.HTTP_204_NO_CONTENT, summary="Remove a saved job (idempotent)")
+def unsave_job(job_id: Int32Path, db: DbSession, user: CurrentUser):
+    saved_job_service.remove(db, user, job_id)

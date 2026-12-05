@@ -135,6 +135,8 @@ def ranked(
     min_fit: float | None = None,
     evaluation_status: str | None = None,
     required_gate: str | None = None,
+    limit: int | None = None,
+    offset: int = 0,
 ) -> ApplicantList:
     """Applicants ranked by Fit. Quick filters (D22) apply after ranking, so a rank is the same with or
     without them; `min_fit` leaves out applicants without a Fit (pending or failed evaluation).
@@ -190,6 +192,7 @@ def ranked(
     # Pending and failed evaluations after the ranked ones, oldest application first
     ordered += sorted((r for r in rows.values() if r.rank is None), key=lambda r: r.applied_at)
     total = len(ordered)
+    pending = sum(r.evaluation_status == EvaluationStatus.PENDING for r in ordered)
     if statuses:
         ordered = [r for r in ordered if r.status in statuses]
     if evaluation_status:
@@ -204,7 +207,12 @@ def ranked(
         criteria=[CriterionBrief(id=c.id, name=c.name, category=c.category, weight=round(c.effective_weight, 1)) for c in loaded.items],
         excluded_criteria=[ExcludedBrief(id=x.id, name=x.name) for x in loaded.excluded],
         total_count=total,
-        items=ordered,
+        filtered_count=len(ordered),
+        pending_count=pending,
+        limit=limit,
+        offset=offset,
+        # Paged after ranking and filtering, so ranks and counts do not depend on the page
+        items=ordered[offset : offset + limit] if limit else ordered[offset:],
     )
 
 

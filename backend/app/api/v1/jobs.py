@@ -1,12 +1,12 @@
 """Job posting routes."""
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Query, Response, UploadFile, status
 from fastapi.concurrency import run_in_threadpool
 
 from app.core.deps import CompanyUser, DbSession, OptionalUser
 from app.models import JobPosting
-from app.schemas.job import JobCreate, JobListItem, JobOut, JobPage, JobUpdate
+from app.schemas.job import EmploymentType, JobCreate, JobListItem, JobOut, JobPage, JobUpdate
 from app.schemas.cv import CriteriaPreviewIn, CriteriaPreviewOut, JdAnalysisOut, JdDraftIn, JdDraftOut, PosterTextOut
 from app.core.config import settings
 from app.core.params import Int32Path
@@ -79,9 +79,12 @@ def list_jobs(
     q: Annotated[str | None, Query(max_length=100, description="Search in title")] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
+    location: Annotated[str | None, Query(max_length=100, description="Exact location, one of `locations`")] = None,
+    employment_type: Annotated[EmploymentType | None, Query()] = None,
+    experience: Annotated[Literal["entry", "experienced"] | None, Query(description="entry: no minimum experience")] = None,
 ):
-    jobs, total = job_service.list_public(db, q, limit, offset)
-    return JobPage(items=_items(db, jobs), total=total, limit=limit, offset=offset)
+    jobs, total = job_service.list_public(db, q, limit, offset, location, employment_type, experience)
+    return JobPage(items=_items(db, jobs), total=total, limit=limit, offset=offset, locations=job_service.public_locations(db))
 
 
 # Declared before /{job_id} so "mine" is not parsed as an id

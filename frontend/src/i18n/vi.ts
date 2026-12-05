@@ -234,7 +234,6 @@ export default {
   'jobs.noResult': 'Không tìm thấy việc làm nào khớp với “{q}”.',
   'jobs.noResultHint': 'Hãy thử từ khóa khác hoặc xóa từ khóa tìm kiếm.',
   'jobs.clear': 'Xóa tìm kiếm',
-  'jobs.more': 'Đang hiển thị {shown}/{n} việc làm. Hãy tìm kiếm để thu hẹp kết quả.',
   'jobs.registerCta': 'Đăng ký tài khoản người tìm việc',
 
   'job.notFound': 'Không tìm thấy tin tuyển dụng.',
@@ -472,6 +471,11 @@ export default {
   'common.close': 'Đóng',
   'common.delete': 'Xóa',
   'common.breadcrumb': 'Đường dẫn điều hướng',
+  'common.pagination': 'Phân trang',
+  'common.prevPage': 'Trang trước',
+  'common.nextPage': 'Trang sau',
+  'common.pageOf': 'Trang {page}/{pages}',
+  'common.loadMore': 'Xem thêm',
 
   'jobStatus.draft': 'Bản nháp',
   'jobStatus.published': 'Đang đăng',

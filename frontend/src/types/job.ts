@@ -48,6 +48,8 @@ export interface JobPage {
   total: number;
   limit: number;
   offset: number;
+  /** Every location of the public jobs, whatever the filters (for the location filter). */
+  locations: string[];
 }
 
 export const EMPLOYMENT_TYPES: EmploymentType[] = ['full_time', 'contract', 'intern'];

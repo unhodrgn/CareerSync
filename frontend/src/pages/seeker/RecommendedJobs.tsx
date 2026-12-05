@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { generatePath, Link, useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { useApi } from '@/api/useApi';
+import { usePolling } from '@/api/usePolling';
 import { aiConsentWithdrawn, useAuth } from '@/auth/AuthContext';
 import { AiBusy } from '@/components/common/Ai';
 import { AiInsightsPanel, CompanyMonogram, designStyles, ScoreRing, SegmentedTabPill } from '@/components/common/DesignBlocks';
@@ -45,7 +46,8 @@ export default function RecommendedJobs() {
   }, [params]);
 
   const { savedIds, isSaved, toggleSave } = useSavedJobs();
-  const { state: recoState, reload } = useApi(() => api.recommendations(50), []);
+  const { state: recoState, reload, refresh } = useApi(() => api.recommendations(50), []);
+  usePolling(recoState.status === 'ok' && recoState.data.pending_count > 0, refresh);
   const { state: prefsState } = useApi(() => api.myPreferences(), []);
   const { state: jobsState } = useApi(() => api.jobs({ limit: 100 }), []);
   const { state: appsState } = useApi(() => api.myApplications(), []);

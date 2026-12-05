@@ -62,8 +62,10 @@ def list_applicants(
     required_gate: Annotated[
         GateStatusT | None, Query(description="Required criteria gate (D50); a filter only, never a ranking or status change")
     ] = None,
+    limit: Annotated[int | None, Query(ge=1, le=200, description="Page size; omitted: every applicant")] = None,
+    offset: Annotated[int, Query(ge=0)] = 0,
 ):
-    return svc.ranked(db, user, job_id, status_, min_fit, evaluation_status, required_gate)
+    return svc.ranked(db, user, job_id, status_, min_fit, evaluation_status, required_gate, limit, offset)
 
 
 @router.get(

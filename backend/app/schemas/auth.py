@@ -145,3 +145,9 @@ class ConsentIn(BaseModel):
         if not (self.consent_privacy and self.consent_ai):
             raise ValueError("You must agree to both personal data processing and the AI analysis notice.")
         return self
+
+
+class SavedJobsOut(BaseModel):
+    """Ids of the seeker's saved jobs, newest first (D108)."""
+
+    job_ids: list[int]

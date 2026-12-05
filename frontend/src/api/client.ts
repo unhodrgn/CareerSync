@@ -26,7 +26,7 @@ import type {
 } from '@/types/company';
 import type { CheckResult, CriteriaSetOut, CriteriaView, CriterionIn } from '@/types/criteria';
 import type { CvOut, CvReviewOut, CvUpdate } from '@/types/cv';
-import type { CriteriaPreviewIn, CriteriaPreviewOut, JdAnalysisOut, JdDraftIn, JdDraftOut, JobCreate, JobListItem, JobOut, JobPage, JobUpdate, PosterTextOut } from '@/types/job';
+import type { CriteriaPreviewIn, CriteriaPreviewOut, JdAnalysisOut, JdDraftIn, JdDraftOut, EmploymentType, JobCreate, JobListItem, JobOut, JobPage, JobUpdate, PosterTextOut } from '@/types/job';
 import type { PreferenceIn, PreferenceOut } from '@/types/preference';
 import type { JobMatch, JobScoreList, RecommendationList } from '@/types/recommendation';
 import type { OfferCreate, SeekerOffer, SentOffer, TalentList } from '@/types/talent';
@@ -126,7 +126,9 @@ export const api = {
   changePassword: (body: PasswordChangeIn) => request<void>('POST', '/users/me/password', body),
 
   // Jobs (public; the token is sent when there is one)
-  jobs: (params: { q?: string; limit?: number; offset?: number } = {}) => request<JobPage>('GET', `/jobs${query(params)}`),
+  jobs: (
+    params: { q?: string; limit?: number; offset?: number; location?: string; employment_type?: EmploymentType; experience?: 'entry' | 'experienced' } = {},
+  ) => request<JobPage>('GET', `/jobs${query(params)}`),
   job: (jobId: number) => request<JobOut>('GET', `/jobs/${jobId}`),
   jobCriteria: (jobId: number) => request<CriteriaView>('GET', `/jobs/${jobId}/criteria`),
 
@@ -153,6 +155,10 @@ export const api = {
   recommendationMatches: (jobIds: number[]) =>
     request<JobScoreList>('GET', `/recommendations/matches${query({ job_ids: jobIds.join(',') })}`),
   jobMatch: (jobId: number) => request<JobMatch>('GET', `/jobs/${jobId}/match`),
+  // Seeker: saved jobs (D108)
+  savedJobs: () => request<{ job_ids: number[] }>('GET', '/users/me/saved-jobs'),
+  saveJob: (jobId: number) => request<void>('PUT', `/users/me/saved-jobs/${jobId}`),
+  unsaveJob: (jobId: number) => request<void>('DELETE', `/users/me/saved-jobs/${jobId}`),
   roadmap: (jobId: number) => request<RoadmapOut>('POST', `/jobs/${jobId}/roadmap`),
   interviewQuestions: (jobId: number) => request<InterviewOut>('POST', `/jobs/${jobId}/interview-questions`),
   myPreferences: () => request<PreferenceOut>('GET', '/preferences/me'),
@@ -188,6 +194,8 @@ export const api = {
     if (filters.min_fit !== undefined) search.append('min_fit', String(filters.min_fit));
     if (filters.evaluation_status) search.append('evaluation_status', filters.evaluation_status);
     if (filters.required_gate) search.append('required_gate', filters.required_gate);
+    if (filters.limit !== undefined) search.append('limit', String(filters.limit));
+    if (filters.offset) search.append('offset', String(filters.offset));
     const text = search.toString();
     return request<ApplicantList>('GET', `/jobs/${jobId}/applications${text ? `?${text}` : ''}`);
   },

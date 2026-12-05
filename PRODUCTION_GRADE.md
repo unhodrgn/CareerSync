@@ -67,6 +67,7 @@ Scope: horizontal scaling readiness, durable workers, persistent vector storage,
 - [ ] **2.8 Production containers, scheduled retention & CI security checks**
   - Switch `frontend/Dockerfile` to multi-stage build + Nginx/Caddy with CSP, HSTS, and gzip; run containers under a non-root `USER`.
   - Schedule `scripts/purge_interviews.py` via cron/periodic worker to enforce 30-day retention, enforce Anam concurrent session / duration caps, and add Docker build + `pip-audit` / `npm audit` to `.github/workflows/ci.yml`.
+  - Note (2026-12-05): HSTS is added once there is an HTTPS deployment (the demo is local over plain HTTP, D7); Anam limits are decided in D106 (no overall cap).
 - [ ] **2.9 Complete core user workflows & client data lifecycle**
   - Add real cursor/offset pagination for jobs, interview history, and applicants.
   - Persist Saved Jobs in PostgreSQL instead of `localStorage`.
