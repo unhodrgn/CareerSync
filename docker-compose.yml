@@ -12,6 +12,12 @@ x-backend: &backend
     DB_NAME: ${DB_NAME:-careersync_db}
     JWT_SECRET_KEY: ${JWT_SECRET_KEY:-}
     TALENT_ID_SECRET: ${TALENT_ID_SECRET:-}
+    # D109: cookie writes must come from the frontend's origin, which follows its host port
+    APP_ORIGINS: ${APP_ORIGINS:-http://localhost:${COMPOSE_FRONTEND_PORT:-3000},http://127.0.0.1:${COMPOSE_FRONTEND_PORT:-3000}}
+    CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-}
+    COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    # D107: empty turns Sign in with Google off
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     AI_MODE: ${AI_MODE:-llm}
     LLM_PROVIDER: ${LLM_PROVIDER:-groq}
     LLM_API_KEY: ${LLM_API_KEY:-${GROQ_API_KEY:-}}

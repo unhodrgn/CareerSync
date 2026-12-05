@@ -38,12 +38,26 @@ def _database_url() -> str:
     return f"postgresql+psycopg://{user}:{password}@{host}:{port}/{name}"
 
 
+def _origins(value: str) -> tuple[str, ...]:
+    return tuple(o.strip().rstrip("/") for o in value.split(",") if o.strip())
+
+
 class Settings:
     DATABASE_URL: str = _database_url()
     JWT_SECRET_KEY: str = env_or_default("JWT_SECRET_KEY", DEV_JWT_SECRET_KEY)
     JWT_ALGORITHM: str = "HS256"
     # An invalid number still fails at startup; only missing or blank means the default
-    JWT_EXPIRE_MINUTES: int = int(env_or_default("JWT_EXPIRE_MINUTES", "120"))
+    JWT_EXPIRE_MINUTES: int = int(env_or_default("JWT_EXPIRE_MINUTES", "15"))
+    # The browser session (D109): the access token above in an HttpOnly cookie, renewed with a refresh token kept this long
+    REFRESH_TOKEN_DAYS: int = 7
+    # Origins the frontend is served from: a request authenticated by the session cookie that writes must come from one (CSRF)
+    APP_ORIGINS: tuple[str, ...] = _origins(env_or_default("APP_ORIGINS", "http://localhost:3000,http://127.0.0.1:3000"))
+    # Other origins allowed to call the API from a browser (CORS, with credentials); none by default
+    CORS_ALLOW_ORIGINS: tuple[str, ...] = _origins(env_or_default("CORS_ALLOW_ORIGINS", ""))
+    # Session cookies are Secure; browsers accept that on http://localhost, so false is only for plain HTTP on another host
+    COOKIE_SECURE: bool = env_or_default("COOKIE_SECURE", "true").strip().lower() != "false"
+    # The OAuth client ID of "Sign in with Google" (D107); empty turns Google login off. Public: the browser needs it too
+    GOOGLE_CLIENT_ID: str = env_or_default("GOOGLE_CLIENT_ID", "").strip()
     # Key for the HMAC behind talent anonymous IDs; separate from JWT_SECRET_KEY so rotating one does not change the other
     TALENT_ID_SECRET: str = env_or_default("TALENT_ID_SECRET", DEV_TALENT_ID_SECRET)
 

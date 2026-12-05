@@ -215,3 +215,58 @@
   .roleOptions { grid-template-columns: minmax(0, 1fr); }
   .headerLink, .headerButton { padding-inline: 12px; white-space: nowrap; }
 }
+
+/* Sign in with Google (D107): Google draws the button inside the slot */
+.google {
+  margin-top: 24px;
+  display: grid;
+  gap: 18px;
+}
+
+.google[aria-disabled='true'] {
+  pointer-events: none;
+  opacity: 0.6;
+}
+
+.googleSlot {
+  min-height: 44px;
+  display: flex;
+  justify-content: center;
+}
+
+.divider {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--ds-muted);
+}
+
+.divider::before,
+.divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px solid var(--ds-line);
+}
+
+.googleEmail {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--ds-line);
+  background: var(--ds-bg);
+  font-size: 14px;
+}
+
+.textButton {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--ds-accent-text);
+  font-weight: var(--ds-weight-bold);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

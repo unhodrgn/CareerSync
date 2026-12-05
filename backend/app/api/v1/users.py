@@ -1,11 +1,12 @@
 """Current user, account settings, consent and saved jobs."""
-from fastapi import APIRouter, status
+from fastapi import APIRouter, Request, Response, status
 
 from app.core.deps import CurrentUser, DbSession
 from app.core.params import Int32Path
 from app.schemas.auth import AccountUpdateIn, ConsentIn, PasswordChangeIn, SavedJobsOut, UserOut
 from app.core.config import settings
-from app.services import auth_service, consent_service, rate_limit_service, saved_job_service
+from app.core.cookies import ACCESS_COOKIE, set_session_cookies
+from app.services import auth_service, consent_service, rate_limit_service, saved_job_service, session_service
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -20,12 +21,18 @@ def update_me(body: AccountUpdateIn, db: DbSession, user: CurrentUser):
     return auth_service.update_account(db, user, body)
 
 
-@router.post("/me/password", status_code=status.HTTP_204_NO_CONTENT, summary="Change current user's password")
-def change_password(body: PasswordChangeIn, db: DbSession, user: CurrentUser):
+@router.post(
+    "/me/password", status_code=status.HTTP_204_NO_CONTENT,
+    summary="Change current user's password; every other session and every bearer token ends (D109)",
+)
+def change_password(body: PasswordChangeIn, db: DbSession, user: CurrentUser, request: Request, response: Response):
     rate_limit_service.check(
         db, key=f"auth:password:{user.id}", limit=settings.PASSWORD_CHANGE_RATE_LIMIT, window_seconds=900
     )
     auth_service.change_password(db, user, body)
+    session_service.revoke_all(db, user)
+    if ACCESS_COOKIE in request.cookies:  # this browser stays signed in with a new session; its old one ended with the rest
+        set_session_cookies(response, *session_service.issue(db, user))
 
 
 @router.post("/me/consent", response_model=UserOut, summary="Consent (again) to the current consent text version")

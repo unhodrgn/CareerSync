@@ -25,7 +25,7 @@ from app.models.matching import (
     TalentOffer,
 )
 from app.models.quota import DailyQuota, RateLimitBucket
-from app.models.user import Company, User
+from app.models.user import Company, RefreshToken, User
 
 __all__ = [
     "Application",
@@ -55,6 +55,7 @@ __all__ = [
     "JobPosting",
     "JobRequirementAnalysis",
     "RateLimitBucket",
+    "RefreshToken",
     "SavedJob",
     "SeekerJobKeyword",
     "SeekerPreference",

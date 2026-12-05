@@ -34,6 +34,20 @@ def test_every_location_carries_the_security_headers():
     assert "Strict-Transport-Security" not in HEADERS + NGINX  # plain HTTP on localhost (D7)
 
 
+def test_the_policy_lets_only_the_google_sign_in_button_in():
+    """Sign in with Google (D107) needs its script, stylesheet, iframe and calls, and nothing wider from Google. Its script injects
+    inline styles, so styles may be inline; scripts never are."""
+    for directive in (
+        "script-src 'self' https://accounts.google.com/gsi/client;",
+        "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style;",
+        "frame-src 'self' https://accounts.google.com/gsi/;",
+    ):
+        assert directive in HEADERS
+    assert re.search(r"connect-src [^;]*https://accounts\.google\.com/gsi/;", HEADERS)
+    assert "https://accounts.google.com;" not in HEADERS and "*.google.com" not in HEADERS
+    assert re.search(r"script-src[^;]*'unsafe-(inline|eval)'", HEADERS) is None
+
+
 def test_compose_points_the_host_port_at_nginx():
     frontend = yaml.safe_load((ROOT / "docker-compose.yml").read_text(encoding="utf-8"))["services"]["frontend"]
     assert "environment" not in frontend  # VITE_API_TARGET was the dev server's; Nginx forwards /api itself

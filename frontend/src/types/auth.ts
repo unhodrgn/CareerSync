@@ -17,6 +17,21 @@ export interface LoginIn {
   password: string;
 }
 
+/** Sign up with Google (D107): the email comes from the Google ID token, and there is no password. */
+export interface GoogleRegisterIn {
+  credential: string;
+  role: Role;
+  display_name: string;
+  company_name: string | null;
+  consent_privacy: boolean;
+  consent_ai: boolean;
+}
+
+export interface AuthProvidersOut {
+  /** Set when Sign in with Google is on. */
+  google_client_id: string | null;
+}
+
 export interface TokenOut {
   access_token: string;
   token_type: 'bearer';
@@ -37,6 +52,8 @@ export interface UserOut {
   current_consent_version: string;
   /** True when the user must (re-)consent: AI consent withdrawn or given to an older version. */
   consent_required: boolean;
+  /** An account made with Google that has no password (D107). */
+  google_only: boolean;
 }
 
 export interface AccountUpdateIn {

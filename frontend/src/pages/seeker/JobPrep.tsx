@@ -9,6 +9,7 @@ import { AiNotice } from '@/components/common/AiNotice';
 import { AlertIcon, BookIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, ExternalIcon, MessageIcon } from '@/components/common/icons';
 import { cx, PageHead } from '@/components/common/Page';
 import { Empty, ErrorPanel, Loading } from '@/components/common/States';
+import { safeUrl } from '@/components/common/safeUrl';
 import ui from '@/components/common/ui.module.css';
 import ReviewResult from '@/components/seeker/ReviewResult';
 import SeekerGate from '@/components/seeker/SeekerGate';
@@ -259,7 +260,7 @@ function Roadmap({ data, compact }: { data: RoadmapOut; compact?: boolean }) {
                         ) : (
                           <div className={ui.stack} style={{ gap: 6 }}>
                             {step.resources.map((r) => (
-                              <a key={r.url} className={s.resource} href={r.url} target="_blank" rel="noreferrer">
+                              <a key={r.url} className={s.resource} href={safeUrl(r.url)} target="_blank" rel="noreferrer">
                                 {r.title}
                                 <ExternalIcon width={14} height={14} />
                               </a>

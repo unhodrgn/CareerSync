@@ -54,7 +54,9 @@ That is the rules mode (`AI_MODE=rules`, the code fallback): CV extraction uses 
 ## The frontend shows network errors or "Authentication required"
 
 - Network errors: the backend is not running on port 8000. Start it first. If it runs elsewhere, start Vite with `VITE_API_TARGET`, e.g. `VITE_API_TARGET=http://127.0.0.1:8001 npm run dev` (PowerShell: `$env:VITE_API_TARGET="http://127.0.0.1:8001"; npm run dev`).
-- "Authentication required" (401): the login expired after 2 hours, or the database was reset. Log in again.
+- "Authentication required" (401): the session ended (7 days after the last sign-in or refresh, a password change, or "Log out of all devices"), or the database was reset. Log in again.
+- "This request did not come from the CareerSync site" (403 `ORIGIN_NOT_ALLOWED`): the page is open on an address that is not in `APP_ORIGINS` (by default `http://localhost:3000` and `http://127.0.0.1:3000`; Compose follows `COMPOSE_FRONTEND_PORT`). Open the site on one of them, or set `APP_ORIGINS`.
+- Login works but you are signed out at once on a LAN address such as `http://192.168.x.x`: the session cookies are Secure, which browsers accept over plain HTTP only on localhost. Use localhost, HTTPS, or set `COOKIE_SECURE=false` for that test.
 
 ## `npm run dev` fails with a syntax or engine error
 

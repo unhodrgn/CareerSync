@@ -72,7 +72,7 @@ To run the backend and frontend on your machine instead, see [Run locally](docs/
 | Feature | Status | What exists today |
 | --- | --- | --- |
 | Guest browsing | Done | Published jobs and job detail (criterion names only) without logging in (D4, D35); company pages need a login. |
-| Authentication and consent | Partial | Register as seeker or company with privacy and AI consent, JWT login (2 h access token, Argon2id passwords), re-consent screen, seeker can withdraw AI consent. Gap: the consent text is still marked as a draft |
+| Authentication and consent | Partial | Register as seeker or company with privacy and AI consent, login with HttpOnly session cookies (15 min access token renewed by a 7-day refresh token, log out of all devices; Argon2id passwords), re-consent screen, seeker can withdraw AI consent. Gap: the consent text is still marked as a draft |
 | Company profile | Done | Name, intro, 인재상 (talent profile), running projects (shown on the public company page and usable as context for AI JD drafts) |
 | Job postings | Done | Draft → published → closed; after publishing only the deadline, location and salary note can change. AI drafts a JD for a draft job and suggests criteria from the JD |
 | Criteria and weights | Done | Per-job criteria (max 10, integer weights summing to 100), live guardrail that blocks discriminatory criteria and names the law that forbids them |

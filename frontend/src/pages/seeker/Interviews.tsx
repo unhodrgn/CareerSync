@@ -10,6 +10,7 @@ import { AiNotice } from '@/components/common/AiNotice';
 import { designStyles, EvidenceQuote, SegmentedTabPill, StatusPill, type PillTone } from '@/components/common/DesignBlocks';
 import { formatDate } from '@/components/common/format';
 import { ImportanceTag } from '@/components/common/Labels';
+import { safeUrl } from '@/components/common/safeUrl';
 import {
   AlertIcon,
   CheckIcon,
@@ -263,7 +264,7 @@ export default function SeekerInterviews() {
       return;
     }
     if (!navigator.mediaDevices?.getUserMedia) return;
-    let stream: MediaStream | null = null;
+    let stream: MediaStream;
     try {
       stream = await navigator.mediaDevices.getUserMedia({ audio: true, video: true });
     } catch {
@@ -1427,7 +1428,7 @@ function FeedbackReportView({
                 {report.resources.map((res, idx) => (
                   <li key={`${res.topic_id}-${idx}`}>
                     <a
-                      href={res.url}
+                      href={safeUrl(res.url)}
                       target="_blank"
                       rel="noreferrer noopener"
                       style={{
