@@ -25,7 +25,7 @@ const STATUS_TONE: Record<ApplicationStatus, PillTone> = {
  * Strictly follows D43: no match scores are shown on applied jobs.
  */
 export default function Applications() {
-  const { state, reload } = useApi(() => api.myApplications(), []);
+  const { state, reload } = useApi(() => api.myApplications(), [], { cacheKey: 'myApplications' });
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('');
 

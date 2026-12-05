@@ -46,7 +46,7 @@ function useGate(error: unknown, onGate?: (e: unknown) => void) {
 export default function JobPrep() {
   const { jobId } = useParams();
   const id = Number(jobId);
-  const job = useApi(() => api.job(id), [id]);
+  const job = useApi(() => api.job(id), [id], { cacheKey: `job:${id}` });
   useDocumentTitle(job.state.status === 'ok' ? job.state.data.title : null);
   const [params, setParams] = useSearchParams();
   const tab: Tab = isTab(params.get('tab')) ? (params.get('tab') as Tab) : 'gaps';

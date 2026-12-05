@@ -33,7 +33,7 @@ type StageFilter = 'all' | 'interview' | 'reviewing';
  * Powered strictly by real backend endpoints: myJobs(), applicants(), and POST /applications/{id}/verification-questions (D89).
  */
 export default function CompanyInterviews() {
-  const jobs = useApi(() => api.myJobs(), []);
+  const jobs = useApi(() => api.myJobs(), [], { cacheKey: 'myJobs' });
   const activeJobs = useMemo(
     () => (jobs.state.status === 'ok' ? jobs.state.data.filter((j) => j.status === 'published' || j.status === 'closed') : []),
     [jobs.state],

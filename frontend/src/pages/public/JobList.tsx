@@ -67,6 +67,7 @@ export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boo
         experience: experience === 'entry' || experience === 'experienced' ? experience : undefined,
       }),
     [query, location, experience, employment, offset, user?.id],
+    { cacheKey: `jobs:${query}|${location}|${experience}|${employment}|${offset}` },
   );
   const visibleJobs = state.status === 'ok' ? state.data.items : [];
   const locations = [...new Set([location, ...(state.status === 'ok' ? state.data.locations : [])].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'en'));

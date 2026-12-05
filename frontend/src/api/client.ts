@@ -85,8 +85,27 @@ async function toError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, 'SERVER', res.statusText);
 }
 
+// The abort signal of the useApi load that is running right now (see withSignal)
+let ambientSignal: AbortSignal | undefined;
+
+/**
+ * Runs `run` so that every request it starts before its first `await` can be aborted with `signal`.
+ * shortcut: a request started after an `await` inside `run` is not aborted (its answer is still dropped); pass a signal
+ * through the api functions if that ever matters.
+ */
+export function withSignal<T>(signal: AbortSignal, run: () => T): T {
+  const previous = ambientSignal;
+  ambientSignal = signal;
+  try {
+    return run();
+  } finally {
+    ambientSignal = previous;
+  }
+}
+
 /** `body` is sent as JSON, or as multipart when it is a FormData (file upload). */
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
+  const signal = ambientSignal; // read before the first await
   const token = getToken();
   const multipart = body instanceof FormData;
   const headers: Record<string, string> = { Accept: 'application/json' };
@@ -99,6 +118,7 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       method,
       headers,
       body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
+      signal,
     });
   } catch {
     throw new ApiError(0, 'NETWORK', 'network');
