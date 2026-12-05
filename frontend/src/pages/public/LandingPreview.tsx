@@ -1,5 +1,6 @@
 import { useId, useState } from 'react';
 import { AlertIcon, CheckCircleIcon, ShieldLockIcon, SparkleIcon, VideoIcon } from '@/components/common/icons';
+import { onTabListKey } from '@/components/common/tabKeys';
 import { t } from '@/i18n';
 import { PREVIEW_CANDIDATES, PREVIEW_CRITERIA, SEEKER_PREVIEW_CATEGORIES, SEEKER_PREVIEW_MATCH_SCORE } from './landingData';
 import s from './Home.module.css';
@@ -28,12 +29,13 @@ export default function LandingPreview() {
             <span />
           </div>
           <div className={s.urlPill}>{t('landingSaas.preview.url')}</div>
-          <div className={s.tabBar} role="tablist" aria-label={t('landingSaas.preview.regionLabel')}>
+          <div className={s.tabBar} role="tablist" onKeyDown={onTabListKey} aria-label={t('landingSaas.preview.regionLabel')}>
             <button
               id={teamsTabId}
               type="button"
               role="tab"
               aria-selected={perspective === 'teams'}
+              tabIndex={perspective === 'teams' ? 0 : -1}
               aria-controls={teamsPanelId}
               className={perspective === 'teams' ? s.tabBtnActive : s.tabBtn}
               onClick={() => setPerspective('teams')}
@@ -45,6 +47,7 @@ export default function LandingPreview() {
               type="button"
               role="tab"
               aria-selected={perspective === 'seekers'}
+              tabIndex={perspective === 'seekers' ? 0 : -1}
               aria-controls={seekersPanelId}
               className={perspective === 'seekers' ? s.tabBtnActive : s.tabBtn}
               onClick={() => setPerspective('seekers')}

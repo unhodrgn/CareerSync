@@ -22,6 +22,7 @@ import { applicantExperience, GateDetail, hasGate } from '@/components/common/Re
 import { ErrorPanel, InlineError, Loading, Notice } from '@/components/common/States';
 import { useConfirmFocus } from '@/components/common/useConfirmFocus';
 import ui from '@/components/common/ui.module.css';
+import { onTabListKey } from '@/components/common/tabKeys';
 import { CandidateCv, CriterionEvidence } from './CandidateEvidence';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
@@ -294,7 +295,7 @@ export default function ApplicantDetail({
           </div>
         </div>
 
-        <div className={cx(designStyles.tabs, w.detailTabs)} role="tablist" aria-label={t('m6.aplDetail.tabAria')}>
+        <div className={cx(designStyles.tabs, w.detailTabs)} role="tablist" onKeyDown={onTabListKey} aria-label={t('m6.aplDetail.tabAria')}>
           {(
             [
               ['evaluation', t('m6.aplDetail.tabEval')],
@@ -308,6 +309,7 @@ export default function ApplicantDetail({
               type="button"
               role="tab"
               aria-selected={tab === id}
+              tabIndex={tab === id ? 0 : -1}
               className={tab === id ? designStyles.tabActive : designStyles.tab}
               onClick={() => setTab(id)}
             >

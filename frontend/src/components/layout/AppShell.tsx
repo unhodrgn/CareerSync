@@ -26,6 +26,7 @@ import {
   VideoIcon,
   XIcon,
 } from '@/components/common/icons';
+import { trapTab } from '@/components/common/focusTrap';
 import { t, useLocale, type MessageKey } from '@/i18n';
 import { paths } from '@/routes/paths';
 import type { Role } from '@/types/common';
@@ -396,20 +397,7 @@ export default function AppShell({ role }: { role: Role }) {
         setDrawerOpen(false);
         return;
       }
-      if (e.key !== 'Tab' || !sidebarRef.current) return;
-      const focusables = Array.from(
-        sidebarRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), [tabindex]:not([tabindex="-1"])'),
-      ).filter((el) => el.offsetParent !== null);
-      if (focusables.length === 0) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault();
-        last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault();
-        first.focus();
-      }
+      if (sidebarRef.current) trapTab(e, sidebarRef.current);
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);

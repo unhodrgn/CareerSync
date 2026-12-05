@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { isRouteErrorResponse, Link, useRouteError } from 'react-router';
 import { AlertIcon, RefreshIcon } from '@/components/common/icons';
 import { cx } from '@/components/common/Page';
@@ -15,7 +16,16 @@ export default function RouteError({ inShell = false }: { inShell?: boolean }) {
   const error = useRouteError();
   console.error(error);
   const notFound = isRouteErrorResponse(error) && error.status === 404;
+  const home = (
+    <Link to={paths.home} className={cx(ui.btn, ui.secondary, ui.small)}>
+      {t('notFound.home')}
+    </Link>
+  );
+  return <FailedState notFound={notFound} inShell={inShell} home={home} />;
+}
 
+/** The failed state itself; `home` is the way back, a router Link or (outside the router) a plain link. */
+export function FailedState({ notFound = false, inShell = false, home }: { notFound?: boolean; inShell?: boolean; home: ReactNode }) {
   const content = (
     <section className={cx(ui.panel, !inShell && ui.standaloneCard)}>
       <div className={ui.empty} role="alert">
@@ -31,9 +41,7 @@ export default function RouteError({ inShell = false }: { inShell?: boolean }) {
               {t('common.retry')}
             </button>
           )}
-          <Link to={paths.home} className={cx(ui.btn, ui.secondary, ui.small)}>
-            {t('notFound.home')}
-          </Link>
+          {home}
         </div>
       </div>
     </section>

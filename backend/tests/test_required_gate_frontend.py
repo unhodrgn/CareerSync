@@ -184,7 +184,7 @@ def test_the_gate_display_cannot_change_anything():
 
 
 def test_the_editor_explains_the_minimum():
-    assert "t('editor.minExperienceGate')" in read("pages/company/JobEditor.tsx")
+    assert "t('editor.minExperienceGate')" in read("pages/company/JobEditor/DetailsStep.tsx")
 
 
 # ── E2E P1 fixes: stated experience and the FAIL job detail message ──
