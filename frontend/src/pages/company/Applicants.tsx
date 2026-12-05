@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { generatePath, Link, useNavigate, useParams, useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { useApi } from '@/api/useApi';
+import { usePolling } from '@/api/usePolling';
+import { Pager } from '@/components/common/Pager';
 import { AiBusy } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
 import { InitialsAvatar, ScoreRing, StatusPill, type PillTone } from '@/components/common/DesignBlocks';
@@ -22,6 +24,7 @@ import { GATE_STATUSES, type GateStatusT } from '@/types/gate';
 
 const MIN_FITS = [60, 70, 80];
 const EVAL_STATUSES: EvaluationStatus[] = ['done', 'pending', 'failed'];
+const PAGE = 50; // applicants per page
 
 const APP_TONE: Record<ApplicationStatus, PillTone> = {
   submitted: 'blue',
@@ -135,11 +138,31 @@ function ApplicantsForJob({
       setParams(next, { replace: true });
     }
   };
+  // A new filter starts from the first page; a name search reads every applicant (it runs in the browser)
+  const pageKey = [id, statusFilter.join(','), minFit, evalFilter, gateFilter].join('|');
+  const [pageAt, setPageAt] = useState({ key: pageKey, offset: 0 });
+  const searching = query.trim().length > 0;
+  const offset = pageAt.key === pageKey && !searching ? pageAt.offset : 0;
   const list = useApi(
-    () => api.applicants(id, { status: statusFilter, min_fit: minFit, evaluation_status: evalFilter, required_gate: gateFilter }),
-    [id, statusFilter.join(','), minFit, evalFilter, gateFilter],
+    () =>
+      api.applicants(id, {
+        status: statusFilter,
+        min_fit: minFit,
+        evaluation_status: evalFilter,
+        required_gate: gateFilter,
+        limit: searching ? undefined : PAGE,
+        offset,
+      }),
+    [id, statusFilter.join(','), minFit, evalFilter, gateFilter, searching, offset],
   );
   const comparisonList = useApi(() => api.applicants(id), [id]);
+  const { refresh: refreshList } = list;
+  const { refresh: refreshComparison } = comparisonList;
+  const refreshBoth = useCallback(() => {
+    refreshList();
+    refreshComparison();
+  }, [refreshList, refreshComparison]);
+  usePolling(list.state.status === 'ok' && list.state.data.pending_count > 0, refreshBoth);
   const selected = Number(params.get('selected')) || null;
   const select = (applicationId: number) => {
     const next = new URLSearchParams(params);
@@ -308,6 +331,9 @@ function ApplicantsForJob({
           filtered={filtered}
         />
       )}
+      {list.state.status === 'ok' && !searching && (
+        <Pager total={list.state.data.filtered_count} limit={PAGE} offset={offset} onChange={(next) => setPageAt({ key: pageKey, offset: next })} />
+      )}
     </div>
   );
 }
@@ -389,7 +415,7 @@ function Board({
     }
   };
 
-  const pendingCount = data.items.filter((x) => x.evaluation_status === 'pending').length;
+  const pendingCount = data.pending_count;
 
   return (
     <div className={w.applicantsSplit}>
@@ -398,7 +424,9 @@ function Board({
           <div>
             <div className={w.flexRowSm}>
               <strong style={{ fontSize: 15 }}>
-                {filtered ? t('apl.total', { shown: items.length, total: data.total_count }) : t('m6.apl.totalCount', { n: items.length })}
+                {filtered
+                  ? t('apl.total', { shown: q ? items.length : data.filtered_count, total: data.total_count })
+                  : t('m6.apl.totalCount', { n: data.total_count })}
               </strong>
               <span className={w.pillMetaGray}>{t('m6.apl.criteriaCount', { n: criteriaCount })}</span>
             </div>

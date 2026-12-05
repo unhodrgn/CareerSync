@@ -61,6 +61,12 @@ export interface ApplicantList {
   excluded_criteria: ExcludedBrief[];
   /** Applicants before the quick filters; ranks are over all of them (D22). */
   total_count: number;
+  /** After the quick filters, before paging. */
+  filtered_count: number;
+  /** Evaluations still running among all applicants. */
+  pending_count: number;
+  limit: number | null;
+  offset: number;
   items: ApplicantRow[];
   notice: string;
 }
@@ -71,6 +77,9 @@ export interface ApplicantFilters {
   evaluation_status?: EvaluationStatus;
   /** Required criteria gate (D50): filters the shown list only. */
   required_gate?: GateStatusT;
+  /** Page size; omitted: every applicant. */
+  limit?: number;
+  offset?: number;
 }
 
 export interface CriterionEvaluation {

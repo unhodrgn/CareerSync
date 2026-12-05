@@ -3,6 +3,7 @@ import { generatePath, Link, useLocation, useParams } from 'react-router';
 import { ApiError, api } from '@/api/client';
 import { errorCode, errorText } from '@/api/errors';
 import { useApi, type ApiState } from '@/api/useApi';
+import { usePolling } from '@/api/usePolling';
 import { aiConsentWithdrawn, consentPath, useAuth } from '@/auth/AuthContext';
 import { AiBusy, AiMark } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
@@ -55,6 +56,7 @@ export default function JobDetail() {
     [id, validId, seeker, user?.id],
   );
   const matchData = match.state.status === 'ok' ? match.state.data : null;
+  usePolling(matchData?.match?.status === 'pending' && !matchData.applied, match.refresh);
 
   useDocumentTitle(job.state.status === 'ok' ? job.state.data.title : null);
   const backPath = seeker ? paths.seeker.jobs : paths.jobs;

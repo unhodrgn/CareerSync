@@ -32,6 +32,7 @@ import w from '@/styles/workspace.module.css';
 import type { FeedbackOut, SessionOut, SessionSummaryOut } from '@/types/interview';
 
 type InterviewTab = 'room' | 'history' | 'feedback';
+const HISTORY_PAGE = 30;
 
 const READY_ATTRIBUTE = 'cs_ready';
 const AVATAR_IDENTITY = 'anam-avatar-agent';
@@ -113,7 +114,25 @@ export default function SeekerInterviews() {
 
   const consent = useApi(() => api.interviewConsent(), []);
   const jobs = useApi(() => api.jobs({ limit: 40, offset: 0 }), []);
-  const history = useApi(() => api.interviewSessions({ limit: 30 }), []);
+  const history = useApi(() => api.interviewSessions({ limit: HISTORY_PAGE }), []);
+  // Older pages loaded with "Load more" (cursor `next_before_id`); any reload of the first page starts again from it
+  const [older, setOlder] = useState<{ items: SessionSummaryOut[]; next: number | null } | null>(null);
+  const [loadingOlder, setLoadingOlder] = useState(false);
+  useEffect(() => setOlder(null), [history.state]);
+  const historyItems = history.state.status === 'ok' ? [...history.state.data.items, ...(older?.items ?? [])] : [];
+  const historyNext = older ? older.next : history.state.status === 'ok' ? history.state.data.next_before_id : null;
+  const loadOlder = async () => {
+    if (historyNext === null || loadingOlder) return;
+    setLoadingOlder(true);
+    try {
+      const page = await api.interviewSessions({ limit: HISTORY_PAGE, before_id: historyNext });
+      setOlder((prev) => ({ items: [...(prev?.items ?? []), ...page.items], next: page.next_before_id }));
+    } catch {
+      // The button stays, so the seeker can try again
+    } finally {
+      setLoadingOlder(false);
+    }
+  };
 
   const [tab, setTab] = useState<InterviewTab>('room');
   const [jobId, setJobId] = useState<number | null>(initialJobId);
@@ -511,7 +530,7 @@ export default function SeekerInterviews() {
 
   const feedbackMeta =
     history.state.status === 'ok' && feedbackId
-      ? history.state.data.items.find((it) => it.id === feedbackId) ?? null
+      ? historyItems.find((it) => it.id === feedbackId) ?? null
       : null;
 
   const practiceAgain = (targetJobId?: number | null) => {
@@ -528,7 +547,7 @@ export default function SeekerInterviews() {
           {(
             [
               ['room', t('m6.sInt.tabRoom')],
-              ['history', `${t('m6.sInt.tabHistory')}${history.state.status === 'ok' ? ` (${history.state.data.items.length})` : ''}`],
+              ['history', `${t('m6.sInt.tabHistory')}${history.state.status === 'ok' ? ` (${historyItems.length})` : ''}`],
               ['feedback', t('m6.sInt.tabFeedback')],
             ] as const
           ).map(([key, label]) => (
@@ -1101,7 +1120,7 @@ export default function SeekerInterviews() {
                   </div>
                 </div>
               )}
-              {history.state.data.items.length === 0 ? (
+              {historyItems.length === 0 ? (
                 <Empty
                   title={t('m6.sInt.historyEmptyTitle')}
                   body={t('m6.sInt.historyEmptyBody')}
@@ -1124,7 +1143,7 @@ export default function SeekerInterviews() {
                       </tr>
                     </thead>
                     <tbody>
-                      {history.state.data.items.map((item) => (
+                      {historyItems.map((item) => (
                         <tr key={item.id}>
                           <td data-label={t('m6.sInt.colRole')}>
                             <div style={{ fontWeight: 600 }}>{item.job_title ?? t('m6.sInt.jobFallback', { id: item.job_id })}</div>
@@ -1162,6 +1181,13 @@ export default function SeekerInterviews() {
                       ))}
                     </tbody>
                   </table>
+                  {historyNext !== null && (
+                    <div style={{ display: 'flex', justifyContent: 'center', marginTop: 12 }}>
+                      <button type="button" className={`${w.btnOutline} ${w.btnSm}`} disabled={loadingOlder} onClick={() => void loadOlder()}>
+                        {t('common.loadMore')}
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
               <footer className={w.dashFootnote}>

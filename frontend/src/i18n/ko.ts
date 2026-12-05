@@ -249,7 +249,6 @@ export default {
   'jobs.noResult': '“{q}”에 맞는 공고가 없습니다.',
   'jobs.noResultHint': '다른 단어로 검색하거나 검색어를 지워 보세요.',
   'jobs.clear': '검색어 지우기',
-  'jobs.more': '공고 {n}개 가운데 {shown}개를 보여 줍니다. 검색어로 좁혀 보세요.',
   'jobs.registerCta': '구직자로 가입하기',
 
   'job.notFound': '공고를 찾을 수 없습니다.',
@@ -503,6 +502,11 @@ export default {
   'common.close': '닫기',
   'common.delete': '삭제',
   'common.breadcrumb': '현재 경로',
+  'common.pagination': '페이지 이동',
+  'common.prevPage': '이전',
+  'common.nextPage': '다음',
+  'common.pageOf': '{page} / {pages} 페이지',
+  'common.loadMore': '더 보기',
 
   'jobStatus.draft': '작성 중',
   'jobStatus.published': '게시 중',

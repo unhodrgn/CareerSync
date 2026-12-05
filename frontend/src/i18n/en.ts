@@ -237,7 +237,6 @@ export default {
   'jobs.noResult': 'No jobs match “{q}”.',
   'jobs.noResultHint': 'Try other words or clear the search.',
   'jobs.clear': 'Clear search',
-  'jobs.more': 'Showing {shown} of {n} jobs. Narrow it down with a search.',
   'jobs.registerCta': 'Sign up as a job seeker',
 
   'job.notFound': 'Job not found.',
@@ -480,6 +479,11 @@ export default {
   'common.close': 'Close',
   'common.delete': 'Delete',
   'common.breadcrumb': 'Breadcrumb',
+  'common.pagination': 'Pages',
+  'common.prevPage': 'Previous',
+  'common.nextPage': 'Next',
+  'common.pageOf': 'Page {page} of {pages}',
+  'common.loadMore': 'Load more',
 
   'jobStatus.draft': 'Draft',
   'jobStatus.published': 'Published',

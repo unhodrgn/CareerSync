@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { api } from '@/api/client';
 import { errorCode, errorText } from '@/api/errors';
 import { useApi } from '@/api/useApi';
+import { usePolling } from '@/api/usePolling';
 import { AiBusy } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
 import { ScoreRing, STRONG_FIT_THRESHOLD } from '@/components/common/DesignBlocks';
@@ -36,6 +37,7 @@ export default function Talent() {
 export function TalentBoard({ jobId: id, showHeader = false }: { jobId: number; showHeader?: boolean }) {
   const job = useApi(() => api.job(id), [id]);
   const talent = useApi(() => api.talent(id), [id]);
+  usePolling(talent.state.status === 'ok' && talent.state.data.pending_count > 0, talent.refresh);
   useDocumentTitle(showHeader && job.state.status === 'ok' ? job.state.data.title : null);
 
   if (job.state.status === 'loading') {

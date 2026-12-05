@@ -36,8 +36,8 @@
 | Verifying companies by 사업자등록번호 | Later phase, not dropped — D32 |
 | Deploying to a server/cloud | Not done in the demo; the demo runs locally — D7 |
 | Deleting a CV / account | Later phase, not dropped — D34 |
-| Forgot password, email verification (needs a mail server) | Later phase, not dropped — D36 |
-| Log in with Kakao / Naver / Google | Later phase, not dropped — D36 |
+| Forgot password, email verification (needs a mail server) | After the service has a domain on the internet — D107 |
+| Log in with Kakao / Naver | Later phase, not dropped — D36 |
 | Several recruiters for one company | Later phase, not dropped — D36 |
 
 ---
@@ -68,11 +68,13 @@ Product rules only, each with its original number; gaps in the numbering are rul
 | D29 | 2026-10-16 | Talent recommendation (anonymous list and offers) is required for the demo. | Shows the second direction of the shared criteria |
 | D32 | 2026-10-17 | 사업자등록번호 (business registration number) is not collected, stored or shown; verifying companies is for a later phase. | Real verification is out of demo scope |
 | D34 | 2026-10-17 | Deleting a CV or an account is for a later phase, not dropped. Intended direction: the seeker deletes only the CV, or the whole account with its data. | Not needed for the demo |
-| D36 | 2026-10-17 | Later phase, not dropped: forgot password and email verification; log in with Kakao / Naver / Google; several recruiters for one company. | Needs a mail server or more design |
-| D88 | 2026-11-25 | The public `/jobs` page keeps its location, experience and employment-type filters. Seekers can save jobs as bookmarks kept in their own browser only (D96). The chatbot is removed from scope. | Keeps the redesigned UI that was already built |
+| D36 | 2026-10-17 | Later phase, not dropped: log in with Kakao / Naver; several recruiters for one company. (Google login, forgot password and email verification: D107.) | Needs a mail server or more design |
+| D88 | 2026-11-25 | The public `/jobs` page keeps its location, experience and employment-type filters. Seekers can save jobs as bookmarks (where they are kept: D108). The chatbot is removed from scope. | Keeps the redesigned UI that was already built |
 | D89 | 2026-11-25 | Company AI helpers: suggested criteria from a pasted job text or project specification and from a job poster image (OCR runs locally; nothing is published or stored), and up to 3 verification questions per applicant, each grounded in a quote of the applicant's CV and screened like interview questions. In `AI_MODE=llm` each has a daily limit per company (20). | Help recruiters check claims without inventing facts |
 | D101 | 2026-12-04 | **App pages are responsive** (replaces D44, which kept them desktop-only). Desktop-first; on smaller screens grids collapse to one column, tables become stacked cards and the sidebar becomes a drawer. | Long, 2026-12-04: keep the responsive M6 UI that is shipped |
 | D102 | 2026-12-04 | **Company dashboard.** A company sees one overview of all its jobs: job counts by status, applicants, the active pipeline, strong-fit applicants, evaluations still running, applicants per stage, a six-week trend and recent applications, with the AI notice. It only reads data and changes nothing. | Long, 2026-12-04: record the dashboard that is shipped (D33 had ruled out dashboard statistics; D88 replaced D33) |
+| D107 | 2026-12-05 | **Log in with Google** is built now (replaces D36 for Google). Forgot password and email verification wait until the service has a domain on the internet; Kakao / Naver login and several recruiters for one company stay a later phase (D36). | Long, 2026-12-05 |
+| D108 | 2026-12-05 | **Saved jobs of a signed-in seeker are kept in their account** (replaces the browser-only bookmarks of D88). Guests and company users keep them in their browser; when a seeker signs in, bookmarks kept in that browser move to the account. | Long, 2026-12-05 (2.9) |
 | D94 | 2026-11-26 | Backend text is English: error messages, the AI notice, the consent texts the backend serves and the label values in the API (importance `core` / `important` / `general`, band `very_good` / `good` / `reference`). AI-written text and the voice interviewer are English too (D95). Korean and Vietnamese CVs and job texts are still accepted as input. | The course requires the product in English |
 | D99 | 2026-12-04 | **The UI is in English, Korean and Vietnamese.** English is the default; the first language is the stored choice, else the browser language, else English, and the user can switch at any time. Every UI text exists in all three languages; known backend error codes and the standard AI notice are shown in the chosen language. | Long, 2026-12-04: the project ships in all three languages |
 
@@ -141,6 +143,7 @@ Product rules only, each with its original number; gaps in the numbering are rul
 | D57 | 2026-11-16 | Limits: at most 5 questions and 10 minutes per interview, 3 interviews per seeker per day. | Cost and a focused practice session |
 | D63 | 2026-11-16 | The feedback report lists topics covered, strengths with exact quotes of the seeker's answers, knowledge gaps, areas to improve and practice questions. No number, verdict or hiring advice. | Evidence-based, never a judgment |
 | D65 | 2026-11-17 | Storing a transcript needs the seeker's consent for each interview. A session can be deleted at any time and expires 30 days after it was created. | Consent and retention for spoken data |
+| D106 | 2026-12-05 | No overall cap on simultaneous avatar (Anam) interviews. The limits are the per-seeker ones (one session at a time, D57's daily count and time budget; the agent closes the avatar when the session ends) and the Anam account's own limit; when Anam refuses or fails, the interview continues with audio only. | Long, 2026-12-05: the demo runs locally (D7); an overall cap would need a change to the agent's internal API |
 | D93 | 2026-11-26 | The seeker picks the question depth before starting: introductory, applied (default) or advanced. | Practice at the right level |
 
 ---

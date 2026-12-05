@@ -127,10 +127,8 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
-    environment:
-      VITE_API_TARGET: http://backend:8000
     ports:
-      - "127.0.0.1:${COMPOSE_FRONTEND_PORT:-3000}:3000"
+      - "127.0.0.1:${COMPOSE_FRONTEND_PORT:-3000}:8080"  # Nginx serves the build and forwards /api to backend:8000
     depends_on:
       backend:
         condition: service_healthy
