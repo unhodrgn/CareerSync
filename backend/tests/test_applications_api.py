@@ -263,8 +263,33 @@ def test_quick_filters_keep_ranks(client, db, world, job, monkeypatch):
     assert names(f"min_fit={by_name['김지원']['fit']}") == [("김지원", 1)]
     assert names("status=submitted&evaluation_status=done") == [("김지원", 1)]
 
-    for bad in ("status=auto", "min_fit=101", "min_fit=-1", "evaluation_status=running"):
+    for bad in ("status=auto", "min_fit=101", "min_fit=-1", "evaluation_status=running", "limit=0", "limit=201", "offset=-1"):
         assert client.get(f"{url}?{bad}", headers=h).status_code == 422, bad
+
+
+def test_applicants_page_after_ranking_and_filters(client, db, world, job, monkeypatch):
+    kim = ready_seeker(client, db, "kim@seeker.test", "김지원")
+    park = ready_seeker(client, db, "park@seeker.test", "박하은", JUNIOR_CV)
+    lee = ready_seeker(client, db, "lee@seeker.test", "이서준")
+    for h in (kim, park):
+        assert client.post(f"/api/jobs/{job}/applications", headers=h).status_code == 201
+    monkeypatch.setattr("app.services.evaluation_service.run_in_background", lambda *a, **k: None)  # stays pending
+    assert client.post(f"/api/jobs/{job}/applications", headers=lee).status_code == 201
+    monkeypatch.undo()
+
+    h, url = world["recruiter"], f"/api/jobs/{job}/applications"
+    full = client.get(url, headers=h).json()
+    assert [i["name"] for i in full["items"]] == ["김지원", "박하은", "이서준"]  # no limit: every applicant, as before
+    assert (full["filtered_count"], full["pending_count"], full["limit"], full["offset"]) == (3, 1, None, 0)
+
+    def page(query):
+        body = client.get(f"{url}?{query}", headers=h).json()
+        return body["total_count"], body["filtered_count"], body["pending_count"], [(i["name"], i["rank"]) for i in body["items"]]
+
+    assert page("limit=2") == (3, 3, 1, [("김지원", 1), ("박하은", 2)])
+    assert page("limit=2&offset=2") == (3, 3, 1, [("이서준", None)])
+    assert page("limit=1&offset=1&evaluation_status=done") == (3, 2, 1, [("박하은", 2)])  # paged after the filter, rank kept
+    assert page("limit=2&offset=9") == (3, 3, 1, [])
     assert client.get(f"{url}?status=interview", headers=world["rival"]).status_code == 404
 
 

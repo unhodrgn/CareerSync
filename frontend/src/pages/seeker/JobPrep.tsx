@@ -9,6 +9,7 @@ import { AiNotice } from '@/components/common/AiNotice';
 import { AlertIcon, BookIcon, CheckIcon, ChevronDownIcon, ClipboardCheckIcon, ExternalIcon, MessageIcon } from '@/components/common/icons';
 import { cx, PageHead } from '@/components/common/Page';
 import { Empty, ErrorPanel, Loading } from '@/components/common/States';
+import { safeUrl } from '@/components/common/safeUrl';
 import ui from '@/components/common/ui.module.css';
 import ReviewResult from '@/components/seeker/ReviewResult';
 import SeekerGate from '@/components/seeker/SeekerGate';
@@ -46,7 +47,7 @@ function useGate(error: unknown, onGate?: (e: unknown) => void) {
 export default function JobPrep() {
   const { jobId } = useParams();
   const id = Number(jobId);
-  const job = useApi(() => api.job(id), [id]);
+  const job = useApi(() => api.job(id), [id], { cacheKey: `job:${id}` });
   useDocumentTitle(job.state.status === 'ok' ? job.state.data.title : null);
   const [params, setParams] = useSearchParams();
   const tab: Tab = isTab(params.get('tab')) ? (params.get('tab') as Tab) : 'gaps';
@@ -259,7 +260,7 @@ function Roadmap({ data, compact }: { data: RoadmapOut; compact?: boolean }) {
                         ) : (
                           <div className={ui.stack} style={{ gap: 6 }}>
                             {step.resources.map((r) => (
-                              <a key={r.url} className={s.resource} href={r.url} target="_blank" rel="noreferrer">
+                              <a key={r.url} className={s.resource} href={safeUrl(r.url)} target="_blank" rel="noreferrer">
                                 {r.title}
                                 <ExternalIcon width={14} height={14} />
                               </a>

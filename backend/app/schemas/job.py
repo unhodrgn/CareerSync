@@ -89,3 +89,5 @@ class JobPage(BaseModel):
     total: int
     limit: int
     offset: int
+    # Every location of the public jobs, whatever the filters, for the location filter
+    locations: list[str] = []

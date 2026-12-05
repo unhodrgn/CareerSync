@@ -1,7 +1,7 @@
 """Scoring quality with the demo embedding intfloat/multilingual-e5-base (docs/DECISIONS.md D26, D27).
 
 Skipped unless the model is already in the Hugging Face cache: tests never download it. The backend container
-has it in the model-cache volume:
+has it in the hf-cache volume:
 
     docker compose exec -T backend sh -c "cd /app && python -m pytest -q ai/tests/test_e5_quality.py"
 """

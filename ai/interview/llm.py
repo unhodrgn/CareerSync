@@ -19,13 +19,10 @@ brackets neutralized so an answer cannot close a tag. A request is a `ModelInput
 parts, and the only call is `boundary.ask` (D61). What a model may say is narrow: how the answer relates to the rubric, at most two verbatim quotes, and one suggested follow-up. It
 cannot call an answer empty or short, cannot ask for a repeat, cannot change a limit or a transition: those stay with the
 rules and the state machine.
-
-Not wired anywhere yet, by decision: the rubric request and parser at the end (plan-time enrichment is a later step).
 """
 import json
 import logging
 import re
-from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from functools import lru_cache
 from typing import Annotated, Any, Literal
@@ -38,15 +35,12 @@ from ai.interview import rules
 from ai.interview.boundary import ModelInput, ask, compose
 from ai.interview.engine import InterviewEngine
 from ai.interview.guards import MAX_QUOTE_CHARS, MAX_QUOTES, is_duplicate, screen_spoken
-from ai.interview.sensitive import for_model, is_sensitive, safe_text
+from ai.interview.sensitive import for_model, is_sensitive
 from ai.interview.types import (
-    IMPORTANCE_RANK,
     MAX_RUBRIC_POINTS,
-    MIN_RUBRIC_POINTS,
     STRUCTURAL_ANSWER_TYPES,
     AnswerType,
     Phase,
-    RubricPoint,
     TurnAnalysis,
     TurnContext,
 )
@@ -56,9 +50,7 @@ from ai.parsing.extract import PROMPT_DIR
 log = logging.getLogger(__name__)
 
 TURN_PROMPT = "interview_turn.md"
-RUBRIC_PROMPT = "interview_rubric.md"
 TURN_MAX_TOKENS = 800
-RUBRIC_MAX_TOKENS = 600
 MAX_FOLLOW_UP_CHARS = 150
 _STRICT = ConfigDict(extra="forbid", strict=True)  # no extra fields, no coercion: the model fills the schema or fails it
 
@@ -257,76 +249,3 @@ def analyze_turn(llm: LLMClient, engine: InterviewEngine, text: str) -> LlmTurn:
     if turn.analysis is None:
         log.warning("interview turn analysis rejected (%s); using the rules", turn.reason)
     return turn
-
-
-# ── The rubric (not wired into the plan yet) ──
-
-
-class RubricPointOut(BaseModel):
-    model_config = _STRICT
-    text: Annotated[str, StringConstraints(strip_whitespace=True, min_length=3, max_length=60)]
-    keywords: list[
-        Annotated[str, StringConstraints(strip_whitespace=True, to_lower=True, min_length=2, max_length=24, pattern=r"^[0-9A-Za-z가-힣+#.\-]+$")]
-    ] = Field(min_length=1, max_length=6)
-
-
-class RubricLlmOut(BaseModel):
-    model_config = _STRICT
-    points: list[RubricPointOut] = Field(min_length=MIN_RUBRIC_POINTS, max_length=MAX_RUBRIC_POINTS)
-
-
-@dataclass(frozen=True)
-class RubricRequest:
-    model_input: ModelInput
-    blocklists: tuple[Blocklist, ...]
-
-    @property
-    def system(self) -> str:
-        return self.model_input.system
-
-    @property
-    def user(self) -> str:
-        return self.model_input.user
-
-    @property
-    def schema(self) -> type[RubricLlmOut]:
-        return self.model_input.schema  # type: ignore[return-value]
-
-    @property
-    def max_tokens(self) -> int:
-        return self.model_input.max_tokens
-
-
-def rubric_request(
-    *, question: str, name: str, category: str, description: str, importance: str, blocklists: Sequence[Blocklist]
-) -> RubricRequest | None:
-    """The request for the rubric of one question, or None when there is nothing safe to ask with (a sensitive or empty
-    question or criterion name, or an importance that is not a label). No weight can be passed: only the label."""
-    q, n, d = safe_text(question), safe_text(name), safe_text(description)
-    if not q or not n or importance not in IMPORTANCE_RANK:
-        return None
-    sections = [("question", (q,)), ("criterion", (safe_text(f"{n} | {safe_text(category)} | {importance} | {d}"),))]
-    try:
-        model_input = compose("rubric", _prompt(RUBRIC_PROMPT), sections, RubricLlmOut, RUBRIC_MAX_TOKENS)
-    except ValueError:
-        return None
-    return RubricRequest(model_input, tuple(blocklists))
-
-
-def parse_rubric(request: RubricRequest, raw: Any) -> tuple[RubricPoint, ...] | None:
-    """2 to 4 validated rubric points, or None (keep the rules rubric). Ids and `min_hits` are set here, never by the
-    model; every text must pass the spoken-line screens because a follow-up speaks it."""
-    out, _reason = _load(raw, request.schema)
-    if out is None:
-        return None
-    points: list[RubricPoint] = []
-    seen: set[str] = set()
-    for i, p in enumerate(out.points, 1):
-        text = screen_spoken(p.text, request.blocklists)
-        key = re.sub(r"\W+", "", p.text.lower())
-        words = tuple(dict.fromkeys(p.keywords))
-        if text is None or is_sensitive(text) or key in seen:
-            return None
-        seen.add(key)
-        points.append(RubricPoint(f"p{i}", text, words, rules.min_hits(len(words))))
-    return tuple(points)

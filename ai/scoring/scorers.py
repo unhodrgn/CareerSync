@@ -13,13 +13,14 @@ evidence is always a line of the text (PROJECT_DOCUMENTATION.md issue 3).
 """
 import logging
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Literal
 
 from pydantic import BaseModel, Field
 
 from ai.embedding.model import Embedder
 from ai.embedding.skills import SkillDictionary
+from ai.guardrails.cv_clean import CleanCv, clean_cv, escape_tags, unescape_quote
 from ai.guardrails.evidence import verify_quotes
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.extract import _RANGE, PROMPT_DIR, line_in_text, stated_experience, verified_experience
@@ -79,11 +80,47 @@ class ScoringContext:
     llm: LLMClient | None
     today: str  # YYYY-MM, for ongoing roles
     _chunks: list[Chunk] | None = None
+    _chunk_vectors: list[list[float]] | None = None
+    _clean_cv: CleanCv | None = None
+    _clean_chunks: list[Chunk] | None = None
+    _clean_chunk_vectors: list[list[float]] | None = None
+    _vectors_by_text: dict[str, list[float]] = field(default_factory=dict)
+
+    def _embed_chunks(self, items: list[Chunk]) -> list[list[float]]:
+        if not items:
+            return []
+        missing = [t for t in dict.fromkeys(c.text for c in items) if t not in self._vectors_by_text]
+        if missing:
+            vecs = self.embedder.embed(missing, kind="passage")
+            for text, vec in zip(missing, vecs, strict=True):
+                self._vectors_by_text[text] = vec
+        return [self._vectors_by_text[c.text] for c in items]
 
     def chunks(self, candidate: Candidate) -> list[Chunk]:
         if self._chunks is None:
             self._chunks = cv_chunks(candidate.text)
         return self._chunks
+
+    def chunk_vectors(self, candidate: Candidate) -> list[list[float]]:
+        if self._chunk_vectors is None:
+            self._chunk_vectors = self._embed_chunks(self.chunks(candidate))
+        return self._chunk_vectors
+
+    def cleaned_cv(self, candidate: Candidate) -> CleanCv:
+        if self._clean_cv is None:
+            self._clean_cv = clean_cv(candidate.text)
+        return self._clean_cv
+
+    def clean_chunks(self, candidate: Candidate) -> list[Chunk]:
+        if self._clean_chunks is None:
+            cleaned = self.cleaned_cv(candidate)
+            self._clean_chunks = cv_chunks(cleaned.text) if cleaned else []
+        return self._clean_chunks
+
+    def clean_chunk_vectors(self, candidate: Candidate) -> list[list[float]]:
+        if self._clean_chunk_vectors is None:
+            self._clean_chunk_vectors = self._embed_chunks(self.clean_chunks(candidate))
+        return self._clean_chunk_vectors
 
 
 def _result(
@@ -373,14 +410,31 @@ def _query(c: Criterion, ctx: ScoringContext) -> str:
 
 def score_llm(c: Criterion, candidate: Candidate, ctx: ScoringContext) -> CriterionResult:
     assert ctx.llm is not None
-    passages = retrieve(_query(c, ctx), ctx.chunks(candidate), ctx.embedder, k=4, prefer=("project", "experience"))
+    cleaned = ctx.cleaned_cv(candidate)
+    if not cleaned:
+        return score_retrieval(c, candidate, ctx)
+    clean_items = ctx.clean_chunks(candidate)
+    if not clean_items:
+        return _result(c, 0, NO_EVIDENCE, [], f"llm:{ctx.llm.model}")
+    passages = retrieve(
+        _query(c, ctx),
+        clean_items,
+        ctx.embedder,
+        k=4,
+        prefer=("project", "experience"),
+        chunk_vectors=ctx.clean_chunk_vectors(candidate),
+    )
     if not passages:
         return _result(c, 0, NO_EVIDENCE, [], f"llm:{ctx.llm.model}")
-    excerpts = "\n---\n".join(p.chunk.text for p in passages)
-    company = f"Company: {ctx.job.company_name}\nIdeal candidate: {ctx.job.talent_profile}\n" if ctx.job.talent_profile else ""
+    excerpts = "\n---\n".join(escape_tags(p.chunk.text) for p in passages)
+    company = (
+        f"Company: {escape_tags(ctx.job.company_name)}\nIdeal candidate: {escape_tags(ctx.job.talent_profile)}\n"
+        if ctx.job.talent_profile
+        else ""
+    )
     user = (
-        f"{company}Job: {ctx.job.title}\n"
-        f"Criterion: {c.name}\nCriteria details: {c.description or '(no description)'}\n\n"
+        f"{company}Job: {escape_tags(ctx.job.title)}\n"
+        f"Criterion: {escape_tags(c.name)}\nCriteria details: {escape_tags(c.description) or '(no description)'}\n\n"
         f"<cv_excerpts>\n{excerpts}\n</cv_excerpts>"
     )
     system = (PROMPT_DIR / "rubric_score.md").read_text(encoding="utf-8")
@@ -392,7 +446,12 @@ def score_llm(c: Criterion, candidate: Candidate, ctx: ScoringContext) -> Criter
             break
         if out.level == 0:
             return _result(c, 0, out.reason or "No relevant content", [], f"llm:{ctx.llm.model}")
-        verified = verify_quotes(out.evidence, candidate.text)
+        candidate_quotes = [
+            unescape_quote(q, candidate.text)
+            for q in out.evidence
+            if not cleaned.mentions_removed(q)
+        ]
+        verified = verify_quotes(candidate_quotes, candidate.text)
         if verified:
             return _result(c, out.level, out.reason, verified, f"llm:{ctx.llm.model}")
         log.info("criterion %s: no evidence quote survived the check, retrying once", c.id)
@@ -405,7 +464,14 @@ _RETRIEVAL_STEPS = ((0.6, 75), (0.4, 50), (0.2, 25))
 
 def score_retrieval(c: Criterion, candidate: Candidate, ctx: ScoringContext) -> CriterionResult:
     query = _query(c, ctx)
-    passages = retrieve(query, ctx.chunks(candidate), ctx.embedder, k=1, prefer=("project", "experience"))
+    passages = retrieve(
+        query,
+        ctx.chunks(candidate),
+        ctx.embedder,
+        k=1,
+        prefer=("project", "experience"),
+        chunk_vectors=ctx.chunk_vectors(candidate),
+    )
     if not passages:
         return _result(c, 0, NO_EVIDENCE, [], "retrieval")
     top = passages[0]

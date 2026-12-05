@@ -1,7 +1,6 @@
 """Issue 3: what a seeker edits in the structured CV never raises their score or what the company sees."""
-from datetime import date
-
 from ai.parsing.extract import verified_experience
+from app.core.time import kst_ym
 from app.models import CvProfile, Evaluation
 
 from .test_applications_api import job, seeker, upload  # noqa: F401  (job is a fixture)
@@ -35,7 +34,7 @@ def test_edited_dates_change_neither_the_score_nor_the_months_the_company_sees(c
     rows = {r["application_id"]: r for r in client.get(f"/api/jobs/{job}/applications", headers=world["recruiter"]).json()["items"]}
     assert rows[edited_app]["experience_months"] == rows[plain_app]["experience_months"]
     row = db.get(CvProfile, edited_cv["id"])
-    expected, _ = verified_experience(row.document.masked_text, [], date.today().strftime("%Y-%m"))
+    expected, _ = verified_experience(row.document.masked_text, [], kst_ym())
     assert rows[edited_app]["experience_months"] == expected < edited_cv["total_experience_months"]
     assert rows[edited_app]["fit"] == rows[plain_app]["fit"]
     scores = {ev.cv_profile_id: sorted((s.job_criteria_id, s.score) for s in ev.scores) for ev in db.query(Evaluation)}

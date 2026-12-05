@@ -11,14 +11,15 @@ evaluation (D43). They only read: they never call `evaluation_service.ensure`/`c
 """
 import math
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta, timezone
+from datetime import datetime
 
 from sqlalchemy import exists, func, or_, select
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, selectinload
 
 from ai.scoring.pref import JobFacts, Preferences, pref_score
 from app.core.config import settings
 from app.core.errors import AppError
+from app.core.time import kst_day_start_utc, kst_today
 from app.models import Application, CvProfile, Evaluation, JobPosting, User
 from app.models.application import EvaluationStatus
 from app.models.job import JobStatus
@@ -42,7 +43,6 @@ from app.services import (
 )
 from app.services.criteria_service import ScoringCriterion
 
-KST = timezone(timedelta(hours=9))  # no daylight saving in Korea
 
 # Category scores are listed in this order (only the categories the job uses)
 CATEGORY_ORDER = ("skill", "experience", "education", "certificate", "project", "other")
@@ -139,16 +139,17 @@ def _candidates(db: Session, seeker_id: int) -> list[JobPosting]:
         db.scalars(
             select(JobPosting).where(
                 JobPosting.status == JobStatus.PUBLISHED,
-                or_(JobPosting.deadline.is_(None), JobPosting.deadline >= date.today()),
+                or_(JobPosting.deadline.is_(None), JobPosting.deadline >= kst_today()),
                 ~applied,
             )
+            .options(selectinload(JobPosting.company))
         ).all()
     )
 
 
 def queued_today(db: Session, seeker_id: int) -> int:
     """Evaluations of the seeker's CVs queued since 00:00 KST that no application references."""
-    start = datetime.now(KST).replace(hour=0, minute=0, second=0, microsecond=0).astimezone(UTC)
+    start = kst_day_start_utc()
     applied = exists().where(Application.job_id == Evaluation.job_id, Application.cv_profile_id == Evaluation.cv_profile_id)
     return db.scalar(
         select(func.count())

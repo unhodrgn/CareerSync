@@ -1,9 +1,20 @@
 import type { ResearchState, ResearchResult } from '@/types/research';
 // The only place that makes HTTP calls (PROJECT_DOCUMENTATION.md §7). Requests go to /api on the same
 // origin; the Vite dev server forwards them to VITE_API_TARGET.
-import { clearToken, getToken } from '@/auth/tokenStorage';
+import { clearApiCache } from '@/api/cache';
+import { hasSession } from '@/auth/session';
 import type { ApplicantFilters, ApplicantList, ApplicationOut, ApplicationStatus, EvaluationOut } from '@/types/application';
-import type { AccountUpdateIn, ConsentIn, LoginIn, PasswordChangeIn, RegisterIn, TokenOut, UserOut } from '@/types/auth';
+import type {
+  AccountUpdateIn,
+  AuthProvidersOut,
+  ConsentIn,
+  GoogleRegisterIn,
+  LoginIn,
+  PasswordChangeIn,
+  RegisterIn,
+  TokenOut,
+  UserOut,
+} from '@/types/auth';
 import type { InterviewOut, RoadmapOut } from '@/types/career';
 import type { AppErrorBody, ValidationIssue } from '@/types/common';
 import type { VerificationOut } from '@/types/verification';
@@ -16,24 +27,30 @@ import type {
   JoinOut,
   SessionOut,
 } from '@/types/interview';
-import type {
-  CompanyOut,
-  CompanyOverviewOut,
-  CompanyProjectIn,
-  CompanyProjectOut,
-  CompanyPublicOut,
-  CompanyUpdate,
-} from '@/types/company';
+import type { CompanyOut, CompanyOverviewOut, CompanyProjectIn, CompanyProjectOut, CompanyPublicOut, CompanyUpdate } from '@/types/company';
 import type { CheckResult, CriteriaSetOut, CriteriaView, CriterionIn } from '@/types/criteria';
 import type { CvOut, CvReviewOut, CvUpdate } from '@/types/cv';
-import type { CriteriaPreviewIn, CriteriaPreviewOut, JdAnalysisOut, JdDraftIn, JdDraftOut, JobCreate, JobListItem, JobOut, JobPage, JobUpdate, PosterTextOut } from '@/types/job';
+import type {
+  CriteriaPreviewIn,
+  CriteriaPreviewOut,
+  JdAnalysisOut,
+  JdDraftIn,
+  JdDraftOut,
+  EmploymentType,
+  JobCreate,
+  JobListItem,
+  JobOut,
+  JobPage,
+  JobUpdate,
+  PosterTextOut,
+} from '@/types/job';
 import type { PreferenceIn, PreferenceOut } from '@/types/preference';
 import type { JobMatch, JobScoreList, RecommendationList } from '@/types/recommendation';
 import type { OfferCreate, SeekerOffer, SentOffer, TalentList } from '@/types/talent';
 
 export const API_BASE = '/api';
 
-/** Fired when an authenticated request comes back 401: the token expired or was revoked. */
+/** Fired when a signed-in request comes back 401 and the session could not be renewed. */
 export const SESSION_EXPIRED_EVENT = 'careersync:session-expired';
 
 /**
@@ -85,28 +102,71 @@ async function toError(res: Response): Promise<ApiError> {
   return new ApiError(res.status, 'SERVER', res.statusText);
 }
 
-/** `body` is sent as JSON, or as multipart when it is a FormData (file upload). */
+// The abort signal of the useApi load that is running right now (see withSignal)
+let ambientSignal: AbortSignal | undefined;
+
+/**
+ * Runs `run` so that every request it starts before its first `await` can be aborted with `signal`.
+ * shortcut: a request started after an `await` inside `run` is not aborted (its answer is still dropped); pass a signal
+ * through the api functions if that ever matters.
+ */
+export function withSignal<T>(signal: AbortSignal, run: () => T): T {
+  const previous = ambientSignal;
+  ambientSignal = signal;
+  try {
+    return run();
+  } finally {
+    ambientSignal = previous;
+  }
+}
+
+// Routes that never need the session: their 401 is an answer (wrong password), not an expired session
+const SESSIONLESS = ['/auth/login', '/auth/register', '/auth/logout', '/auth/providers', '/auth/google', '/auth/google/register'];
+let refreshing: Promise<boolean> | null = null;
+
+/**
+ * Renews the session cookies once for every request that is waiting on it. A 409 means another tab renewed them a moment
+ * ago; the browser already has its new cookies, so the request is worth retrying.
+ */
+function refreshSession(): Promise<boolean> {
+  refreshing ??= fetch(`${API_BASE}/auth/refresh`, { method: 'POST', headers: { Accept: 'application/json' } })
+    .then((res) => res.ok || res.status === 409)
+    .catch(() => false)
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+}
+
+/**
+ * `body` is sent as JSON, or as multipart when it is a FormData (file upload). The session cookies go with it (same origin);
+ * a 401 on a signed-in request renews the session and tries once more.
+ */
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
-  const token = getToken();
+  const signal = ambientSignal; // read before the first await
   const multipart = body instanceof FormData;
   const headers: Record<string, string> = { Accept: 'application/json' };
   if (body !== undefined && !multipart) headers['Content-Type'] = 'application/json';
-  if (token) headers.Authorization = `Bearer ${token}`;
+  const send = async () => {
+    try {
+      return await fetch(`${API_BASE}${path}`, {
+        method,
+        headers,
+        body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
+        signal,
+      });
+    } catch {
+      throw new ApiError(0, 'NETWORK', 'network');
+    }
+  };
 
-  let res: Response;
-  try {
-    res = await fetch(`${API_BASE}${path}`, {
-      method,
-      headers,
-      body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
-    });
-  } catch {
-    throw new ApiError(0, 'NETWORK', 'network');
-  }
+  const session = !SESSIONLESS.includes(path) && hasSession();
+  let res = await send();
+  if (res.status === 401 && session && (await refreshSession())) res = await send();
   if (!res.ok) {
     const error = await toError(res);
-    if (res.status === 401 && token) {
-      clearToken();
+    if (res.status === 401 && session) {
+      clearApiCache();
       window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
     }
     throw error;
@@ -116,17 +176,32 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
 
 export const api = {
   researchLlm: (jobId: number) => request<ResearchState>('GET', `/jobs/${jobId}/research-llm`),
-  runResearchLlm: (jobId: number, candidateId: string) => request<ResearchResult>('POST', `/jobs/${jobId}/research-llm/${encodeURIComponent(candidateId)}`, { confirmed: true }),
+  runResearchLlm: (jobId: number, candidateId: string) =>
+    request<ResearchResult>('POST', `/jobs/${jobId}/research-llm/${encodeURIComponent(candidateId)}`, { confirmed: true }),
   register: (body: RegisterIn) => request<UserOut>('POST', '/auth/register', body),
   login: (body: LoginIn) => request<TokenOut>('POST', '/auth/login', body),
+  logout: () => request<void>('POST', '/auth/logout'),
+  authProviders: () => request<AuthProvidersOut>('GET', '/auth/providers'),
+  googleLogin: (credential: string) => request<TokenOut>('POST', '/auth/google', { credential }),
+  googleRegister: (body: GoogleRegisterIn) => request<TokenOut>('POST', '/auth/google/register', body),
+  logoutAll: () => request<void>('POST', '/auth/logout-all'),
   me: () => request<UserOut>('GET', '/users/me'),
   consent: (body: ConsentIn) => request<UserOut>('POST', '/users/me/consent', body),
   withdrawAiConsent: () => request<UserOut>('DELETE', '/users/me/consent/ai'),
   updateMe: (body: AccountUpdateIn) => request<UserOut>('PATCH', '/users/me', body),
   changePassword: (body: PasswordChangeIn) => request<void>('POST', '/users/me/password', body),
 
-  // Jobs (public; the token is sent when there is one)
-  jobs: (params: { q?: string; limit?: number; offset?: number } = {}) => request<JobPage>('GET', `/jobs${query(params)}`),
+  // Jobs (public; the session is used when there is one)
+  jobs: (
+    params: {
+      q?: string;
+      limit?: number;
+      offset?: number;
+      location?: string;
+      employment_type?: EmploymentType;
+      experience?: 'entry' | 'experienced';
+    } = {},
+  ) => request<JobPage>('GET', `/jobs${query(params)}`),
   job: (jobId: number) => request<JobOut>('GET', `/jobs/${jobId}`),
   jobCriteria: (jobId: number) => request<CriteriaView>('GET', `/jobs/${jobId}/criteria`),
 
@@ -153,6 +228,10 @@ export const api = {
   recommendationMatches: (jobIds: number[]) =>
     request<JobScoreList>('GET', `/recommendations/matches${query({ job_ids: jobIds.join(',') })}`),
   jobMatch: (jobId: number) => request<JobMatch>('GET', `/jobs/${jobId}/match`),
+  // Seeker: saved jobs (D108)
+  savedJobs: () => request<{ job_ids: number[] }>('GET', '/users/me/saved-jobs'),
+  saveJob: (jobId: number) => request<void>('PUT', `/users/me/saved-jobs/${jobId}`),
+  unsaveJob: (jobId: number) => request<void>('DELETE', `/users/me/saved-jobs/${jobId}`),
   roadmap: (jobId: number) => request<RoadmapOut>('POST', `/jobs/${jobId}/roadmap`),
   interviewQuestions: (jobId: number) => request<InterviewOut>('POST', `/jobs/${jobId}/interview-questions`),
   myPreferences: () => request<PreferenceOut>('GET', '/preferences/me'),
@@ -188,13 +267,16 @@ export const api = {
     if (filters.min_fit !== undefined) search.append('min_fit', String(filters.min_fit));
     if (filters.evaluation_status) search.append('evaluation_status', filters.evaluation_status);
     if (filters.required_gate) search.append('required_gate', filters.required_gate);
+    if (filters.limit !== undefined) search.append('limit', String(filters.limit));
+    if (filters.offset) search.append('offset', String(filters.offset));
     const text = search.toString();
     return request<ApplicantList>('GET', `/jobs/${jobId}/applications${text ? `?${text}` : ''}`);
   },
   applicationCvSource: (id: number) =>
     request<{ application_id: number; job_id: number; text: string }>('GET', `/applications/${id}/cv-source`),
   evaluation: (applicationId: number) => request<EvaluationOut>('GET', `/applications/${applicationId}/evaluation`),
-  verificationQuestions: (applicationId: number) => request<VerificationOut>('POST', `/applications/${applicationId}/verification-questions`),
+  verificationQuestions: (applicationId: number) =>
+    request<VerificationOut>('POST', `/applications/${applicationId}/verification-questions`),
   retryEvaluation: (applicationId: number) => request<EvaluationOut>('POST', `/applications/${applicationId}/evaluation/retry`),
   setApplicationStatus: (applicationId: number, status: ApplicationStatus) =>
     request<ApplicationOut>('PUT', `/applications/${applicationId}/status`, { status }),
@@ -209,7 +291,8 @@ export const api = {
   updateMyCompany: (body: CompanyUpdate) => request<CompanyOut>('PUT', '/companies/me', body),
   myProjects: () => request<CompanyProjectOut[]>('GET', '/companies/me/projects'),
   createProject: (body: CompanyProjectIn) => request<CompanyProjectOut>('POST', '/companies/me/projects', body),
-  updateProject: (projectId: number, body: CompanyProjectIn) => request<CompanyProjectOut>('PUT', `/companies/me/projects/${projectId}`, body),
+  updateProject: (projectId: number, body: CompanyProjectIn) =>
+    request<CompanyProjectOut>('PUT', `/companies/me/projects/${projectId}`, body),
   deleteProject: (projectId: number) => request<void>('DELETE', `/companies/me/projects/${projectId}`),
 
   // AI interviews (seeker voice + Anam avatar, D63, D90, D93)
@@ -217,7 +300,10 @@ export const api = {
   createInterviewSession: (jobId: number, body: InterviewCreateIn) =>
     request<CreatedSessionOut>('POST', `/jobs/${jobId}/interview-sessions`, body),
   interviewSessions: (params?: { job_id?: number; limit?: number; before_id?: number }) =>
-    request<HistoryPageOut>('GET', `/interview-sessions${query({ job_id: params?.job_id, limit: params?.limit, before_id: params?.before_id })}`),
+    request<HistoryPageOut>(
+      'GET',
+      `/interview-sessions${query({ job_id: params?.job_id, limit: params?.limit, before_id: params?.before_id })}`,
+    ),
   interviewSession: (sessionId: number) => request<SessionOut>('GET', `/interview-sessions/${sessionId}`),
   endInterviewSession: (sessionId: number) => request<SessionOut>('POST', `/interview-sessions/${sessionId}/end`),
   deleteInterviewSession: (sessionId: number) => request<void>('DELETE', `/interview-sessions/${sessionId}`),

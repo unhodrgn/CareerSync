@@ -37,11 +37,13 @@ def test_a_missing_or_invalid_setting_is_named_without_its_value(env, word):
 def test_llm_mode_and_a_custom_timeout():
     s = load_settings(
         {
-            "INTERVIEW_AGENT_SECRET": SECRET, "AI_MODE": "LLM", "GROQ_API_KEY": "gsk_x", "INTERVIEW_AGENT_LLM_TIMEOUT_SECONDS": "2.5",
+            "INTERVIEW_AGENT_SECRET": SECRET, "AI_MODE": "LLM", "GROQ_API_KEY": "gsk_super_secret_token", "INTERVIEW_AGENT_LLM_TIMEOUT_SECONDS": "2.5",
             "INTERVIEW_AGENT_LLM_MODEL": "llama-3.3-70b-versatile", "INTERVIEW_AGENT_BACKEND_URL": "http://backend:8000/",
         }
     )
     assert s.uses_model and s.llm_timeout == 2.5 and s.reasoning_effort == "" and s.backend_url == "http://backend:8000"
+    assert SECRET not in repr(s) and "gsk_super_secret_token" not in repr(s)
+    assert SECRET not in str(s) and "gsk_super_secret_token" not in str(s)
 
 
 def test_avatar_voice_settings_defaults_validation_and_secret_hiding():

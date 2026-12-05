@@ -5,7 +5,15 @@ import { errorCode, errorText } from '@/api/errors';
 import { useApi } from '@/api/useApi';
 import { AiBox, AiBusy } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
-import { designStyles, EvidenceQuote, InitialsAvatar, ScoreRing, SegmentedTabPill, StatusPill, type PillTone } from '@/components/common/DesignBlocks';
+import {
+  designStyles,
+  EvidenceQuote,
+  InitialsAvatar,
+  ScoreRing,
+  SegmentedTabPill,
+  StatusPill,
+  type PillTone,
+} from '@/components/common/DesignBlocks';
 import { formatDate } from '@/components/common/format';
 import { CheckIcon, ChevronDownIcon, ChevronUpIcon, RefreshIcon } from '@/components/common/icons';
 import { ApplicationStatusTag, CategoryTag } from '@/components/common/Labels';
@@ -352,24 +360,31 @@ export default function ApplicantDetail({
             <div className={w.stackMd}>
               <div className={w.rowBetween}>
                 <h3 className={w.sectionTitleSm}>{t('apl.detail.criteria')}</h3>
-                {row.evaluation_status === 'done' && evaluation.state.status === 'ok' && evaluation.state.data.items.length > 0 && (() => {
-                  const items = evaluation.state.data.items;
-                  const allOpen = items.every((item) => expanded[item.criterion_id] ?? false);
-                  return (
-                    <button
-                      type="button"
-                      className={`${w.btnOutline} ${w.btnSm}`}
-                      onClick={() => setExpanded(Object.fromEntries(items.map((item) => [item.criterion_id, !allOpen])))}
-                    >
-                      {t(allOpen ? 'm6.aplDetail.collapseAll' : 'm6.aplDetail.expandAll')}
-                    </button>
-                  );
-                })()}
+                {row.evaluation_status === 'done' &&
+                  evaluation.state.status === 'ok' &&
+                  evaluation.state.data.items.length > 0 &&
+                  (() => {
+                    const items = evaluation.state.data.items;
+                    const allOpen = items.every((item) => expanded[item.criterion_id] ?? false);
+                    return (
+                      <button
+                        type="button"
+                        className={`${w.btnOutline} ${w.btnSm}`}
+                        onClick={() => setExpanded(Object.fromEntries(items.map((item) => [item.criterion_id, !allOpen])))}
+                      >
+                        {t(allOpen ? 'm6.aplDetail.collapseAll' : 'm6.aplDetail.expandAll')}
+                      </button>
+                    );
+                  })()}
               </div>
 
               {row.evaluation_status !== 'done' ? (
                 <div className={ui.stack} style={{ gap: 10 }}>
-                  {row.evaluation_status === 'pending' ? <AiBusy>{t('apl.detail.pending')}</AiBusy> : <Notice>{t('apl.detail.failed')}</Notice>}
+                  {row.evaluation_status === 'pending' ? (
+                    <AiBusy>{t('apl.detail.pending')}</AiBusy>
+                  ) : (
+                    <Notice>{t('apl.detail.failed')}</Notice>
+                  )}
                   {retried && !retryNote ? (
                     <span className={ui.done} role="status">
                       <CheckIcon width={14} height={14} />
@@ -391,7 +406,9 @@ export default function ApplicantDetail({
                 <AiBox>
                   <AiNotice notice={evaluation.state.data.notice} method={evaluation.state.data.items[0]?.method} inBox />
                   {evaluation.state.data.excluded_criteria.length > 0 && (
-                    <p className={ui.caption}>{t('apl.detail.excluded', { names: evaluation.state.data.excluded_criteria.map((c) => c.name).join(', ') })}</p>
+                    <p className={ui.caption}>
+                      {t('apl.detail.excluded', { names: evaluation.state.data.excluded_criteria.map((c) => c.name).join(', ') })}
+                    </p>
                   )}
                   <div style={{ display: 'grid', gap: 10 }}>
                     {evaluation.state.data.items.map((item) => {
@@ -399,7 +416,15 @@ export default function ApplicantDetail({
                       const needsReview = item.score < 60;
                       return (
                         <div key={item.criterion_id} className={w.card} style={{ padding: 14, display: 'grid', gap: 10 }}>
-                          <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-start', gap: 10 }}>
+                          <div
+                            style={{
+                              display: 'flex',
+                              flexWrap: 'wrap',
+                              justifyContent: 'space-between',
+                              alignItems: 'flex-start',
+                              gap: 10,
+                            }}
+                          >
                             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, minWidth: 0, flex: '1 1 200px' }}>
                               <ScoreRing score={item.score} size={40} stroke={3.5} unit="" colorMode={needsReview ? 'auto' : 'emerald'} />
                               <div style={{ minWidth: 0 }}>
@@ -452,9 +477,7 @@ export default function ApplicantDetail({
         {tab === 'comparison' && (
           <div className={cx(w.card, w.stackSm)}>
             <h3 className={w.sectionTitleSm}>{t('m6.aplDetail.tabComparison')}</h3>
-            <p className={w.mutedText}>
-              {t('m6.aplDetail.compareTop2Desc')}
-            </p>
+            <p className={w.mutedText}>{t('m6.aplDetail.compareTop2Desc')}</p>
             <div>
               <Link
                 to={`${generatePath(paths.company.applicantComparison, { jobId: String(jobId) })}?a=${row.application_id}`}
@@ -473,12 +496,7 @@ export default function ApplicantDetail({
                 <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('verify.title')}</h3>
                 <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>{t('verify.lead')}</p>
               </div>
-              <button
-                type="button"
-                className={w.btnEmerald}
-                disabled={verificationBusy}
-                onClick={() => void requestVerification()}
-              >
+              <button type="button" className={w.btnEmerald} disabled={verificationBusy} onClick={() => void requestVerification()}>
                 {verificationBusy ? t('verify.running') : verification ? t('m6.aplDetail.regenQuestions') : t('verify.run')}
               </button>
             </div>
@@ -525,7 +543,14 @@ export default function ApplicantDetail({
           <ApplicationStatusTag status={row.status} />
         </div>
         {confirm ? (
-          <div ref={focus.regionRef} tabIndex={-1} role="group" aria-label={t(`apl.detail.confirm.${confirm}`)} className={ui.inlineConfirm} style={{ marginTop: 12 }}>
+          <div
+            ref={focus.regionRef}
+            tabIndex={-1}
+            role="group"
+            aria-label={t(`apl.detail.confirm.${confirm}`)}
+            className={ui.inlineConfirm}
+            style={{ marginTop: 12 }}
+          >
             <strong>{t(`apl.detail.confirm.${confirm}`)}</strong>
             <p className={ui.caption}>{t('apl.detail.confirmBody')}</p>
             {statusError != null && <InlineError>{errorText(statusError)}</InlineError>}
@@ -549,7 +574,9 @@ export default function ApplicantDetail({
             <>
               <span className={ui.done}>
                 <CheckIcon width={15} height={15} />
-                {t(result.kind === 'undone' ? 'apl.detail.undone' : 'apl.detail.statusChanged', { status: t(`appStatus.${result.status}`) })}
+                {t(result.kind === 'undone' ? 'apl.detail.undone' : 'apl.detail.statusChanged', {
+                  status: t(`appStatus.${result.status}`),
+                })}
               </span>
               {undoTo && (
                 <button type="button" className={cx(ui.btn, ui.quiet, ui.small)} disabled={busy} onClick={() => apply(undoTo, 'undo')}>

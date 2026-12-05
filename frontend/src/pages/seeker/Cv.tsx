@@ -8,7 +8,22 @@ import { AiBox, AiBusy } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
 import { designStyles, EvidenceQuote, InitialsAvatar, SegmentedTabPill, StatusPill } from '@/components/common/DesignBlocks';
 import { formatDate, monthsLabel } from '@/components/common/format';
-import { AlertIcon, ArrowRightIcon, CheckIcon, ChevronDownIcon, ChevronUpIcon, ClipboardIcon, DocumentIcon, InfoIcon, PencilIcon, PlusIcon, ShieldLockIcon, SparkleIcon, UploadIcon, XIcon } from '@/components/common/icons';
+import {
+  AlertIcon,
+  ArrowRightIcon,
+  CheckIcon,
+  ChevronDownIcon,
+  ChevronUpIcon,
+  ClipboardIcon,
+  DocumentIcon,
+  InfoIcon,
+  PencilIcon,
+  PlusIcon,
+  ShieldLockIcon,
+  SparkleIcon,
+  UploadIcon,
+  XIcon,
+} from '@/components/common/icons';
 import { cx } from '@/components/common/Page';
 import { ErrorPanel, InlineError, Loading, Notice } from '@/components/common/States';
 import { useConfirmFocus } from '@/components/common/useConfirmFocus';
@@ -199,7 +214,13 @@ function CvWorkspace({
   cv: CvOut;
   tab: CvTab;
   setTab: (tab: CvTab) => void;
-  recoList: Array<{ job_id: number; title: string; company_name: string; match_score: number; match_level: 'very_good' | 'good' | 'reference' }>;
+  recoList: Array<{
+    job_id: number;
+    title: string;
+    company_name: string;
+    match_score: number;
+    match_level: 'very_good' | 'good' | 'reference';
+  }>;
   justSaved: boolean;
   onSaved: (cv: CvOut) => void;
   onEdit: () => void;
@@ -247,10 +268,12 @@ function CvWorkspace({
     <>
       <div className={w.rowBetween} style={{ gap: 12 }}>
         <div className={designStyles.segmented} role="tablist" aria-label={t('page.seeker.cv.title')}>
-          {([
-            ['evaluation', t('m6.cv.tabEval')],
-            ['cv', t('page.seeker.cv.title')],
-          ] as const).map(([key, label]) => (
+          {(
+            [
+              ['evaluation', t('m6.cv.tabEval')],
+              ['cv', t('page.seeker.cv.title')],
+            ] as const
+          ).map(([key, label]) => (
             <button
               key={key}
               type="button"
@@ -314,17 +337,20 @@ function CvWorkspace({
       {tab === 'evaluation' && (
         <div className={w.dashBody}>
           <aside className={w.dashSide}>
-            <section
-              className={w.forestPanel}
-              style={{ padding: 20, borderRadius: 18, gap: 14 }}
-            >
-              <div style={{ fontSize: 11.5, textTransform: 'uppercase', letterSpacing: '0.06em', color: 'var(--ds-ai-on-dark)', fontWeight: 700 }}>
+            <section className={w.forestPanel} style={{ padding: 20, borderRadius: 18, gap: 14 }}>
+              <div
+                style={{
+                  fontSize: 11.5,
+                  textTransform: 'uppercase',
+                  letterSpacing: '0.06em',
+                  color: 'var(--ds-ai-on-dark)',
+                  fontWeight: 700,
+                }}
+              >
                 {t('m6.cv.readinessHeading')}
               </div>
               <strong style={{ fontSize: 20, lineHeight: 1.2 }}>{cv.confirmed ? t('m6.cv.confirmedLabel') : t('m6.cv.draftLabel')}</strong>
-              <span style={{ fontSize: 12.5, color: 'var(--ds-on-match-muted)', lineHeight: 1.5 }}>
-                {t('m6.cv.factualNote')}
-              </span>
+              <span style={{ fontSize: 12.5, color: 'var(--ds-on-match-muted)', lineHeight: 1.5 }}>{t('m6.cv.factualNote')}</span>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
                 <div style={{ padding: '10px 12px', borderRadius: 10, background: 'rgb(255 255 255 / 0.08)', display: 'grid', gap: 2 }}>
                   <strong style={{ fontSize: 18, fontVariantNumeric: 'tabular-nums' }}>{cv.profile.skills.length}</strong>
@@ -350,7 +376,15 @@ function CvWorkspace({
                     textDecoration: 'none',
                   }}
                 >
-                  <strong style={{ fontSize: 18, fontVariantNumeric: 'tabular-nums', display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                  <strong
+                    style={{
+                      fontSize: 18,
+                      fontVariantNumeric: 'tabular-nums',
+                      display: 'flex',
+                      alignItems: 'center',
+                      justifyContent: 'space-between',
+                    }}
+                  >
                     {highMatches}
                     <ArrowRightIcon width={13} height={13} style={{ color: 'var(--ds-ai-on-dark)' }} />
                   </strong>
@@ -364,9 +398,7 @@ function CvWorkspace({
 
             <section className={w.card} style={{ padding: '16px 18px', display: 'grid', gap: 8 }}>
               <h2 style={{ margin: 0, fontSize: 14.5, fontWeight: 700 }}>{t('m6.cv.whySummary')}</h2>
-              <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: 'var(--ds-muted)' }}>
-                {t('m6.cv.whySummaryBody')}
-              </p>
+              <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.55, color: 'var(--ds-muted)' }}>{t('m6.cv.whySummaryBody')}</p>
             </section>
           </aside>
 
@@ -391,7 +423,9 @@ function CvWorkspace({
             {reviewError != null && (
               <InlineError>
                 {errorText(reviewError)}{' '}
-                {errorCode(reviewError) === 'AI_CONSENT_REQUIRED' && <Link to={consentPath(location.pathname)}>{t('shell.withdrawnAction')}</Link>}
+                {errorCode(reviewError) === 'AI_CONSENT_REQUIRED' && (
+                  <Link to={consentPath(location.pathname)}>{t('shell.withdrawnAction')}</Link>
+                )}
               </InlineError>
             )}
 
@@ -423,9 +457,7 @@ function CvWorkspace({
                 </span>
                 <div style={{ display: 'grid', gap: 4, maxWidth: 420 }}>
                   <strong style={{ fontSize: 15.5, color: 'var(--ds-ink)' }}>{t('m6.cv.emptyCheckTitle')}</strong>
-                  <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)', lineHeight: 1.55 }}>
-                    {t('m6.cv.emptyCheckBody')}
-                  </p>
+                  <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)', lineHeight: 1.55 }}>{t('m6.cv.emptyCheckBody')}</p>
                 </div>
                 <button type="button" className={w.btnInk} style={{ marginTop: 4 }} disabled={reviewBusy} onClick={runReview}>
                   <SparkleIcon width={15} height={15} />
@@ -434,19 +466,16 @@ function CvWorkspace({
               </div>
             )}
 
-            {review && (
-              <ReviewAccordion
-                strengths={review.strengths}
-                improvements={review.improvements}
-                onJumpToCv={() => setTab('cv')}
-              />
-            )}
+            {review && <ReviewAccordion strengths={review.strengths} improvements={review.improvements} onJumpToCv={() => setTab('cv')} />}
           </section>
         </div>
       )}
 
       {tab === 'cv' && (
-        <div className={editing && compareOriginal ? s.editSplit : undefined} style={editing && compareOriginal ? undefined : { display: 'grid', gap: 16 }}>
+        <div
+          className={editing && compareOriginal ? s.editSplit : undefined}
+          style={editing && compareOriginal ? undefined : { display: 'grid', gap: 16 }}
+        >
           <div style={{ display: 'grid', gap: 16, minWidth: 0 }}>
             {editing && <RuleCard />}
 
@@ -600,7 +629,12 @@ function ReviewAccordion({
                       <AlertIcon width={15} height={15} />
                       {t('m6.cv.strengthenHint')}
                     </span>
-                    <button type="button" className={w.btnOutline} style={{ height: 28, padding: '0 10px', fontSize: 12 }} onClick={onJumpToCv}>
+                    <button
+                      type="button"
+                      className={w.btnOutline}
+                      style={{ height: 28, padding: '0 10px', fontSize: 12 }}
+                      onClick={onJumpToCv}
+                    >
                       {t('m6.cv.openCvTab')}
                     </button>
                   </div>
@@ -780,7 +814,11 @@ function ProfileView({
                 <span key={x} className={editing ? s.skillChip : ui.tag}>
                   {x}
                   {editing && (
-                    <button type="button" aria-label={t('common.remove', { name: x })} onClick={() => update({ skills: profile.skills.filter((y) => y !== x) })}>
+                    <button
+                      type="button"
+                      aria-label={t('common.remove', { name: x })}
+                      onClick={() => update({ skills: profile.skills.filter((y) => y !== x) })}
+                    >
                       <XIcon width={14} height={14} />
                     </button>
                   )}
@@ -829,7 +867,9 @@ function ProfileView({
                           className={ui.input}
                           value={x.role}
                           maxLength={100}
-                          onChange={(e) => update({ experiences: profile.experiences.map((y, j) => (j === i ? { ...y, role: e.target.value } : y)) })}
+                          onChange={(e) =>
+                            update({ experiences: profile.experiences.map((y, j) => (j === i ? { ...y, role: e.target.value } : y)) })
+                          }
                         />
                       </label>
                       <label className={ui.field} style={{ gridColumn: '1 / -1' }}>
@@ -839,7 +879,11 @@ function ProfileView({
                           rows={2}
                           maxLength={2000}
                           value={x.description}
-                          onChange={(e) => update({ experiences: profile.experiences.map((y, j) => (j === i ? { ...y, description: e.target.value } : y)) })}
+                          onChange={(e) =>
+                            update({
+                              experiences: profile.experiences.map((y, j) => (j === i ? { ...y, description: e.target.value } : y)),
+                            })
+                          }
                         />
                       </label>
                     </div>
@@ -871,7 +915,9 @@ function ProfileView({
                     maxLength={2000}
                     value={x.description}
                     aria-label={t('cv.descriptionLabel')}
-                    onChange={(e) => update({ projects: profile.projects.map((y, j) => (j === i ? { ...y, description: e.target.value } : y)) })}
+                    onChange={(e) =>
+                      update({ projects: profile.projects.map((y, j) => (j === i ? { ...y, description: e.target.value } : y)) })
+                    }
                   />
                 ) : (
                   x.description && <p className={ui.body}>{x.description}</p>
@@ -908,7 +954,9 @@ function ProfileView({
                           className={ui.input}
                           value={x.major}
                           maxLength={100}
-                          onChange={(e) => update({ education: profile.education.map((y, j) => (j === i ? { ...y, major: e.target.value } : y)) })}
+                          onChange={(e) =>
+                            update({ education: profile.education.map((y, j) => (j === i ? { ...y, major: e.target.value } : y)) })
+                          }
                         />
                       </label>
                     </div>
@@ -981,9 +1029,7 @@ function OriginalCvContent({ cv, onClose }: { cv: CvOut; onClose: () => void }) 
 
       <div className={s.originalNotice}>
         <ShieldLockIcon width={15} height={15} />
-        <span>
-          {maskedKinds ? t('m6.cv.originalPrivacy', { kinds: maskedKinds }) : t('m6.cv.originalPrivacyNone')}
-        </span>
+        <span>{maskedKinds ? t('m6.cv.originalPrivacy', { kinds: maskedKinds }) : t('m6.cv.originalPrivacyNone')}</span>
       </div>
 
       <div className={s.originalBody}>

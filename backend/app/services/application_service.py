@@ -3,7 +3,7 @@
 Status changes are recruiter actions only; the AI never accepts or rejects anyone (CLAUDE.md AI rule 5).
 """
 from dataclasses import asdict
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -14,6 +14,7 @@ from ai.scoring.fit import RankItem, rank, summary_comment
 from ai.scoring.scorers import verified_direct_skill_trace
 from ai.scoring.types import Criterion, CriterionResult
 from app.core.errors import AppError
+from app.core.time import KST, as_utc, kst_today, kst_ym
 from app.models import Application, Evaluation, JobPosting, User
 from app.models.application import EvaluationStatus
 from app.models.job import JobStatus
@@ -81,7 +82,7 @@ def apply(db: Session, user: User, job_id: int) -> tuple[Application, Evaluation
     if user.role != "seeker":
         raise AppError(403, "SEEKER_ONLY", "Only job seeker accounts can apply.")
     job = job_service.get_published_job(db, job_id)
-    if job.deadline is not None and job.deadline < date.today():
+    if job.deadline is not None and job.deadline < kst_today():
         raise AppError(409, "JOB_EXPIRED", "This job is closed.")
     if user.consent_ai_at is None:
         raise AppError(409, "AI_CONSENT_REQUIRED", "You can apply after consenting to AI analysis.")
@@ -134,6 +135,8 @@ def ranked(
     min_fit: float | None = None,
     evaluation_status: str | None = None,
     required_gate: str | None = None,
+    limit: int | None = None,
+    offset: int = 0,
 ) -> ApplicantList:
     """Applicants ranked by Fit. Quick filters (D22) apply after ranking, so a rank is the same with or
     without them; `min_fit` leaves out applicants without a Fit (pending or failed evaluation).
@@ -143,14 +146,20 @@ def ranked(
     job = job_service.get_owned_job(db, job_id, user)
     loaded = criteria_service.load_for_scoring(db, job.id)
     weights = {c.id: c.effective_weight for c in loaded.items}
-    apps = list(db.scalars(select(Application).where(Application.job_id == job.id)))
+    apps = list(db.scalars(
+        select(Application)
+        .where(Application.job_id == job.id)
+        .options(selectinload(Application.seeker), selectinload(Application.cv_profile).options(*cv_service.PROFILE_LOAD))
+    ))
     evs = {
         e.cv_profile_id: e
         for e in db.scalars(
-            select(Evaluation).where(Evaluation.job_id == job.id, Evaluation.cv_profile_id.in_([a.cv_profile_id for a in apps]))
+            select(Evaluation)
+            .where(Evaluation.job_id == job.id, Evaluation.cv_profile_id.in_([a.cv_profile_id for a in apps]))
+            .options(selectinload(Evaluation.scores))
         )
     } if apps else {}
-    today = date.today().strftime("%Y-%m")
+    today = kst_ym()
     rows, rank_items = {}, []
     for a in apps:
         ev = evs.get(a.cv_profile_id)
@@ -183,6 +192,7 @@ def ranked(
     # Pending and failed evaluations after the ranked ones, oldest application first
     ordered += sorted((r for r in rows.values() if r.rank is None), key=lambda r: r.applied_at)
     total = len(ordered)
+    pending = sum(r.evaluation_status == EvaluationStatus.PENDING for r in ordered)
     if statuses:
         ordered = [r for r in ordered if r.status in statuses]
     if evaluation_status:
@@ -197,7 +207,12 @@ def ranked(
         criteria=[CriterionBrief(id=c.id, name=c.name, category=c.category, weight=round(c.effective_weight, 1)) for c in loaded.items],
         excluded_criteria=[ExcludedBrief(id=x.id, name=x.name) for x in loaded.excluded],
         total_count=total,
-        items=ordered,
+        filtered_count=len(ordered),
+        pending_count=pending,
+        limit=limit,
+        offset=offset,
+        # Paged after ranking and filtering, so ranks and counts do not depend on the page
+        items=ordered[offset : offset + limit] if limit else ordered[offset:],
     )
 
 
@@ -337,7 +352,7 @@ def company_overview(db: Session, user: User) -> CompanyOverviewOut:
     strong_fit_count = 0
     pending_evaluations = 0
 
-    today = date.today()
+    today = kst_today()
     week_starts = [today - timedelta(days=i * 7 + 6) for i in range(5, -1, -1)]
     week_totals = [0] * len(week_starts)
     recent: list[RecentApplicationSummary] = []
@@ -355,7 +370,7 @@ def company_overview(db: Session, user: User) -> CompanyOverviewOut:
         if fit is not None and fit >= STRONG_FIT_THRESHOLD:
             strong_fit_count += 1
 
-        applied_day = a.created_at.date()
+        applied_day = as_utc(a.created_at).astimezone(KST).date()
         for idx in range(len(week_starts) - 1, -1, -1):
             if applied_day >= week_starts[idx]:
                 week_totals[idx] += 1

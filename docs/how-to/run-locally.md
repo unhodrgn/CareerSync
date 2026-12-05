@@ -33,13 +33,13 @@ The container listens on **5433** on your machine, so it does not collide with a
 ```bash
 docker run -d --name careersync-db \
   -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=careersync_db \
-  -p 5433:5432 -v careersync-pgdata:/var/lib/postgresql/data postgres:16
+  -p 5433:5432 -v careersync-pgdata:/var/lib/postgresql/data pgvector/pgvector:pg16
 ```
 
 ```powershell
 docker run -d --name careersync-db `
   -e POSTGRES_USER=postgres -e POSTGRES_PASSWORD=postgres -e POSTGRES_DB=careersync_db `
-  -p 5433:5432 -v careersync-pgdata:/var/lib/postgresql/data postgres:16
+  -p 5433:5432 -v careersync-pgdata:/var/lib/postgresql/data pgvector/pgvector:pg16
 ```
 
 Check it is up: `docker ps` should show `careersync-db` with `0.0.0.0:5433->5432/tcp`.
@@ -51,6 +51,8 @@ docker start careersync-db
 ```
 
 The `careersync-pgdata` volume keeps the data when the container stops.
+
+Migration `0016` needs the `pgvector` extension. A `careersync-db` container created from the plain `postgres:16` image fails at `alembic upgrade head`: remove only the container (`docker rm -f careersync-db`, the volume and its data stay) and run `docker run` above again.
 
 ## 3. Create the `.env` file (repo root)
 

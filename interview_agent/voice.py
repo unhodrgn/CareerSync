@@ -197,8 +197,10 @@ async def start_avatar(
 async def restore_direct_audio_output(session: AgentSession, room: rtc.Room) -> bool:
     """Switch TTS output back to direct LiveKit room audio if an avatar disconnects mid-session."""
     try:
+        # No public API swaps the audio back (agents 1.8): the package export, as LiveKit's own examples use it. Pinned in the lock files;
+        # tests/test_voice_wiring.py fails if an upgrade moves it, and a failure here ends the interview cleanly (avatar_disconnected).
+        from livekit.agents.voice import _ParticipantAudioOutput
         from livekit.agents.voice.room_io import RoomOptions
-        from livekit.agents.voice.room_io._output import _ParticipantAudioOutput
 
         opts = RoomOptions(audio_output=True).get_audio_output_options()
         direct = _ParticipantAudioOutput(
@@ -210,8 +212,8 @@ async def restore_direct_audio_output(session: AgentSession, room: rtc.Room) -> 
         await direct.start()
         session.output.replace_audio_tail(direct)
         return True
-    except Exception:  # noqa: BLE001
-        log.warning("failed to restore direct audio output after avatar disconnect", exc_info=True)
+    except Exception as error:  # noqa: BLE001
+        log.warning("failed to restore direct audio output after avatar disconnect (%s)", type(error).__name__)
         return False
 
 
@@ -293,13 +295,19 @@ async def run_voice_interview(ctx: JobContext) -> None:
         path = timing.write()
         log.info("timing report written to %s", path)
         log.info("session summary: %s", json.dumps(timing.summary(), ensure_ascii=False))  # numbers and codes only
+        http, model = None, None
         with contextlib.suppress(Exception):  # the clients may have failed to build: then there is nothing to close
-            http, _model = await clients
-            await http.aclose()
+            http, model = await clients
+        if http is not None:
+            with contextlib.suppress(Exception):
+                await http.aclose()
+        if model is not None:
+            with contextlib.suppress(Exception):
+                await model.aclose()
         try:
             await ctx.delete_room()  # the browser sees the end; a new join creates the room again and dispatches again
-        except Exception:  # noqa: BLE001
-            log.debug("room already gone", exc_info=True)
+        except Exception as error:  # noqa: BLE001
+            log.debug("room already gone (%s)", type(error).__name__)
 
     ctx.add_shutdown_callback(on_shutdown)  # before anything that can fail, so a failed setup still deletes the room
     try:
@@ -334,8 +342,8 @@ async def run_voice_interview(ctx: JobContext) -> None:
                 return False
             try:
                 await handle.wait_for_playout()
-            except Exception:  # noqa: BLE001
-                log.warning("speech failed", exc_info=True)
+            except Exception as error:  # noqa: BLE001
+                log.warning("speech failed (%s)", type(error).__name__)
                 return False
             return not handle.interrupted and handle.exception() is None
 
@@ -408,7 +416,7 @@ async def run_voice_interview(ctx: JobContext) -> None:
     except Exception as error:
         # Nothing was spoken or stored yet, and the backend cannot end a `created` session. Deleting the room (the shutdown callback) lets the
         # candidate join the same session again within its join time, which dispatches a new job and takes no quota.
-        log.exception("setup failed (%s); the room is deleted so that the candidate can join the same session again", type(error).__name__)
+        log.error("setup failed (%s); the room is deleted so that the candidate can join the same session again", type(error).__name__)
         if runner is not None:
             with contextlib.suppress(Exception):
                 await runner.leave("agent_error")  # posts the aborted end only if a turn was stored, so never a second end event
@@ -422,15 +430,19 @@ async def run_voice_interview(ctx: JobContext) -> None:
             await asyncio.sleep(TICK_SECONDS)
             try:
                 await controller.tick()
-            except Exception:  # noqa: BLE001
-                log.exception("the tick failed")
+            except asyncio.CancelledError:
+                raise
+            except Exception as error:  # noqa: BLE001
+                log.error("the tick failed (%s)", type(error).__name__)
 
-    watchdog_task = asyncio.create_task(watchdog())
-    opening_task = asyncio.create_task(controller.run_opening())
-    await controller.done.wait()
-    for task in (watchdog_task, opening_task):
-        if not task.done():
-            task.cancel()
+    if not controller.done.is_set():
+        watchdog_task = asyncio.create_task(watchdog())
+        opening_task = asyncio.create_task(controller.run_opening())
+        await controller.done.wait()
+        for task in (watchdog_task, opening_task):
+            if not task.done():
+                task.cancel()
+        await asyncio.gather(watchdog_task, opening_task, return_exceptions=True)
     session.shutdown(drain=True)  # a request; the `close` event confirms it
     try:
         await asyncio.wait_for(closed.wait(), CLOSE_TIMEOUT_SECONDS)

@@ -4,14 +4,58 @@ The original PDF is not stored. Each seeker edit creates a new profile version, 
 always points at the exact profile it scored.
 """
 from datetime import datetime
+from typing import Any
 
 from sqlalchemy import JSON, DateTime, ForeignKey, Integer, SmallInteger, String, Text, UniqueConstraint, func
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from sqlalchemy.types import TypeDecorator, UserDefinedType
 
 from app.db.session import Base
 
 JsonType = JSON().with_variant(JSONB(), "postgresql")
+
+
+class _PgVector(UserDefinedType):
+    cache_ok = True
+
+    def get_col_spec(self, **kw: Any) -> str:
+        return "vector"
+
+    def bind_processor(self, dialect: Any):
+        def process(value: Any) -> str | None:
+            if value is None or isinstance(value, str):
+                return value
+            return "[" + ",".join(f"{float(x):.8g}" for x in value) + "]"
+
+        return process
+
+    def result_processor(self, dialect: Any, coltype: Any):
+        def process(value: Any) -> list[float] | None:
+            if value is None:
+                return None
+            if isinstance(value, list):
+                return [float(x) for x in value]
+            if isinstance(value, str):
+                stripped = value.strip()
+                if stripped.startswith("[") and stripped.endswith("]"):
+                    inner = stripped[1:-1].strip()
+                    return [float(x) for x in inner.split(",")] if inner else []
+            return [float(x) for x in value]
+
+        return process
+
+
+class VectorType(TypeDecorator):
+    """Stores an embedding vector as pgvector `vector` on PostgreSQL and JSON on SQLite."""
+
+    impl = JSON
+    cache_ok = True
+
+    def load_dialect_impl(self, dialect: Any) -> Any:
+        if dialect.name == "postgresql":
+            return dialect.type_descriptor(_PgVector())
+        return dialect.type_descriptor(JSON())
 
 
 class CvDocument(Base):
@@ -31,6 +75,27 @@ class CvDocument(Base):
     profiles: Mapped[list["CvProfile"]] = relationship(
         back_populates="document", order_by="CvProfile.version", cascade="all, delete-orphan"
     )
+    chunks: Mapped[list["CvDocumentChunk"]] = relationship(
+        back_populates="document", order_by="CvDocumentChunk.chunk_index", cascade="all, delete-orphan"
+    )
+
+
+class CvDocumentChunk(Base):
+    __tablename__ = "cv_document_chunks"
+    __table_args__ = (
+        UniqueConstraint("cv_document_id", "embedding_model", "chunk_index", name="uq_cv_document_chunks_doc_model_idx"),
+    )
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    cv_document_id: Mapped[int] = mapped_column(ForeignKey("cv_documents.id", ondelete="CASCADE"), index=True)
+    chunk_index: Mapped[int] = mapped_column(SmallInteger)
+    section: Mapped[str] = mapped_column(String(30))
+    text: Mapped[str] = mapped_column(Text)
+    embedding_model: Mapped[str] = mapped_column(String(100))
+    embedding: Mapped[list[float]] = mapped_column(VectorType)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+    document: Mapped[CvDocument] = relationship(back_populates="chunks")
 
 
 class CvProfile(Base):

@@ -12,7 +12,13 @@ import pytest
 from fastapi.testclient import TestClient
 
 from app.core import config
-from app.core.config import DEV_JWT_SECRET_KEY, DEV_TALENT_ID_SECRET, REPO_ROOT, env_or_default, settings
+from app.core.config import (
+    DEV_JWT_SECRET_KEY,
+    DEV_TALENT_ID_SECRET,
+    REPO_ROOT,
+    env_or_default,
+    settings,
+)
 from app.main import app
 
 ENV_NAMES = (
@@ -24,6 +30,10 @@ ENV_NAMES = (
     "DB_NAME",
     "JWT_SECRET_KEY",
     "JWT_EXPIRE_MINUTES",
+    "APP_ORIGINS",
+    "CORS_ALLOW_ORIGINS",
+    "COOKIE_SECURE",
+    "GOOGLE_CLIENT_ID",
     "TALENT_ID_SECRET",
     "BLOCKLIST_PATH",
     "SKILLS_PATH",
@@ -54,7 +64,14 @@ def _url(s) -> str:
 SETTINGS = [
     ("JWT_SECRET_KEY", lambda s: s.JWT_SECRET_KEY, DEV_JWT_SECRET_KEY, " test jwt secret ", " test jwt secret "),
     ("TALENT_ID_SECRET", lambda s: s.TALENT_ID_SECRET, DEV_TALENT_ID_SECRET, "test-talent-secret", "test-talent-secret"),
-    ("JWT_EXPIRE_MINUTES", lambda s: s.JWT_EXPIRE_MINUTES, 120, "45", 45),
+    ("JWT_EXPIRE_MINUTES", lambda s: s.JWT_EXPIRE_MINUTES, 15, "45", 45),
+    (
+        "APP_ORIGINS", lambda s: s.APP_ORIGINS, ("http://localhost:3000", "http://127.0.0.1:3000"),
+        " https://a.test/, https://b.test ", ("https://a.test", "https://b.test"),
+    ),
+    ("CORS_ALLOW_ORIGINS", lambda s: s.CORS_ALLOW_ORIGINS, (), "https://c.test", ("https://c.test",)),
+    ("COOKIE_SECURE", lambda s: s.COOKIE_SECURE, True, "False", False),
+    ("GOOGLE_CLIENT_ID", lambda s: s.GOOGLE_CLIENT_ID, "", " id.apps.googleusercontent.com ", "id.apps.googleusercontent.com"),
     ("DATABASE_URL", _url, DEFAULT_URL, "sqlite:///test.db", "sqlite:///test.db"),
     ("DB_HOST", _url, DEFAULT_URL, "db.test", "postgresql+psycopg://postgres:postgres@db.test:5432/careersync_db"),
     ("DB_PORT", _url, DEFAULT_URL, "5433", "postgresql+psycopg://postgres:postgres@localhost:5433/careersync_db"),
@@ -153,3 +170,21 @@ def test_startup_names_only_the_secret_still_on_its_dev_value(monkeypatch, caplo
 
 def test_no_warning_when_both_secrets_are_set(monkeypatch, caplog):
     assert _secret_warnings(monkeypatch, caplog, "a-test-jwt-secret", "a-test-talent-secret") == []
+
+
+def test_example_placeholders_trigger_dev_secret_warning(monkeypatch, caplog):
+    [record] = _secret_warnings(
+        monkeypatch,
+        caplog,
+        "replace_with_a_secure_random_secret",
+        "replace_with_another_secure_random_secret",
+    )
+    assert "JWT_SECRET_KEY" in record.getMessage() and "TALENT_ID_SECRET" in record.getMessage()
+
+
+def test_weak_secrets_never_stop_the_start_even_in_production(monkeypatch, caplog):
+    """D105: the backend only warns (names, never values); it never refuses to start, whatever the environment says."""
+    monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setattr(settings, "APP_ENV", "production", raising=False)
+    [record] = _secret_warnings(monkeypatch, caplog, DEV_JWT_SECRET_KEY, "short-secret")
+    assert "JWT_SECRET_KEY" in record.getMessage()

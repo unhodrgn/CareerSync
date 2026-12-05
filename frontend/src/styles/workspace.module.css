@@ -298,7 +298,9 @@
   display: grid;
   place-items: center;
   flex-shrink: 0;
-  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
 }
 
 .kpiIconBoxAi {
@@ -1223,7 +1225,9 @@
   align-items: center;
   gap: 8px;
   cursor: pointer;
-  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  transition:
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
 }
 
 .stepBtn:hover {
@@ -1432,9 +1436,15 @@
 }
 
 @keyframes livePulse {
-  0% { box-shadow: 0 0 0 0 rgb(25 195 141 / 0.65); }
-  70% { box-shadow: 0 0 0 7px rgb(25 195 141 / 0); }
-  100% { box-shadow: 0 0 0 0 rgb(25 195 141 / 0); }
+  0% {
+    box-shadow: 0 0 0 0 rgb(25 195 141 / 0.65);
+  }
+  70% {
+    box-shadow: 0 0 0 7px rgb(25 195 141 / 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgb(25 195 141 / 0);
+  }
 }
 
 .studioGhostBtn {
@@ -1451,7 +1461,9 @@
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
-  transition: background-color 140ms var(--ease-out), border-color 140ms var(--ease-out);
+  transition:
+    background-color 140ms var(--ease-out),
+    border-color 140ms var(--ease-out);
 }
 
 .studioGhostBtn:hover:not(:disabled) {
@@ -1474,7 +1486,9 @@
   gap: 2px;
   text-align: left;
   cursor: pointer;
-  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+  transition:
+    border-color 140ms var(--ease-out),
+    background-color 140ms var(--ease-out);
 }
 
 .depthCard:hover {
@@ -1699,7 +1713,9 @@
   text-align: left;
   cursor: pointer;
   width: 100%;
-  transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+  transition:
+    border-color 140ms var(--ease-out),
+    background-color 140ms var(--ease-out);
 }
 
 .candidateOption:hover {
@@ -1932,39 +1948,63 @@
 .kpiGrid > *:nth-child(2),
 .roleGrid > *:nth-child(2),
 .roleGridBalanced > *:nth-child(2),
-.listSurface > .twoPartCard:nth-child(2) { animation-delay: 25ms; }
+.listSurface > .twoPartCard:nth-child(2) {
+  animation-delay: 25ms;
+}
 
 .kpiGrid > *:nth-child(3),
 .roleGrid > *:nth-child(3),
 .roleGridBalanced > *:nth-child(3),
-.listSurface > .twoPartCard:nth-child(3) { animation-delay: 50ms; }
+.listSurface > .twoPartCard:nth-child(3) {
+  animation-delay: 50ms;
+}
 
 .kpiGrid > *:nth-child(4),
 .roleGrid > *:nth-child(4),
 .roleGridBalanced > *:nth-child(4),
-.listSurface > .twoPartCard:nth-child(4) { animation-delay: 75ms; }
+.listSurface > .twoPartCard:nth-child(4) {
+  animation-delay: 75ms;
+}
 
 .kpiGrid > *:nth-child(5),
 .roleGrid > *:nth-child(5),
 .roleGridBalanced > *:nth-child(5),
-.listSurface > .twoPartCard:nth-child(5) { animation-delay: 100ms; }
+.listSurface > .twoPartCard:nth-child(5) {
+  animation-delay: 100ms;
+}
 
 .kpiGrid > *:nth-child(6),
 .roleGrid > *:nth-child(6),
 .roleGridBalanced > *:nth-child(6),
-.listSurface > .twoPartCard:nth-child(6) { animation-delay: 125ms; }
+.listSurface > .twoPartCard:nth-child(6) {
+  animation-delay: 125ms;
+}
 
 .dataTable tbody tr:nth-child(-n + 8) {
   animation: appStaggerItem 220ms var(--motion-ease, var(--ease-out)) both;
 }
 
-.dataTable tbody tr:nth-child(2) { animation-delay: 18ms; }
-.dataTable tbody tr:nth-child(3) { animation-delay: 36ms; }
-.dataTable tbody tr:nth-child(4) { animation-delay: 54ms; }
-.dataTable tbody tr:nth-child(5) { animation-delay: 72ms; }
-.dataTable tbody tr:nth-child(6) { animation-delay: 90ms; }
-.dataTable tbody tr:nth-child(7) { animation-delay: 108ms; }
-.dataTable tbody tr:nth-child(8) { animation-delay: 126ms; }
+.dataTable tbody tr:nth-child(2) {
+  animation-delay: 18ms;
+}
+.dataTable tbody tr:nth-child(3) {
+  animation-delay: 36ms;
+}
+.dataTable tbody tr:nth-child(4) {
+  animation-delay: 54ms;
+}
+.dataTable tbody tr:nth-child(5) {
+  animation-delay: 72ms;
+}
+.dataTable tbody tr:nth-child(6) {
+  animation-delay: 90ms;
+}
+.dataTable tbody tr:nth-child(7) {
+  animation-delay: 108ms;
+}
+.dataTable tbody tr:nth-child(8) {
+  animation-delay: 126ms;
+}
 
 @media (prefers-reduced-motion: reduce) {
   .detailPaneEnter,

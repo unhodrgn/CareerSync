@@ -681,7 +681,9 @@
 
 .input:-webkit-autofill:focus,
 .input:autofill:focus {
-  box-shadow: inset 0 0 0 1000px var(--ds-surface), var(--ds-halo);
+  box-shadow:
+    inset 0 0 0 1000px var(--ds-surface),
+    var(--ds-halo);
 }
 
 .input::placeholder,
@@ -1416,7 +1418,9 @@
   gap: var(--ds-space-2);
   border-radius: 22px;
   background: var(--ds-surface);
-  box-shadow: var(--ds-shadow-pop), 0 0 0 1px var(--ds-line);
+  box-shadow:
+    var(--ds-shadow-pop),
+    0 0 0 1px var(--ds-line);
 }
 
 .actionBarText {
@@ -1531,7 +1535,8 @@
     padding-bottom: 28px;
   }
 
-  .head, .panelHead {
+  .head,
+  .panelHead {
     flex-wrap: wrap;
     align-items: flex-start;
     gap: 10px;
@@ -1541,7 +1546,8 @@
     flex-wrap: wrap;
   }
 
-  .recordRow, .facts {
+  .recordRow,
+  .facts {
     grid-template-columns: minmax(0, 1fr);
   }
 }

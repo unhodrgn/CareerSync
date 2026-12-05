@@ -2,7 +2,7 @@ import { fileURLToPath, URL } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, loadEnv } from 'vite';
 
-// The browser calls /api on this dev server, which forwards to the backend (the backend has no CORS setup).
+// The browser calls /api on this dev server, which forwards to the backend, so the session cookies stay same-origin (D109).
 // VITE_API_TARGET comes from the shell (Docker Compose) or frontend/.env.local; the shell wins.
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'VITE_');

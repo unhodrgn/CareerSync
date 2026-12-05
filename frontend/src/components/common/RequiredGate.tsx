@@ -23,7 +23,10 @@ export function hasGate(gate: RequiredGateOut | null | undefined): gate is Requi
   return gate != null && isGateStatus(gate.status) && Array.isArray(gate.checks) && gate.checks.length > 0;
 }
 
-export function hasBriefGate(gate: RequiredGateBrief | null | undefined, minExperienceYears: number | null | undefined): gate is RequiredGateBrief {
+export function hasBriefGate(
+  gate: RequiredGateBrief | null | undefined,
+  minExperienceYears: number | null | undefined,
+): gate is RequiredGateBrief {
   return gate != null && isGateStatus(gate.status) && typeof minExperienceYears === 'number' && minExperienceYears > 0;
 }
 
@@ -61,7 +64,10 @@ export function GateTag({ status, short = false }: { status: GateStatusT; short?
   );
 }
 
-const BASIS: Record<GateBasisT, { label: 'gate.basis.periods' | 'gate.basis.stated'; note: 'gate.basisNote.periods' | 'gate.basisNote.stated' }> = {
+const BASIS: Record<
+  GateBasisT,
+  { label: 'gate.basis.periods' | 'gate.basis.stated'; note: 'gate.basisNote.periods' | 'gate.basisNote.stated' }
+> = {
   periods: { label: 'gate.basis.periods', note: 'gate.basisNote.periods' },
   stated: { label: 'gate.basis.stated', note: 'gate.basisNote.stated' },
 };

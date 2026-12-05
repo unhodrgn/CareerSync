@@ -354,3 +354,75 @@ def test_groq_client_invalid_json_and_connection_exhaustion():
 
     with pytest.raises(LLMError, match="ConnectError"):
         _groq_client(broken, max_retries=1).complete_json("sys", "usr", _Out)
+
+
+def test_groq_client_honors_retry_after_and_exponential_jitter(monkeypatch):
+    import ai.llm.client as client_mod
+
+    sleeps: list[float] = []
+    monkeypatch.setattr(client_mod.time, "sleep", sleeps.append)
+    monkeypatch.setattr(client_mod.random, "uniform", lambda a, _b: a)  # deterministic lower jitter bound
+
+    attempts = 0
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal attempts
+        attempts += 1
+        if attempts == 1:
+            return httpx.Response(429, headers={"Retry-After": "1.5"}, json={"error": "slow"})
+        if attempts == 2:
+            return httpx.Response(503, json={"error": "busy"})
+        return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": '{"answer": "ok"}'}}]})
+
+    client = GroqClient(api_key="gsk-test", max_retries=2)
+    client._retry_backoff = 0.5
+    client._client = httpx.Client(transport=httpx.MockTransport(handler))
+    assert client.complete_json("sys", "usr", _Out) == _Out(answer="ok")
+    assert sleeps[0] == pytest.approx(1.5)
+    # attempt=1 (2nd retry): base * 2^1 * 0.5 = 0.5
+    assert sleeps[1] == pytest.approx(0.5)
+    assert client_mod._parse_retry_after("invalid-date") is None
+
+
+def test_groq_client_circuit_breaker_opens_and_recovers(monkeypatch):
+    import ai.llm.client as client_mod
+
+    now = [100.0]
+    monkeypatch.setattr(client_mod.time, "monotonic", lambda: now[0])
+
+    calls = 0
+    healthy = False
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if not healthy:
+            return httpx.Response(503, json={"error": "down"})
+        return httpx.Response(200, json={"choices": [{"finish_reason": "stop", "message": {"content": '{"answer": "up"}'}}]})
+
+    client = GroqClient(
+        api_key="gsk-test",
+        max_retries=0,
+        circuit_failure_threshold=2,
+        circuit_cooldown_seconds=10.0,
+    )
+    client._retry_backoff = 0
+    client._client = httpx.Client(transport=httpx.MockTransport(handler))
+
+    for _ in range(2):
+        with pytest.raises(LLMError, match="503"):
+            client.complete_json("sys", "usr", _Out)
+    assert calls == 2
+
+    # Open circuit sheds requests immediately without invoking transport
+    with pytest.raises(LLMError, match="circuit breaker"):
+        client.complete_json("sys", "usr", _Out)
+    assert calls == 2
+
+    # After cooldown, a healthy probe succeeds and closes the circuit
+    now[0] += 11.0
+    healthy = True
+    assert client.complete_json("sys", "usr", _Out) == _Out(answer="up")
+    assert calls == 3
+
+

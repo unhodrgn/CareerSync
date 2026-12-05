@@ -1,5 +1,7 @@
 from datetime import date, timedelta
 
+from app.core.time import kst_today
+
 from .test_criteria_api import PLAN_EXAMPLE
 
 NEW_JOB = {
@@ -124,7 +126,7 @@ def test_public_list(client, world, db):
     a = make_published(client, h, title="백엔드 개발자")
     b = make_published(client, h, title="프론트엔드 개발자")
     create(client, h, title="작성 중인 공고")
-    expiring = make_published(client, h, title="곧 마감", deadline=date.today().isoformat())
+    expiring = make_published(client, h, title="곧 마감", deadline=kst_today().isoformat())
 
     page = client.get("/api/jobs", headers=world["seeker"]).json()
     assert [j["id"] for j in page["items"]] == [expiring["id"], b["id"], a["id"]]  # newest first, no draft
@@ -142,6 +144,28 @@ def test_public_list(client, world, db):
     assert expiring["id"] not in [j["id"] for j in client.get("/api/jobs", headers=world["seeker"]).json()["items"]]
     mine = {j["id"]: j for j in client.get("/api/jobs/mine", headers=h).json()}
     assert mine[expiring["id"]]["status"] == "published" and mine[expiring["id"]]["expired"] is True
+
+
+def test_public_list_filters_and_locations(client, world):
+    h = world["recruiter"]
+    seoul = make_published(client, h, title="서울 경력", location="서울 강남구", min_experience_years=2)
+    entry = make_published(client, h, title="부산 신입", location="부산", min_experience_years=0, employment_type="intern")
+    unset = make_published(client, h, title="부산 무관", location="부산", min_experience_years=None, employment_type="contract")
+    create(client, h, title="작성 중", location="대구")  # a draft's location is not offered
+
+    def ids(query):
+        body = client.get(f"/api/jobs?{query}", headers=world["seeker"]).json()
+        assert body["locations"] == ["부산", "서울 강남구"]  # every public location, whatever the filters
+        return body["total"], [j["id"] for j in body["items"]]
+
+    assert ids("location=부산") == (2, [unset["id"], entry["id"]])
+    assert ids("experience=entry") == (2, [unset["id"], entry["id"]])  # no minimum, or 0 years
+    assert ids("experience=experienced") == (1, [seoul["id"]])
+    assert ids("employment_type=intern") == (1, [entry["id"]])
+    assert ids("location=부산&experience=entry&limit=1&offset=1") == (2, [entry["id"]])
+    assert ids("location=대구") == (0, [])
+    for bad in ("experience=senior", "employment_type=part_time", "location=" + "x" * 101):
+        assert client.get(f"/api/jobs?{bad}").status_code == 422, bad
 
 
 def test_mine(client, world):

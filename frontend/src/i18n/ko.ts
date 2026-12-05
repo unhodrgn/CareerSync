@@ -94,13 +94,15 @@ export default {
   'match.prefUnset': '미설정',
   'match.prefUnknown': '확인 불가',
   // Under the breakdown when no preference is set (D15 counts the preference score as 100, D46)
-  'match.prefUnsetNote': '희망 조건을 정하지 않아 희망 조건 점수를 100으로 계산해 적합도에 반영했습니다. 희망 조건을 정하면 적합도가 낮아질 수 있습니다.',
+  'match.prefUnsetNote':
+    '희망 조건을 정하지 않아 희망 조건 점수를 100으로 계산해 적합도에 반영했습니다. 희망 조건을 정하면 적합도가 낮아질 수 있습니다.',
   'match.disclaimer': '점수는 합격 가능성을 뜻하지 않습니다. 기업이 정한 가중치는 공개되지 않습니다.',
   // 점수 보는 법 (ScoreGuide). The band numbers come from BAND_THRESHOLDS (types/recommendation.ts), which mirrors
   // docs/DECISIONS.md D16 and RECO_BAND_HIGH / RECO_BAND_MID; the preference fields are those of D15
   'match.guide.title': '점수 보는 법',
   'match.guide.match': '적합도는 기업이 이 공고에 정한 평가 기준으로 본 이력서 점수와 희망 조건 점수를 합친 0~100 점수입니다.',
-  'match.guide.bands': '매우 적합 {high}~100 · 적합 {mid}~{highBelow} · 참고 {low}~{midBelow}이고, {low} 미만은 구간 없이 숫자만 표시합니다.',
+  'match.guide.bands':
+    '매우 적합 {high}~100 · 적합 {mid}~{highBelow} · 참고 {low}~{midBelow}이고, {low} 미만은 구간 없이 숫자만 표시합니다.',
   'match.guide.categories':
     '분류별 점수(기술·경력 등)는 그 분류에 속한 평가 기준 점수를 가중치 없이 단순 평균한 값입니다. 적합도는 기업이 정한 가중치를 반영해 계산하므로 분류별 점수로 적합도를 다시 계산할 수는 없습니다.',
   'match.guide.preference':
@@ -177,6 +179,7 @@ export default {
   'error.validation': '입력한 내용을 확인해 주세요.',
   'error.seekerOnly': '구직자 계정에서만 쓸 수 있습니다.',
   'error.invalidPassword': '현재 비밀번호가 올바르지 않습니다.',
+  'error.originNotAllowed': 'CareerSync 사이트에서 보낸 요청이 아니어서 차단되었습니다. 페이지를 새로 고친 뒤 다시 시도하세요.',
   'error.passwordUnchanged': '새 비밀번호는 현재 비밀번호와 달라야 합니다.',
   'error.jobNotFound': '공고를 찾을 수 없습니다. 마감되었거나 게시가 끝난 공고일 수 있습니다.',
   'error.jobExpired': '마감된 공고라 지원할 수 없습니다.',
@@ -249,7 +252,6 @@ export default {
   'jobs.noResult': '“{q}”에 맞는 공고가 없습니다.',
   'jobs.noResultHint': '다른 단어로 검색하거나 검색어를 지워 보세요.',
   'jobs.clear': '검색어 지우기',
-  'jobs.more': '공고 {n}개 가운데 {shown}개를 보여 줍니다. 검색어로 좁혀 보세요.',
   'jobs.registerCta': '구직자로 가입하기',
 
   'job.notFound': '공고를 찾을 수 없습니다.',
@@ -262,7 +264,8 @@ export default {
   'job.talentProfile': '인재상',
   'job.projects': '진행 중인 프로젝트',
   'job.criteria': '이 공고의 평가 기준',
-  'job.criteriaLead': '중요도(핵심·중요·일반)는 기업이 정한 가중치에 따라 나뉘며, 가중치 숫자는 공개되지 않습니다. 점수는 분석이 끝난 공고에만 표시됩니다.',
+  'job.criteriaLead':
+    '중요도(핵심·중요·일반)는 기업이 정한 가중치에 따라 나뉘며, 가중치 숫자는 공개되지 않습니다. 점수는 분석이 끝난 공고에만 표시됩니다.',
   'job.criteriaGuestLead': '구직자로 로그인하면 분류와 중요도도 볼 수 있습니다.',
   'job.criteriaNone': '아직 평가 기준이 없습니다.',
   'job.applyTitle': '지원',
@@ -375,7 +378,8 @@ export default {
   'prep.tab.interview': '면접 예상 질문',
   'prep.tab.review': '이력서 점검',
   'prep.gaps.title': '이력서에 없는 기술·자격증',
-  'prep.gaps.lead': '공고의 평가 기준과 본문에 나온 기술·자격증 가운데 이력서 원문에서 찾지 못한 것입니다. 기업이 매긴 점수와는 관계없습니다.',
+  'prep.gaps.lead':
+    '공고의 평가 기준과 본문에 나온 기술·자격증 가운데 이력서 원문에서 찾지 못한 것입니다. 기업이 매긴 점수와는 관계없습니다.',
   'prep.gaps.missing': '이력서에 없음',
   'prep.kind.skill': '기술',
   'prep.kind.certificate': '자격증',
@@ -503,6 +507,11 @@ export default {
   'common.close': '닫기',
   'common.delete': '삭제',
   'common.breadcrumb': '현재 경로',
+  'common.pagination': '페이지 이동',
+  'common.prevPage': '이전',
+  'common.nextPage': '다음',
+  'common.pageOf': '{page} / {pages} 페이지',
+  'common.loadMore': '더 보기',
 
   'jobStatus.draft': '작성 중',
   'jobStatus.published': '게시 중',
@@ -569,7 +578,8 @@ export default {
   'editor.jdPlaceholder': '회사 소개, 주요 업무, 자격 요건, 우대 사항을 적어 주세요.',
   'editor.aiDraft': '초안 쓰기',
   'editor.draft.title': '공고 초안',
-  'editor.draft.lead': '키워드와 메모, 회사 소개와 인재상, 고른 프로젝트를 참고해 초안을 씁니다. 초안은 저장되지 않으며, 본문에 넣은 뒤 직접 고칠 수 있습니다.',
+  'editor.draft.lead':
+    '키워드와 메모, 회사 소개와 인재상, 고른 프로젝트를 참고해 초안을 씁니다. 초안은 저장되지 않으며, 본문에 넣은 뒤 직접 고칠 수 있습니다.',
   'editor.draft.keywords': '키워드',
   'editor.draft.keywordsPlaceholder': '예: Kubernetes',
   'editor.draft.notes': '메모',
@@ -625,7 +635,8 @@ export default {
   'editor.publish': '게시하기',
   'editor.publishing': '게시하는 중…',
   // Backend publish rules: a non-empty JD, 1–{max} criteria summing to {total} (and the guardrail); 게시하기 saves first
-  'editor.publishHint': '게시하려면 공고 내용과 평가 기준(1~{max}개, 가중치 합계 {total})이 필요합니다. 게시하기를 누르면 저장하지 않은 변경도 함께 저장합니다.',
+  'editor.publishHint':
+    '게시하려면 공고 내용과 평가 기준(1~{max}개, 가중치 합계 {total})이 필요합니다. 게시하기를 누르면 저장하지 않은 변경도 함께 저장합니다.',
   'editor.published': '게시했습니다. 이제 공고 목록에 보이고 지원을 받습니다.',
   // The confirm before 게시하기. Locked and editable fields follow backend EDITABLE_AFTER_PUBLISH and the criteria lock
   'editor.publishTitle': '이 공고를 게시할까요?',
@@ -634,7 +645,8 @@ export default {
   'editor.publishEditable': '게시 후에도 바꿀 수 있음',
   'editor.publishLockedCriteria': '평가 기준 추가·삭제와 기준 이름·분류·설명',
   'editor.publishEditableWeights': '기준별 가중치',
-  'editor.publishFinal': '게시 후에는 게시를 취소하거나 공고를 삭제할 수 없고, 마감만 할 수 있습니다. 마감한 공고는 다시 게시할 수 없습니다.',
+  'editor.publishFinal':
+    '게시 후에는 게시를 취소하거나 공고를 삭제할 수 없고, 마감만 할 수 있습니다. 마감한 공고는 다시 게시할 수 없습니다.',
   'editor.publishUnsaved': '저장하지 않은 변경도 함께 저장합니다.',
   // Changed weights on a published job: Fit is recomputed from the stored criterion scores and the new weights when
   // read, so analyzed applicants re-rank at once and seekers' match scores change; the criterion scores stay
@@ -725,14 +737,16 @@ export default {
   'compare.impactLead': '{name} 지원자가 {n}점 앞섬',
   'compare.impactEqual': '점수 차이 없음',
   'compare.impactMissing': '영향을 계산할 데이터가 부족합니다.',
-  'compare.roundingDifference': '반올림 전 차이는 {before}점입니다. 지원자별 점수를 반올림한 뒤 비교하면 {left}점과 {right}점으로 차이는 {after}점입니다.',
+  'compare.roundingDifference':
+    '반올림 전 차이는 {before}점입니다. 지원자별 점수를 반올림한 뒤 비교하면 {left}점과 {right}점으로 차이는 {after}점입니다.',
   'compare.leadPoints': '가중치 반영 후 {name} 지원자가 {n}점 앞섰습니다.',
   'compare.evidenceLink': '{criterion} 평가 근거 보기',
   'compare.showCalculation': '계산 과정 보기',
   'compare.tie': '종합 적합도가 같습니다. 이 결과에는 두 지원자의 순서를 결정한 개별 사유가 포함되어 있지 않습니다.',
   'compare.tieStrong': '종합 적합도 동점입니다. 75점 이상 기준 수에서 1위 {first}개, 2위 {second}개로 차이가 났습니다.',
   'compare.tieEarlier': '종합 적합도와 75점 이상 기준 수가 같습니다. 먼저 지원한 사람이 앞섭니다.',
-  'compare.roundingNote': '기여도는 현재 유효 가중치로 계산합니다. 표의 가중치는 표시용으로 반올림될 수 있습니다. 종합 적합도는 지원자별로 소수 첫째 자리까지 반올림합니다.',
+  'compare.roundingNote':
+    '기여도는 현재 유효 가중치로 계산합니다. 표의 가중치는 표시용으로 반올림될 수 있습니다. 종합 적합도는 지원자별로 소수 첫째 자리까지 반올림합니다.',
   'compare.scoringBasis': '점수 산정 근거',
   'compare.skillFormula': '검증된 기술 규칙 · {skill} 언급 {base}점 + 경력·프로젝트 {count}건 × {bonus}점 (최대 {cap}점) = {score}점.',
   'compare.skillRelated': '{skill} · 같은 계열 기술 {related} 근거로 {score}점.',
@@ -930,6 +944,17 @@ export default {
   'auth.login.noAccount': '계정이 없나요?',
   'auth.login.toRegister': '회원가입',
   'auth.login.expired': '로그인 시간이 지났습니다. 다시 로그인해 주세요.',
+  'auth.google.or': '또는',
+  'auth.google.signupTitle': 'Google로 가입 마치기',
+  'auth.google.signupLead': '회원 유형을 고르고 이름을 확인한 뒤 약관에 동의하세요. Google로 로그인하므로 비밀번호는 필요하지 않습니다.',
+  'auth.google.email': 'Google 계정: {email}',
+  'auth.google.useEmail': '이메일과 비밀번호로 가입하기',
+  'm6.settings.googleOnly': 'Google로 로그인하는 계정이라 변경할 비밀번호가 없습니다.',
+  'error.googleTokenInvalid': 'Google 로그인이 만료되었습니다. Google로 계속하기를 다시 눌러 주세요.',
+  'error.googleEmailUnverified': '이 Google 계정에는 인증된 이메일 주소가 없습니다.',
+  'error.googleUnavailable': 'Google에 연결할 수 없습니다. 잠시 후 다시 시도해 주세요.',
+  'error.googleLoginDisabled': 'Google 로그인을 사용할 수 없습니다.',
+  'error.emailTaken': '이미 가입된 이메일입니다. 비밀번호로 로그인해 주세요.',
 
   'auth.consent.title': '동의가 필요합니다',
   'auth.consent.leadUpdated': '동의 문구가 바뀌었습니다. 바뀐 내용을 확인하고 다시 동의해 주세요.',
@@ -1191,8 +1216,7 @@ export default {
 
   'landingSaas.bento.heading': '하나의 공유 기준. 채용 팀과 구직자 모두를 위해 설계했습니다.',
   'landingSaas.bento.card1.title': '설명 가능한 후보자 리스트',
-  'landingSaas.bento.card1.desc':
-    '모든 적합도 점수는 기준별로 분해되며, 각 기준은 마스킹된 이력서의 검증된 원문 문장과 연결됩니다.',
+  'landingSaas.bento.card1.desc': '모든 적합도 점수는 기준별로 분해되며, 각 기준은 마스킹된 이력서의 검증된 원문 문장과 연결됩니다.',
   'landingSaas.bento.card2.title': '몇 분 만에 만드는 평가 기준',
   'landingSaas.bento.card2.desc':
     '공고 텍스트를 붙여넣거나 포스터 이미지를 올리면 법적 가드레일이 적용된 평가 기준을 제안하고 가중치 합계를 100%로 맞춥니다.',
@@ -1208,14 +1232,11 @@ export default {
 
   'landingSaas.steps.heading': '작동 방식',
   'landingSaas.steps.s1.title': '가중치 평가 기준 정의',
-  'landingSaas.steps.s1.desc':
-    '채용공고나 포스터로 평가 기준 초안을 작성합니다. 차별적 기준은 관련 법 조항 안내와 함께 자동 차단됩니다.',
+  'landingSaas.steps.s1.desc': '채용공고나 포스터로 평가 기준 초안을 작성합니다. 차별적 기준은 관련 법 조항 안내와 함께 자동 차단됩니다.',
   'landingSaas.steps.s2.title': '근거 기반 순위 검토',
-  'landingSaas.steps.s2.desc':
-    '마스킹된 이력서에서 검증된 인용문과 기준별 점수를 함께 확인하고, 필요 시 가중치를 즉시 재조정합니다.',
+  'landingSaas.steps.s2.desc': '마스킹된 이력서에서 검증된 인용문과 기준별 점수를 함께 확인하고, 필요 시 가중치를 즉시 재조정합니다.',
   'landingSaas.steps.s3.title': '면접 검증 후 직접 결정',
-  'landingSaas.steps.s3.desc':
-    '면접 검증 질문으로 주장을 확인하고 후보자를 나란히 비교한 뒤, 담당자가 직접 채용 상태를 변경합니다.',
+  'landingSaas.steps.s3.desc': '면접 검증 질문으로 주장을 확인하고 후보자를 나란히 비교한 뒤, 담당자가 직접 채용 상태를 변경합니다.',
 
   'landingSaas.walkthrough.title': '클라우드랩의 시니어 프론트엔드 채용',
   'landingSaas.walkthrough.desc':
@@ -1251,13 +1272,11 @@ export default {
     '구직자는 적합도 점수와 구간(매우 적합·적합·참고), 가중치 미반영 영역별 점수, 부족한 기술을 볼 수 있으며 기업의 가중치와 내부 평가 근거는 공개되지 않습니다.',
 
   'landingSaas.bottom.title': '다음 채용의 근거를 직접 확인하세요',
-  'landingSaas.bottom.sub':
-    '기업 또는 구직자 계정을 바로 만들거나, 데모 워크스페이스에서 전체 흐름을 테스트해 보세요.',
+  'landingSaas.bottom.sub': '기업 또는 구직자 계정을 바로 만들거나, 데모 워크스페이스에서 전체 흐름을 테스트해 보세요.',
   'landingSaas.bottom.ctaPrimary': '채용 시작하기',
   'landingSaas.bottom.ctaSecondary': '채용공고 둘러보기',
 
-  'landingSaas.footer.desc':
-    '모든 AI 점수가 근거로 설명되고, 모든 최종 결정은 사람이 내리는 기준 중심 채용 매칭 플랫폼.',
+  'landingSaas.footer.desc': '모든 AI 점수가 근거로 설명되고, 모든 최종 결정은 사람이 내리는 기준 중심 채용 매칭 플랫폼.',
   'landingSaas.footer.colProduct': '제품',
   'landingSaas.footer.colWorkspaces': '워크스페이스',
   'landingSaas.footer.forTeams': '채용 팀용',
@@ -1289,8 +1308,7 @@ export default {
     '채용 담당자는 모든 점수의 근거가 되는 이력서 문장과 함께 지원자 순위를 확인합니다. 구직자는 같은 기준으로 적합도, 부족한 역량, 준비 계획을 봅니다.',
   'landingSaas.workspaces.teamsDesc':
     '회사가 직접 정한 가중치 평가 기준으로 지원자 순위를 매기고, 지원자마다 AI Fit 요약과 이력서 근거를 보여 줍니다.',
-  'landingSaas.workspaces.seekersDesc':
-    '추천 공고를 적합도 점수와 구간, 가중치 미반영 영역별 점수, 이력서에 없는 역량과 함께 보여 줍니다.',
+  'landingSaas.workspaces.seekersDesc': '추천 공고를 적합도 점수와 구간, 가중치 미반영 영역별 점수, 이력서에 없는 역량과 함께 보여 줍니다.',
   'landingSaas.trustSection.heading': '모든 점수에 담긴 개인정보 보호',
   'landingSaas.trustSection.sub':
     'AI가 이력서를 읽기 전에 개인정보를 가리고, 모든 인용문을 마스킹된 원문과 대조하며, 지원 상태는 사람만 바꿉니다.',
@@ -1462,7 +1480,8 @@ export default {
   'm6.apps.prepare': '취업 준비',
   'm6.apps.viewJob': '공고 보기',
   'm6.apps.openPrep': '로드맵 · 예상 질문',
-  'm6.apps.footerNote': '총 {total}건 중 {shown}건 표시 · 지원 상태는 채용 담당자만 변경할 수 있으며, 지원한 공고의 적합도 점수는 표시되지 않습니다.',
+  'm6.apps.footerNote':
+    '총 {total}건 중 {shown}건 표시 · 지원 상태는 채용 담당자만 변경할 수 있으며, 지원한 공고의 적합도 점수는 표시되지 않습니다.',
 
   'm6.cv.openToWork': '제안 수신 중',
   'm6.cv.confirmedVer': '확정됨 · v{v}',
@@ -1493,7 +1512,8 @@ export default {
   'm6.cv.suggestedFixesCount': '보완 제안 {n}건',
   'm6.cv.rerunCheck': 'AI 자가 점검 다시 실행',
   'm6.cv.whySummary': '요약 기준 안내',
-  'm6.cv.whySummaryBody': '규칙 기반 점검이 개인정보가 가려진 PDF 원문에서 섹션 제목, 근무 기간, 프로젝트 기술을 직접 대조하여 평가의 투명성을 유지합니다.',
+  'm6.cv.whySummaryBody':
+    '규칙 기반 점검이 개인정보가 가려진 PDF 원문에서 섹션 제목, 근무 기간, 프로젝트 기술을 직접 대조하여 평가의 투명성을 유지합니다.',
   'm6.cv.strengthsTitle': '강점 및 원문 근거',
   'm6.cv.maskedPii': '분석 전 가린 개인정보: {kinds}',
   'm6.cv.maskedReady': '개인정보 마스킹 완료',
@@ -1558,7 +1578,8 @@ export default {
   'm6.sInt.deleteConfirmBody': '삭제하면 대화 기록과 피드백 리포트가 영구적으로 제거됩니다.',
   'm6.sInt.deleteConfirmDo': '기록 삭제',
   'm6.sInt.feedbackReadyTitle': '면접 피드백 생성',
-  'm6.sInt.feedbackReadyBody': '발화 원문 인용이 연결된 강점, 다루지 못한 주제, 학습 자료를 확인하세요. 모의 면접 피드백에는 점수나 합격·불합격 판정이 포함되지 않습니다.',
+  'm6.sInt.feedbackReadyBody':
+    '발화 원문 인용이 연결된 강점, 다루지 못한 주제, 학습 자료를 확인하세요. 모의 면접 피드백에는 점수나 합격·불합격 판정이 포함되지 않습니다.',
   'm6.sInt.feedbackLoadBtn': '피드백 불러오기',
   'm6.sInt.feedbackEmptyTitle': '완료된 면접 세션을 선택하세요',
   'm6.sInt.feedbackEmptyBody': '면접을 마치거나 면접 기록 탭에서 세션을 선택해 강점과 보완점을 확인하세요.',
@@ -1668,7 +1689,10 @@ export default {
   'm6.settings.passwordRule': '영문과 숫자를 포함한 8자 이상으로 입력해 주세요.',
   'm6.settings.passwordMismatch': '새 비밀번호가 서로 일치하지 않습니다.',
   'm6.settings.passwordWeak': '비밀번호는 영문과 숫자를 포함해 8자 이상이어야 합니다.',
-  'm6.settings.passwordSaved': '비밀번호가 변경되었습니다.',
+  'm6.settings.passwordSaved': '비밀번호가 변경되었습니다. 다른 모든 기기에서 로그아웃되었습니다.',
+  'm6.settings.logoutAll': '모든 기기에서 로그아웃',
+  'm6.settings.logoutAllHint': '이 기기를 포함해 이 계정의 모든 로그인 세션을 종료합니다.',
+  'm6.settings.loggingOutAll': '로그아웃 중…',
   'm6.settings.savingPassword': '변경 중…',
 
   'm6.cJobs.title': '채용 현황 요약',
@@ -1687,7 +1711,8 @@ export default {
   'm6.cJobs.queuedScoring': 'AI 채점 대기 중',
   'm6.cJobs.studioLabel': '평가 기준 스튜디오',
   'm6.cJobs.studioTitle': '채용공고를 가중치 평가 기준으로 구조화하세요',
-  'm6.cJobs.studioDesc': '포스터 이미지를 올리거나 초안을 작성하면 CareerSync가 가중치 합계 100%의 평가 기준을 제안하고 법적 채용 가드레일을 자동 검사합니다.',
+  'm6.cJobs.studioDesc':
+    '포스터 이미지를 올리거나 초안을 작성하면 CareerSync가 가중치 합계 100%의 평가 기준을 제안하고 법적 채용 가드레일을 자동 검사합니다.',
   'm6.cJobs.openStudio': '평가 기준 스튜디오 열기',
   'm6.cJobs.newDraft': '새 공고 초안',
   'm6.cJobs.pipelineStage': '단계별 파이프라인',
@@ -1754,7 +1779,8 @@ export default {
   'm6.talentPool.title': '인재 풀',
   'm6.talentPool.tabDiscover': '인재 탐색',
   'm6.talentPool.tabOffers': '보낸 제안',
-  'm6.talentPool.subtitle': '게시한 공고의 평가 기준에 맞는 공개 구직자를 익명으로 탐색하고 제안을 보냅니다. 수락 전까지 신원은 비공개입니다.',
+  'm6.talentPool.subtitle':
+    '게시한 공고의 평가 기준에 맞는 공개 구직자를 익명으로 탐색하고 제안을 보냅니다. 수락 전까지 신원은 비공개입니다.',
   'm6.talentPool.matchRole': '기준 매칭할 공고',
   'm6.talentPool.anonHint': '구직자가 제안을 수락하기 전까지 신원이 공개되지 않습니다.',
   'm6.talentPool.noRoleTitle': '게시된 공고가 아직 없습니다',
@@ -1782,7 +1808,8 @@ export default {
   'm6.cInt.filterInterview': '면접 예정 ({n})',
   'm6.cInt.filterReviewing': '서류 검토 ({n})',
   'm6.cInt.emptyTitle': '이력서 근거 기반 검증 질문 생성',
-  'm6.cInt.emptyBody': 'AI가 지원자 이력서의 기술·프로젝트 경험 중 최대 3개 항목을 선별해 맞춤형 검증 질문과 면접에서 확인할 포인트를 제안합니다.',
+  'm6.cInt.emptyBody':
+    'AI가 지원자 이력서의 기술·프로젝트 경험 중 최대 3개 항목을 선별해 맞춤형 검증 질문과 면접에서 확인할 포인트를 제안합니다.',
   'm6.cInt.copyAll': '전체 복사',
   'm6.cInt.copiedAll': '복사됨',
   'm6.cInt.noFilteredApplicants': '이 단계에 해당하는 지원자가 없습니다.',

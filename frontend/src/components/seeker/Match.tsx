@@ -24,9 +24,7 @@ export function isScore(value: unknown): value is number {
 /** The category scores that can be shown; anything that is not a list of { category, score } is dropped. */
 export function validCategories(value: unknown): CategoryScore[] {
   if (!Array.isArray(value)) return [];
-  return value.filter(
-    (c): c is CategoryScore => c != null && typeof c === 'object' && typeof c.category === 'string' && isScore(c.score),
-  );
+  return value.filter((c): c is CategoryScore => c != null && typeof c === 'object' && typeof c.category === 'string' && isScore(c.score));
 }
 
 /** The per-criterion scores that can be shown (job detail). */

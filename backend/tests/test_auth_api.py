@@ -1,3 +1,4 @@
+from app.core.config import settings
 from app.core.security import create_access_token
 
 from .conftest import PASSWORD
@@ -33,7 +34,7 @@ def test_register_seeker_then_login_and_me(client, db):
     r = login(client, "KIM@example.com", "pass1234")
     assert r.status_code == 200
     token = r.json()
-    assert token["token_type"] == "bearer" and token["expires_in"] == 7200
+    assert token["token_type"] == "bearer" and token["expires_in"] == settings.JWT_EXPIRE_MINUTES * 60
     me = client.get("/api/users/me", headers={"Authorization": f"Bearer {token['access_token']}"})
     assert me.json()["id"] == body["id"]
     assert "password_hash" not in me.json()

@@ -10,11 +10,21 @@
   animation: appStaggerItem 260ms var(--motion-ease, var(--ease-out)) both;
 }
 
-.list > li:nth-child(2) { animation-delay: 25ms; }
-.list > li:nth-child(3) { animation-delay: 50ms; }
-.list > li:nth-child(4) { animation-delay: 75ms; }
-.list > li:nth-child(5) { animation-delay: 100ms; }
-.list > li:nth-child(6) { animation-delay: 125ms; }
+.list > li:nth-child(2) {
+  animation-delay: 25ms;
+}
+.list > li:nth-child(3) {
+  animation-delay: 50ms;
+}
+.list > li:nth-child(4) {
+  animation-delay: 75ms;
+}
+.list > li:nth-child(5) {
+  animation-delay: 100ms;
+}
+.list > li:nth-child(6) {
+  animation-delay: 125ms;
+}
 
 .grid {
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -133,7 +143,8 @@
   color: var(--ds-muted);
 }
 
-.foot, .actions {
+.foot,
+.actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -211,7 +222,9 @@
 }
 
 @container (max-width: 560px) {
-  .grid.two { grid-template-columns: minmax(0, 1fr); }
+  .grid.two {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .cardBody {
@@ -239,11 +252,18 @@
   font-size: 13px;
 }
 
-.matchTile { display: none; }
+.matchTile {
+  display: none;
+}
 
 @media (min-width: 1000px) {
-  .card[data-match] { flex-direction: row; gap: 16px; }
-  .card[data-match] .inlineMatch { display: none; }
+  .card[data-match] {
+    flex-direction: row;
+    gap: 16px;
+  }
+  .card[data-match] .inlineMatch {
+    display: none;
+  }
   .matchTile {
     display: flex;
     flex: 0 0 122px;

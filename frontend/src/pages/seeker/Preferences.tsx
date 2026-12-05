@@ -257,9 +257,7 @@ function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: Preferenc
           <EyeIcon width={14} height={14} />
           {t('pref.public.shown')}
         </div>
-        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--ds-ink-2)' }}>
-          {t('pref.public.shownBody')}
-        </p>
+        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--ds-ink-2)' }}>{t('pref.public.shownBody')}</p>
       </div>
 
       <div
@@ -276,16 +274,18 @@ function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: Preferenc
           <ShieldLockIcon width={14} height={14} style={{ color: 'var(--ds-muted)' }} />
           {t('pref.public.hidden')}
         </div>
-        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--ds-muted)' }}>
-          {t('pref.public.hiddenBody')}
-        </p>
+        <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--ds-muted)' }}>{t('pref.public.hiddenBody')}</p>
       </div>
     </div>
   );
 
   return (
     <div className={s.twoCol}>
-      <section className={w.card} style={{ padding: '22px 24px', display: 'grid', gap: 20, alignContent: 'start' }} aria-label={t('pref.title')}>
+      <section
+        className={w.card}
+        style={{ padding: '22px 24px', display: 'grid', gap: 20, alignContent: 'start' }}
+        aria-label={t('pref.title')}
+      >
         <div>
           <h2 style={{ margin: 0, fontSize: 17.5, fontWeight: 700 }}>{t('pref.title')}</h2>
           <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>{t('pref.lead')}</p>
@@ -339,7 +339,16 @@ function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: Preferenc
           />
         </div>
 
-        <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10, paddingTop: 14, borderTop: '1px solid var(--ds-line-soft)' }}>
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 10,
+            paddingTop: 14,
+            borderTop: '1px solid var(--ds-line-soft)',
+          }}
+        >
           <button type="button" className={w.btnInk} disabled={busy || publicBusy || !changed} onClick={save}>
             {busy ? t('pref.saving') : t('pref.save')}
           </button>
@@ -389,9 +398,7 @@ function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: Preferenc
           />
         </div>
 
-        <p style={{ margin: '12px 0 0', fontSize: 13, lineHeight: 1.55, color: 'var(--ds-ink-2)' }}>
-          {t('pref.public.lead')}
-        </p>
+        <p style={{ margin: '12px 0 0', fontSize: 13, lineHeight: 1.55, color: 'var(--ds-ink-2)' }}>{t('pref.public.lead')}</p>
 
         {withdrawn && saved.profile_public && (
           <p className={ui.caption} style={{ marginTop: 8 }}>
@@ -415,7 +422,12 @@ function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: Preferenc
               <button type="button" className={`${w.btnEmerald} ${w.btnSm}`} disabled={publicBusy || busy} onClick={() => savePublic(true)}>
                 {publicBusy ? t('pref.public.saving') : t('pref.public.confirmDo')}
               </button>
-              <button type="button" className={`${w.btnOutline} ${w.btnSm}`} disabled={publicBusy} onClick={() => (setConfirming(false), setPublicError(null))}>
+              <button
+                type="button"
+                className={`${w.btnOutline} ${w.btnSm}`}
+                disabled={publicBusy}
+                onClick={() => (setConfirming(false), setPublicError(null))}
+              >
                 {t('common.cancel')}
               </button>
             </div>

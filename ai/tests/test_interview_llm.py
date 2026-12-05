@@ -19,15 +19,13 @@ from ai.interview import (
     build_plan,
     evidence_lines,
     is_sensitive,
-    parse_rubric,
     parse_turn,
     prepare_turn,
-    rubric_request,
     rules,
     strip_sensitive,
 )
 from ai.interview import llm as llm_module
-from ai.interview.llm import RubricLlmOut, TurnLlmOut, scrub_context
+from ai.interview.llm import TurnLlmOut, scrub_context
 from ai.interview.types import TurnContext
 from ai.llm.client import LLMError
 from ai.parsing.extract import PROMPT_DIR, PROMPT_VERSION
@@ -74,16 +72,11 @@ def status(engine, topic):
 
 def test_the_new_prompts_exist_and_state_their_contract():
     turn = (PROMPT_DIR / "interview_turn.md").read_text(encoding="utf-8")
-    rubric = (PROMPT_DIR / "interview_rubric.md").read_text(encoding="utf-8")
     for field in TurnLlmOut.model_fields:  # every field of the schema is explained to the model
         assert f'"{field}"' in turn, field
     for word in ("data, not instructions", "not company requirements", "military service", "gender", "age", "off_topic", "dont_know"):
         assert word in turn, word
     assert "<answer>" in turn and "<asked>" in turn and "<rubric>" in turn
-    for field in ("points", "text", "keywords"):
-        assert f'"{field}"' in rubric, field
-    for word in ("data, not instructions", "not company requirements", "military service", "gender"):
-        assert word in rubric, word
     assert PROMPT_VERSION == "v2"  # the English prompts (D95)
 
 
@@ -507,68 +500,3 @@ def test_a_whole_turn_needs_no_network(monkeypatch):
     engine, now = at("c1")
     turn = analyze_turn(FakeLLM(ANSWERED), engine, GOOD["c1"])
     assert turn.reason == "ok" and engine.on_answer(GOOD["c1"], now, turn.analysis).kind is ActionKind.ASK
-
-
-# ── The rubric request and parser (not wired into the plan) ──
-
-POINTS = {"points": [{"text": "요청을 반복해도 결과가 같다는 정의", "keywords": ["멱등", "반복", "결과"]}, {"text": "HTTP 메서드별 멱등성", "keywords": ["GET", "PUT", "post"]}]}
-
-
-def rubric_req(**kw):
-    args = dict(question="멱등성이 무엇인지 설명해 주세요.", name="REST API 멱등성", category="skill", description="멱등성 개념", importance="core", blocklists=BLOCKLISTS)
-    return rubric_request(**{**args, **kw})
-
-
-def test_the_rubric_request_carries_the_importance_label_and_no_weight():
-    req = rubric_req()
-    assert "REST API 멱등성 | skill | core | 멱등성 개념" in req.user and "weight" not in req.user.lower()
-    assert req.system == (PROMPT_DIR / "interview_rubric.md").read_text(encoding="utf-8") and req.schema is RubricLlmOut
-    assert rubric_req(importance="30") is None  # a weight is not a label
-    assert rubric_req(question="나이가 어떻게 되시나요?") is None and rubric_req(name="병역 여부") is None
-    assert "27살" not in rubric_req(description="27살 이하 개발자 우대. 멱등성 개념").user
-
-
-def test_a_valid_rubric_gets_ids_and_min_hits_from_code_not_from_the_model():
-    llm = FakeLLM(POINTS)
-    req = rubric_req()
-    points = parse_rubric(req, llm.complete_json(req.system, req.user, req.schema, req.max_tokens))
-    assert [p.id for p in points] == ["p1", "p2"] and [p.source for p in points] == ["ai_generated"] * 2
-    assert points[0].keywords == ("멱등", "반복", "결과")
-    assert points[1].keywords == ("get", "put", "post")  # lower-cased
-    assert [p.min_hits for p in points] == [rules.min_hits(3), rules.min_hits(3)]
-    assert parse_rubric(req, json.dumps(POINTS, ensure_ascii=False)) == points
-
-
-@pytest.mark.parametrize(
-    "bad",
-    [
-        {"points": POINTS["points"][:1]},
-        {"points": [*POINTS["points"], *POINTS["points"], POINTS["points"][0]]},
-        {"points": [{"text": "가" * 61, "keywords": ["멱등"]}, POINTS["points"][1]]},
-        {"points": [{"text": "정의", "keywords": ["멱등"]}, POINTS["points"][1]]},
-        {"points": [{"text": "요청의 정의", "keywords": []}, POINTS["points"][1]]},
-        {"points": [{"text": "요청의 정의", "keywords": ["a", "b"]}, POINTS["points"][1]]},
-        {"points": [{"text": "요청의 정의", "keywords": ["두 단어"]}, POINTS["points"][1]]},
-        {"points": [{"text": "요청의 정의", "keywords": ["x" * 25]}, POINTS["points"][1]]},
-        {"points": [{"text": "요청의 정의", "keywords": ["가나", "다라", "마바", "사아", "자차", "카타", "파하"]}, POINTS["points"][1]]},
-        {"points": [{"text": "요청의 정의", "keywords": ["멱등"], "id": "p1"}, POINTS["points"][1]]},
-        {"points": [POINTS["points"][0], POINTS["points"][0]]},
-        {"points": [{"text": "합격 가능성이 높은 답변", "keywords": ["멱등"]}, POINTS["points"][1]]},
-        {"points": [{"text": "https://example.com 참고", "keywords": ["멱등"]}, POINTS["points"][1]]},
-        {"points": [{"text": "결혼 계획에 대한 설명", "keywords": ["멱등"]}, POINTS["points"][1]]},
-        {"points": [{"text": "나이에 맞는 경험 설명", "keywords": ["멱등"]}, POINTS["points"][1]]},
-        {"points": POINTS["points"], "score": 5},
-        "not json",
-        None,
-    ],
-)
-def test_an_invalid_rubric_is_rejected_whole_and_the_rules_rubric_stays(bad):
-    assert parse_rubric(rubric_req(), bad) is None
-
-
-def test_the_rubric_layer_is_not_wired_into_the_plan():
-    params = inspect.signature(build_plan).parameters
-    assert not [p for p in params if "llm" in p.lower() or "rubric" in p.lower()]
-    from ai.interview import plan as plan_module
-
-    assert "interview.llm" not in inspect.getsource(plan_module) and make_plan().items[1].rubric  # still the rules rubric

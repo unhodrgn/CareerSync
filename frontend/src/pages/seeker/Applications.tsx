@@ -25,7 +25,7 @@ const STATUS_TONE: Record<ApplicationStatus, PillTone> = {
  * Strictly follows D43: no match scores are shown on applied jobs.
  */
 export default function Applications() {
-  const { state, reload } = useApi(() => api.myApplications(), []);
+  const { state, reload } = useApi(() => api.myApplications(), [], { cacheKey: 'myApplications' });
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('');
 
@@ -43,8 +43,8 @@ export default function Applications() {
     <div className={w.page}>
       {state.status === 'loading' && <Loading rows={5} />}
       {state.status === 'error' && <ErrorPanel error={state.error} onRetry={reload} />}
-      {state.status === 'ok' && (
-        items.length === 0 ? (
+      {state.status === 'ok' &&
+        (items.length === 0 ? (
           <Empty
             title={t('apps.empty.title')}
             body={t('apps.empty.body')}
@@ -58,12 +58,7 @@ export default function Applications() {
           <>
             <div className={w.rowBetween} style={{ gap: 12 }}>
               <div className={w.chipRow}>
-                <button
-                  type="button"
-                  className={w.filterPill}
-                  data-active={statusFilter === ''}
-                  onClick={() => setStatusFilter('')}
-                >
+                <button type="button" className={w.filterPill} data-active={statusFilter === ''} onClick={() => setStatusFilter('')}>
                   {t('m6.apps.all', { n: items.length })}
                 </button>
                 {APPLICATION_STATUSES.map((st) => {
@@ -170,8 +165,7 @@ export default function Applications() {
               </div>
             </section>
           </>
-        )
-      )}
+        ))}
     </div>
   );
 }

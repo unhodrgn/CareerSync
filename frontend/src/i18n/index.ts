@@ -1,12 +1,4 @@
-import {
-  createContext,
-  createElement,
-  useContext,
-  useEffect,
-  useMemo,
-  useSyncExternalStore,
-  type ReactNode,
-} from 'react';
+import { createContext, createElement, useContext, useEffect, useMemo, useSyncExternalStore, type ReactNode } from 'react';
 import en from './en';
 import ko from './ko';
 import {
@@ -48,7 +40,7 @@ const locales: Record<string, Partial<Messages>> = Object.fromEntries(
 
 function readInitialLocale(): Locale {
   if (typeof window === 'undefined') return DEFAULT_LOCALE;
-  let stored: string | null = null;
+  let stored: string | null;
   try {
     stored = window.localStorage.getItem(LOCALE_STORAGE_KEY);
   } catch {

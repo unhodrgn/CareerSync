@@ -162,9 +162,7 @@ export default function CompanyProfile() {
                     )}
                     {t(feat.titleKey)}
                   </div>
-                  <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--ds-muted)' }}>
-                    {t(feat.descKey)}
-                  </p>
+                  <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--ds-muted)' }}>{t(feat.descKey)}</p>
                 </div>
               ))}
             </div>
@@ -224,7 +222,13 @@ function InfoForm({ initial, onSaved }: { initial: CompanyOut; onSaved: (c: Comp
         </label>
         <label className={ui.field}>
           <span className={ui.label}>{t('cprof.talentProfile')}</span>
-          <textarea className={ui.textarea} rows={4} maxLength={1000} value={talent} onChange={(e) => (setTalent(e.target.value), dirty())} />
+          <textarea
+            className={ui.textarea}
+            rows={4}
+            maxLength={1000}
+            value={talent}
+            onChange={(e) => (setTalent(e.target.value), dirty())}
+          />
           <span className={s.counter}>{t('cprof.count', { n: talent.length })}</span>
         </label>
       </div>
@@ -273,7 +277,12 @@ function Projects({ items, onChange }: { items: CompanyProjectOut[]; onChange: (
               />
             </li>
           ) : (
-            <ProjectRow key={p.id} project={p} onEdit={() => setEditing(p.id)} onDeleted={() => onChange(items.filter((x) => x.id !== p.id))} />
+            <ProjectRow
+              key={p.id}
+              project={p}
+              onEdit={() => setEditing(p.id)}
+              onDeleted={() => onChange(items.filter((x) => x.id !== p.id))}
+            />
           ),
         )}
         {editing === 'new' && (
@@ -327,7 +336,12 @@ function ProjectRow({ project: p, onEdit, onDeleted }: { project: CompanyProject
       <span className={ui.actions}>
         {!confirm && (
           <>
-            <button type="button" className={cx(ui.btn, ui.quiet, ui.small, ui.iconOnly)} aria-label={t('cprof.editProject', { name: p.name })} onClick={onEdit}>
+            <button
+              type="button"
+              className={cx(ui.btn, ui.quiet, ui.small, ui.iconOnly)}
+              aria-label={t('cprof.editProject', { name: p.name })}
+              onClick={onEdit}
+            >
               <PencilIcon width={15} height={15} />
             </button>
             <button
@@ -353,7 +367,13 @@ function ProjectRow({ project: p, onEdit, onDeleted }: { project: CompanyProject
         </span>
       )}
       {confirm && (
-        <div ref={focus.regionRef} tabIndex={-1} role="group" aria-label={t('cprof.deleteConfirm')} className={cx(ui.inlineConfirm, s.projectWide)}>
+        <div
+          ref={focus.regionRef}
+          tabIndex={-1}
+          role="group"
+          aria-label={t('cprof.deleteConfirm')}
+          className={cx(ui.inlineConfirm, s.projectWide)}
+        >
           <strong>{t('cprof.deleteConfirm')}</strong>
           {error != null && <InlineError>{errorText(error)}</InlineError>}
           <div className={ui.actions} style={{ justifyContent: 'flex-start' }}>
@@ -381,7 +401,11 @@ function ProjectForm({
   onSaved: (p: CompanyProjectOut) => void;
   onCancel: () => void;
 }) {
-  const [p, setP] = useState<CompanyProjectIn>({ name: project?.name ?? '', description: project?.description ?? '', techs: project?.techs ?? [] });
+  const [p, setP] = useState<CompanyProjectIn>({
+    name: project?.name ?? '',
+    description: project?.description ?? '',
+    techs: project?.techs ?? [],
+  });
   const [tech, setTech] = useState('');
   const [nameError, setNameError] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -389,7 +413,8 @@ function ProjectForm({
 
   const addTech = () => {
     const v = tech.trim().replace(/\s+/g, ' ');
-    if (v && v.length <= 100 && p.techs.length < PROJECT_MAX_TECHS && !p.techs.some((x) => x.toLowerCase() === v.toLowerCase())) setP({ ...p, techs: [...p.techs, v] });
+    if (v && v.length <= 100 && p.techs.length < PROJECT_MAX_TECHS && !p.techs.some((x) => x.toLowerCase() === v.toLowerCase()))
+      setP({ ...p, techs: [...p.techs, v] });
     setTech('');
   };
 
@@ -407,7 +432,13 @@ function ProjectForm({
   };
 
   return (
-    <div ref={regionRef} tabIndex={-1} className={cx(ui.inlineConfirm, s.projectWide)} role="group" aria-label={project ? t('cprof.editProject', { name: project.name }) : t('cprof.addProject')}>
+    <div
+      ref={regionRef}
+      tabIndex={-1}
+      className={cx(ui.inlineConfirm, s.projectWide)}
+      role="group"
+      aria-label={project ? t('cprof.editProject', { name: project.name }) : t('cprof.addProject')}
+    >
       <label className={ui.field}>
         <span className={ui.label}>{t('cprof.projectName')}</span>
         <input
@@ -422,7 +453,13 @@ function ProjectForm({
       </label>
       <label className={ui.field}>
         <span className={ui.label}>{t('cprof.projectDescription')}</span>
-        <textarea className={ui.textarea} rows={2} maxLength={2000} value={p.description} onChange={(e) => setP({ ...p, description: e.target.value })} />
+        <textarea
+          className={ui.textarea}
+          rows={2}
+          maxLength={2000}
+          value={p.description}
+          onChange={(e) => setP({ ...p, description: e.target.value })}
+        />
       </label>
       <div className={ui.field}>
         <span className={ui.label}>
@@ -436,7 +473,11 @@ function ProjectForm({
             {p.techs.map((x) => (
               <span key={x} className={ui.chip}>
                 {x}
-                <button type="button" aria-label={t('common.remove', { name: x })} onClick={() => setP({ ...p, techs: p.techs.filter((y) => y !== x) })}>
+                <button
+                  type="button"
+                  aria-label={t('common.remove', { name: x })}
+                  onClick={() => setP({ ...p, techs: p.techs.filter((y) => y !== x) })}
+                >
                   <XIcon width={14} height={14} />
                 </button>
               </span>

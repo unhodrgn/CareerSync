@@ -2,7 +2,6 @@
 import json
 import os
 import threading
-from datetime import date
 
 import pytest
 from sqlalchemy import select
@@ -10,6 +9,7 @@ from sqlalchemy.orm import sessionmaker
 
 from ai.parsing.extract import verified_experience
 from app.core.config import settings
+from app.core.time import kst_ym
 from app.models import CvProfile, TalentOffer, User
 from app.services import ai_runtime, evaluation_service, talent_service
 
@@ -137,7 +137,7 @@ def test_anonymous_profile_shows_only_safe_fields(client, db, world, job, queued
     item = _talent(client, world, job).json()["items"][0]
     assert set(item) == TALENT_KEYS
     row = db.get(CvProfile, cv_id)
-    months, _ = verified_experience(row.document.masked_text, [], date.today().strftime("%Y-%m"))
+    months, _ = verified_experience(row.document.masked_text, [], kst_ym())
     assert item["experience_years"] == months // 12
     assert "Java" in item["skills"] and "Rust" not in item["skills"]
     assert item["roles"] == ["백엔드 개발자", "서버 개발"]

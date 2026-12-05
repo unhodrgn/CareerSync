@@ -276,6 +276,50 @@ def test_a_session_that_fails_to_start_closes_the_client_leaves_through_the_runn
     assert ctx.reasons == ["setup_failed: ConnectionError"] and left == ["agent_error"] and http.closed and ctx.deleted == 1
 
 
+def test_shutdown_closes_both_http_and_model_clients_and_logs_only_error_type(monkeypatch, caplog):
+    import logging
+
+    closed = []
+
+    class FakeHttp:
+        async def aclose(self):
+            closed.append("http")
+
+    class FakeModel:
+        async def aclose(self):
+            closed.append("model")
+
+    class BrokenSession:
+        turn_detection = "turn-detector-v1"
+
+        def on(self, _name):
+            return lambda fn: fn
+
+        async def start(self, **_):
+            raise RuntimeError("secret-token-should-not-appear-in-logs")
+
+    class FakeRunner:
+        names, timings = (), []
+
+        def __init__(self, *_, **__):
+            pass
+
+        async def open(self):
+            pass
+
+        async def leave(self, _reason):
+            pass
+
+    monkeypatch.setattr(voice, "make_clients", lambda *_: (FakeHttp(), FakeModel()))
+    monkeypatch.setattr(voice, "InterviewRunner", FakeRunner)
+    monkeypatch.setattr(voice, "build_session", lambda *_: BrokenSession())
+    with caplog.at_level(logging.ERROR, logger="interview_agent.voice"):
+        ctx, _reports = run_job(monkeypatch)
+    assert ctx.reasons == ["setup_failed: RuntimeError"]
+    assert closed == ["http", "model"]
+    assert "RuntimeError" in caplog.text and "secret-token-should-not-appear-in-logs" not in caplog.text
+
+
 def test_avatar_failure_closes_avatar_and_rebuilds_clean_audio_only_session(monkeypatch):
     from interview_agent.timing import SessionTiming
 
@@ -356,3 +400,50 @@ def test_avatar_worker_identification_keeps_disconnect_distinct_from_candidate()
     assert voice.is_avatar_participant(SimpleNamespace(identity="anam-avatar-agent", attributes={}))
     assert voice.is_avatar_participant(SimpleNamespace(identity="other", attributes={"lk.publish_on_behalf": "agent-1"}))
     assert not voice.is_avatar_participant(SimpleNamespace(identity="candidate-abc", attributes={}))
+
+
+class _FakeDirectAudio:
+    """Stands in for the SDK's room audio output: records how it was built and started."""
+
+    made: list = []
+    fail = False
+
+    def __init__(self, room, **options):
+        self.room, self.options, self.started = room, options, False
+        _FakeDirectAudio.made.append(self)
+
+    async def start(self):
+        if _FakeDirectAudio.fail:
+            raise RuntimeError("publish failed")
+        self.started = True
+
+
+def _patch_direct_audio(monkeypatch, fail=False):
+    from livekit.agents import voice as sdk_voice
+
+    monkeypatch.setattr(_FakeDirectAudio, "made", [])
+    monkeypatch.setattr(_FakeDirectAudio, "fail", fail)
+    monkeypatch.setattr(sdk_voice, "_ParticipantAudioOutput", _FakeDirectAudio)
+
+
+def test_an_avatar_drop_switches_the_speech_back_to_room_audio(monkeypatch):
+    """The SDK has no public way to do this: the audio output comes from the package export of `livekit.agents.voice`, so an SDK
+    upgrade that moves it fails here, not in a live interview."""
+    _patch_direct_audio(monkeypatch)
+    tails = []
+    session = SimpleNamespace(output=SimpleNamespace(replace_audio_tail=tails.append))
+    room = object()
+
+    assert asyncio.run(voice.restore_direct_audio_output(session, room)) is True
+    (direct,) = _FakeDirectAudio.made
+    assert direct.room is room and direct.started and tails == [direct]
+    assert {"sample_rate", "num_channels", "track_publish_options"} <= set(direct.options)
+
+
+def test_a_failed_switch_back_reports_false_and_logs_only_the_error_type(monkeypatch, caplog):
+    _patch_direct_audio(monkeypatch, fail=True)
+    tails = []
+    session = SimpleNamespace(output=SimpleNamespace(replace_audio_tail=tails.append))
+
+    assert asyncio.run(voice.restore_direct_audio_output(session, object())) is False
+    assert tails == [] and "RuntimeError" in caplog.text and "publish failed" not in caplog.text

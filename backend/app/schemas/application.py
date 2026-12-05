@@ -62,6 +62,11 @@ class ApplicantList(BaseModel):
     excluded_criteria: list[ExcludedBrief]
     # Applicants before the quick filters; `items` holds the filtered ones (ranks are over all applicants)
     total_count: int
+    # After the quick filters, before paging; `pending_count`: evaluations still running among all applicants
+    filtered_count: int = 0
+    pending_count: int = 0
+    limit: int | None = None
+    offset: int = 0
     items: list[ApplicantRow]
     notice: str = AI_NOTICE
 

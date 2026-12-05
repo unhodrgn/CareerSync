@@ -41,13 +41,42 @@ class RegisterIn(BaseModel):
 
     @model_validator(mode="after")
     def _rules(self) -> "RegisterIn":
-        if not (self.consent_privacy and self.consent_ai):
-            raise ValueError("You must agree to both personal data processing and the AI analysis notice to sign up.")
-        if self.role == "company" and not self.company_name:
-            raise ValueError("Company accounts must enter a company name.")
-        if self.role == "seeker":
-            self.company_name = None
-        return self
+        return _signup_rules(self)
+
+
+def _signup_rules(data):
+    """Rules every sign-up shares, with a password or with Google."""
+    if not (data.consent_privacy and data.consent_ai):
+        raise ValueError("You must agree to both personal data processing and the AI analysis notice to sign up.")
+    if data.role == "company" and not data.company_name:
+        raise ValueError("Company accounts must enter a company name.")
+    if data.role == "seeker":
+        data.company_name = None
+    return data
+
+
+class GoogleCredentialIn(BaseModel):
+    credential: str = Field(min_length=1, max_length=4096, description="The ID token that Sign in with Google gave the browser")
+
+
+class GoogleRegisterIn(GoogleCredentialIn):
+    """Sign up with Google: the email comes from the verified ID token, and there is no password (D107)."""
+
+    role: Literal["seeker", "company"]
+    display_name: str = Field(min_length=1, max_length=50)
+    company_name: str | None = Field(None, max_length=100, description="Required when role is company")
+    consent_privacy: bool = Field(description="Consent to personal data processing; must be true")
+    consent_ai: bool = Field(description="Acknowledges AI analysis is advisory only; must be true")
+
+    _strip = field_validator("display_name", "company_name")(RegisterIn._strip.__func__)
+
+    @model_validator(mode="after")
+    def _rules(self) -> "GoogleRegisterIn":
+        return _signup_rules(self)
+
+
+class AuthProvidersOut(BaseModel):
+    google_client_id: str | None = Field(description="Set when Sign in with Google is on (D107); the client ID is public")
 
 
 class LoginIn(BaseModel):
@@ -78,6 +107,13 @@ class UserOut(BaseModel):
     consent_version: str | None
     created_at: datetime
     consent_ai_at: datetime | None = Field(None, exclude=True)
+    password_hash: str | None = Field(None, exclude=True)
+
+    @computed_field
+    @property
+    def google_only(self) -> bool:
+        """True for an account made with Google that has no password, so there is none to change (D107)."""
+        return self.password_hash is None
 
     @computed_field
     @property
@@ -145,3 +181,9 @@ class ConsentIn(BaseModel):
         if not (self.consent_privacy and self.consent_ai):
             raise ValueError("You must agree to both personal data processing and the AI analysis notice.")
         return self
+
+
+class SavedJobsOut(BaseModel):
+    """Ids of the seeker's saved jobs, newest first (D108)."""
+
+    job_ids: list[int]

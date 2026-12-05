@@ -8,7 +8,7 @@ import yaml
 from .markdown import ROOT
 
 SHARED = ("INTERVIEW_AGENT_SECRET", "LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET")
-NO_DEFAULT_VALUES = (*SHARED, "GROQ_API_KEY", "ANAM_API_KEY", "ANAM_AVATAR_ID")  # keys and secrets: Compose may pass them on, the file never carries a value
+NO_DEFAULT_VALUES = (*SHARED, "JWT_SECRET_KEY", "TALENT_ID_SECRET", "GROQ_API_KEY", "ANAM_API_KEY", "ANAM_AVATAR_ID")  # keys and secrets: Compose may pass them on, the file never carries a value
 
 
 def compose() -> dict:
@@ -28,7 +28,7 @@ def test_agent_is_optional_and_built_from_the_repo_root():
     assert service["profiles"] == ["voice"]  # a plain `docker compose up` needs no LiveKit keys
     assert service["build"] == {"context": ".", "dockerfile": "interview_agent/Dockerfile"}  # it imports ai/ and reads data/
     assert "ports" not in service  # it dials out to LiveKit; nothing connects in
-    assert "volumes" not in service  # no model-cache mount: it would hide what the image downloaded at build time
+    assert "volumes" not in service  # no hf-cache mount: it would hide what the image downloaded at build time
 
 
 def test_agent_reaches_the_backend_over_the_compose_network():

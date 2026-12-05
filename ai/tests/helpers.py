@@ -38,3 +38,4 @@ class FakeLLM:
         if isinstance(r, Exception):
             raise r
         return schema.model_validate(r)
+

@@ -21,6 +21,7 @@ from ai.parsing.extract import PROMPT_VERSION
 from ai.scoring.fit import STRONG_SCORE, aggregate_fit, score_candidate
 from ai.scoring.types import Candidate, Criterion, JobContext
 from app.core.config import settings
+from app.core.time import kst_today
 from app.models import CriterionScore, CvProfile, Evaluation, JobPosting
 from app.models.application import EvaluationStatus
 from app.services import ai_runtime, criteria_service, cv_service
@@ -79,12 +80,52 @@ def claim(db: Session, ev: Evaluation, *, reset_attempts: bool, max_attempts: in
             status=EvaluationStatus.PENDING,
             error="",
             queued_at=now,
+            worker_lease_until=None,
             attempts=1 if reset_attempts else Evaluation.attempts + 1,
         )
         .execution_options(synchronize_session=False)
     )
     db.expire(ev)
     return now if result.rowcount == 1 else None
+
+
+def claim_next_pending(db: Session) -> tuple[int, datetime] | None:
+    """Lease the oldest queued pending evaluation for a background worker using SKIP LOCKED on PostgreSQL."""
+    now = datetime.now(UTC)
+    stmt = (
+        select(Evaluation)
+        .where(
+            Evaluation.status == EvaluationStatus.PENDING,
+            Evaluation.queued_at.is_not(None),
+            or_(Evaluation.worker_lease_until.is_(None), Evaluation.worker_lease_until < now),
+        )
+        .order_by(Evaluation.queued_at.asc(), Evaluation.id.asc())
+        .limit(1)
+    )
+    if db.get_bind().dialect.name == "postgresql":
+        stmt = stmt.with_for_update(skip_locked=True)
+    row = db.scalars(stmt).first()
+    if row is None or row.queued_at is None:
+        return None
+    stored_queued_at = row.queued_at
+    token = stored_queued_at if stored_queued_at.tzinfo else stored_queued_at.replace(tzinfo=UTC)
+    lease_until = now + timedelta(seconds=settings.EVALUATION_WORKER_LEASE_SECONDS)
+    result = db.execute(
+        update(Evaluation)
+        .where(
+            Evaluation.id == row.id,
+            Evaluation.status == EvaluationStatus.PENDING,
+            Evaluation.queued_at == stored_queued_at,
+            or_(Evaluation.worker_lease_until.is_(None), Evaluation.worker_lease_until < now),
+        )
+        .values(worker_lease_until=lease_until)
+        .execution_options(synchronize_session=False)
+    )
+    if result.rowcount != 1:
+        db.rollback()
+        return None
+    db.commit()
+    return row.id, token
 
 
 def _write_if_owner(db: Session, evaluation_id: int, token: datetime, **values) -> bool:
@@ -116,7 +157,17 @@ def evaluate(db: Session, ev: Evaluation, token: datetime) -> None:
             talent_profile=job.company.talent_profile,
         )
         skills, embedder, llm = ai_runtime.skills(), ai_runtime.embedder(), ai_runtime.llm()
-        results = score_candidate(criteria, candidate, context, skills=skills, embedder=embedder, llm=llm)
+        precomputed = cv_service.load_precomputed_vectors(db, profile_row.cv_document_id, embedder.name)
+        results = score_candidate(
+            criteria,
+            candidate,
+            context,
+            skills=skills,
+            embedder=embedder,
+            llm=llm,
+            precomputed_vectors=precomputed,
+            today=kst_today(),
+        )
 
         owner = _write_if_owner(
             db,
@@ -129,6 +180,7 @@ def evaluate(db: Session, ev: Evaluation, token: datetime) -> None:
             prompt_version=PROMPT_VERSION,
             skills_version=skills.version,
             finished_at=datetime.now(UTC),
+            worker_lease_until=None,
         )
         if not owner:
             db.rollback()
@@ -152,14 +204,24 @@ def evaluate(db: Session, ev: Evaluation, token: datetime) -> None:
         log.exception("evaluation %s failed", evaluation_id)
         db.rollback()
         error = f"{type(e).__name__}: {e}"[:500]
-        if _write_if_owner(db, evaluation_id, token, status=EvaluationStatus.FAILED, error=error, finished_at=datetime.now(UTC)):
+        if _write_if_owner(
+            db,
+            evaluation_id,
+            token,
+            status=EvaluationStatus.FAILED,
+            error=error,
+            finished_at=datetime.now(UTC),
+            worker_lease_until=None,
+        ):
             db.commit()
         else:
             db.rollback()
 
 
 def queue(background, db: Session, evaluation_id: int, token: datetime) -> None:
-    """Add the scoring run to FastAPI `BackgroundTasks`, with its own session factory."""
+    """Queue scoring inline via FastAPI BackgroundTasks, or persist for `app.worker` in worker mode."""
+    if settings.EVALUATION_QUEUE_MODE == "worker":
+        return
     factory = sessionmaker(bind=db.get_bind(), autoflush=False, expire_on_commit=False)
     background.add_task(run_in_background, factory, evaluation_id, token)
 

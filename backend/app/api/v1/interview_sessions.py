@@ -14,6 +14,7 @@ from fastapi import APIRouter, Depends, Path, Query, Request, status
 from app.core.allowed_methods import all_methods_route_class
 from app.core.deps import CurrentUser, DbSession, get_current_user
 from app.core.errors import AppError
+from app.core.params import Int32Path
 from app.schemas.interview import ConsentTextOut, CreatedSessionOut, FeedbackOut, HistoryPageOut, InterviewCreateIn, JoinOut, SessionOut
 from app.services import interview_consent_service, interview_feedback_service, interview_join_service, interview_service
 from app.services.interview_time import Clock, utcnow
@@ -54,7 +55,7 @@ def interview_consent():
     status_code=status.HTTP_201_CREATED,
     summary="Create a practice-interview session for an open job (seeker): the plan is made inside the request; uses the daily quota",
 )
-def create_interview_session(job_id: int, body: InterviewCreateIn, db: DbSession, user: CurrentUser, clock: ClockDep):
+def create_interview_session(job_id: Int32Path, body: InterviewCreateIn, db: DbSession, user: CurrentUser, clock: ClockDep):
     created = interview_service.create_session(
         db,
         user,

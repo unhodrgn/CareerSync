@@ -29,17 +29,7 @@ export function LandingMotionProvider({ children }: { children: ReactNode }) {
 }
 
 /** Fades, lifts and un-blurs its children once they scroll into view. */
-export function Reveal({
-  children,
-  className,
-  delay = 0,
-  id,
-}: {
-  children: ReactNode;
-  className?: string;
-  delay?: number;
-  id?: string;
-}) {
+export function Reveal({ children, className, delay = 0, id }: { children: ReactNode; className?: string; delay?: number; id?: string }) {
   return (
     <m.div
       id={id}
@@ -65,9 +55,7 @@ export function WordReveal({ text, onView = false }: { text: string; onView?: bo
           key={`${word}-${idx}`}
           className={s.word}
           initial={{ opacity: 0, y: '0.4em', filter: 'blur(10px)' }}
-          {...(onView
-            ? { whileInView: shown, viewport: { once: true, amount: 0.6 } }
-            : { animate: shown })}
+          {...(onView ? { whileInView: shown, viewport: { once: true, amount: 0.6 } } : { animate: shown })}
           transition={{ duration: 0.7, delay: 0.08 * idx, ease: EASE_OUT }}
         >
           {word}
@@ -77,15 +65,7 @@ export function WordReveal({ text, onView = false }: { text: string; onView?: bo
   );
 }
 
-function FillWord({
-  word,
-  progress,
-  range,
-}: {
-  word: string;
-  progress: MotionValue<number>;
-  range: [number, number];
-}) {
+function FillWord({ word, progress, range }: { word: string; progress: MotionValue<number>; range: [number, number] }) {
   const opacity = useTransform(progress, range, [0.22, 1]);
   return (
     <m.span className={s.word} style={{ opacity }}>
@@ -102,12 +82,7 @@ export function ScrollFillText({ text }: { text: string }) {
   return (
     <span ref={ref} className={s.fillText}>
       {words.map((word, idx) => (
-        <FillWord
-          key={`${word}-${idx}`}
-          word={word}
-          progress={scrollYProgress}
-          range={[idx / words.length, (idx + 1) / words.length]}
-        />
+        <FillWord key={`${word}-${idx}`} word={word} progress={scrollYProgress} range={[idx / words.length, (idx + 1) / words.length]} />
       ))}
     </span>
   );
@@ -205,15 +180,7 @@ export function TiltCard({ children, className }: { children: ReactNode; classNa
 }
 
 /** Moves its child a little slower than the page as it scrolls by. */
-export function Parallax({
-  children,
-  className,
-  distance = 48,
-}: {
-  children: ReactNode;
-  className?: string;
-  distance?: number;
-}) {
+export function Parallax({ children, className, distance = 48 }: { children: ReactNode; className?: string; distance?: number }) {
   const ref = useRef<HTMLDivElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], [distance, -distance]);

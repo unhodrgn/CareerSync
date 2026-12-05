@@ -154,3 +154,15 @@ class CompanyProjectTech(Base):
     tech_name: Mapped[str] = mapped_column(String(100))
 
     project: Mapped[CompanyProject] = relationship(back_populates="techs")
+
+
+class SavedJob(Base):
+    """A job a seeker bookmarked (D108). Newest first when listed."""
+
+    __tablename__ = "saved_jobs"
+    __table_args__ = (UniqueConstraint("seeker_id", "job_id", name="uq_saved_jobs_seeker_job"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    seeker_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    job_id: Mapped[int] = mapped_column(ForeignKey("job_postings.id", ondelete="CASCADE"), index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

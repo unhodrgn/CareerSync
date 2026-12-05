@@ -3,10 +3,10 @@ expired ones with their turns, and delete the daily-quota rows of past days.
 
     python scripts/purge_interviews.py [--dry-run] [--batch N]
 
-Nothing in the app runs this on a schedule. Expired sessions are hidden from every read as soon as they expire, and the app
-deletes some of them as a side effect of creating a session or listing the history, but only a scheduler that runs this script
-(cron, Windows Task Scheduler, or `docker compose run --rm backend python /app/scripts/purge_interviews.py` from the host) deletes
-them all. Until a deployment configures one, do not say that deleted-after-30-days happens automatically.
+Under Compose the `retention` service runs this every hour; nothing in the app itself does. Expired sessions are hidden from every
+read as soon as they expire, and the app deletes some of them as a side effect of creating a session or listing the history, but only
+a scheduler that runs this script deletes them all. Without Compose (cron, Windows Task Scheduler),
+do not say that deleted-after-30-days happens automatically until a deployment configures one.
 
 `--dry-run` changes nothing and only counts. The output and the log are counts only: no transcript, feedback or id.
 Safe to run again and to run at the same time as the app or another run.

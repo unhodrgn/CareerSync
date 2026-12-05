@@ -43,7 +43,7 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 docker compose up --build -d
 ```
 
-Open http://localhost:3000. The first build takes several minutes. The demo embedding model `intfloat/multilingual-e5-base` (about 1 GB) downloads in the background when the backend first starts and is kept in the `model-cache` volume; set `EMBEDDING_MODEL=hashing-ngram-v1` in `.env` only for a quick try. Ports, logs, stopping and which `.env` variables Compose passes on: [Run with Docker Compose](docs/how-to/run-with-docker.md).
+Open http://localhost:3000. The first build takes several minutes. The demo embedding model `intfloat/multilingual-e5-base` (about 1 GB) downloads in the background when the backend first starts and is kept in the `hf-cache` volume; set `EMBEDDING_MODEL=hashing-ngram-v1` in `.env` only for a quick try. Ports, logs, stopping and which `.env` variables Compose passes on: [Run with Docker Compose](docs/how-to/run-with-docker.md).
 
 Demo accounts (password `demo1234` for all):
 
@@ -72,7 +72,7 @@ To run the backend and frontend on your machine instead, see [Run locally](docs/
 | Feature | Status | What exists today |
 | --- | --- | --- |
 | Guest browsing | Done | Published jobs and job detail (criterion names only) without logging in (D4, D35); company pages need a login. |
-| Authentication and consent | Partial | Register as seeker or company with privacy and AI consent, JWT login (2 h access token, Argon2id passwords), re-consent screen, seeker can withdraw AI consent. Gap: the consent text is still marked as a draft |
+| Authentication and consent | Partial | Register as seeker or company with privacy and AI consent, login with HttpOnly session cookies (15 min access token renewed by a 7-day refresh token, log out of all devices; Argon2id passwords), re-consent screen, seeker can withdraw AI consent. Gap: the consent text is still marked as a draft |
 | Company profile | Done | Name, intro, 인재상 (talent profile), running projects (shown on the public company page and usable as context for AI JD drafts) |
 | Job postings | Done | Draft → published → closed; after publishing only the deadline, location and salary note can change. AI drafts a JD for a draft job and suggests criteria from the JD |
 | Criteria and weights | Done | Per-job criteria (max 10, integer weights summing to 100), live guardrail that blocks discriminatory criteria and names the law that forbids them |
@@ -91,7 +91,7 @@ To run the backend and frontend on your machine instead, see [Run locally](docs/
 - **Scoring runs inside the backend process** (`BackgroundTasks`): a restart leaves evaluations `pending` until a recruiter clicks 다시 분석 (Re-analyze) or a recommendation call re-queues them. Counted as mitigated for the demo (D18); a separate worker comes later (issue 6).
 - **No rate limit** on the endpoints that can call the LLM (issue 22).
 - **Name masking is best effort**: the seeker's own name and its spellings, labeled name lines and the name at the top of the CV are masked; other people's unlabeled names are not (D39, issue 33).
-- **Public dev secrets**: the built-in and Compose default secrets are in the repository; change `JWT_SECRET_KEY` and `TALENT_ID_SECRET` before sharing a deployment (issue 34, Q23).
+- **Public dev secrets**: the built-in dev secrets are in the repository and the backend only warns when one is in use (D105); change `JWT_SECRET_KEY` and `TALENT_ID_SECRET` before sharing a deployment (issue 34).
 - **Access token in `sessionStorage`**, readable by any script on the page if there is an XSS bug (issue 12).
 - **The consent text is a draft** and still says so on the consent screen.
 - **Not deployed**: the demo runs locally with Docker Compose only (D7).
@@ -110,7 +110,7 @@ Rule-based scorers grade each company-defined criterion on the PII-masked CV tex
 | Frontend | React 19 · TypeScript · Vite · React Router · Motion (UI in English, Korean and Vietnamese with a language switch, D99; desktop-first) |
 | Backend | Python 3.11+ · FastAPI · SQLAlchemy 2 · Alembic · Pydantic 2 |
 | AI | Groq (`openai/gpt-oss-120b`, demo default) or Anthropic API behind `LLMClient` (`LLM_PROVIDER`, D91) · sentence-transformers (multilingual-e5-base) · PyMuPDF · Tesseract (local poster OCR) |
-| Database | PostgreSQL 16 (tests use in-memory SQLite) |
+| Database | PostgreSQL 16 with `pgvector` (tests use in-memory SQLite) |
 | Auth | JWT (PyJWT) · Argon2id |
 | Infrastructure | Docker Compose (full demo: database, backend, frontend, optional `agent` voice service) · Docker (PostgreSQL only, for the manual setup) · GitHub Actions (CI) |
 

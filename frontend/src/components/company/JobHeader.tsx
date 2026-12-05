@@ -19,7 +19,12 @@ export default function JobHeader({ job }: { job: JobOut }) {
   const tabs = [
     // Edit job mixes the company's own form with AI help (marked inside the page); the other two are AI features
     { to: generatePath(paths.company.jobEdit, { jobId: id }), label: t('jobTabs.edit'), enabled: true, ai: false },
-    { to: generatePath(paths.company.applicants, { jobId: id }), label: t('jobTabs.applicants'), enabled: job.status !== 'draft', ai: true },
+    {
+      to: generatePath(paths.company.applicants, { jobId: id }),
+      label: t('jobTabs.applicants'),
+      enabled: job.status !== 'draft',
+      ai: true,
+    },
     { to: generatePath(paths.company.talent, { jobId: id }), label: t('jobTabs.talent'), enabled: job.status === 'published', ai: true },
   ];
   return (

@@ -1,4 +1,6 @@
 """AI JD drafts (`POST /api/jobs/{id}/jd-draft`) and criteria suggestions without blocked items (issue 7); D24."""
+import os
+
 import pytest
 
 from ai.tests.helpers import FakeLLM
@@ -172,15 +174,24 @@ def test_analyze_logs_nothing(client, world, db, monkeypatch):
     assert db.query(CriteriaGuardrailLog).count() == 0
 
 
-def test_parallel_slots_respect_the_limit(monkeypatch):
+# Real threads need real connections: in-memory SQLite is one connection shared by every session
+@pytest.mark.skipif(not os.getenv("TEST_DATABASE_URL", "").startswith("postgresql"), reason="needs TEST_DATABASE_URL on PostgreSQL")
+def test_parallel_slots_respect_the_limit(db, monkeypatch):
     import threading
 
+    from sqlalchemy.orm import sessionmaker
+
+    factory = sessionmaker(bind=db.get_bind(), autoflush=False, expire_on_commit=False)
     monkeypatch.setattr(settings, "JD_DAILY_LLM_DRAFTS", 5)
     barrier, results, lock = threading.Barrier(20), [], threading.Lock()
 
     def run():
         barrier.wait()
-        ok = jd_service.take_llm_slot(1)
+        session = factory()
+        try:
+            ok = jd_service.take_llm_slot(session, 1)
+        finally:
+            session.close()
         with lock:
             results.append(ok)
 
@@ -213,10 +224,13 @@ def test_universal_analysis_snapshot_and_fallback(client, world, db, monkeypatch
     assert snapshot.schema_version == "jd_requirements.v1"
     assert len(snapshot.source_sha256) == 64
     assert db.query(JobCriterion).filter_by(job_id=job_id).count() == count
-    fallback = client.post(url, headers=world["recruiter"]).json()
+    cached = client.post(url, headers=world["recruiter"]).json()
+    assert cached["method"] == "llm:fake-llm" and len(llm.calls) == 1
+    assert db.query(JobRequirementAnalysis).filter_by(job_id=job_id).count() == 1
+    # A different job has no snapshot: the exhausted LLM fails and the rules answer with a warning
+    fallback = client.post(f"/api/jobs/{world['job2'].id}/analyze", headers=world["recruiter"]).json()
     assert fallback["method"] == "rules"
     assert fallback["analysis"]["warnings"]
-    assert db.query(JobRequirementAnalysis).filter_by(job_id=job_id).count() == 1
 
 
 def test_analyze_dedups_snapshot_and_unmapped_warnings(client, world, db, monkeypatch):
@@ -242,4 +256,5 @@ def test_analyze_dedups_snapshot_and_unmapped_warnings(client, world, db, monkey
     assert unmapped == ["Requirements not mapped to criteria: R1"]
     second = client.post(url, headers=world["recruiter"]).json()
     assert second["analysis"]["warnings"] == first["analysis"]["warnings"]
+    assert second["blocked"] == first["blocked"] and first["blocked"][0]["name"] == "30세 이하"
     assert db.query(JobRequirementAnalysis).filter_by(job_id=job_id).count() == 1

@@ -24,7 +24,7 @@ seeker2@demo.test on the next start without a reset.
 
 The first build downloads Python/Node dependencies and can take several minutes.
 Compose waits for PostgreSQL, runs Alembic and the idempotent seed script,
-then starts the backend and frontend. The init container exiting with code 0 is normal.
+then starts the backend, the evaluation `worker`, the hourly interview `retention` job and the frontend. The init container exiting with code 0 is normal.
 No host Python or Node installation is needed.
 
 Stop any locally running uvicorn/Vite processes (Ctrl+C) first: they use ports
@@ -42,7 +42,8 @@ The containers do not read .env themselves (CAREERSYNC_DOTENV=0). Compose takes
 only these variables from .env or the shell and passes them on: DB_USER,
 DB_PASSWORD, DB_NAME, JWT_SECRET_KEY, TALENT_ID_SECRET, AI_MODE, LLM_PROVIDER,
 LLM_API_KEY (falling back to GROQ_API_KEY under Compose, D91),
-LLM_MODEL, EMBEDDING_MODEL, the voice interview variables (INTERVIEW_AGENT_SECRET,
+LLM_MODEL, EMBEDDING_MODEL, the browser session variables (APP_ORIGINS, CORS_ALLOW_ORIGINS,
+COOKIE_SECURE), GOOGLE_CLIENT_ID, the voice interview variables (INTERVIEW_AGENT_SECRET,
 LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, and for the optional `agent`
 service GROQ_API_KEY, INTERVIEW_AGENT_AI_MODE, INTERVIEW_AGENT_LLM_TIMEOUT_SECONDS,
 INTERVIEW_AGENT_AVATAR, ANAM_API_KEY, ANAM_AVATAR_ID;
@@ -58,7 +59,9 @@ openai/gpt-oss-120b, using LLM_API_KEY or GROQ_API_KEY fallback); Python code st
 keeps rules as its unset fallback. With AI_MODE=llm and no key, the backend does not
 start; in rules mode the key is ignored.
 EMBEDDING_MODEL defaults to intfloat/multilingual-e5-base (docs/DECISIONS.md D26); the
-model is downloaded once into the model-cache volume and kept across restarts.
+model is downloaded once into the hf-cache volume and kept across restarts. The containers run as a
+non-root user; the older `model-cache` volume (owned by root) is no longer used, so the model downloads
+once more, and `docker volume rm careersync_model-cache` frees its space.
 
 ```powershell
 docker compose logs --tail=100 init backend frontend
@@ -66,6 +69,12 @@ docker compose down
 # Start again, preserving data:
 docker compose up --build -d
 ```
+
+Log in with Google is off until GOOGLE_CLIENT_ID is set. To turn it on: in Google Cloud
+Console, create an OAuth client ID of type "Web application", add the site's origin
+(http://localhost:3000, or the port you use) to its Authorized JavaScript origins, put
+the client ID in .env as GOOGLE_CLIENT_ID and run `docker compose up -d` again. No
+client secret is needed. The login and sign-up pages then show "Continue with Google".
 
 The practice interview by voice is an optional extra service, `agent`, in the
 `voice` profile: a plain `docker compose up` does not start it and needs no LiveKit
@@ -75,7 +84,8 @@ For demo verification: log in as seeker, upload and confirm a text PDF CV,
 apply to the Nextcode job, then log in as hr@nextcode.test and view applicants.
 Job recommendations are real (`GET /api/recommendations/jobs`): the seeker's 추천 공고 (Recommended jobs)
 page shows the match score and band (Strong match / Good match / Possible match; API `very_good` / `good` / `reference`), preference score, and unweighted category scores (never company weights). Jobs still being
-analyzed are counted as pending and appear after Refresh.
+analyzed are counted as pending and appear on their own (the page checks every 5 seconds while any is pending; Refresh still works).
 
-Local dev/demo setup (Vite dev server), not production. Ports bind to localhost
+Local demo setup, not production: the frontend container serves the built app with Nginx (no hot reload; use
+`npm run dev` in `frontend/` for that) over plain HTTP. Ports bind to localhost
 only. `docker compose down -v` deletes the demo database and model cache.

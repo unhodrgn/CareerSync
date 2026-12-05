@@ -15,6 +15,7 @@ before any job (in a job process too: it imports the worker's module on its main
 """
 import asyncio
 import concurrent.futures
+import inspect
 import logging
 
 from livekit.agents import APIConnectOptions
@@ -72,3 +73,11 @@ class GroqTurnClient:
         if not text:
             raise TurnModelError("empty_output")
         return text
+
+    async def aclose(self) -> None:
+        """Close the underlying LiveKit Groq plugin HTTP client pool, if exposed."""
+        close = getattr(self._llm, "aclose", None)
+        if callable(close):
+            res = close()
+            if inspect.isawaitable(res):
+                await res
