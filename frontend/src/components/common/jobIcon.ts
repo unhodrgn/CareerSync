@@ -17,18 +17,7 @@ import {
 // company logo and carries no meaning beyond "this looks like a backend job". Jobs have no category field yet,
 // so the title decides; pass `category` first once one exists.
 
-export type JobIconGroup =
-  | 'security'
-  | 'ai'
-  | 'data'
-  | 'infra'
-  | 'mobile'
-  | 'qa'
-  | 'frontend'
-  | 'backend'
-  | 'design'
-  | 'pm'
-  | 'default';
+export type JobIconGroup = 'security' | 'ai' | 'data' | 'infra' | 'mobile' | 'qa' | 'frontend' | 'backend' | 'design' | 'pm' | 'default';
 
 type Icon = ComponentType<SVGProps<SVGSVGElement>>;
 

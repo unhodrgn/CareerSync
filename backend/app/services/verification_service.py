@@ -1,7 +1,4 @@
 """Recruiter-only on-demand verification; authorizes before accessing CV contents."""
-import threading
-from datetime import date, datetime, timedelta, timezone
-
 from sqlalchemy.orm import Session
 
 from ai.career.interview import CriterionInfo
@@ -10,29 +7,18 @@ from app.core.config import settings
 from app.core.errors import AppError
 from app.models import JobPosting, User
 from app.schemas.verification import VerificationOut, VerificationQuestionOut
-from app.services import ai_runtime, application_service, career_service, criteria_service
-
-KST = timezone(timedelta(hours=9))
-_lock = threading.Lock()
-_counts: dict[tuple[int, date], int] = {}
+from app.services import ai_runtime, application_service, career_service, criteria_service, quota_service
 
 
-def take_llm_slot(company_id: int) -> bool:
-    """Count one LLM verification generation for today (KST); False when the daily limit is reached."""
-    today = datetime.now(KST).date()
-    with _lock:
-        for key in [k for k in _counts if k[1] != today]:
-            del _counts[key]
-        used = _counts.get((company_id, today), 0)
-        if used >= settings.COMPANY_DAILY_LLM_VERIFICATIONS:
-            return False
-        _counts[(company_id, today)] = used + 1
-        return True
+def take_llm_slot(db: Session, company_id: int) -> bool:
+    """Count one LLM verification generation for today (KST) in `daily_quotas`; False when the daily limit is reached."""
+    return quota_service.take_slot(
+        db, scope_type="company", scope_id=company_id, kind="verification", limit=settings.COMPANY_DAILY_LLM_VERIFICATIONS
+    )
 
 
-def reset_counts() -> None:
-    with _lock:
-        _counts.clear()
+def reset_counts(db: Session | None = None) -> None:
+    quota_service.reset_counts(db, kinds=("verification",))
 
 
 def generate(db: Session, user: User, application_id: int) -> VerificationOut:
@@ -45,7 +31,7 @@ def generate(db: Session, user: User, application_id: int) -> VerificationOut:
         for c in criteria_service.load_for_scoring(db, job.id).items
     ]
     llm, limited = ai_runtime.llm(), False
-    if llm is not None and not take_llm_slot(user.company_id):
+    if llm is not None and not take_llm_slot(db, user.company_id):
         llm, limited = None, True
     questions, method = generate_questions(
         job.title, job.description, criteria, application.cv_profile.document.masked_text,

@@ -15,6 +15,7 @@ from pydantic import BaseModel, Field
 from ai.embedding.skills import SkillDictionary
 from ai.guardrails.blocklist import Blocklist
 from ai.guardrails.criteria import check_criterion
+from ai.guardrails.cv_clean import escape_tags
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.extract import PROMPT_DIR
 
@@ -193,14 +194,23 @@ def draft_rules(inp: DraftInput, skills: SkillDictionary) -> JdDraft:
 
 def _llm_input(inp: DraftInput) -> str:
     years = "" if inp.min_experience_years is None else str(inp.min_experience_years)
-    projects = "\n".join(f"- {p.name}: {p.description} (tech: {', '.join(p.techs)})" for p in inp.projects)
+    projects = "\n".join(
+        f"- {escape_tags(p.name)}: {escape_tags(p.description)} (tech: {', '.join(escape_tags(t) for t in p.techs)})"
+        for p in inp.projects
+    )
     return (
-        f"<job>\ntitle: {inp.title}\nemployment_type: {EMPLOYMENT_LABELS.get(inp.employment_type, inp.employment_type)}\n"
+        f"<job>\ntitle: {escape_tags(inp.title)}\nemployment_type: {EMPLOYMENT_LABELS.get(inp.employment_type, escape_tags(inp.employment_type))}\n"
         f"min_experience_years: {years}\n</job>\n"
-        f"<keywords>\n{', '.join(inp.keywords)}\n</keywords>\n"
-        f"<notes>\n{inp.notes}\n</notes>\n"
-        f"<company>\nname: {inp.company_name}\nintro: {inp.company_intro}\nideal_candidate: {inp.talent_profile}\n</company>\n"
+        f"<keywords>\n{', '.join(escape_tags(k) for k in inp.keywords)}\n</keywords>\n"
+        f"<notes>\n{escape_tags(inp.notes)}\n</notes>\n"
+        f"<company>\nname: {escape_tags(inp.company_name)}\nintro: {escape_tags(inp.company_intro)}\nideal_candidate: {escape_tags(inp.talent_profile)}\n</company>\n"
         f"<projects>\n{projects}\n</projects>"
+    )
+
+
+def _to_draft(out: JdDraftLlmOut) -> JdDraft:
+    return JdDraft(
+        intro=out.intro, responsibilities=out.responsibilities, requirements=out.requirements, preferred=out.preferred
     )
 
 
@@ -208,9 +218,7 @@ def draft_llm(inp: DraftInput, llm: LLMClient) -> JdDraft:
     out = llm.complete_json(
         (PROMPT_DIR / "jd_draft.md").read_text(encoding="utf-8"), _llm_input(inp), JdDraftLlmOut, max_tokens=3000
     )
-    return JdDraft(
-        intro=out.intro, responsibilities=out.responsibilities, requirements=out.requirements, preferred=out.preferred
-    )
+    return _to_draft(out)
 
 
 def make_draft(inp: DraftInput, skills: SkillDictionary, blocklist: Blocklist, llm: LLMClient | None) -> tuple[JdDraft, str]:
@@ -222,5 +230,7 @@ def make_draft(inp: DraftInput, skills: SkillDictionary, blocklist: Blocklist, l
                 return draft, f"llm:{llm.model}"
             log.warning("JD draft by LLM has no requirements left after screening, using the template")
         except LLMError as e:
-            log.warning("JD draft by LLM failed, using the template: %s", e)
+            log.warning("JD draft by LLM failed, using the template: %s", type(e).__name__)
     return screen(draft_rules(inp, skills), blocklist), "rules"
+
+

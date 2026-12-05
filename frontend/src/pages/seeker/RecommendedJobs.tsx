@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { generatePath, Link, useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { useApi } from '@/api/useApi';
+import { usePolling } from '@/api/usePolling';
 import { aiConsentWithdrawn, useAuth } from '@/auth/AuthContext';
 import { AiBusy } from '@/components/common/Ai';
 import { AiInsightsPanel, CompanyMonogram, designStyles, ScoreRing, SegmentedTabPill } from '@/components/common/DesignBlocks';
@@ -45,10 +46,11 @@ export default function RecommendedJobs() {
   }, [params]);
 
   const { savedIds, isSaved, toggleSave } = useSavedJobs();
-  const { state: recoState, reload } = useApi(() => api.recommendations(50), []);
-  const { state: prefsState } = useApi(() => api.myPreferences(), []);
-  const { state: jobsState } = useApi(() => api.jobs({ limit: 100 }), []);
-  const { state: appsState } = useApi(() => api.myApplications(), []);
+  const { state: recoState, reload, refresh } = useApi(() => api.recommendations(50), [], { cacheKey: 'recommendations:50' });
+  usePolling(recoState.status === 'ok' && recoState.data.pending_count > 0, refresh);
+  const { state: prefsState } = useApi(() => api.myPreferences(), [], { cacheKey: 'myPreferences' });
+  const { state: jobsState } = useApi(() => api.jobs({ limit: 100 }), [], { cacheKey: 'jobs:limit100' });
+  const { state: appsState } = useApi(() => api.myApplications(), [], { cacheKey: 'myApplications' });
 
   const prefs = prefsState.status === 'ok' ? prefsState.data : null;
   const prefsStatus = preferenceStatus(prefsState);
@@ -86,7 +88,11 @@ export default function RecommendedJobs() {
     const list = savedIds
       .map((id) => jobById.get(id))
       .filter((j): j is JobListItem => !!j)
-      .filter((j) => (!modeFilter || j.employment_type === modeFilter) && (!q || j.title.toLowerCase().includes(q) || j.company_name.toLowerCase().includes(q)));
+      .filter(
+        (j) =>
+          (!modeFilter || j.employment_type === modeFilter) &&
+          (!q || j.title.toLowerCase().includes(q) || j.company_name.toLowerCase().includes(q)),
+      );
     if (sortBy === 'deadline') {
       return [...list].sort((a, b) => (a.deadline ?? '9999').localeCompare(b.deadline ?? '9999'));
     }
@@ -233,7 +239,11 @@ export default function RecommendedJobs() {
                       icon="blocked"
                       title={t('m6.jobs.noMatchTitle')}
                       body={t('reco.empty.body')}
-                      action={<Link to={paths.seeker.preferences} className={w.btnInk}>{t('reco.empty.action')}</Link>}
+                      action={
+                        <Link to={paths.seeker.preferences} className={w.btnInk}>
+                          {t('reco.empty.action')}
+                        </Link>
+                      }
                     />
                   ) : (
                     filteredRecos.map((job) => {
@@ -413,9 +423,7 @@ export default function RecommendedJobs() {
                     </div>
                     <div className={w.forestPanel}>
                       <strong style={{ fontSize: 13.5 }}>{t(`appStatus.${a.status}`)}</strong>
-                      <span style={{ fontSize: 11.5, color: 'var(--ds-on-match-muted)' }}>
-                        {t('m6.jobs.recruiterStatusNote')}
-                      </span>
+                      <span style={{ fontSize: 11.5, color: 'var(--ds-on-match-muted)' }}>{t('m6.jobs.recruiterStatusNote')}</span>
                     </div>
                   </article>
                 ))
@@ -452,9 +460,7 @@ export default function RecommendedJobs() {
                 </div>
                 <div className={designStyles.insightsMetric}>
                   <span className={designStyles.insightsMetricLabel}>{t('m6.jobs.topMatch')}</span>
-                  <strong className={designStyles.insightsMetricVal}>
-                    {topScore !== null ? `${topScore}${t('match.points')}` : '—'}
-                  </strong>
+                  <strong className={designStyles.insightsMetricVal}>{topScore !== null ? `${topScore}${t('match.points')}` : '—'}</strong>
                 </div>
               </div>
 
@@ -464,9 +470,7 @@ export default function RecommendedJobs() {
                   {prefs && (
                     <p className={designStyles.insightsNote}>
                       {t('m6.jobs.talentPoolLabel')} <strong>{prefs.profile_public ? t('m6.jobs.on') : t('m6.jobs.off')}</strong>.{' '}
-                      {!prefs.profile_public && (
-                        <Link to={paths.seeker.preferences}>{t('m6.jobs.enableSettings')}</Link>
-                      )}
+                      {!prefs.profile_public && <Link to={paths.seeker.preferences}>{t('m6.jobs.enableSettings')}</Link>}
                     </p>
                   )}
                 </div>

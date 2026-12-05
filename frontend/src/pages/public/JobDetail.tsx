@@ -3,13 +3,27 @@ import { generatePath, Link, useLocation, useParams } from 'react-router';
 import { ApiError, api } from '@/api/client';
 import { errorCode, errorText } from '@/api/errors';
 import { useApi, type ApiState } from '@/api/useApi';
+import { usePolling } from '@/api/usePolling';
 import { aiConsentWithdrawn, consentPath, useAuth } from '@/auth/AuthContext';
 import { AiBusy, AiMark } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
 import { AiInsightsPanel, CompanyMonogram, designStyles, ScoreRing, SegmentedTabPill, StatusPill } from '@/components/common/DesignBlocks';
 import { deadlineLabel, experienceLabel, formatDate } from '@/components/common/format';
 import { matchView } from '@/components/common/gateDisplay';
-import { AlertIcon, ArrowRightIcon, BookmarkFilledIcon, BookmarkIcon, CheckIcon, ChevronLeftIcon, ClockIcon, DollarIcon, MapPinIcon, SparkleIcon, UserIcon, VideoIcon } from '@/components/common/icons';
+import {
+  AlertIcon,
+  ArrowRightIcon,
+  BookmarkFilledIcon,
+  BookmarkIcon,
+  CheckIcon,
+  ChevronLeftIcon,
+  ClockIcon,
+  DollarIcon,
+  MapPinIcon,
+  SparkleIcon,
+  UserIcon,
+  VideoIcon,
+} from '@/components/common/icons';
 import { ApplicationStatusTag, bandLabel, employmentLabel, ImportanceTag } from '@/components/common/Labels';
 import { GateDetail, hasGate } from '@/components/common/RequiredGate';
 import { useSavedJobs } from '@/components/common/savedJobs';
@@ -44,17 +58,16 @@ export default function JobDetail() {
   const job = useApi(
     () => (validId ? api.job(id) : Promise.reject(new ApiError(404, 'JOB_NOT_FOUND', 'Job not found'))),
     [id, validId, user?.id],
+    { cacheKey: validId ? `job:${id}` : undefined },
   );
   const seeker = user?.role === 'seeker';
   const [tab, setTab] = useState<'details' | 'match'>('details');
   useEffect(() => {
     setTab('details');
   }, [id]);
-  const match = useApi(
-    () => (seeker && validId ? loadSeekerContext(id) : Promise.resolve(null)),
-    [id, validId, seeker, user?.id],
-  );
+  const match = useApi(() => (seeker && validId ? loadSeekerContext(id) : Promise.resolve(null)), [id, validId, seeker, user?.id]);
   const matchData = match.state.status === 'ok' ? match.state.data : null;
+  usePolling(matchData?.match?.status === 'pending' && !matchData.applied, match.refresh);
 
   useDocumentTitle(job.state.status === 'ok' ? job.state.data.title : null);
   const backPath = seeker ? paths.seeker.jobs : paths.jobs;
@@ -67,7 +80,8 @@ export default function JobDetail() {
     );
   }
   if (job.state.status === 'error') {
-    const notFound = errorCode(job.state.error) === 'JOB_NOT_FOUND' || (job.state.error instanceof ApiError && job.state.error.status === 422);
+    const notFound =
+      errorCode(job.state.error) === 'JOB_NOT_FOUND' || (job.state.error instanceof ApiError && job.state.error.status === 422);
     return (
       <div className={w.page}>
         <Link to={backPath} className={w.btnOutline} style={{ justifySelf: 'start' }}>
@@ -109,25 +123,50 @@ export default function JobDetail() {
         <div className={w.stackMd}>
           {/* Hero 2-part job card */}
           <section className={w.twoPartCard} style={{ padding: 20, gap: 16 }}>
-            <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14, minWidth: 0, padding: '2px 4px' }}>
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                justifyContent: 'space-between',
+                gap: 14,
+                minWidth: 0,
+                padding: '2px 4px',
+              }}
+            >
               <div style={{ display: 'grid', gap: 10 }}>
                 <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
                   <span className={w.roleAvatar}>
                     <CompanyMonogram name={data.company_name} size={34} />
                   </span>
-                  <span style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ds-ink)' }}>
-                    {data.company_name}
-                  </span>
+                  <span style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ds-ink)' }}>{data.company_name}</span>
                   <span className={w.pillMetaTag}>{deadlineLabel(data)}</span>
                   <span className={w.pillMetaGray}>{experienceLabel(data.min_experience_years)}</span>
                   {matchData?.applied && <span className={w.pillMetaBlue}>{t('job.applied')}</span>}
                 </div>
 
-                <h1 style={{ margin: 0, fontSize: 'clamp(22px, 2.2vw, 26px)', fontWeight: 700, letterSpacing: '-0.025em', lineHeight: 1.2, color: 'var(--ds-ink)' }}>
+                <h1
+                  style={{
+                    margin: 0,
+                    fontSize: 'clamp(22px, 2.2vw, 26px)',
+                    fontWeight: 700,
+                    letterSpacing: '-0.025em',
+                    lineHeight: 1.2,
+                    color: 'var(--ds-ink)',
+                  }}
+                >
                   {data.title}
                 </h1>
 
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px 18px', fontSize: 13, color: 'var(--ds-ink-2)' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: '8px 18px',
+                    fontSize: 13,
+                    color: 'var(--ds-ink-2)',
+                  }}
+                >
                   {data.location?.trim() && (
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
                       <MapPinIcon width={14} height={14} style={{ color: 'var(--ds-muted)', flex: 'none' }} />
@@ -287,28 +326,68 @@ export default function JobDetail() {
                     gap: 10,
                   }}
                 >
-                  <div style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--ds-sunken)', border: '1px solid var(--ds-line-soft)', display: 'grid', gap: 3 }}>
+                  <div
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: 12,
+                      background: 'var(--ds-sunken)',
+                      border: '1px solid var(--ds-line-soft)',
+                      display: 'grid',
+                      gap: 3,
+                    }}
+                  >
                     <span style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>{t('m6.jobDetail.overviewExp')}</span>
                     <strong style={{ fontSize: 13.5, color: 'var(--ds-ink)' }}>{experienceLabel(data.min_experience_years)}</strong>
                   </div>
-                  <div style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--ds-sunken)', border: '1px solid var(--ds-line-soft)', display: 'grid', gap: 3 }}>
+                  <div
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: 12,
+                      background: 'var(--ds-sunken)',
+                      border: '1px solid var(--ds-line-soft)',
+                      display: 'grid',
+                      gap: 3,
+                    }}
+                  >
                     <span style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>{t('m6.jobDetail.overviewType')}</span>
                     <strong style={{ fontSize: 13.5, color: 'var(--ds-ink)' }}>{employmentLabel(data.employment_type)}</strong>
                   </div>
-                  <div style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--ds-sunken)', border: '1px solid var(--ds-line-soft)', display: 'grid', gap: 3 }}>
+                  <div
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: 12,
+                      background: 'var(--ds-sunken)',
+                      border: '1px solid var(--ds-line-soft)',
+                      display: 'grid',
+                      gap: 3,
+                    }}
+                  >
                     <span style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>{t('m6.jobDetail.overviewSalary')}</span>
                     <strong style={{ fontSize: 13.5, color: 'var(--ds-ink)' }}>{data.salary_note || t('job.salaryNone')}</strong>
                   </div>
-                  <div style={{ padding: '10px 12px', borderRadius: 12, background: 'var(--ds-sunken)', border: '1px solid var(--ds-line-soft)', display: 'grid', gap: 3 }}>
+                  <div
+                    style={{
+                      padding: '10px 12px',
+                      borderRadius: 12,
+                      background: 'var(--ds-sunken)',
+                      border: '1px solid var(--ds-line-soft)',
+                      display: 'grid',
+                      gap: 3,
+                    }}
+                  >
                     <span style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>{t('m6.jobDetail.overviewDeadline')}</span>
-                    <strong style={{ fontSize: 13.5, color: 'var(--ds-ink)' }}>{data.deadline ? formatDate(data.deadline) : t('common.always')}</strong>
+                    <strong style={{ fontSize: 13.5, color: 'var(--ds-ink)' }}>
+                      {data.deadline ? formatDate(data.deadline) : t('common.always')}
+                    </strong>
                   </div>
                 </div>
 
                 <div style={{ display: 'grid', gap: 12 }}>
                   <div className={w.rowBetween} style={{ gap: 10 }}>
                     <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t('m6.jobDetail.aboutRole')}</h2>
-                    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, fontSize: 12.5, color: 'var(--ds-muted)' }}>
+                    <div
+                      style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, fontSize: 12.5, color: 'var(--ds-muted)' }}
+                    >
                       {data.published_at && <span>{t('m6.jobDetail.postedOn', { date: formatDate(data.published_at) })}</span>}
                       {typeof data.applicant_count === 'number' && (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
@@ -390,19 +469,14 @@ function SeekerJobInsights({ jobId, cvState, loading }: { jobId: number; cvState
   const gaps = roadmapData?.gaps ?? [];
 
   return (
-    <AiInsightsPanel
-      title={t('m6.jobDetail.readinessTitle')}
-      subtitle={t('m6.jobDetail.readinessSub')}
-    >
+    <AiInsightsPanel title={t('m6.jobDetail.readinessTitle')} subtitle={t('m6.jobDetail.readinessSub')}>
       {consentOff ? (
         <p className={designStyles.insightsNote}>{t('match.noConsent')}</p>
       ) : loading ? (
         <Loading rows={2} panel={false} />
       ) : !canPrep ? (
         <div className={designStyles.insightsSection}>
-          <p className={designStyles.insightsNote}>
-            {t('m6.jobDetail.confirmCvForGaps')}
-          </p>
+          <p className={designStyles.insightsNote}>{t('m6.jobDetail.confirmCvForGaps')}</p>
           <Link to={paths.seeker.cv} className={w.btnEmerald}>
             {t('m6.jobDetail.goToCvAnalysis')}
           </Link>
@@ -421,9 +495,7 @@ function SeekerJobInsights({ jobId, cvState, loading }: { jobId: number; cvState
         </div>
       ) : gaps.length === 0 ? (
         <div className={designStyles.insightsSection}>
-          <div className={designStyles.insightsMintCallout}>
-            {t('m6.jobDetail.allSkillsPresent')}
-          </div>
+          <div className={designStyles.insightsMintCallout}>{t('m6.jobDetail.allSkillsPresent')}</div>
           <AiNotice notice={roadmapData.notice} method={roadmapData.method} />
         </div>
       ) : (
@@ -431,7 +503,9 @@ function SeekerJobInsights({ jobId, cvState, loading }: { jobId: number; cvState
           <h3 className={designStyles.insightsSectionTitle}>{t('m6.jobDetail.missingFromCv')}</h3>
           <div className={w.chipRow}>
             {gaps.map((g) => (
-              <StatusPill key={`${g.kind}-${g.name}`} tone="amber">{g.name}</StatusPill>
+              <StatusPill key={`${g.kind}-${g.name}`} tone="amber">
+                {g.name}
+              </StatusPill>
             ))}
           </div>
           <AiNotice notice={roadmapData.notice} method={roadmapData.method} />
@@ -556,9 +630,7 @@ function MatchSection({ data }: { data: SeekerJobContext }) {
                   );
                 })}
               </div>
-              <p style={{ margin: 0, fontSize: 12, color: 'var(--ds-muted)' }}>
-                {t('m6.jobDetail.weightsPrivateNote')}
-              </p>
+              <p style={{ margin: 0, fontSize: 12, color: 'var(--ds-muted)' }}>{t('m6.jobDetail.weightsPrivateNote')}</p>
             </div>
           )}
         </>
@@ -582,7 +654,7 @@ function MatchSection({ data }: { data: SeekerJobContext }) {
 }
 
 function MatchBreakdown({ match }: { match: JobMatch }) {
-  const { state } = useApi(() => api.myPreferences(), []);
+  const { state } = useApi(() => api.myPreferences(), [], { cacheKey: 'myPreferences' });
   return <ScoreBreakdown categories={match.categories} preference={match.preference_score} prefs={preferenceStatus(state)} hideTitle />;
 }
 
@@ -682,9 +754,7 @@ function ApplyPanel({
           <CheckIcon width={16} height={16} />
           {t('job.applied')}
         </span>
-        <span style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>
-          {t('job.appliedOn', { date: formatDate(application.created_at) })}
-        </span>
+        <span style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>{t('job.appliedOn', { date: formatDate(application.created_at) })}</span>
         <ApplicationStatusTag status={application.status} />
         <Link to={paths.seeker.applications} className={w.btnOutline} style={{ height: 32, padding: '0 12px', fontSize: 12.5 }}>
           {t('job.viewApplications')}
@@ -695,7 +765,9 @@ function ApplyPanel({
   } else if (job.expired) {
     body = (
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-        <p className={ui.caption} style={{ margin: 0 }}>{t('job.applyExpired')}</p>
+        <p className={ui.caption} style={{ margin: 0 }}>
+          {t('job.applyExpired')}
+        </p>
         {bookmark}
       </div>
     );
@@ -784,8 +856,7 @@ function ApplyError({ error }: { error: unknown }) {
   const code = errorCode(error);
   return (
     <InlineError>
-      {errorText(error)}{' '}
-      {code === 'CV_NOT_CONFIRMED' && <Link to={paths.seeker.cv}>{t('job.applyNoCvAction')}</Link>}
+      {errorText(error)} {code === 'CV_NOT_CONFIRMED' && <Link to={paths.seeker.cv}>{t('job.applyNoCvAction')}</Link>}
       {code === 'AI_CONSENT_REQUIRED' && <Link to={consentPath(location.pathname)}>{t('job.applyWithdrawnAction')}</Link>}
     </InlineError>
   );

@@ -1,9 +1,10 @@
 from app.models.application import Application, CriterionScore, Evaluation
-from app.models.career import CareerContent, CvReview
+from app.models.career import CareerContent, CareerLlmLease, CvReview
 from app.models.criteria import CriteriaGuardrailLog, JobCriterion
 from app.models.cv import (
     CvCertificate,
     CvDocument,
+    CvDocumentChunk,
     CvEducation,
     CvExperience,
     CvProfile,
@@ -16,17 +17,20 @@ from app.models.job import JobPosting, JobRequirementAnalysis
 from app.models.matching import (
     CompanyProject,
     CompanyProjectTech,
+    SavedJob,
     SeekerJobKeyword,
     SeekerPreference,
     SeekerPreferredEmploymentType,
     SeekerPreferredLocation,
     TalentOffer,
 )
-from app.models.user import Company, User
+from app.models.quota import DailyQuota, RateLimitBucket
+from app.models.user import Company, RefreshToken, User
 
 __all__ = [
     "Application",
     "CareerContent",
+    "CareerLlmLease",
     "Company",
     "CompanyProject",
     "CompanyProjectTech",
@@ -34,6 +38,7 @@ __all__ = [
     "CriterionScore",
     "CvCertificate",
     "CvDocument",
+    "CvDocumentChunk",
     "CvEducation",
     "CvExperience",
     "CvProfile",
@@ -41,6 +46,7 @@ __all__ = [
     "CvProjectTech",
     "CvReview",
     "CvSkill",
+    "DailyQuota",
     "Evaluation",
     "InterviewQuota",
     "InterviewSession",
@@ -48,6 +54,9 @@ __all__ = [
     "JobCriterion",
     "JobPosting",
     "JobRequirementAnalysis",
+    "RateLimitBucket",
+    "RefreshToken",
+    "SavedJob",
     "SeekerJobKeyword",
     "SeekerPreference",
     "SeekerPreferredEmploymentType",

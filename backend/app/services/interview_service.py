@@ -35,7 +35,7 @@ makes the row say what `derive` says, and never touches the quota.
 """
 import logging
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import datetime, timedelta
 
 from sqlalchemy import delete as sql_delete
 from sqlalchemy import func, or_, select
@@ -47,6 +47,7 @@ from ai.interview import InterviewPlan, PlanCriterion, plan_view_from
 from ai.parsing.extract import PROMPT_VERSION
 from app.core.config import settings
 from app.core.errors import AppError
+from app.core.time import kst_today
 from app.models import CvDocument, InterviewQuota, InterviewSession, InterviewTurn, JobPosting, User
 from app.models.interview import InterviewStatus, QuotaKind
 from app.models.job import JobStatus
@@ -169,7 +170,7 @@ def _seeker_only(user: User) -> None:
 def _open_job(db: Session, job_id: int) -> JobPosting:
     """Published and not past its deadline. (`job_service.get_visible_job` also shows expired jobs to a logged-in user.)"""
     job = db.get(JobPosting, job_id)
-    if job is None or job.status != JobStatus.PUBLISHED or (job.deadline is not None and job.deadline < date.today()):
+    if job is None or job.status != JobStatus.PUBLISHED or (job.deadline is not None and job.deadline < kst_today()):
         raise AppError(404, "JOB_NOT_FOUND", "Job not found.")
     return job
 

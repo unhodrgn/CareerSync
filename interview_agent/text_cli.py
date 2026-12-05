@@ -16,6 +16,7 @@ anywhere but the backend.
 """
 import argparse
 import asyncio
+import contextlib
 import getpass
 import logging
 import os
@@ -106,6 +107,10 @@ async def run(args: argparse.Namespace, read=input, write=print) -> int:
                     write(f"Interviewer> {line}")
         except Stopped as stop:
             write(f"[stopped: {stop.reason}]")
+        finally:
+            if model is not None:
+                with contextlib.suppress(Exception):
+                    await model.aclose()
         write(f"[session {session_id}: {runner.stopped}] model calls: {[(o, round(s, 2)) for o, s in runner.timings]}")
         return 0 if runner.stopped in ("completed", "candidate_left", "aborted") else 1
 

@@ -11,8 +11,6 @@
 import hashlib
 import json
 import logging
-import threading
-from datetime import date, datetime, timedelta, timezone
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -21,17 +19,17 @@ from ai.jd.draft import DraftInput, ProjectInfo, make_draft
 from ai.parsing.extract import analyze_jd, fix_weights
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.profile import JdAnalysis, SuggestedCriterion
-from ai.parsing.universal_jd import analyze_universal_jd
+from ai.parsing.universal_jd import SCHEMA_VERSION, analyze_universal_jd
 from ai.scoring.scorers import education_target
 from app.core.config import settings
 from app.core.errors import AppError
 from app.models import Company, CompanyProject, User
 from app.models.job import JobRequirementAnalysis, JobStatus
 from app.schemas.cv import BlockedSuggestion, DroppedSentence, CriteriaPreviewIn, CriteriaPreviewOut, JdAnalysisOut, JdDraftIn, JdDraftOut, JdDraftSections
-from app.services import ai_runtime, criteria_service, job_service
+from app.core.time import KST  # noqa: F401  (re-exported for callers that import it from here)
+from app.services import ai_runtime, criteria_service, job_service, quota_service
 
 log = logging.getLogger(__name__)
-KST = timezone(timedelta(hours=9))
 MAJOR_REQUIRED_REASON = "An education (major) criterion must name at least one major."
 
 # ── /analyze ──
@@ -77,13 +75,34 @@ def _screen(analysis: JdAnalysis) -> list[BlockedSuggestion]:
     return blocked
 
 
+def _source_digest(job) -> str:
+    return hashlib.sha256(json.dumps([job.title, job.description, job.min_experience_years],
+                                     ensure_ascii=False).encode("utf-8")).hexdigest()
+
+
 def analyze(db: Session, user: User, job_id: int) -> JdAnalysisOut:
     job = job_service.get_owned_job(db, job_id, user)
-    analysis, method = _analyze_source(job.title, job.description, job.min_experience_years, ai_runtime.llm())
+    llm, limited = ai_runtime.llm(), False
+    digest = _source_digest(job)
+    if llm is not None:
+        cached = db.scalars(
+            select(JobRequirementAnalysis).where(
+                JobRequirementAnalysis.job_id == job.id,
+                JobRequirementAnalysis.source_sha256 == digest,
+                JobRequirementAnalysis.schema_version == SCHEMA_VERSION,
+                JobRequirementAnalysis.method == f"llm:{llm.model}",
+            )
+        ).first()
+        if cached is not None:
+            cached_analysis = JdAnalysis.model_validate(cached.payload)
+            cached_blocked = _screen(cached_analysis)
+            return JdAnalysisOut(job_id=job.id, analysis=cached_analysis, blocked=cached_blocked, method=cached.method)
+        if not take_analyze_llm_slot(db, job.company_id):
+            llm, limited = None, True
+    analysis, method = _analyze_source(job.title, job.description, job.min_experience_years, llm)
+    unscreened = analysis.model_dump(mode="json")  # stored before _screen, so a cache hit lists `blocked` again
     blocked = _screen(analysis)
     if analysis.requirement_schema:
-        digest = hashlib.sha256(json.dumps([job.title, job.description, job.min_experience_years],
-                                          ensure_ascii=False).encode("utf-8")).hexdigest()
         existing = db.scalar(
             select(JobRequirementAnalysis.id).where(
                 JobRequirementAnalysis.job_id == job.id,
@@ -95,14 +114,15 @@ def analyze(db: Session, user: User, job_id: int) -> JdAnalysisOut:
         if existing is None:
             db.add(JobRequirementAnalysis(job_id=job.id, source_sha256=digest,
                                          schema_version=analysis.requirement_schema, method=method,
-                                         payload=analysis.model_dump(mode="json")))
+                                         payload=unscreened))
             db.commit()
-    return JdAnalysisOut(job_id=job.id, analysis=analysis, blocked=blocked, method=method)
+    return JdAnalysisOut(job_id=job.id, analysis=analysis, blocked=blocked, method=method, limited=limited)
 
-def preview(body: CriteriaPreviewIn, company_id: int | None = None) -> CriteriaPreviewOut:
+
+def preview(db: Session, body: CriteriaPreviewIn, company_id: int | None = None) -> CriteriaPreviewOut:
     """Analyze unsaved source material; internal specifications are never published or stored."""
     llm, limited = ai_runtime.llm(), False
-    if llm is not None and company_id is not None and not take_preview_llm_slot(company_id):
+    if llm is not None and company_id is not None and not take_preview_llm_slot(db, company_id):
         llm, limited = None, True
     label = "Internal project specification" if body.source_type == "project_spec" else "Job posting text"
     analysis, method = _analyze_source(body.title, body.text, body.min_experience_years, llm, f"{label}\n")
@@ -112,37 +132,30 @@ def preview(body: CriteriaPreviewIn, company_id: int | None = None) -> CriteriaP
 
 # ── /jd-draft & /criteria-preview limits ──
 
-_lock = threading.Lock()
-_drafts: dict[tuple[int, date], int] = {}
-_previews: dict[tuple[int, date], int] = {}
+_KINDS = ("jd_draft", "criteria_preview", "jd_analyze")
 
 
-def _take_slot(buckets: dict[tuple[int, date], int], company_id: int, limit: int) -> bool:
-    today = datetime.now(KST).date()
-    with _lock:
-        for key in [k for k in buckets if k[1] != today]:
-            del buckets[key]
-        used = buckets.get((company_id, today), 0)
-        if used >= limit:
-            return False
-        buckets[(company_id, today)] = used + 1
-        return True
+def _take(db: Session, company_id: int, kind: str, limit: int) -> bool:
+    return quota_service.take_slot(db, scope_type="company", scope_id=company_id, kind=kind, limit=limit)
 
 
-def take_llm_slot(company_id: int) -> bool:
-    """Count one LLM draft for today (KST); False when the daily limit is reached."""
-    return _take_slot(_drafts, company_id, settings.JD_DAILY_LLM_DRAFTS)
+def take_llm_slot(db: Session, company_id: int) -> bool:
+    """Count one LLM draft for today (KST) in `daily_quotas`; False when the daily limit is reached."""
+    return _take(db, company_id, "jd_draft", settings.JD_DAILY_LLM_DRAFTS)
 
 
-def take_preview_llm_slot(company_id: int) -> bool:
+def take_preview_llm_slot(db: Session, company_id: int) -> bool:
     """Count one LLM criteria preview for today (KST); False when the daily limit is reached."""
-    return _take_slot(_previews, company_id, settings.COMPANY_DAILY_LLM_PREVIEWS)
+    return _take(db, company_id, "criteria_preview", settings.COMPANY_DAILY_LLM_PREVIEWS)
 
 
-def reset_counts() -> None:
-    with _lock:
-        _drafts.clear()
-        _previews.clear()
+def take_analyze_llm_slot(db: Session, company_id: int) -> bool:
+    """Count one uncached LLM JD analysis for today (KST); False when the daily limit is reached."""
+    return _take(db, company_id, "jd_analyze", settings.COMPANY_DAILY_LLM_ANALYSES)
+
+
+def reset_counts(db: Session | None = None) -> None:
+    quota_service.reset_counts(db, kinds=_KINDS)
 
 
 def _projects(db: Session, company_id: int, ids: list[int]) -> list[CompanyProject]:
@@ -176,7 +189,7 @@ def draft(db: Session, user: User, job_id: int, body: JdDraftIn) -> JdDraftOut:
         projects=tuple(ProjectInfo(p.name, p.description, tuple(t.tech_name for t in p.techs)) for p in projects),
     )
     llm, limited = ai_runtime.llm(), False
-    if llm is not None and not take_llm_slot(job.company_id):
+    if llm is not None and not take_llm_slot(db, job.company_id):
         llm, limited = None, True
     result, method = make_draft(inp, ai_runtime.skills(), criteria_service.blocklist(), llm)
     return JdDraftOut(

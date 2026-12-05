@@ -225,7 +225,8 @@ def test_the_create_route_contract():
     assert set(operation) == {"post"}
     post = operation["post"]
     assert post["tags"] == ["interview"] and post["security"] == [{"HTTPBearer": []}]
-    assert post["parameters"] == [{"name": "job_id", "in": "path", "required": True, "schema": {"type": "integer", "title": "Job Id"}}]
+    int32 = {"type": "integer", "maximum": 2**31 - 1, "minimum": -(2**31), "title": "Job Id"}  # every ID route is bounded (item 2.5)
+    assert post["parameters"] == [{"name": "job_id", "in": "path", "required": True, "schema": int32}]
     assert post["requestBody"] == {"required": True, "content": {"application/json": {"schema": {"$ref": "#/components/schemas/InterviewCreateIn"}}}}
     assert set(post["responses"]) == {"201", "422"}  # 201 on success; the business errors are not declared, like the other routes
     assert post["responses"]["201"]["content"]["application/json"]["schema"] == {"$ref": "#/components/schemas/CreatedSessionOut"}

@@ -4,13 +4,14 @@ import threading
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Request
+from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from ai.embedding.model import configured_model, get_embedder
 from ai.llm.client import check_llm_config, llm_model, llm_provider
 from app.api.v1 import applications, auth, career, companies, criteria, cv, internal_interview, interview_sessions, jobs, preferences, recommendations, talent, users
 from app.core import no_store, validation_errors
-from app.core.config import dev_secrets_in_use
+from app.core.config import dev_secrets_in_use, settings
 from app.core.errors import AppError
 
 # uvicorn configures only its own loggers, so INFO lines reach the console through this one
@@ -42,7 +43,7 @@ async def lifespan(_: FastAPI):
         log.info("AI_MODE=llm, LLM_MODEL=%s, LLM_PROVIDER=%s", llm_model(), llm_provider())  # never the key
     else:
         log.info("AI_MODE=rules (no LLM calls)")
-    if names := dev_secrets_in_use():  # one line, names only, never the values
+    if names := dev_secrets_in_use():  # one line, names only, never the values; never refuses to start (D105)
         log.warning(
             "Built-in dev secret in use for %s (local development only; set a long random value for anything shared)",
             ", ".join(names),
@@ -52,6 +53,11 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(title="CareerSync API", lifespan=lifespan)
+if settings.CORS_ALLOW_ORIGINS:  # none by default: the frontend calls /api on its own origin (D109)
+    app.add_middleware(
+        CORSMiddleware, allow_origins=list(settings.CORS_ALLOW_ORIGINS), allow_credentials=True,
+        allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"], allow_headers=["Authorization", "Content-Type"],
+    )
 
 app.include_router(auth.router, prefix="/api")
 app.include_router(users.router, prefix="/api")
@@ -70,7 +76,16 @@ app.include_router(internal_interview.router, prefix="/api")  # the Interview Ag
 
 @app.exception_handler(AppError)
 def _app_error(_: Request, exc: AppError) -> JSONResponse:
-    return JSONResponse(status_code=exc.status_code, content={"code": exc.code, "message": exc.message, **exc.extra})
+    headers = (
+        {"Retry-After": str(exc.extra["retry_after"])}
+        if exc.status_code == 429 and "retry_after" in exc.extra
+        else None
+    )
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"code": exc.code, "message": exc.message, **exc.extra},
+        headers=headers,
+    )
 
 
 @app.get("/health", tags=["meta"])

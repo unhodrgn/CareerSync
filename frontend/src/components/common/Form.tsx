@@ -19,7 +19,18 @@ interface TextFieldProps {
   trailing?: ReactNode;
 }
 
-export function TextField({ label, value, onChange, onBlur, error, hint, type = 'text', autoComplete, inputRef, trailing }: TextFieldProps) {
+export function TextField({
+  label,
+  value,
+  onChange,
+  onBlur,
+  error,
+  hint,
+  type = 'text',
+  autoComplete,
+  inputRef,
+  trailing,
+}: TextFieldProps) {
   const id = useId();
   const hintId = hint ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
@@ -126,11 +137,7 @@ export function ConsentGroup({
             <li key={c.key} className={styles.consentItem}>
               <div className={styles.consentRow}>
                 <label className={styles.check}>
-                  <input
-                    type="checkbox"
-                    checked={values[c.key]}
-                    onChange={(e) => onChange({ ...values, [c.key]: e.target.checked })}
-                  />
+                  <input type="checkbox" checked={values[c.key]} onChange={(e) => onChange({ ...values, [c.key]: e.target.checked })} />
                   <span>
                     {t(c.label)} <span className={styles.requiredTag}>{t('auth.required')}</span>
                   </span>

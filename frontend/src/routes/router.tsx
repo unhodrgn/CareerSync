@@ -59,7 +59,12 @@ export const router = createBrowserRouter([
     children: [
       { path: paths.home, element: <LocalePage element={<Home />} /> },
       { path: paths.login, element: withSuspense(<Login />), handle: title('page.public.login.title'), errorElement: standaloneError },
-      { path: paths.register, element: withSuspense(<Register />), handle: title('page.public.register.title'), errorElement: standaloneError },
+      {
+        path: paths.register,
+        element: withSuspense(<Register />),
+        handle: title('page.public.register.title'),
+        errorElement: standaloneError,
+      },
       {
         element: <RequireRole />,
         errorElement: standaloneError,
@@ -76,7 +81,12 @@ export const router = createBrowserRouter([
         children: [
           { path: paths.jobs, element: withSuspense(<BrowseJobs />), handle: title('page.public.jobList.title') },
           { path: paths.jobDetail, element: withSuspense(<JobDetail />), handle: title('page.public.jobDetail.title') },
-          { element: <RequireRole />, children: [{ path: paths.companyPublic, element: withSuspense(<CompanyPublic />), handle: title('page.public.companyPublic.title') }] },
+          {
+            element: <RequireRole />,
+            children: [
+              { path: paths.companyPublic, element: withSuspense(<CompanyPublic />), handle: title('page.public.companyPublic.title') },
+            ],
+          },
         ],
       },
     ],
@@ -97,8 +107,16 @@ export const router = createBrowserRouter([
               { path: paths.seeker.cv, element: withSuspense(<Cv />), handle: title('m6.nav.aiCvAnalysis') },
               { path: paths.seeker.applications, element: withSuspense(<Applications />), handle: title('page.seeker.applications.title') },
               { path: paths.seeker.offers, element: withSuspense(<Offers />), handle: title('page.seeker.offers.title') },
-              { path: paths.seeker.preferences, element: withSuspense(<Settings initialTab="preferences" />), handle: title('page.seeker.preferences.title') },
-              { path: paths.seeker.account, element: withSuspense(<Settings initialTab="account" />), handle: title('page.seeker.account.title') },
+              {
+                path: paths.seeker.preferences,
+                element: withSuspense(<Settings initialTab="preferences" />),
+                handle: title('page.seeker.preferences.title'),
+              },
+              {
+                path: paths.seeker.account,
+                element: withSuspense(<Settings initialTab="account" />),
+                handle: title('page.seeker.account.title'),
+              },
               { path: paths.seeker.settings, element: withSuspense(<Settings />), handle: title('page.seeker.settings.title') },
               { path: paths.seeker.jobPrep, element: withSuspense(<JobPrep />), handle: title('page.seeker.jobPrep.title') },
             ],
@@ -119,7 +137,11 @@ export const router = createBrowserRouter([
             children: [
               { path: paths.company.jobs, element: withSuspense(<CompanyJobList />), handle: title('m6.nav.dashboard') },
               { path: paths.company.candidates, element: withSuspense(<AiCandidates />), handle: title('m6.nav.talentPool') },
-              { path: paths.company.interviews, element: withSuspense(<CompanyInterviews />), handle: title('page.company.interviews.title') },
+              {
+                path: paths.company.interviews,
+                element: withSuspense(<CompanyInterviews />),
+                handle: title('page.company.interviews.title'),
+              },
               { path: paths.company.candidatesList, element: withSuspense(<Applicants />), handle: title('m6.nav.candidates') },
               { path: paths.company.criteria, element: withSuspense(<JobEditor />), handle: title('page.company.criteria.title') },
               { path: paths.company.jobNew, element: withSuspense(<JobEditor />), handle: title('page.company.jobEditor.title') },
@@ -127,8 +149,16 @@ export const router = createBrowserRouter([
               { path: paths.company.applicantComparison, element: withSuspense(<ApplicantComparison />), handle: title('compare.title') },
               { path: paths.company.applicants, element: withSuspense(<Applicants />), handle: title('page.company.applicants.title') },
               { path: paths.company.talent, element: withSuspense(<Talent />), handle: title('page.company.talent.title') },
-              { path: paths.company.offers, element: withSuspense(<AiCandidates initialTab="offers" />), handle: title('page.company.sentOffers.title') },
-              { path: paths.company.profile, element: withSuspense(<CompanyProfile />), handle: title('page.company.companyProfile.title') },
+              {
+                path: paths.company.offers,
+                element: withSuspense(<AiCandidates initialTab="offers" />),
+                handle: title('page.company.sentOffers.title'),
+              },
+              {
+                path: paths.company.profile,
+                element: withSuspense(<CompanyProfile />),
+                handle: title('page.company.companyProfile.title'),
+              },
             ],
           },
         ],

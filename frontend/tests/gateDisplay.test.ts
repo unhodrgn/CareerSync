@@ -13,7 +13,16 @@ function gate(status: GateStatusT, basis: GateBasisT | null, candidate: number |
     basis,
     evidence: basis ? ['line'] : [],
     checks: [
-      { kind: 'min_experience', source: 'job.min_experience_years', required_months: required, candidate_months: candidate, basis, status, reason: 'reason', evidence: [] },
+      {
+        kind: 'min_experience',
+        source: 'job.min_experience_years',
+        required_months: required,
+        candidate_months: candidate,
+        basis,
+        status,
+        reason: 'reason',
+        evidence: [],
+      },
     ],
   };
 }

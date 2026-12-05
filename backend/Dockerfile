@@ -16,5 +16,11 @@ COPY backend /app/backend
 COPY ai /app/ai
 COPY data /app/data
 COPY scripts /app/scripts
+# Runs as a non-root user. The cache directory exists in the image so a new hf-cache volume starts owned by that user.
+RUN useradd --create-home --uid 10001 app \
+    && mkdir -p /home/app/.cache/huggingface \
+    && chown -R app:app /home/app/.cache
+ENV HF_HOME=/home/app/.cache/huggingface
+USER app
 WORKDIR /app/backend
 CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]

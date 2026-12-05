@@ -1,9 +1,12 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { ApiError, api } from '@/api/client';
+import { errorText } from '@/api/errors';
 import { afterSignIn, useAuth } from '@/auth/AuthContext';
 import { serverIssues, validateRegister, type RegisterField, type RegisterValues } from '@/auth/validation';
+import { googleSignupFrom, heldGoogleSignup, holdGoogleSignup, type GoogleSignup } from '@/auth/google';
 import AuthFrame from '@/components/common/AuthFrame';
+import GoogleButton from '@/components/common/GoogleButton';
 import { ConsentGroup, FormAlert, PasswordField, SubmitButton, TextField } from '@/components/common/Form';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
@@ -18,12 +21,14 @@ const ORDER: RegisterField[] = ['company', 'name', 'email', 'password', 'confirm
 const roleFrom = (value: string | null): Role => (value === 'company' ? 'company' : 'seeker');
 
 export default function Register() {
-  const { status, user, login } = useAuth();
+  const { status, user, login, loginWithGoogle, registerWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const role = roleFrom(params.get('role'));
+  // Signing up with Google (D107): no email or password fields; the email is the Google account's
+  const google: GoogleSignup | null = params.get('google') ? heldGoogleSignup() : null;
 
-  const [values, setValues] = useState<RegisterValues>(EMPTY);
+  const [values, setValues] = useState<RegisterValues>(() => ({ ...EMPTY, name: google?.name ?? '' }));
   const [touched, setTouched] = useState<Partial<Record<RegisterField, boolean>>>({});
   const [submitted, setSubmitted] = useState(false);
   const [serverErrors, setServerErrors] = useState<Partial<Record<RegisterField, ReactNode>>>({});
@@ -34,18 +39,56 @@ export default function Register() {
   if (status === 'loading') return null;
   if (user && !busy) return <Navigate to={afterSignIn(user, null)} replace />;
 
-  const clientErrors = validateRegister(values, role);
+  const allErrors = validateRegister(values, role);
+  const clientErrors = google ? { name: allErrors.name, company: allErrors.company, consent: allErrors.consent } : allErrors;
   const errorFor = (field: RegisterField): ReactNode => {
     if (serverErrors[field] !== undefined) return serverErrors[field] || t('auth.error.invalidField');
     const key = clientErrors[field];
     return key && (submitted || touched[field]) ? t(key) : null;
   };
 
-  const set = <K extends keyof RegisterValues>(key: K, field: RegisterField) => (value: RegisterValues[K]) => {
-    setValues((v) => ({ ...v, [key]: value }));
-    setServerErrors((e) => ({ ...e, [field]: undefined }));
-  };
+  const set =
+    <K extends keyof RegisterValues>(key: K, field: RegisterField) =>
+    (value: RegisterValues[K]) => {
+      setValues((v) => ({ ...v, [key]: value }));
+      setServerErrors((e) => ({ ...e, [field]: undefined }));
+    };
   const touch = (field: RegisterField) => () => setTouched((tch) => ({ ...tch, [field]: true }));
+
+  const setGoogleMode = (on: boolean) =>
+    setParams(
+      (p) => {
+        if (on) p.set('google', '1');
+        else p.delete('google');
+        return p;
+      },
+      { replace: true },
+    );
+
+  const onGoogle = async (credential: string) => {
+    setFormError(null);
+    setBusy(true);
+    try {
+      const me = await loginWithGoogle(credential); // the Google account already has an account: just log in
+      navigate(afterSignIn(me, null), { replace: true });
+    } catch (error) {
+      setBusy(false);
+      if (error instanceof ApiError && error.code === 'GOOGLE_SIGNUP_REQUIRED') {
+        const signup = googleSignupFrom(credential, error.body);
+        holdGoogleSignup(signup);
+        setValues((v) => ({ ...v, name: v.name || signup.name }));
+        setGoogleMode(true);
+      } else {
+        setFormError(errorText(error));
+      }
+    }
+  };
+
+  const leaveGoogle = () => {
+    holdGoogleSignup(null);
+    setGoogleMode(false);
+    setFormError(null);
+  };
 
   const switchRole = (next: Role) => {
     setParams(
@@ -69,6 +112,26 @@ export default function Register() {
     }
 
     setBusy(true);
+    if (google) {
+      try {
+        const me = await registerWithGoogle({
+          credential: google.credential,
+          role,
+          display_name: values.name.trim(),
+          company_name: role === 'company' ? values.company.trim() : null,
+          consent_privacy: values.privacy,
+          consent_ai: values.ai,
+        });
+        holdGoogleSignup(null);
+        navigate(afterSignIn(me, null), { replace: true });
+      } catch (error) {
+        setBusy(false);
+        if (error instanceof ApiError && error.code === 'GOOGLE_TOKEN_INVALID') leaveGoogle(); // continue with Google again
+        if (error instanceof ApiError && error.code === 'VALIDATION') showError(error);
+        else setFormError(errorText(error));
+      }
+      return;
+    }
     const email = values.email.trim();
     try {
       await api.register({
@@ -112,7 +175,18 @@ export default function Register() {
     } else if (error.code === 'VALIDATION') {
       const { fields, form } = serverIssues(error);
       setServerErrors(fields);
-      if (form.length) setFormError(form.length === 1 ? form[0] : <ul>{form.map((m) => <li key={m}>{m}</li>)}</ul>);
+      if (form.length)
+        setFormError(
+          form.length === 1 ? (
+            form[0]
+          ) : (
+            <ul>
+              {form.map((m) => (
+                <li key={m}>{m}</li>
+              ))}
+            </ul>
+          ),
+        );
       const first = ORDER.find((f) => fields[f] !== undefined);
       if (first) refs.current[first]?.focus();
     } else if (error.code === 'NETWORK') {
@@ -133,8 +207,13 @@ export default function Register() {
     >
       <section className={styles.card} aria-labelledby="register-title">
         <h1 id="register-title" className={styles.title}>
-          {t('auth.register.title')}
+          {t(google ? 'auth.google.signupTitle' : 'auth.register.title')}
         </h1>
+        {google ? (
+          <p className={styles.lead}>{t('auth.google.signupLead')}</p>
+        ) : (
+          <GoogleButton onCredential={(credential) => void onGoogle(credential)} disabled={busy} />
+        )}
 
         <form className={styles.form} onSubmit={onSubmit} noValidate>
           <fieldset className={styles.roles}>
@@ -144,9 +223,7 @@ export default function Register() {
                 <label key={r} className={styles.role} data-role={r}>
                   <input type="radio" name="role" value={r} checked={role === r} onChange={() => switchRole(r)} />
                   <span className={styles.roleName}>{t(r === 'seeker' ? 'auth.register.seeker' : 'auth.register.company')}</span>
-                  <span className={styles.roleDesc}>
-                    {t(r === 'seeker' ? 'auth.register.seekerDesc' : 'auth.register.companyDesc')}
-                  </span>
+                  <span className={styles.roleDesc}>{t(r === 'seeker' ? 'auth.register.seekerDesc' : 'auth.register.companyDesc')}</span>
                 </label>
               ))}
             </div>
@@ -180,41 +257,47 @@ export default function Register() {
               refs.current.name = el;
             }}
           />
-          <TextField
-            label={t('auth.field.email')}
-            type="email"
-            value={values.email}
-            onChange={set('email', 'email')}
-            onBlur={touch('email')}
-            error={errorFor('email')}
-            autoComplete="email"
-            inputRef={(el) => {
-              refs.current.email = el;
-            }}
-          />
-          <PasswordField
-            label={t('auth.field.password')}
-            hint={t('auth.field.passwordHint')}
-            value={values.password}
-            onChange={set('password', 'password')}
-            onBlur={touch('password')}
-            error={errorFor('password')}
-            autoComplete="new-password"
-            inputRef={(el) => {
-              refs.current.password = el;
-            }}
-          />
-          <PasswordField
-            label={t('auth.field.passwordConfirm')}
-            value={values.confirm}
-            onChange={set('confirm', 'confirm')}
-            onBlur={touch('confirm')}
-            error={errorFor('confirm')}
-            autoComplete="new-password"
-            inputRef={(el) => {
-              refs.current.confirm = el;
-            }}
-          />
+          {google ? (
+            <p className={styles.googleEmail}>{t('auth.google.email', { email: google.email })}</p>
+          ) : (
+            <>
+              <TextField
+                label={t('auth.field.email')}
+                type="email"
+                value={values.email}
+                onChange={set('email', 'email')}
+                onBlur={touch('email')}
+                error={errorFor('email')}
+                autoComplete="email"
+                inputRef={(el) => {
+                  refs.current.email = el;
+                }}
+              />
+              <PasswordField
+                label={t('auth.field.password')}
+                hint={t('auth.field.passwordHint')}
+                value={values.password}
+                onChange={set('password', 'password')}
+                onBlur={touch('password')}
+                error={errorFor('password')}
+                autoComplete="new-password"
+                inputRef={(el) => {
+                  refs.current.password = el;
+                }}
+              />
+              <PasswordField
+                label={t('auth.field.passwordConfirm')}
+                value={values.confirm}
+                onChange={set('confirm', 'confirm')}
+                onBlur={touch('confirm')}
+                error={errorFor('confirm')}
+                autoComplete="new-password"
+                inputRef={(el) => {
+                  refs.current.confirm = el;
+                }}
+              />
+            </>
+          )}
           <ConsentGroup
             values={{ privacy: values.privacy, ai: values.ai }}
             onChange={(c) => {
@@ -233,6 +316,13 @@ export default function Register() {
           />
         </form>
 
+        {google && (
+          <p className={styles.switchLine}>
+            <button type="button" className={styles.textButton} onClick={leaveGoogle}>
+              {t('auth.google.useEmail')}
+            </button>
+          </p>
+        )}
         <p className={styles.switchLine}>
           {t('auth.register.haveAccount')}
           <Link to={paths.login}>{t('auth.register.toLogin')}</Link>

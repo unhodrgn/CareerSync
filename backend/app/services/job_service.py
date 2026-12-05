@@ -11,6 +11,7 @@ from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
+from app.core.time import kst_today
 from app.models import Application, JobCriterion, JobPosting, User
 from app.models.job import EDITABLE_AFTER_PUBLISH, JobStatus
 from app.schemas.job import JobCreate, JobUpdate
@@ -21,7 +22,7 @@ def _not_found() -> AppError:
 
 
 def _check_deadline(deadline: date | None) -> None:
-    if deadline is not None and deadline < date.today():
+    if deadline is not None and deadline < kst_today():
         raise AppError(422, "DEADLINE_IN_PAST", "The deadline must be after today.")
 
 
@@ -68,7 +69,7 @@ def get_visible_job(db: Session, job_id: int, user: User | None) -> JobPosting:
     if job is None:
         raise _not_found()
     if user is None:
-        if job.status == JobStatus.PUBLISHED and (job.deadline is None or job.deadline >= date.today()):
+        if job.status == JobStatus.PUBLISHED and (job.deadline is None or job.deadline >= kst_today()):
             return job
         raise _not_found()
     if job.status == JobStatus.PUBLISHED or (user.role == "company" and job.company_id == user.company_id):
@@ -147,19 +148,42 @@ def delete(db: Session, job: JobPosting) -> None:
 # ── Lists ──
 
 
-def list_public(db: Session, q: str | None, limit: int, offset: int) -> tuple[list[JobPosting], int]:
-    """Published jobs whose deadline has not passed, newest first."""
-    where = [
-        JobPosting.status == JobStatus.PUBLISHED,
-        or_(JobPosting.deadline.is_(None), JobPosting.deadline >= date.today()),
-    ]
+def _public() -> list:
+    return [JobPosting.status == JobStatus.PUBLISHED, or_(JobPosting.deadline.is_(None), JobPosting.deadline >= kst_today())]
+
+
+def list_public(
+    db: Session,
+    q: str | None,
+    limit: int,
+    offset: int,
+    location: str | None = None,
+    employment_type: str | None = None,
+    experience: str | None = None,
+) -> tuple[list[JobPosting], int]:
+    """Published jobs whose deadline has not passed, newest first. `experience`: `entry` (no minimum) or `experienced`."""
+    where = _public()
     if q and q.strip():
         where.append(JobPosting.title.ilike(f"%{q.strip()}%"))
+    if location:
+        where.append(JobPosting.location == location)
+    if employment_type:
+        where.append(JobPosting.employment_type == employment_type)
+    if experience == "entry":
+        where.append(or_(JobPosting.min_experience_years.is_(None), JobPosting.min_experience_years == 0))
+    elif experience == "experienced":
+        where.append(JobPosting.min_experience_years > 0)
     total = db.scalar(select(func.count()).select_from(JobPosting).where(*where))
     jobs = db.scalars(
         select(JobPosting).where(*where).order_by(JobPosting.published_at.desc(), JobPosting.id.desc()).limit(limit).offset(offset)
     ).all()
     return list(jobs), total
+
+
+def public_locations(db: Session) -> list[str]:
+    """Every location of the public jobs, for the location filter (not narrowed by the other filters)."""
+    rows = db.scalars(select(JobPosting.location).where(*_public(), JobPosting.location != "").distinct()).all()
+    return sorted({r for r in rows if r})
 
 
 def list_mine(db: Session, user: User) -> list[JobPosting]:

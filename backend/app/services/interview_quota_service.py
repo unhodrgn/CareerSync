@@ -17,16 +17,16 @@ Three independent limits per seeker per KST day: session reservations, planning 
 `claim` neither commits nor rolls back the caller's transaction; it uses a savepoint only to create a missing row. It assumes
 the default READ COMMITTED isolation of PostgreSQL. The time is injected (`now`), so a test can cross midnight.
 """
-from datetime import UTC, date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime
 
 from sqlalchemy import insert, select, update
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.time import KST
 from app.models.interview import InterviewQuota, QuotaKind
 
-KST = timezone(timedelta(hours=9))  # no daylight saving in Korea
 MAX_LIMIT = 32767  # the column is a SMALLINT
 
 _LIMIT_SETTING = {

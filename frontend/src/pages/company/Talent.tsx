@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router';
 import { api } from '@/api/client';
 import { errorCode, errorText } from '@/api/errors';
 import { useApi } from '@/api/useApi';
+import { usePolling } from '@/api/usePolling';
 import { AiBusy } from '@/components/common/Ai';
 import { AiNotice } from '@/components/common/AiNotice';
 import { ScoreRing, STRONG_FIT_THRESHOLD } from '@/components/common/DesignBlocks';
@@ -34,8 +35,9 @@ export default function Talent() {
 }
 
 export function TalentBoard({ jobId: id, showHeader = false }: { jobId: number; showHeader?: boolean }) {
-  const job = useApi(() => api.job(id), [id]);
+  const job = useApi(() => api.job(id), [id], { cacheKey: `job:${id}` });
   const talent = useApi(() => api.talent(id), [id]);
+  usePolling(talent.state.status === 'ok' && talent.state.data.pending_count > 0, talent.refresh);
   useDocumentTitle(showHeader && job.state.status === 'ok' ? job.state.data.title : null);
 
   if (job.state.status === 'loading') {
@@ -98,13 +100,7 @@ export function TalentBoard({ jobId: id, showHeader = false }: { jobId: number; 
           ) : (
             <ul className={cx(s.talentList, ui.stagger)}>
               {talent.state.data.items.map((c) => (
-                <TalentRow
-                  key={c.anonymous_id}
-                  candidate={c}
-                  jobId={id}
-                  minExperienceYears={minExperienceYears}
-                  onStale={talent.reload}
-                />
+                <TalentRow key={c.anonymous_id} candidate={c} jobId={id} minExperienceYears={minExperienceYears} onStale={talent.reload} />
               ))}
             </ul>
           )}
@@ -174,9 +170,7 @@ function TalentRow({
       </div>
       <div className={s.talentSide}>
         <div className={w.forestPanel} style={{ width: '100%', flex: 1 }}>
-          <span style={{ fontSize: 11.5, color: 'var(--ds-ai-on-dark)', fontWeight: 600 }}>
-            {t('m6.cInt.aiFitScore')}
-          </span>
+          <span style={{ fontSize: 11.5, color: 'var(--ds-ai-on-dark)', fontWeight: 600 }}>{t('m6.cInt.aiFitScore')}</span>
           <ScoreRing score={c.fit} size={64} stroke={5} unit="pts" colorMode="emerald" surface="dark" />
           <span style={{ fontSize: 12, color: 'var(--ds-on-match-muted)' }}>
             {t('m6.cInt.criteriaStrong', {
@@ -188,18 +182,33 @@ function TalentRow({
         <div className={s.talentSideActions}>
           {/* Status only: the anonymous card never gets a reason, months or CV lines (D19), so none is shown or asked for */}
           {hasBriefGate(c.required_gate, minExperienceYears) && <GateTag status={c.required_gate.status} />}
-          {status && (
-            blocked ? (
+          {status &&
+            (blocked ? (
               <OfferStatusTag status={status} />
             ) : (
-              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, flexWrap: 'wrap', justifyContent: 'center', fontSize: 12, color: 'var(--ds-muted)' }}>
+              <span
+                style={{
+                  display: 'inline-flex',
+                  alignItems: 'center',
+                  gap: 5,
+                  flexWrap: 'wrap',
+                  justifyContent: 'center',
+                  fontSize: 12,
+                  color: 'var(--ds-muted)',
+                }}
+              >
                 <span>{t('talent.previousOffer')}:</span>
                 <OfferStatusTag status={status} />
               </span>
-            )
-          )}
+            ))}
           {!blocked && !composing && (
-            <button ref={focus.triggerRef} type="button" className={w.btnEmerald} style={{ width: '100%' }} onClick={() => (setComposing(true), setError(null))}>
+            <button
+              ref={focus.triggerRef}
+              type="button"
+              className={w.btnEmerald}
+              style={{ width: '100%' }}
+              onClick={() => (setComposing(true), setError(null))}
+            >
               {t('talent.offer')}
             </button>
           )}

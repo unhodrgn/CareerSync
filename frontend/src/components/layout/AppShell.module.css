@@ -11,12 +11,7 @@
   --focus-color: var(--ds-focus);
   --sidebar-w: 248px;
   min-height: 100vh;
-  background: linear-gradient(
-    180deg,
-    var(--mkt-sky-mid) 0%,
-    var(--mkt-sky-low) 220px,
-    var(--mkt-sky-low) 100%
-  );
+  background: linear-gradient(180deg, var(--mkt-sky-mid) 0%, var(--mkt-sky-low) 220px, var(--mkt-sky-low) 100%);
   color: var(--ds-ink);
 }
 
@@ -101,7 +96,9 @@
   place-items: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out),
+  transition:
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out),
     border-color 140ms var(--ease-out);
 }
 
@@ -167,7 +164,9 @@
   color: var(--ds-ink-2);
   text-decoration: none;
   white-space: nowrap;
-  transition: background-color 140ms var(--motion-ease, var(--ease-out)), color 140ms var(--motion-ease, var(--ease-out));
+  transition:
+    background-color 140ms var(--motion-ease, var(--ease-out)),
+    color 140ms var(--motion-ease, var(--ease-out));
 }
 
 .navItem > *:not(.navActiveBg) {
@@ -341,7 +340,9 @@
   place-items: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  transition:
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
 }
 
 .logoutBtn:hover {
@@ -500,7 +501,9 @@
   font: inherit;
   font-size: 13.5px;
   color: var(--ds-ink);
-  transition: border-color 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+  transition:
+    border-color 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
 }
 
 .searchInput::placeholder {
@@ -536,7 +539,10 @@
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  transition: box-shadow 140ms var(--ease-out), transform 140ms var(--ease-out), filter 140ms var(--ease-out);
+  transition:
+    box-shadow 140ms var(--ease-out),
+    transform 140ms var(--ease-out),
+    filter 140ms var(--ease-out);
 }
 
 .quickActionBtn:hover {
@@ -561,7 +567,10 @@
   color: var(--ds-ink);
   text-decoration: none;
   cursor: pointer;
-  transition: background-color 150ms var(--motion-ease, var(--ease-out)), border-color 150ms var(--motion-ease, var(--ease-out)), transform 140ms var(--motion-ease, var(--ease-out));
+  transition:
+    background-color 150ms var(--motion-ease, var(--ease-out)),
+    border-color 150ms var(--motion-ease, var(--ease-out)),
+    transform 140ms var(--motion-ease, var(--ease-out));
 }
 
 .iconCircleBtn:hover {
@@ -727,7 +736,9 @@
   place-items: center;
   text-decoration: none;
   border: 1px solid rgb(9 49 38 / 0.14);
-  transition: transform 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+  transition:
+    transform 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out);
 }
 
 .avatarBtn:hover {
@@ -826,7 +837,10 @@
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
-  transition: box-shadow 150ms var(--motion-ease, var(--ease-out)), transform 150ms var(--motion-ease, var(--ease-out)), filter 150ms var(--motion-ease, var(--ease-out));
+  transition:
+    box-shadow 150ms var(--motion-ease, var(--ease-out)),
+    transform 150ms var(--motion-ease, var(--ease-out)),
+    filter 150ms var(--motion-ease, var(--ease-out));
 }
 
 .emeraldBtn:hover {
@@ -903,12 +917,7 @@
     position: fixed;
     inset: 0 auto 0 0;
     width: 272px;
-    background: linear-gradient(
-      180deg,
-      var(--mkt-sky-mid) 0%,
-      var(--mkt-sky-low) 220px,
-      var(--mkt-sky-low) 100%
-    );
+    background: linear-gradient(180deg, var(--mkt-sky-mid) 0%, var(--mkt-sky-low) 220px, var(--mkt-sky-low) 100%);
     transform: translateX(-100%);
     transition: transform 200ms var(--ease-out);
     z-index: 60;

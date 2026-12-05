@@ -10,14 +10,24 @@ x-backend: &backend
     DB_USER: ${DB_USER:-postgres}
     DB_PASSWORD: ${DB_PASSWORD:-postgres}
     DB_NAME: ${DB_NAME:-careersync_db}
-    JWT_SECRET_KEY: ${JWT_SECRET_KEY:-local-demo-secret-change-before-sharing}
-    TALENT_ID_SECRET: ${TALENT_ID_SECRET:-local-demo-talent-secret-change-before-sharing}
+    JWT_SECRET_KEY: ${JWT_SECRET_KEY:-}
+    TALENT_ID_SECRET: ${TALENT_ID_SECRET:-}
+    # D109: cookie writes must come from the frontend's origin, which follows its host port
+    APP_ORIGINS: ${APP_ORIGINS:-http://localhost:${COMPOSE_FRONTEND_PORT:-3000},http://127.0.0.1:${COMPOSE_FRONTEND_PORT:-3000}}
+    CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-}
+    COOKIE_SECURE: ${COOKIE_SECURE:-true}
+    # D107: empty turns Sign in with Google off
+    GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
     AI_MODE: ${AI_MODE:-llm}
     LLM_PROVIDER: ${LLM_PROVIDER:-groq}
     LLM_API_KEY: ${LLM_API_KEY:-${GROQ_API_KEY:-}}
     LLM_MODEL: ${LLM_MODEL:-}
-    # docs/DECISIONS.md D26: the demo uses e5 (about 1 GB, downloaded once into the model-cache volume)
+    # docs/DECISIONS.md D26: the demo uses e5 (about 1 GB, downloaded once into the hf-cache volume)
     EMBEDDING_MODEL: ${EMBEDDING_MODEL:-intfloat/multilingual-e5-base}
+    EVALUATION_QUEUE_MODE: ${EVALUATION_QUEUE_MODE:-worker}
+    EVALUATION_WORKER_POLL_SECONDS: ${EVALUATION_WORKER_POLL_SECONDS:-1.0}
+    EVALUATION_WORKER_CONCURRENCY: ${EVALUATION_WORKER_CONCURRENCY:-4}
+    RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
     # M5 voice interview: the backend signs the seeker's join token with these; the `agent` service gets the same values.
     # Empty counts as unset: the join route then answers 503 and the rest of the app is unaffected
     INTERVIEW_AGENT_SECRET: ${INTERVIEW_AGENT_SECRET:-}
@@ -25,11 +35,11 @@ x-backend: &backend
     LIVEKIT_API_KEY: ${LIVEKIT_API_KEY:-}
     LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET:-}
   volumes:
-    - model-cache:/root/.cache/huggingface
+    - hf-cache:/home/app/.cache/huggingface  # the image's non-root user
 
 services:
   db:
-    image: postgres:16
+    image: pgvector/pgvector:pg16
     environment:
       POSTGRES_USER: ${DB_USER:-postgres}
       POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
@@ -71,6 +81,27 @@ services:
       start_period: 20s
     restart: unless-stopped
 
+  worker:
+    <<: *backend
+    command: ["python", "-m", "app.worker"]
+    depends_on:
+      db:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
+  # Interview retention (docs/DECISIONS.md D53): settles stale sessions and deletes expired ones every hour; logs counts only.
+  retention:
+    <<: *backend
+    command: ["sh", "-c", "while true; do python /app/scripts/purge_interviews.py; sleep 3600; done"]
+    depends_on:
+      db:
+        condition: service_healthy
+      init:
+        condition: service_completed_successfully
+    restart: unless-stopped
+
   # The voice interviewer (M5 S5; docs/DECISIONS.md D56, D80, D86). Only with `--profile voice`, so a plain `docker compose up` needs no LiveKit keys.
   # It reads no .env file: Compose passes these variables. It reaches the backend over the Compose network (not the published port).
   agent:
@@ -102,10 +133,8 @@ services:
     build:
       context: .
       dockerfile: frontend/Dockerfile
-    environment:
-      VITE_API_TARGET: http://backend:8000
     ports:
-      - "127.0.0.1:${COMPOSE_FRONTEND_PORT:-3000}:3000"
+      - "127.0.0.1:${COMPOSE_FRONTEND_PORT:-3000}:8080"  # Nginx serves the build and forwards /api to backend:8000
     depends_on:
       backend:
         condition: service_healthy
@@ -113,4 +142,4 @@ services:
 
 volumes:
   pgdata:
-  model-cache:
+  hf-cache:

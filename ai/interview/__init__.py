@@ -20,7 +20,7 @@ from ai.interview.feedback import (
     screen_feedback,
 )
 from ai.interview.guards import is_duplicate, sanitize_analysis, screen_spoken, verified_quotes
-from ai.interview.llm import LlmTurn, TurnLlmOut, TurnRequest, analyze_turn, parse_rubric, parse_turn, prepare_turn, rubric_request
+from ai.interview.llm import LlmTurn, TurnLlmOut, TurnRequest, analyze_turn, parse_turn, prepare_turn
 from ai.interview.plan import build_plan, evidence_lines
 from ai.interview.sensitive import SafeText, cut_sensitive, for_model, for_model_block, is_sensitive, safe_text, strip_sensitive
 from ai.interview.spoken_pii import SpokenMaskResult, mask_spoken
@@ -99,12 +99,10 @@ __all__ = [
     "make_feedback",
     "mask_spoken",
     "parse_feedback",
-    "parse_rubric",
     "parse_turn",
     "plan_view",
     "plan_view_from",
     "prepare_turn",
-    "rubric_request",
     "rules_feedback",
     "safe_text",
     "sanitize_analysis",

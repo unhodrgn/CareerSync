@@ -60,38 +60,38 @@ export default function CompanyPublic() {
     <div className={ui.page}>
       <PageHead title={c.name} back={back} />
       <div className={s.companyOverview}>
+        <section className={ui.panel}>
+          <h2 className={cx(ui.panelTitle, s.publicSectionTitle)}>{t('job.company')}</h2>
+          <p className={ui.body}>{c.intro || t('job.companyIntroNone')}</p>
+        </section>
+        {c.talent_profile && (
           <section className={ui.panel}>
-            <h2 className={cx(ui.panelTitle, s.publicSectionTitle)}>{t('job.company')}</h2>
-            <p className={ui.body}>{c.intro || t('job.companyIntroNone')}</p>
+            <h2 className={cx(ui.panelTitle, s.publicSectionTitle)}>{t('job.talentProfile')}</h2>
+            <p className={ui.body}>{c.talent_profile}</p>
           </section>
-          {c.talent_profile && (
-            <section className={ui.panel}>
-              <h2 className={cx(ui.panelTitle, s.publicSectionTitle)}>{t('job.talentProfile')}</h2>
-              <p className={ui.body}>{c.talent_profile}</p>
-            </section>
-          )}
-          {c.projects.length > 0 && (
-            <section className={cx(ui.panel, s.companyProjects)}>
-              <h2 className={cx(ui.panelTitle, s.publicSectionTitle)}>{t('job.projects')}</h2>
-              <ul className={ui.list}>
-                {c.projects.map((p) => (
-                  <li key={p.id} className={s.publicProject}>
-                    <span className={s.projectName}>{p.name}</span>
-                    {p.description && <p className={ui.caption}>{p.description}</p>}
-                    {p.techs.length > 0 && (
-                      <span className={s.tagRow}>
-                        {p.techs.map((x) => (
-                          <span key={x} className={ui.tag}>
-                            {x}
-                          </span>
-                        ))}
-                      </span>
-                    )}
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )}
+        )}
+        {c.projects.length > 0 && (
+          <section className={cx(ui.panel, s.companyProjects)}>
+            <h2 className={cx(ui.panelTitle, s.publicSectionTitle)}>{t('job.projects')}</h2>
+            <ul className={ui.list}>
+              {c.projects.map((p) => (
+                <li key={p.id} className={s.publicProject}>
+                  <span className={s.projectName}>{p.name}</span>
+                  {p.description && <p className={ui.caption}>{p.description}</p>}
+                  {p.techs.length > 0 && (
+                    <span className={s.tagRow}>
+                      {p.techs.map((x) => (
+                        <span key={x} className={ui.tag}>
+                          {x}
+                        </span>
+                      ))}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
       </div>
     </div>
   );

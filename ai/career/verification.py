@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 
 from ai.career.interview import CriterionInfo, allowed
 from ai.guardrails.blocklist import Blocklist
-from ai.guardrails.cv_clean import clean_cv
+from ai.guardrails.cv_clean import clean_cv, escape_tags
 from ai.guardrails.evidence import verify_quotes
 from ai.guardrails.sensitive import is_sensitive
 from ai.llm.client import LLMClient, LLMError
@@ -33,10 +33,6 @@ _STOP = {
 }
 _URL = re.compile(r"(?:https?://|www\.)\S+|\b[\w-]+(?:\.[\w-]+)*\.(?:com|org|io|dev|net|kr)/\S*", re.IGNORECASE)
 _MASK_TOKEN = re.compile(r"\[(?:NAME|EMAIL|PHONE|RRN|ADDRESS|DOB|URL)\]")
-
-
-def _escape_tags(text: str) -> str:
-    return text.replace("<", "‹").replace(">", "›")
 
 
 def _safe_output(
@@ -85,7 +81,7 @@ def evidence_candidates(masked_cv: str, criteria: Sequence[CriterionInfo]) -> li
     if not safe:
         return []
     # clean_cv converts `<`/`>` to `‹`/`›`; recover the exact masked_cv line so `<`/`>` claims still match verbatim
-    unescape = {_escape_tags(line.strip()): line.strip() for line in (masked_cv or "").splitlines() if line.strip()}
+    unescape = {escape_tags(line.strip()): line.strip() for line in (masked_cv or "").splitlines() if line.strip()}
     ranked: list[tuple[int, CriterionInfo, str]] = []
     for raw in safe.text.splitlines():
         cleaned = raw.strip()
@@ -142,6 +138,58 @@ def _rules(items: list[tuple[CriterionInfo, str]]) -> list[VerificationQuestion]
     return questions
 
 
+def _prepare_prompt(
+    job_title: str,
+    job_description: str,
+    criteria: Sequence[CriterionInfo],
+    candidates: list[tuple[CriterionInfo, str]],
+) -> tuple[str, str]:
+    system = (PROMPT_DIR / "cv_verification.md").read_text(encoding="utf-8")
+    criteria_lines = "\n".join(
+        f"{c.id} | {escape_tags(c.name)} | {c.category} | {escape_tags(c.description)}"
+        for c in criteria
+    )
+    excerpts = "\n".join(
+        f"{c.id} | {escape_tags(c.name)} | {escape_tags(c.description)} | {escape_tags(quote)}"
+        for c, quote in candidates
+    )
+    user_prompt = (
+        f"<job_title>{escape_tags(job_title)}</job_title>\n"
+        f"<jd>\n{escape_tags(job_description[:4000])}\n</jd>\n"
+        f"<criteria>\n{criteria_lines}\n</criteria>\n"
+        f"Verified CV quotes:\n<cv_quotes>\n{excerpts}\n</cv_quotes>"
+    )
+    return system, user_prompt
+
+
+def _validate_questions(
+    output: _LlmResult,
+    masked_cv: str,
+    criteria: Sequence[CriterionInfo],
+    candidates: list[tuple[CriterionInfo, str]],
+    blocklists: Sequence[Blocklist],
+) -> list[VerificationQuestion]:
+    quote_set = {quote for _, quote in candidates}
+    escaped_to_quote = {escape_tags(quote): quote for quote in quote_set}
+    valid_criteria = {c.id: c for c in criteria}
+    valid: list[VerificationQuestion] = []
+    seen_questions: set[str] = set()
+    for q in output.questions:
+        criterion = valid_criteria.get(q.criterion_id)
+        quote = escaped_to_quote.get(q.cv_quote, q.cv_quote)
+        if criterion is None or quote not in quote_set:
+            continue
+        if not verify_quotes([quote], masked_cv):
+            continue
+        if q.question in seen_questions or not _safe_output(q.question, q.reason, q.check_points, blocklists):
+            continue
+        seen_questions.add(q.question)
+        valid.append(
+            VerificationQuestion(q.question, criterion.id, criterion.name, quote, q.reason, tuple(q.check_points))
+        )
+    return valid
+
+
 def generate_questions(
     job_title: str,
     job_description: str,
@@ -153,42 +201,11 @@ def generate_questions(
     candidates = evidence_candidates(masked_cv, criteria)
     if not candidates:
         return [], "rules"
-    quote_set = {quote for _, quote in candidates}
-    escaped_to_quote = {_escape_tags(quote): quote for quote in quote_set}
-    valid_criteria = {c.id: c for c in criteria}
     if llm is not None:
-        system = (PROMPT_DIR / "cv_verification.md").read_text(encoding="utf-8")
-        criteria_lines = "\n".join(
-            f"{c.id} | {_escape_tags(c.name)} | {c.category} | {_escape_tags(c.description)}"
-            for c in criteria
-        )
-        excerpts = "\n".join(
-            f"{c.id} | {_escape_tags(c.name)} | {_escape_tags(c.description)} | {_escape_tags(quote)}"
-            for c, quote in candidates
-        )
-        user_prompt = (
-            f"<job_title>{_escape_tags(job_title)}</job_title>\n"
-            f"<jd>\n{_escape_tags(job_description[:4000])}\n</jd>\n"
-            f"<criteria>\n{criteria_lines}\n</criteria>\n"
-            f"Verified CV quotes:\n<cv_quotes>\n{excerpts}\n</cv_quotes>"
-        )
+        system, user_prompt = _prepare_prompt(job_title, job_description, criteria, candidates)
         try:
             output = llm.complete_json(system, user_prompt, _LlmResult, max_tokens=1500)
-            valid: list[VerificationQuestion] = []
-            seen_questions: set[str] = set()
-            for q in output.questions:
-                criterion = valid_criteria.get(q.criterion_id)
-                quote = escaped_to_quote.get(q.cv_quote, q.cv_quote)
-                if criterion is None or quote not in quote_set:
-                    continue
-                if not verify_quotes([quote], masked_cv):
-                    continue
-                if q.question in seen_questions or not _safe_output(q.question, q.reason, q.check_points, blocklists):
-                    continue
-                seen_questions.add(q.question)
-                valid.append(
-                    VerificationQuestion(q.question, criterion.id, criterion.name, quote, q.reason, tuple(q.check_points))
-                )
+            valid = _validate_questions(output, masked_cv, criteria, candidates, blocklists)
             if valid:
                 return valid[:MAX_QUESTIONS], f"llm:{llm.model}"
         except LLMError:
@@ -199,3 +216,5 @@ def generate_questions(
         for q in _rules(candidates)
         if _safe_output(q.question, q.reason, q.check_points, blocklists)
     ][:MAX_QUESTIONS], "rules"
+
+

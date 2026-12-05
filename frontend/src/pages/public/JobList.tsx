@@ -6,6 +6,7 @@ import { useAuth } from '@/auth/AuthContext';
 import { ChevronDownIcon, SearchIcon } from '@/components/common/icons';
 import { employmentLabel } from '@/components/common/Labels';
 import { cx } from '@/components/common/Page';
+import { Pager } from '@/components/common/Pager';
 import { Empty, ErrorPanel, Loading } from '@/components/common/States';
 import ui from '@/components/common/ui.module.css';
 import JobCard, { JobCardList } from '@/components/seeker/JobCard';
@@ -14,12 +15,11 @@ import s from '@/components/seeker/seeker.module.css';
 import h from '@/styles/hiring.module.css';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
-import { EMPLOYMENT_TYPES, type JobListItem } from '@/types/job';
+import { EMPLOYMENT_TYPES, type EmploymentType, type JobListItem } from '@/types/job';
 import type { PreferenceOut } from '@/types/preference';
 import type { JobScoreList } from '@/types/recommendation';
 
-// The API's maximum page; the demo has far fewer published jobs, and there is no paging design yet
-const LIMIT = 100;
+const LIMIT = 20; // jobs per page; the filters run on the server
 
 /** Published jobs and the existing title search, shared by the landing and discovery routes. */
 export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boolean }) {
@@ -30,6 +30,8 @@ export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boo
   const experience = params.get('experience') ?? '';
   const employment = params.get('employment') ?? '';
   const filtered = Boolean(location || experience || employment);
+  const page = Math.max(1, Math.floor(Number(params.get('page'))) || 1);
+  const offset = (page - 1) * LIMIT;
   const [q, setQ] = useState(query);
 
   useEffect(() => {
@@ -44,6 +46,7 @@ export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boo
     const next = new URLSearchParams(params);
     if (value) next.set(name, value);
     else next.delete(name);
+    if (name !== 'page') next.delete('page'); // a new filter starts from the first page
     setParams(next, { replace: true });
   }
 
@@ -52,15 +55,24 @@ export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boo
     setParams({}, { replace: true });
   }
 
-  const { state, reload } = useApi(() => api.jobs({ q: query || undefined, limit: LIMIT }), [query, user?.id]);
-  const jobs = state.status === 'ok' ? state.data.items : [];
-  const locations = [...new Set([location, ...jobs.map(job => job.location)].filter(Boolean))].sort((a, b) => a.localeCompare(b, 'en'));
-  const visibleJobs = filtered ? jobs.filter(job => {
-    const requiresExperience = (job.min_experience_years ?? 0) > 0;
-    return (!location || job.location === location)
-      && (!experience || experience === (requiresExperience ? 'experienced' : 'entry'))
-      && (!employment || job.employment_type === employment);
-  }) : jobs;
+  const { state, reload } = useApi(
+    () =>
+      api.jobs({
+        q: query || undefined,
+        limit: LIMIT,
+        offset,
+        location: location || undefined,
+        // Unknown values from a hand-edited URL are left out rather than sent
+        employment_type: EMPLOYMENT_TYPES.includes(employment as EmploymentType) ? (employment as EmploymentType) : undefined,
+        experience: experience === 'entry' || experience === 'experienced' ? experience : undefined,
+      }),
+    [query, location, experience, employment, offset, user?.id],
+    { cacheKey: `jobs:${query}|${location}|${experience}|${employment}|${offset}` },
+  );
+  const visibleJobs = state.status === 'ok' ? state.data.items : [];
+  const locations = [...new Set([location, ...(state.status === 'ok' ? state.data.locations : [])].filter(Boolean))].sort((a, b) =>
+    a.localeCompare(b, 'en'),
+  );
   const seeker = user?.role === 'seeker';
   const scores = useListScores(state.status === 'ok' ? visibleJobs : null, seeker);
   const scoresShown = scores != null && Array.isArray(scores.items) && scores.items.length > 0;
@@ -148,15 +160,10 @@ export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boo
           )}
         </div>
 
-        {state.status === 'ok' && (
-          <span className={h.floatingCount}>
-            {t('jobs.count', { n: filtered ? visibleJobs.length : state.data.total })}
-          </span>
-        )}
+        {state.status === 'ok' && <span className={h.floatingCount}>{t('jobs.count', { n: state.data.total })}</span>}
       </form>
       <div className={sidebar ? h.discovery : undefined}>
         <div className={h.discoveryResults}>
-
           {state.status === 'loading' && <Loading />}
           {state.status === 'error' && <ErrorPanel error={state.error} onRetry={reload} />}
           {state.status === 'ok' && (
@@ -186,9 +193,15 @@ export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boo
                   <JobCards jobs={visibleJobs} scores={scores} />
                 </>
               )}
-              {state.data.total > jobs.length && (
-                <p className={ui.caption}>{t('jobs.more', { n: state.data.total, shown: jobs.length })}</p>
-              )}
+              <Pager
+                total={state.data.total}
+                limit={LIMIT}
+                offset={offset}
+                onChange={(next) => {
+                  updateFilter('page', next > 0 ? String(next / LIMIT + 1) : '');
+                  window.scrollTo({ top: 0 });
+                }}
+              />
             </section>
           )}
         </div>
@@ -210,13 +223,7 @@ function JobCards({ jobs, scores }: { jobs: JobListItem[]; scores: JobScoreList 
   return (
     <JobCardList grid count={jobs.length} label={t('jobs.title')}>
       {jobs.map((job) => (
-        <JobCard
-          key={job.id}
-          to={generatePath(paths.jobDetail, { jobId: String(job.id) })}
-          job={job}
-          browse
-          scores={byId.get(job.id)}
-        />
+        <JobCard key={job.id} to={generatePath(paths.jobDetail, { jobId: String(job.id) })} job={job} browse scores={byId.get(job.id)} />
       ))}
     </JobCardList>
   );
@@ -245,9 +252,6 @@ function useListPreferences(scoresShown: boolean, seeker: boolean, userId: numbe
 function useListScores(jobs: JobListItem[] | null, seeker: boolean): JobScoreList | null {
   const ids = jobs?.map((job) => job.id) ?? [];
   const key = ids.join(',');
-  const { state } = useApi(
-    () => (seeker && ids.length > 0 ? api.recommendationMatches(ids) : Promise.resolve(null)),
-    [key, seeker],
-  );
+  const { state } = useApi(() => (seeker && ids.length > 0 ? api.recommendationMatches(ids) : Promise.resolve(null)), [key, seeker]);
   return seeker && state.status === 'ok' ? state.data : null;
 }

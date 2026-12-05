@@ -2,13 +2,7 @@ import type { MouseEventHandler, ReactNode } from 'react';
 import { Link } from 'react-router';
 import { CompanyMonogram } from '@/components/common/DesignBlocks';
 import { experienceLabel, formatDate } from '@/components/common/format';
-import {
-  BookmarkFilledIcon,
-  BookmarkIcon,
-  CheckIcon,
-  SparkleIcon,
-  UserIcon,
-} from '@/components/common/icons';
+import { BookmarkFilledIcon, BookmarkIcon, CheckIcon, SparkleIcon, UserIcon } from '@/components/common/icons';
 import { employmentLabel } from '@/components/common/Labels';
 import { cx } from '@/components/common/Page';
 import { GateTag, hasGate } from '@/components/common/RequiredGate';
@@ -35,7 +29,13 @@ interface JobCardJob {
 }
 
 export default function JobCard({
-  to, job, scores, actions, gate, selected, onOpen,
+  to,
+  job,
+  scores,
+  actions,
+  gate,
+  selected,
+  onOpen,
 }: {
   to: string;
   job: JobCardJob;
@@ -49,11 +49,7 @@ export default function JobCard({
   const { isSaved, toggleSave } = useSavedJobs();
   const saved = job.id !== undefined ? isSaved(job.id) : false;
   const hasScore = scores != null && isScore(scores.match_score);
-  const dateText = job.deadline
-    ? formatDate(job.deadline)
-    : job.published_at
-      ? formatDate(job.published_at)
-      : t('m6.dash.open');
+  const dateText = job.deadline ? formatDate(job.deadline) : job.published_at ? formatDate(job.published_at) : t('m6.dash.open');
 
   return (
     <li className={w.roleCard} data-selected={selected || undefined}>
@@ -87,9 +83,7 @@ export default function JobCard({
         <div className={w.roleTags}>
           <span>{employmentLabel(job.employment_type)}</span>
           {job.location && <span>{job.location}</span>}
-          {job.min_experience_years !== undefined && (
-            <span>{experienceLabel(job.min_experience_years)}</span>
-          )}
+          {job.min_experience_years !== undefined && <span>{experienceLabel(job.min_experience_years)}</span>}
         </div>
         {hasGate(gate) && (
           <div>
@@ -129,6 +123,20 @@ export default function JobCard({
   );
 }
 
-export function JobCardList({ children, label, grid = false, count }: { children: ReactNode; label: string; grid?: boolean; count?: number }) {
-  return <ul className={cx(c.list, grid && c.grid, grid && count === 2 && c.two)} aria-label={label}>{children}</ul>;
+export function JobCardList({
+  children,
+  label,
+  grid = false,
+  count,
+}: {
+  children: ReactNode;
+  label: string;
+  grid?: boolean;
+  count?: number;
+}) {
+  return (
+    <ul className={cx(c.list, grid && c.grid, grid && count === 2 && c.two)} aria-label={label}>
+      {children}
+    </ul>
+  );
 }

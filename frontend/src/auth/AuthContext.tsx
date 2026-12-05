@@ -1,34 +1,40 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { clearApiCache } from '@/api/cache';
 import { api, SESSION_EXPIRED_EVENT } from '@/api/client';
 import { paths } from '@/routes/paths';
-import type { UserOut } from '@/types/auth';
+import type { GoogleRegisterIn, UserOut } from '@/types/auth';
 import type { Role } from '@/types/common';
-import { clearToken, getToken, setToken } from './tokenStorage';
+import { hasSession } from './session';
 
 type AuthStatus = 'loading' | 'guest' | 'signed-in';
 
 interface AuthValue {
   status: AuthStatus;
   user: UserOut | null;
-  /** True after a request came back 401 with a token: the login page says the session expired. */
+  /** True after a signed-in request came back 401 and the session could not be renewed: the login page says so. */
   sessionExpired: boolean;
   login: (email: string, password: string) => Promise<UserOut>;
+  /** Log in with a Google ID token; throws ApiError `GOOGLE_SIGNUP_REQUIRED` when no account uses it yet (D107). */
+  loginWithGoogle: (credential: string) => Promise<UserOut>;
+  registerWithGoogle: (body: GoogleRegisterIn) => Promise<UserOut>;
   logout: () => void;
+  /** Ends every session of this account, this one included (D109). */
+  logoutAll: () => Promise<void>;
   /** Replace the current user, e.g. with the response of POST /api/users/me/consent. */
   setUser: (user: UserOut) => void;
 }
 
 const AuthContext = createContext<AuthValue | null>(null);
 
-/** Holds the token and the current user (GET /api/users/me); exposes login/logout. */
+/** Holds the current user (GET /api/users/me) of the cookie session; exposes login/logout. */
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUserState] = useState<UserOut | null>(null);
-  const [status, setStatus] = useState<AuthStatus>(() => (getToken() ? 'loading' : 'guest'));
+  const [status, setStatus] = useState<AuthStatus>(() => (hasSession() ? 'loading' : 'guest'));
   const [sessionExpired, setSessionExpired] = useState(false);
 
-  // A stored token from an earlier visit in this tab: load its user, or drop it if the server refuses it
+  // A session from an earlier visit (any tab of this browser): load its user, or stay a guest if it has ended
   useEffect(() => {
-    if (!getToken()) return;
+    if (!hasSession()) return;
     let cancelled = false;
     api
       .me()
@@ -39,7 +45,6 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       })
       .catch(() => {
         if (cancelled) return;
-        clearToken();
         setStatus('guest');
       });
     return () => {
@@ -57,34 +62,62 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener(SESSION_EXPIRED_EVENT, onExpired);
   }, []);
 
-  const login = useCallback(async (email: string, password: string) => {
-    clearToken();
-    const token = await api.login({ email, password });
-    setToken(token.access_token);
-    try {
-      const me = await api.me();
-      setUserState(me);
-      setStatus('signed-in');
-      setSessionExpired(false);
-      return me;
-    } catch (error) {
-      clearToken();
-      throw error;
-    }
+  /** After a route that set the session cookies: load the user. */
+  const signedIn = useCallback(async () => {
+    clearApiCache(); // another account's cached answers must not show
+    const me = await api.me();
+    setUserState(me);
+    setStatus('signed-in');
+    setSessionExpired(false);
+    return me;
   }, []);
 
-  const logout = useCallback(() => {
-    clearToken();
+  const login = useCallback(
+    async (email: string, password: string) => {
+      await api.login({ email, password });
+      return signedIn();
+    },
+    [signedIn],
+  );
+
+  const loginWithGoogle = useCallback(
+    async (credential: string) => {
+      await api.googleLogin(credential);
+      return signedIn();
+    },
+    [signedIn],
+  );
+
+  const registerWithGoogle = useCallback(
+    async (body: GoogleRegisterIn) => {
+      await api.googleRegister(body);
+      return signedIn();
+    },
+    [signedIn],
+  );
+
+  const signedOut = useCallback(() => {
+    clearApiCache();
     setUserState(null);
     setStatus('guest');
     setSessionExpired(false);
   }, []);
 
+  const logout = useCallback(() => {
+    void api.logout().catch(() => undefined); // the cookies end with the response; the screen does not wait for it
+    signedOut();
+  }, [signedOut]);
+
+  const logoutAll = useCallback(async () => {
+    await api.logoutAll();
+    signedOut();
+  }, [signedOut]);
+
   const setUser = useCallback((next: UserOut) => setUserState(next), []);
 
   const value = useMemo(
-    () => ({ status, user, sessionExpired, login, logout, setUser }),
-    [status, user, sessionExpired, login, logout, setUser],
+    () => ({ status, user, sessionExpired, login, loginWithGoogle, registerWithGoogle, logout, logoutAll, setUser }),
+    [status, user, sessionExpired, login, loginWithGoogle, registerWithGoogle, logout, logoutAll, setUser],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

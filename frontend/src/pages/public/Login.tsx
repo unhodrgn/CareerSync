@@ -1,15 +1,18 @@
 import { useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router';
 import { ApiError } from '@/api/client';
+import { errorText } from '@/api/errors';
 import { afterSignIn, useAuth } from '@/auth/AuthContext';
+import { googleSignupFrom, holdGoogleSignup } from '@/auth/google';
 import AuthFrame from '@/components/common/AuthFrame';
+import GoogleButton from '@/components/common/GoogleButton';
 import { FormAlert, PasswordField, SubmitButton, TextField } from '@/components/common/Form';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
 import styles from './Auth.module.css';
 
 export default function Login() {
-  const { status, user, sessionExpired, login } = useAuth();
+  const { status, user, sessionExpired, login, loginWithGoogle } = useAuth();
   const navigate = useNavigate();
   const [params] = useSearchParams();
   const next = params.get('next');
@@ -58,6 +61,24 @@ export default function Login() {
     }
   };
 
+  const onGoogle = async (credential: string) => {
+    setFormError(null);
+    setBusy(true);
+    try {
+      const me = await loginWithGoogle(credential);
+      navigate(afterSignIn(me, next), { replace: true });
+    } catch (error) {
+      setBusy(false);
+      if (error instanceof ApiError && error.code === 'GOOGLE_SIGNUP_REQUIRED') {
+        // No account yet: the sign-up page asks for the role, the name and the consents
+        holdGoogleSignup(googleSignupFrom(credential, error.body));
+        navigate(`${paths.register}?google=1`);
+      } else {
+        setFormError(errorText(error));
+      }
+    }
+  };
+
   const notice = params.get('registered') ? t('auth.register.done') : sessionExpired ? t('auth.login.expired') : null;
 
   return (
@@ -73,6 +94,8 @@ export default function Login() {
         <h1 id="login-title" className={styles.title}>
           {t('auth.login.title')}
         </h1>
+
+        <GoogleButton onCredential={(credential) => void onGoogle(credential)} disabled={busy} />
 
         <form className={styles.form} onSubmit={onSubmit} noValidate>
           {formError ? <FormAlert tone="error">{formError}</FormAlert> : notice && <FormAlert tone="notice">{notice}</FormAlert>}

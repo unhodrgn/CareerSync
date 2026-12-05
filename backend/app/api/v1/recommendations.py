@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, BackgroundTasks, Query
 
 from app.core.deps import CurrentUser, DbSession
+from app.core.params import Int32Path
 from app.schemas.recommendation import JobMatch, JobScoreList, RecommendationList
 from app.services import evaluation_service, recommendation_service
 
@@ -51,5 +52,5 @@ def job_scores(
     response_model=JobMatch,
     summary="Scores of one job from an existing evaluation, with each criterion's score; never creates or queues one",
 )
-def job_match(job_id: int, db: DbSession, user: CurrentUser):
+def job_match(job_id: Int32Path, db: DbSession, user: CurrentUser):
     return recommendation_service.job_match(db, user, job_id)

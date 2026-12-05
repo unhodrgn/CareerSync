@@ -67,6 +67,8 @@ class JdAnalysisOut(BaseModel):
     analysis: JdAnalysis
     blocked: list[BlockedSuggestion] = []
     method: str
+    # True when the daily LLM analysis limit was reached and the rules analysis was returned
+    limited: bool = False
     notice: str = AI_NOTICE
 
 class CriteriaPreviewIn(BaseModel):

@@ -11,6 +11,7 @@ from pydantic import BaseModel, Field
 
 from ai.career.gaps import Gap
 from ai.career.resources import Resource, Resources
+from ai.guardrails.cv_clean import escape_tags
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.extract import PROMPT_DIR
 
@@ -67,18 +68,14 @@ def roadmap_rules(gaps: list[Gap], resources: Resources) -> list[Step]:
 
 
 def _llm_input(job_title: str, job_text: str, criteria: list[str], gaps: list[Gap], have: list[str]) -> str:
-    gap_lines = [f"{g.kind}: {g.name}" for g in gaps[:MAX_STEPS]]
-    parts = ["<job>", job_title, job_text, "</job>", "<criteria>", *criteria, "</criteria>"]
-    parts += ["<gaps>", *gap_lines, "</gaps>", "<have>", ", ".join(have), "</have>"]
+    gap_lines = [f"{g.kind}: {escape_tags(g.name)}" for g in gaps[:MAX_STEPS]]
+    safe_criteria = [escape_tags(c) for c in criteria]
+    parts = ["<job>", escape_tags(job_title), escape_tags(job_text), "</job>", "<criteria>", *safe_criteria, "</criteria>"]
+    parts += ["<gaps>", *gap_lines, "</gaps>", "<have>", ", ".join(escape_tags(h) for h in have), "</have>"]
     return "\n".join(parts)
 
 
-def roadmap_llm(
-    gaps: list[Gap], job_title: str, job_text: str, criteria: list[str], have: list[str], resources: Resources, llm: LLMClient
-) -> list[Step]:
-    """LLM steps, validated. Raises LLMError when nothing usable comes back."""
-    prompt = (PROMPT_DIR / "roadmap.md").read_text(encoding="utf-8")
-    out = llm.complete_json(prompt, _llm_input(job_title, job_text, criteria, gaps, have), RoadmapLlmOut, max_tokens=2000)
+def _finalize_roadmap(gaps: list[Gap], out: RoadmapLlmOut, resources: Resources) -> list[Step]:
     by_name = {g.name.casefold(): g for g in gaps[:MAX_STEPS]}
     written: dict[str, tuple[str, tuple[str, ...]]] = {}
     for s in out.steps:
@@ -99,6 +96,15 @@ def roadmap_llm(
     return steps
 
 
+def roadmap_llm(
+    gaps: list[Gap], job_title: str, job_text: str, criteria: list[str], have: list[str], resources: Resources, llm: LLMClient
+) -> list[Step]:
+    """LLM steps, validated. Raises LLMError when nothing usable comes back."""
+    prompt = (PROMPT_DIR / "roadmap.md").read_text(encoding="utf-8")
+    out = llm.complete_json(prompt, _llm_input(job_title, job_text, criteria, gaps, have), RoadmapLlmOut, max_tokens=2000)
+    return _finalize_roadmap(gaps, out, resources)
+
+
 def make_roadmap(
     gaps: list[Gap],
     job_title: str,
@@ -115,3 +121,5 @@ def make_roadmap(
         except LLMError as e:
             log.warning("roadmap by LLM failed, using the template: %s", type(e).__name__)
     return roadmap_rules(gaps, resources), "rules"
+
+

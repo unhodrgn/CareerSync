@@ -33,7 +33,7 @@ type StageFilter = 'all' | 'interview' | 'reviewing';
  * Powered strictly by real backend endpoints: myJobs(), applicants(), and POST /applications/{id}/verification-questions (D89).
  */
 export default function CompanyInterviews() {
-  const jobs = useApi(() => api.myJobs(), []);
+  const jobs = useApi(() => api.myJobs(), [], { cacheKey: 'myJobs' });
   const activeJobs = useMemo(
     () => (jobs.state.status === 'ok' ? jobs.state.data.filter((j) => j.status === 'published' || j.status === 'closed') : []),
     [jobs.state],
@@ -103,8 +103,7 @@ function RoleVerificationHub({
     return items.filter((r) => r.status === stageFilter);
   }, [items, stageFilter]);
 
-  const current: ApplicantRow | null =
-    filteredItems.find((r) => r.application_id === selectedAppId) ?? filteredItems[0] ?? null;
+  const current: ApplicantRow | null = filteredItems.find((r) => r.application_id === selectedAppId) ?? filteredItems[0] ?? null;
 
   useEffect(() => {
     setSelectedAppId(null);
@@ -162,12 +161,7 @@ function RoleVerificationHub({
 
         {list.state.status === 'ok' && items.length > 0 && (
           <div className={w.chipRow} role="group" aria-label={t('m6.cInt.applicantsCount', { n: items.length })}>
-            <button
-              type="button"
-              className={w.filterPill}
-              data-active={stageFilter === 'all'}
-              onClick={() => onStageFilterChange('all')}
-            >
+            <button type="button" className={w.filterPill} data-active={stageFilter === 'all'} onClick={() => onStageFilterChange('all')}>
               {t('m6.cInt.filterAll', { n: items.length })}
             </button>
             <button
@@ -231,7 +225,7 @@ function RoleVerificationHub({
     );
   }
 
-  const verification = current ? cache[current.application_id] ?? null : null;
+  const verification = current ? (cache[current.application_id] ?? null) : null;
 
   return (
     <div className={w.stackMd}>
@@ -245,9 +239,7 @@ function RoleVerificationHub({
             <span className={w.pillMetaGray}>{t('m6.apl.criteriaCount', { n: data.criteria.length })}</span>
           </div>
           {filteredItems.length === 0 ? (
-            <p style={{ margin: '8px 2px', fontSize: 13, color: 'var(--ds-muted)' }}>
-              {t('m6.cInt.noFilteredApplicants')}
-            </p>
+            <p style={{ margin: '8px 2px', fontSize: 13, color: 'var(--ds-muted)' }}>{t('m6.cInt.noFilteredApplicants')}</p>
           ) : (
             <div className={w.stackSm}>
               {filteredItems.map((row) => {
@@ -263,7 +255,16 @@ function RoleVerificationHub({
                     <div style={{ display: 'flex', alignItems: 'center', gap: 10, minWidth: 0 }}>
                       <InitialsAvatar name={row.name} size={34} />
                       <div style={{ minWidth: 0 }}>
-                        <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ds-ink)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                        <div
+                          style={{
+                            fontSize: 13.5,
+                            fontWeight: 600,
+                            color: 'var(--ds-ink)',
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
+                          }}
+                        >
                           {row.name}
                         </div>
                         <div style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>
@@ -283,7 +284,16 @@ function RoleVerificationHub({
         {current && (
           <div className={w.stackMd}>
             <section className={w.twoPartCard} style={{ padding: 18, gap: 16 }}>
-              <div style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 14, minWidth: 0, padding: '2px 4px' }}>
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  justifyContent: 'space-between',
+                  gap: 14,
+                  minWidth: 0,
+                  padding: '2px 4px',
+                }}
+              >
                 <div style={{ display: 'grid', gap: 10 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
                     <InitialsAvatar name={current.name} size={46} />
@@ -300,14 +310,21 @@ function RoleVerificationHub({
 
                   {current.evaluation_status === 'done' && (
                     <div className={w.chipRow}>
-                      <span className={w.pillMetaGray}>
-                        {applicantExperience(current.experience_months, current.required_gate)}
-                      </span>
+                      <span className={w.pillMetaGray}>{applicantExperience(current.experience_months, current.required_gate)}</span>
                     </div>
                   )}
                 </div>
 
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8, paddingTop: 12, borderTop: '1px solid var(--ds-line-soft)' }}>
+                <div
+                  style={{
+                    display: 'flex',
+                    flexWrap: 'wrap',
+                    alignItems: 'center',
+                    gap: 8,
+                    paddingTop: 12,
+                    borderTop: '1px solid var(--ds-line-soft)',
+                  }}
+                >
                   <Link
                     to={`${generatePath(paths.company.applicants, { jobId: String(job.id) })}?selected=${current.application_id}`}
                     className={`${w.btnOutline} ${w.btnSm}`}
@@ -348,7 +365,11 @@ function RoleVerificationHub({
                         className={`${w.btnOutline} ${w.btnSm}`}
                         onClick={() => void copyAllQuestions(current.application_id, current.name, verification)}
                       >
-                        {copiedId === current.application_id ? <CheckIcon width={13} height={13} /> : <ClipboardIcon width={13} height={13} />}
+                        {copiedId === current.application_id ? (
+                          <CheckIcon width={13} height={13} />
+                        ) : (
+                          <ClipboardIcon width={13} height={13} />
+                        )}
                         {copiedId === current.application_id ? t('m6.cInt.copiedAll') : t('m6.cInt.copyAll')}
                       </button>
                     )}
@@ -414,9 +435,7 @@ function RoleVerificationHub({
 
               {verification && (
                 <div style={{ display: 'grid', gap: 12 }}>
-                  {verification.limited && (
-                    <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ds-muted)' }}>{t('common.limited')}</p>
-                  )}
+                  {verification.limited && <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ds-muted)' }}>{t('common.limited')}</p>}
                   {verification.questions.length === 0 ? (
                     <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>{t('verify.none')}</p>
                   ) : (
@@ -467,7 +486,17 @@ function RoleVerificationHub({
                             <div style={{ fontSize: 12, fontWeight: 700, color: 'var(--ds-muted)', marginBottom: 4 }}>
                               {t('m6.cInt.listenFor')}
                             </div>
-                            <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: 'var(--ds-ink-2)', display: 'grid', gap: 4, lineHeight: 1.5 }}>
+                            <ul
+                              style={{
+                                margin: 0,
+                                paddingLeft: 18,
+                                fontSize: 13,
+                                color: 'var(--ds-ink-2)',
+                                display: 'grid',
+                                gap: 4,
+                                lineHeight: 1.5,
+                              }}
+                            >
                               {item.check_points.map((pt) => (
                                 <li key={pt}>{pt}</li>
                               ))}

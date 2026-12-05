@@ -12,20 +12,31 @@ from app.schemas.auth import AccountUpdateIn, PasswordChangeIn, RegisterIn
 
 
 def register(db: Session, data: RegisterIn) -> User:
-    """Create the user, and for a company account its company, in one transaction."""
-    if db.scalar(select(User.id).where(func.lower(User.email) == data.email)) is not None:
+    return create_user(
+        db, email=data.email, password_hash=hash_password(data.password), google_sub=None, role=data.role,
+        display_name=data.display_name, company_name=data.company_name,
+    )
+
+
+def create_user(
+    db: Session, *, email: str, password_hash: str | None, google_sub: str | None, role: str, display_name: str,
+    company_name: str | None,
+) -> User:
+    """Create the user, consented to the current text, and for a company account its company, in one transaction."""
+    if db.scalar(select(User.id).where(func.lower(User.email) == email)) is not None:
         raise AppError(409, "EMAIL_TAKEN", "This email is already registered.")
     now = datetime.now(UTC)
     company = None
-    if data.role == "company":
-        company = Company(name=data.company_name)
+    if role == "company":
+        company = Company(name=company_name)
         db.add(company)
         db.flush()
     user = User(
-        email=data.email,
-        password_hash=hash_password(data.password),
-        display_name=data.display_name,
-        role=data.role,
+        email=email,
+        password_hash=password_hash,
+        google_sub=google_sub,
+        display_name=display_name,
+        role=role,
         company_id=company.id if company else None,
         consent_privacy_at=now,
         consent_ai_at=now,

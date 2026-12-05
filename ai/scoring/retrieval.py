@@ -1,5 +1,6 @@
 """Find the CV passages most relevant to a criterion (the R in the scorer's RAG step)."""
 import re
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from ai.embedding.model import Embedder, cosine
@@ -60,11 +61,19 @@ def cv_chunks(text: str) -> list[Chunk]:
     return [c for c in chunk_sections(split_sections(text)) if has_content(c.text)]
 
 
-def retrieve(query: str, chunks: list[Chunk], embedder: Embedder, k: int = 4, prefer: tuple[str, ...] = ()) -> list[Passage]:
+def retrieve(
+    query: str,
+    chunks: list[Chunk],
+    embedder: Embedder,
+    k: int = 4,
+    prefer: tuple[str, ...] = (),
+    *,
+    chunk_vectors: Sequence[Sequence[float]] | None = None,
+) -> list[Passage]:
     if not chunks:
         return []
     qv = embedder.embed([query], kind="query")[0]
-    cvs = embedder.embed([c.text for c in chunks], kind="passage")
+    cvs = list(chunk_vectors) if chunk_vectors is not None else embedder.embed([c.text for c in chunks], kind="passage")
     kws = keywords(query)
     passages = []
     for chunk, vec in zip(chunks, cvs, strict=True):

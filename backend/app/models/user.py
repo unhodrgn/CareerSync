@@ -1,7 +1,7 @@
 """Users and companies. 1 recruiter account = 1 company (PROJECT_DOCUMENTATION.md §1)."""
 from datetime import datetime
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, String, Text, func, text
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.session import Base
@@ -29,11 +29,15 @@ class User(Base):
         CheckConstraint("role IN ('seeker', 'company')", name="ck_users_role"),
         CheckConstraint("role <> 'company' OR company_id IS NOT NULL", name="ck_users_company_has_company"),
         Index("uq_users_email_lower", text("lower(email)"), unique=True),
+        UniqueConstraint("google_sub", name="uq_users_google_sub"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     email: Mapped[str] = mapped_column(String(255))
-    password_hash: Mapped[str] = mapped_column(String(255))
+    # None for an account made with Google that never set a password (D107)
+    password_hash: Mapped[str | None] = mapped_column(String(255))
+    # The Google account (`sub` of its ID token) linked to this user, if any
+    google_sub: Mapped[str | None] = mapped_column(String(255))
     # Shown to recruiters on applications; never sent to the LLM
     display_name: Mapped[str] = mapped_column(String(50), default="", server_default="")
     # Optional user profile avatar (resized data URL); never sent to the LLM
@@ -44,4 +48,23 @@ class User(Base):
     consent_privacy_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     consent_ai_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     consent_version: Mapped[str | None] = mapped_column(String(20))
+    # Raised on a password change or "log out everywhere": every access and refresh token made before stops working (D109)
+    token_version: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+
+
+class RefreshToken(Base):
+    """One browser session (D109). Only the SHA-256 of the token is stored; each refresh replaces the token, and a replaced
+    token that comes back means it was copied, so every session of the user ends."""
+
+    __tablename__ = "refresh_tokens"
+    __table_args__ = (UniqueConstraint("token_hash", name="uq_refresh_tokens_token_hash"),)
+
+    id: Mapped[int] = mapped_column(primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    token_hash: Mapped[str] = mapped_column(String(64))
+    # The user's token_version when issued; a newer version on the user revokes it
+    token_version: Mapped[int] = mapped_column(Integer)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

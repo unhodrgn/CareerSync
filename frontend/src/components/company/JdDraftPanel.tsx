@@ -79,7 +79,11 @@ export default function JdDraftPanel({ jobId, onApply, onClose }: { jobId: numbe
               {keywords.map((x) => (
                 <span key={x} className={ui.chip}>
                   {x}
-                  <button type="button" aria-label={t('common.remove', { name: x })} onClick={() => setKeywords(keywords.filter((y) => y !== x))}>
+                  <button
+                    type="button"
+                    aria-label={t('common.remove', { name: x })}
+                    onClick={() => setKeywords(keywords.filter((y) => y !== x))}
+                  >
                     <XIcon width={14} height={14} />
                   </button>
                 </span>

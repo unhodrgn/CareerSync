@@ -45,15 +45,7 @@ export function InitialsAvatar({
       }}
       aria-hidden="true"
     >
-      {src ? (
-        <img
-          src={src}
-          alt=""
-          style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}
-        />
-      ) : (
-        initialsOf(name)
-      )}
+      {src ? <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : initialsOf(name)}
     </span>
   );
 }
@@ -92,8 +84,7 @@ export function ScoreRing({
 }) {
   const clamped = Math.max(0, Math.min(100, Math.floor(score)));
   const localizedPoints = t('match.points').trim();
-  const resolvedUnit =
-    unit === '' ? '' : unit === undefined || unit === 'pts' ? (size >= 56 ? localizedPoints : '') : unit;
+  const resolvedUnit = unit === '' ? '' : unit === undefined || unit === 'pts' ? (size >= 56 ? localizedPoints : '') : unit;
   const r = (size - stroke) / 2;
   const circ = 2 * Math.PI * r;
   const offset = circ * (1 - clamped / 100);
@@ -146,15 +137,7 @@ export function ScoreRing({
 }
 
 /** Verbatim CV evidence line with mint highlight and optional superscript criterion tag. */
-export function EvidenceQuote({
-  quote,
-  code,
-  source,
-}: {
-  quote: string;
-  code?: string;
-  source?: string;
-}) {
+export function EvidenceQuote({ quote, code, source }: { quote: string; code?: string; source?: string }) {
   return (
     <div className={s.evidence}>
       <p className={s.evidenceLine}>

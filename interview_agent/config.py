@@ -32,9 +32,9 @@ class ConfigError(ValueError):
 @dataclass(frozen=True)
 class AgentSettings:
     backend_url: str
-    secret: str
+    secret: str = field(repr=False)
     ai_mode: str
-    groq_api_key: str
+    groq_api_key: str = field(repr=False)
     llm_model: str
     llm_timeout: float
     reasoning_effort: str

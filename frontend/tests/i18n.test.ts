@@ -4,14 +4,7 @@ import assert from 'node:assert/strict';
 import { describe, test } from 'node:test';
 import en from '../src/i18n/en.ts';
 import ko from '../src/i18n/ko.ts';
-import {
-  DEFAULT_LOCALE,
-  LOCALE_META,
-  SUPPORTED_LOCALES,
-  detectLocale,
-  localeTag,
-  parseLocale,
-} from '../src/components/common/locale.ts';
+import { DEFAULT_LOCALE, LOCALE_META, SUPPORTED_LOCALES, detectLocale, localeTag, parseLocale } from '../src/components/common/locale.ts';
 import vi from '../src/i18n/vi.ts';
 
 const PLACEHOLDER = /\{(\w+)\}/g;
