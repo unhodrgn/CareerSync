@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useState } from 'react';
 import { generatePath, useParams, useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { errorCode } from '@/api/errors';
@@ -11,6 +11,7 @@ import { cx, PageHead } from '@/components/common/Page';
 import { Empty, ErrorPanel, Loading } from '@/components/common/States';
 import { safeUrl } from '@/components/common/safeUrl';
 import ui from '@/components/common/ui.module.css';
+import { onTabListKey } from '@/components/common/tabKeys';
 import ReviewResult from '@/components/seeker/ReviewResult';
 import SeekerGate from '@/components/seeker/SeekerGate';
 import s from '@/components/seeker/seeker.module.css';
@@ -53,27 +54,10 @@ export default function JobPrep() {
   const tab: Tab = isTab(params.get('tab')) ? (params.get('tab') as Tab) : 'gaps';
   const [opened, setOpened] = useState<Set<Tab>>(() => new Set([tab]));
   const [gate, setGate] = useState<unknown>(null);
-  const tabRefs = useRef<Partial<Record<Tab, HTMLButtonElement | null>>>({});
 
   const open = (next: Tab) => {
     setOpened((o) => new Set(o).add(next));
     setParams(next === 'gaps' ? {} : { tab: next }, { replace: true });
-  };
-
-  // Tablist keys: arrows move and select, Home/End jump to the ends
-  const onTabKey = (e: KeyboardEvent<HTMLButtonElement>) => {
-    const i = TABS.findIndex((x) => x.id === tab);
-    const keys: Record<string, number> = {
-      ArrowRight: (i + 1) % TABS.length,
-      ArrowLeft: (i - 1 + TABS.length) % TABS.length,
-      Home: 0,
-      End: TABS.length - 1,
-    };
-    const to = keys[e.key];
-    if (to === undefined) return;
-    e.preventDefault();
-    open(TABS[to].id);
-    tabRefs.current[TABS[to].id]?.focus();
   };
 
   if (job.state.status === 'loading') {
@@ -106,13 +90,10 @@ export default function JobPrep() {
       {gate != null && <SeekerGate error={gate} />}
       {/* Not rendered (rather than `hidden`, which .tabs' display would override) while a precondition blocks the page */}
       {gate == null && (
-        <div className={ui.tabs} role="tablist">
+        <div className={ui.tabs} role="tablist" onKeyDown={onTabListKey}>
           {TABS.map(({ id: tabId, icon: Icon }) => (
             <button
               key={tabId}
-              ref={(el) => {
-                tabRefs.current[tabId] = el;
-              }}
               id={`prep-tab-${tabId}`}
               type="button"
               role="tab"
@@ -121,7 +102,6 @@ export default function JobPrep() {
               aria-controls={`prep-panel-${tabId}`}
               tabIndex={tab === tabId ? 0 : -1}
               onClick={() => open(tabId)}
-              onKeyDown={onTabKey}
             >
               <Icon width={16} height={16} />
               {/* Every tab here is an AI feature */}

@@ -30,6 +30,7 @@ import { useSavedJobs } from '@/components/common/savedJobs';
 import { ErrorPanel, InlineError, Loading } from '@/components/common/States';
 import { useConfirmFocus } from '@/components/common/useConfirmFocus';
 import ui from '@/components/common/ui.module.css';
+import { onTabListKey } from '@/components/common/tabKeys';
 import CompanyBlock from '@/components/seeker/CompanyBlock';
 import CriteriaPanel from '@/components/seeker/CriteriaPanel';
 import JdText from '@/components/seeker/JdText';
@@ -286,11 +287,18 @@ export default function JobDetail() {
           </section>
 
           {seeker && (
-            <div className={designStyles.segmented} role="tablist" aria-label={data.title} style={{ justifySelf: 'start' }}>
+            <div
+              className={designStyles.segmented}
+              role="tablist"
+              onKeyDown={onTabListKey}
+              aria-label={data.title}
+              style={{ justifySelf: 'start' }}
+            >
               <button
                 type="button"
                 role="tab"
                 aria-selected={tab === 'details'}
+                tabIndex={tab === 'details' ? 0 : -1}
                 className={designStyles.segBtn}
                 data-active={tab === 'details'}
                 onClick={() => setTab('details')}
@@ -302,6 +310,7 @@ export default function JobDetail() {
                 type="button"
                 role="tab"
                 aria-selected={tab === 'match'}
+                tabIndex={tab === 'match' ? 0 : -1}
                 className={designStyles.segBtn}
                 data-active={tab === 'match'}
                 onClick={() => setTab('match')}
