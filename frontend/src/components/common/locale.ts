@@ -32,10 +32,7 @@ export function parseLocale(raw: string | null | undefined): Locale | null {
  * Resolves the initial UI locale: explicit stored preference wins; otherwise the first supported browser language
  * (`vi*` → `'vi'`, `ko*` → `'ko'`, `en*` → `'en'`); falls back to `DEFAULT_LOCALE` (`'en'`).
  */
-export function detectLocale(
-  stored: string | null | undefined,
-  browserLanguages?: readonly string[] | null,
-): Locale {
+export function detectLocale(stored: string | null | undefined, browserLanguages?: readonly string[] | null): Locale {
   const fromStorage = parseLocale(stored);
   if (fromStorage) return fromStorage;
   if (browserLanguages) {

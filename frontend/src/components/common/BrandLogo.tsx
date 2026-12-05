@@ -83,15 +83,7 @@ function BrandMarkSvg({ tone, height }: { tone: BrandLogoTone; height: number | 
 }
 
 /** Reusable CareerSync brand logo supporting full, brandmark, and wordmark variants across light and dark surfaces. */
-export default function BrandLogo({
-  variant = 'full',
-  tone = 'light',
-  height,
-  className,
-  style,
-  alt,
-  decorative = false,
-}: BrandLogoProps) {
+export default function BrandLogo({ variant = 'full', tone = 'light', height, className, style, alt, decorative = false }: BrandLogoProps) {
   const defaultHeight = variant === 'brandmark' ? 28 : variant === 'wordmark' ? 24 : 28;
   const resolvedHeight = height ?? defaultHeight;
   const colors = TONE_COLORS[tone];
@@ -102,14 +94,9 @@ export default function BrandLogo({
       ? Math.round(resolvedHeight * (variant === 'wordmark' ? 0.85 : 0.7))
       : `calc(${resolvedHeight} * ${variant === 'wordmark' ? 0.85 : 0.7})`;
 
-  const gap =
-    typeof resolvedHeight === 'number'
-      ? Math.max(6, Math.round(resolvedHeight * 0.28))
-      : `calc(${resolvedHeight} * 0.28)`;
+  const gap = typeof resolvedHeight === 'number' ? Math.max(6, Math.round(resolvedHeight * 0.28)) : `calc(${resolvedHeight} * 0.28)`;
 
-  const a11yProps = decorative
-    ? { 'aria-hidden': true as const }
-    : { role: 'img' as const, 'aria-label': label };
+  const a11yProps = decorative ? { 'aria-hidden': true as const } : { role: 'img' as const, 'aria-label': label };
 
   if (variant === 'brandmark') {
     return (

@@ -96,9 +96,7 @@ export default function Offers() {
                 <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ds-ink)' }}>
                   {state.data.profilePublic ? t('offers.publicOn') : t('offers.publicOff')}
                 </div>
-                <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--ds-muted)' }}>
-                  {t('offers.lead')}
-                </p>
+                <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--ds-muted)' }}>{t('offers.lead')}</p>
               </div>
             </div>
             <Link to={paths.seeker.preferences} className={`${w.btnOutline} ${w.btnSm}`}>
@@ -116,12 +114,7 @@ export default function Offers() {
             offers={state.data.offers}
             profilePublic={state.data.profilePublic}
             focusId={answeredId}
-            onAnswered={(offer) => (
-              replace(state.data, offer),
-              setNotice(null),
-              setAnsweredId(offer.offer_id),
-              shell?.refreshOffers()
-            )}
+            onAnswered={(offer) => (replace(state.data, offer), setNotice(null), setAnsweredId(offer.offer_id), shell?.refreshOffers())}
             onStale={onStale}
           />
         </>
@@ -170,9 +163,7 @@ function OfferGroups({
           <InboxIcon width={22} height={22} />
         </span>
         <div style={{ display: 'grid', gap: 4, maxWidth: 440 }}>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--ds-ink)' }}>
-            {t('offers.none.title')}
-          </h2>
+          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--ds-ink)' }}>{t('offers.none.title')}</h2>
           <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)', lineHeight: 1.55 }}>
             {profilePublic ? t('offers.publicOn') : t('offers.publicOff')}
           </p>
@@ -267,8 +258,7 @@ function OfferCard({
   };
 
   if (!pending) {
-    const answeredOn =
-      offer.responded_at && (offer.status === 'accepted' || offer.status === 'rejected') ? offer.responded_at : null;
+    const answeredOn = offer.responded_at && (offer.status === 'accepted' || offer.status === 'rejected') ? offer.responded_at : null;
     return (
       <article
         ref={focus.fallbackRef}
@@ -388,9 +378,7 @@ function OfferCard({
 
       {!confirm && (
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexWrap: 'wrap', gap: 10 }}>
-          <span style={{ fontSize: 12, color: 'var(--ds-muted)' }}>
-            {t('offers.sent', { date: formatDate(offer.created_at) })}
-          </span>
+          <span style={{ fontSize: 12, color: 'var(--ds-muted)' }}>{t('offers.sent', { date: formatDate(offer.created_at) })}</span>
           <div style={{ display: 'flex', gap: 8 }}>
             <button
               ref={opener === 'decline' ? focus.triggerRef : undefined}

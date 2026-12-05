@@ -526,13 +526,9 @@ export default function SeekerInterviews() {
   const topicPct = totalTopics > 0 ? Math.round((coveredTopics / totalTopics) * 100) : 0;
 
   const activeRoleTitle =
-    session?.job_title ??
-    (selectedJob ? `${selectedJob.title} · ${selectedJob.company_name}` : t('m6.sInt.studioTitle'));
+    session?.job_title ?? (selectedJob ? `${selectedJob.title} · ${selectedJob.company_name}` : t('m6.sInt.studioTitle'));
 
-  const feedbackMeta =
-    history.state.status === 'ok' && feedbackId
-      ? historyItems.find((it) => it.id === feedbackId) ?? null
-      : null;
+  const feedbackMeta = history.state.status === 'ok' && feedbackId ? (historyItems.find((it) => it.id === feedbackId) ?? null) : null;
 
   const practiceAgain = (targetJobId?: number | null) => {
     if (targetJobId) setJobId(targetJobId);
@@ -617,16 +613,27 @@ export default function SeekerInterviews() {
               <div>
                 <strong style={{ fontSize: 14.5 }}>{t('m6.sInt.activeBannerTitle')}</strong>
                 <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--ds-ink-2)' }}>
-                  {activeServerSession.job_title ?? t('m6.sInt.jobFallback', { id: activeServerSession.job_id })} · {formatDate(activeServerSession.created_at)}
+                  {activeServerSession.job_title ?? t('m6.sInt.jobFallback', { id: activeServerSession.job_id })} ·{' '}
+                  {formatDate(activeServerSession.created_at)}
                 </p>
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8 }}>
                 {activeServerSession.joinable && (
-                  <button type="button" className={w.btnEmerald} disabled={busyAction} onClick={() => void startInterview(activeServerSession.id)}>
+                  <button
+                    type="button"
+                    className={w.btnEmerald}
+                    disabled={busyAction}
+                    onClick={() => void startInterview(activeServerSession.id)}
+                  >
                     {t('m6.sInt.rejoin')}
                   </button>
                 )}
-                <button type="button" className={w.btnSecondary} disabled={busyAction} onClick={() => void endBannerSession(activeServerSession.id)}>
+                <button
+                  type="button"
+                  className={w.btnSecondary}
+                  disabled={busyAction}
+                  onClick={() => void endBannerSession(activeServerSession.id)}
+                >
                   {t('m6.sInt.endBtn')}
                 </button>
               </div>
@@ -744,9 +751,7 @@ export default function SeekerInterviews() {
                         </span>
                       )}
                     </div>
-                    <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ds-on-match-muted)', lineHeight: 1.55 }}>
-                      {statusMsg}
-                    </p>
+                    <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ds-on-match-muted)', lineHeight: 1.55 }}>{statusMsg}</p>
                   </div>
                 )}
 
@@ -769,12 +774,8 @@ export default function SeekerInterviews() {
               <section className={w.card} style={{ display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: 18 }}>
                 <div style={{ display: 'grid', gap: 16 }}>
                   <div>
-                    <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em' }}>
-                      {t('m6.sInt.lobbyHeading')}
-                    </h2>
-                    <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ds-muted)', lineHeight: 1.5 }}>
-                      {t('m6.sInt.lobbyDesc')}
-                    </p>
+                    <h2 style={{ margin: 0, fontSize: 18, fontWeight: 700, letterSpacing: '-0.015em' }}>{t('m6.sInt.lobbyHeading')}</h2>
+                    <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ds-muted)', lineHeight: 1.5 }}>{t('m6.sInt.lobbyDesc')}</p>
                   </div>
 
                   {/* Role Selector */}
@@ -833,13 +834,18 @@ export default function SeekerInterviews() {
                         gap: 8,
                       }}
                     >
-                      <label style={{ display: 'flex', alignItems: 'flex-start', gap: 9, fontSize: 13, fontWeight: 600, lineHeight: 1.45, cursor: 'pointer' }}>
-                        <input
-                          type="checkbox"
-                          checked={agreed}
-                          onChange={(e) => setAgreed(e.target.checked)}
-                          style={{ marginTop: 2 }}
-                        />
+                      <label
+                        style={{
+                          display: 'flex',
+                          alignItems: 'flex-start',
+                          gap: 9,
+                          fontSize: 13,
+                          fontWeight: 600,
+                          lineHeight: 1.45,
+                          cursor: 'pointer',
+                        }}
+                      >
+                        <input type="checkbox" checked={agreed} onChange={(e) => setAgreed(e.target.checked)} style={{ marginTop: 2 }} />
                         <span>{t('m6.sInt.agreeLabel')}</span>
                       </label>
 
@@ -865,7 +871,17 @@ export default function SeekerInterviews() {
                       </button>
 
                       {termsOpen && (
-                        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 12, color: 'var(--ds-ink-2)', display: 'grid', gap: 4, lineHeight: 1.5 }}>
+                        <ul
+                          style={{
+                            margin: 0,
+                            paddingLeft: 18,
+                            fontSize: 12,
+                            color: 'var(--ds-ink-2)',
+                            display: 'grid',
+                            gap: 4,
+                            lineHeight: 1.5,
+                          }}
+                        >
                           {consent.state.data.items.map((it) => (
                             <li key={it.key}>{it.text}</li>
                           ))}
@@ -905,7 +921,14 @@ export default function SeekerInterviews() {
                     </span>
                     <span
                       className={w.livePill}
-                      style={{ fontWeight: 500, letterSpacing: 0, maxWidth: '60%', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
+                      style={{
+                        fontWeight: 500,
+                        letterSpacing: 0,
+                        maxWidth: '60%',
+                        overflow: 'hidden',
+                        textOverflow: 'ellipsis',
+                        whiteSpace: 'nowrap',
+                      }}
                     >
                       {activeRoleTitle}
                     </span>
@@ -915,7 +938,13 @@ export default function SeekerInterviews() {
                     ref={avatarVideoRef}
                     autoPlay
                     playsInline
-                    style={{ width: '100%', height: '100%', maxHeight: 460, objectFit: 'cover', display: hasAvatarVideo ? 'block' : 'none' }}
+                    style={{
+                      width: '100%',
+                      height: '100%',
+                      maxHeight: 460,
+                      objectFit: 'cover',
+                      display: hasAvatarVideo ? 'block' : 'none',
+                    }}
                   />
                   {!hasAvatarVideo && (
                     <div style={{ textAlign: 'center', padding: 28, display: 'grid', gap: 12, justifyItems: 'center', maxWidth: 400 }}>
@@ -971,11 +1000,7 @@ export default function SeekerInterviews() {
                         background: roomState === 'live' ? (micMuted ? 'var(--color-gap)' : 'var(--ds-emerald)') : 'var(--ds-muted)',
                       }}
                     />
-                    {roomState === 'live'
-                      ? micMuted
-                        ? t('m6.sInt.micMuted')
-                        : t('m6.sInt.micLive')
-                      : t('m6.sInt.micOff')}
+                    {roomState === 'live' ? (micMuted ? t('m6.sInt.micMuted') : t('m6.sInt.micLive')) : t('m6.sInt.micOff')}
                   </div>
                   <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
                     <button type="button" className={w.studioGhostBtn} onClick={() => void togglePreview()}>
@@ -983,22 +1008,12 @@ export default function SeekerInterviews() {
                       {hasLocalPreview ? t('m6.sInt.stopCamera') : t('m6.sInt.testCamera')}
                     </button>
                     {roomState === 'live' && (
-                      <button
-                        type="button"
-                        className={w.studioGhostBtn}
-                        aria-pressed={micMuted}
-                        onClick={() => void toggleMic()}
-                      >
+                      <button type="button" className={w.studioGhostBtn} aria-pressed={micMuted} onClick={() => void toggleMic()}>
                         {micMuted ? <MicOffIcon width={13} height={13} /> : <MicIcon width={13} height={13} />}
                         {micMuted ? t('m6.sInt.unmuteMic') : t('m6.sInt.muteMic')}
                       </button>
                     )}
-                    <button
-                      type="button"
-                      className={`${w.btnDanger} ${w.btnSm}`}
-                      disabled={busyAction}
-                      onClick={() => void endInterview()}
-                    >
+                    <button type="button" className={`${w.btnDanger} ${w.btnSm}`} disabled={busyAction} onClick={() => void endInterview()}>
                       {t('m6.sInt.endBtn')}
                     </button>
                   </div>
@@ -1015,7 +1030,11 @@ export default function SeekerInterviews() {
                 <div className={w.transcriptHead}>
                   <div className={w.rowBetween}>
                     <h2 style={{ margin: 0, fontSize: 15.5, fontWeight: 700 }}>{t('m6.sInt.topicsTitle')}</h2>
-                    {session && <StatusPill tone={isActiveSessionStatus(session.status) ? 'emerald' : 'neutral'}>{sessionStatusLabel(session.status)}</StatusPill>}
+                    {session && (
+                      <StatusPill tone={isActiveSessionStatus(session.status) ? 'emerald' : 'neutral'}>
+                        {sessionStatusLabel(session.status)}
+                      </StatusPill>
+                    )}
                   </div>
 
                   {totalTopics > 0 && (
@@ -1040,9 +1059,7 @@ export default function SeekerInterviews() {
 
                 <div className={w.transcriptScroll}>
                   {!session || session.turns.length === 0 ? (
-                    <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)', lineHeight: 1.55 }}>
-                      {t('m6.sInt.transcriptEmpty')}
-                    </p>
+                    <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)', lineHeight: 1.55 }}>{t('m6.sInt.transcriptEmpty')}</p>
                   ) : (
                     <ul className={w.transcriptList}>
                       {session.turns.map((turn) => {
@@ -1156,7 +1173,11 @@ export default function SeekerInterviews() {
                             </StatusPill>
                           </td>
                           <td data-label={t('m6.sInt.colFeedback')}>
-                            {item.feedback_status === 'ready' ? <CheckIcon width={15} height={15} style={{ color: 'var(--ds-emerald-text)' }} /> : '—'}
+                            {item.feedback_status === 'ready' ? (
+                              <CheckIcon width={15} height={15} style={{ color: 'var(--ds-emerald-text)' }} />
+                            ) : (
+                              '—'
+                            )}
                           </td>
                           <td style={{ textAlign: 'right' }}>
                             <div style={{ display: 'inline-flex', gap: 6 }}>
@@ -1184,7 +1205,12 @@ export default function SeekerInterviews() {
                   </table>
                   {historyNext !== null && (
                     <div style={{ display: 'flex', justifyContent: 'center', marginTop: 12 }}>
-                      <button type="button" className={`${w.btnOutline} ${w.btnSm}`} disabled={loadingOlder} onClick={() => void loadOlder()}>
+                      <button
+                        type="button"
+                        className={`${w.btnOutline} ${w.btnSm}`}
+                        disabled={loadingOlder}
+                        onClick={() => void loadOlder()}
+                      >
                         {t('common.loadMore')}
                       </button>
                     </div>
@@ -1402,7 +1428,9 @@ function FeedbackReportView({
                 <li key={`${g.topic_id}-${idx}`}>{g.text}</li>
               ))}
               {report.improvements.map((imp, idx) => (
-                <li key={`imp-${idx}`} style={{ color: 'var(--ds-ink-2)' }}>{imp}</li>
+                <li key={`imp-${idx}`} style={{ color: 'var(--ds-ink-2)' }}>
+                  {imp}
+                </li>
               ))}
             </ul>
           )}
@@ -1472,7 +1500,9 @@ function FeedbackReportView({
           {report.notes.length > 0 && (
             <section className={w.card} style={{ display: 'grid', gap: 10, alignContent: 'start' }}>
               <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('m6.sInt.notesTitle')}</h2>
-              <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, display: 'grid', gap: 6, lineHeight: 1.5, color: 'var(--ds-ink-2)' }}>
+              <ul
+                style={{ margin: 0, paddingLeft: 18, fontSize: 13.5, display: 'grid', gap: 6, lineHeight: 1.5, color: 'var(--ds-ink-2)' }}
+              >
                 {report.notes.map((note, idx) => (
                   <li key={idx}>{note}</li>
                 ))}

@@ -16,7 +16,9 @@ describe('Pager', () => {
     const { rerender } = render(<Pager total={45} limit={20} offset={0} onChange={onChange} />);
     const prev = screen.getByRole('button', { name: t('common.prevPage') });
     const next = screen.getByRole('button', { name: t('common.nextPage') });
-    expect(screen.getByRole('navigation', { name: t('common.pagination') }).textContent).toContain(t('common.pageOf', { page: 1, pages: 3 }));
+    expect(screen.getByRole('navigation', { name: t('common.pagination') }).textContent).toContain(
+      t('common.pageOf', { page: 1, pages: 3 }),
+    );
     expect(prev).toHaveProperty('disabled', true);
     fireEvent.click(next);
     expect(onChange).toHaveBeenLastCalledWith(20);

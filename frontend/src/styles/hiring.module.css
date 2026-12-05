@@ -57,21 +57,30 @@
 .discovery {
   display: grid;
   grid-template-columns: 248px minmax(0, 1fr);
-  grid-template-areas: "aside results";
+  grid-template-areas: 'aside results';
   align-items: start;
   gap: 20px;
 }
 
-.discoveryResults { grid-area: results; min-width: 0; }
-.discoveryAside { grid-area: aside; margin-top: 35px; min-width: 0; }
+.discoveryResults {
+  grid-area: results;
+  min-width: 0;
+}
+.discoveryAside {
+  grid-area: aside;
+  margin-top: 35px;
+  min-width: 0;
+}
 
 @media (max-width: 900px) {
   .discovery {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-areas: "results" "aside";
+    grid-template-areas: 'results' 'aside';
   }
 
-  .discoveryAside { margin-top: 0; }
+  .discoveryAside {
+    margin-top: 0;
+  }
 }
 
 .floatingToolbar {
@@ -119,7 +128,9 @@
   font-size: 13.5px;
   color: var(--ds-ink);
   box-shadow: 0 1px 2px rgb(17 19 21 / 0.03);
-  transition: border-color 140ms var(--ease-out), box-shadow 140ms var(--ease-out);
+  transition:
+    border-color 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out);
 }
 
 .floatingSearch > input::placeholder {
@@ -153,7 +164,10 @@
   line-height: normal;
   cursor: pointer;
   box-shadow: 0 1px 2px rgb(17 19 21 / 0.03);
-  transition: border-color 140ms var(--ease-out), color 140ms var(--ease-out), background-color 140ms var(--ease-out);
+  transition:
+    border-color 140ms var(--ease-out),
+    color 140ms var(--ease-out),
+    background-color 140ms var(--ease-out);
 }
 
 .floatingSelect:hover {
@@ -190,7 +204,9 @@
   font-weight: 600;
   color: var(--ds-muted);
   cursor: pointer;
-  transition: background-color 140ms var(--ease-out), color 140ms var(--ease-out);
+  transition:
+    background-color 140ms var(--ease-out),
+    color 140ms var(--ease-out);
 }
 
 .floatingReset:hover {
@@ -224,14 +240,31 @@
   font-weight: 650;
 }
 
-.searchField :is(input, select) { border-radius: 9px; background: var(--ds-sunken); }
-.searchBar button { border-radius: 9px; min-width: 94px; }
-.resultBar { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
-.resultBar .resultsTitle { margin: 0; }
+.searchField :is(input, select) {
+  border-radius: 9px;
+  background: var(--ds-sunken);
+}
+.searchBar button {
+  border-radius: 9px;
+  min-width: 94px;
+}
+.resultBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.resultBar .resultsTitle {
+  margin: 0;
+}
 
 @media (max-width: 900px) {
-  .searchBar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .searchBar > :first-child { grid-column: 1 / -1; }
+  .searchBar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .searchBar > :first-child {
+    grid-column: 1 / -1;
+  }
 }
 
 .editorialSearch {
@@ -242,14 +275,26 @@
   gap: 14px;
   padding: 20px 23px;
 }
-.editorialSearch :is(input, select, button) { height: 44px; }
+.editorialSearch :is(input, select, button) {
+  height: 44px;
+}
 
 @media (max-width: 900px) {
-  .editorialSearch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .editorialSearch {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 520px) {
-  .editorialSearch { padding: 12px; gap: 8px; }
-  .editorialSearch > :first-child { grid-column: 1 / -1; }
-  .editorialSearch button { grid-column: auto; width: 100%; }
+  .editorialSearch {
+    padding: 12px;
+    gap: 8px;
+  }
+  .editorialSearch > :first-child {
+    grid-column: 1 / -1;
+  }
+  .editorialSearch button {
+    grid-column: auto;
+    width: 100%;
+  }
 }

@@ -64,7 +64,9 @@
   background: rgb(255 255 255 / 0.86);
   backdrop-filter: blur(14px);
   border: 1px solid rgb(255 255 255 / 0.9);
-  box-shadow: 0 10px 30px rgb(16 24 40 / 0.08), 0 0 0 4px rgb(255 255 255 / 0.35);
+  box-shadow:
+    0 10px 30px rgb(16 24 40 / 0.08),
+    0 0 0 4px rgb(255 255 255 / 0.35);
 }
 
 .brand {
@@ -156,8 +158,12 @@
   font-weight: 700;
   text-decoration: none;
   white-space: nowrap;
-  box-shadow: 0 6px 16px rgb(17 19 21 / 0.22), inset 0 1px 0 rgb(255 255 255 / 0.14);
-  transition: background-color 150ms var(--ease-out), transform 150ms var(--ease-out);
+  box-shadow:
+    0 6px 16px rgb(17 19 21 / 0.22),
+    inset 0 1px 0 rgb(255 255 255 / 0.14);
+  transition:
+    background-color 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
 }
 
 .navCta:hover,
@@ -194,7 +200,9 @@
     0 0 0 6px rgb(25 195 141 / 0.16),
     0 12px 28px rgb(20 170 122 / 0.32),
     inset 0 1px 0 rgb(255 255 255 / 0.35);
-  transition: transform 150ms var(--ease-out), box-shadow 150ms var(--ease-out);
+  transition:
+    transform 150ms var(--ease-out),
+    box-shadow 150ms var(--ease-out);
 }
 
 .ctaBtnLg:hover {
@@ -224,7 +232,9 @@
   white-space: nowrap;
   box-shadow: 0 6px 18px rgb(16 24 40 / 0.08);
   border: 1px solid rgb(255 255 255 / 0.8);
-  transition: box-shadow 150ms var(--ease-out), transform 150ms var(--ease-out);
+  transition:
+    box-shadow 150ms var(--ease-out),
+    transform 150ms var(--ease-out);
 }
 
 .secondaryBtnLg:hover {
@@ -427,7 +437,9 @@
   padding: 6px 13px;
   border-radius: var(--ds-radius-pill);
   cursor: pointer;
-  transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+  transition:
+    background-color 150ms var(--ease-out),
+    color 150ms var(--ease-out);
 }
 
 .tabBtn:hover {
@@ -832,7 +844,9 @@
 /* Preview window on the light stage */
 .landing .browser {
   border: 1px solid rgb(255 255 255 / 0.9);
-  box-shadow: 0 0 0 8px rgb(255 255 255 / 0.45), var(--mkt-light-shadow);
+  box-shadow:
+    0 0 0 8px rgb(255 255 255 / 0.45),
+    var(--mkt-light-shadow);
   border-radius: 24px;
 }
 
@@ -941,7 +955,9 @@
   padding: 10px 18px;
   border-radius: var(--ds-radius-pill);
   cursor: pointer;
-  transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+  transition:
+    background-color 160ms var(--ease-out),
+    color 160ms var(--ease-out);
 }
 
 .toggleBtn:hover {
@@ -967,7 +983,9 @@
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, var(--mkt-emerald-bright), var(--ds-match-from));
   color: var(--ds-on-match);
-  box-shadow: 0 6px 16px rgb(9 49 38 / 0.35), inset 0 2px 0 rgb(255 255 255 / 0.25);
+  box-shadow:
+    0 6px 16px rgb(9 49 38 / 0.35),
+    inset 0 2px 0 rgb(255 255 255 / 0.25);
 }
 
 .compareCardBefore,
@@ -975,7 +993,9 @@
   width: 100%;
   padding: 64px 48px 44px;
   border-radius: 32px;
-  transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out);
+  transition:
+    background-color 300ms var(--ease-out),
+    color 300ms var(--ease-out);
 }
 
 .compareCardBefore {
@@ -1047,7 +1067,9 @@
   border-radius: 28px;
   padding: 28px;
   overflow: hidden;
-  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+  transition:
+    transform 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out);
 }
 
 .bentoWide,
@@ -1074,9 +1096,7 @@
 
 .bentoDark {
   grid-column: span 2;
-  background:
-    radial-gradient(ellipse 80% 60% at 50% 0%, rgb(25 195 141 / 0.25), transparent 70%),
-    var(--ds-ink-btn);
+  background: radial-gradient(ellipse 80% 60% at 50% 0%, rgb(25 195 141 / 0.25), transparent 70%), var(--ds-ink-btn);
   color: var(--ds-on-match);
 }
 
@@ -1381,9 +1401,7 @@
   padding: 14px;
   border-radius: 30px;
   border: 0;
-  background:
-    radial-gradient(ellipse 70% 60% at 100% 100%, rgb(25 195 141 / 0.18), transparent 70%),
-    var(--mkt-light-card);
+  background: radial-gradient(ellipse 70% 60% at 100% 100%, rgb(25 195 141 / 0.18), transparent 70%), var(--mkt-light-card);
   box-shadow: none;
 }
 
@@ -1476,7 +1494,9 @@
   height: 30px;
   border-radius: 50%;
   flex-shrink: 0;
-  transition: transform 200ms var(--ease-out), background-color 200ms var(--ease-out);
+  transition:
+    transform 200ms var(--ease-out),
+    background-color 200ms var(--ease-out);
 }
 
 .faqIcon {
@@ -1842,7 +1862,9 @@
   font: inherit;
   text-align: left;
   cursor: pointer;
-  transition: background-color 300ms var(--ease-out), color 300ms var(--ease-out);
+  transition:
+    background-color 300ms var(--ease-out),
+    color 300ms var(--ease-out);
 }
 
 .stepCardActive {

@@ -125,18 +125,12 @@ function HomeContent() {
 
   const workspaceHref = user ? homeFor(user.role) : `${paths.register}?role=company`;
   const navPrimaryHref = user ? homeFor(user.role) : paths.register;
-  const navPrimaryLabel = user
-    ? t('landingSaas.nav.openWorkspace')
-    : t('landingSaas.nav.getStarted');
+  const navPrimaryLabel = user ? t('landingSaas.nav.openWorkspace') : t('landingSaas.nav.getStarted');
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
   const compareSide = COMPARE_SIDES[compare.index];
   const compareKeys = COMPARE_ITEMS[compareSide];
-  const depthWords = [
-    t('landingSaas.depth.intro'),
-    t('landingSaas.depth.applied'),
-    t('landingSaas.depth.deep'),
-  ];
+  const depthWords = [t('landingSaas.depth.intro'), t('landingSaas.depth.applied'), t('landingSaas.depth.deep')];
 
   return (
     <div className={s.landing}>
@@ -181,11 +175,7 @@ function HomeContent() {
               className={s.menuToggle}
               aria-expanded={mobileMenuOpen}
               aria-controls="landing-mobile-nav"
-              aria-label={
-                mobileMenuOpen
-                  ? t('landingSaas.nav.menuClose')
-                  : t('landingSaas.nav.menuOpen')
-              }
+              aria-label={mobileMenuOpen ? t('landingSaas.nav.menuClose') : t('landingSaas.nav.menuOpen')}
               onClick={() => setMobileMenuOpen((prev) => !prev)}
             >
               {mobileMenuOpen ? <XIcon width={20} height={20} /> : <ListIcon width={20} height={20} />}
@@ -351,9 +341,7 @@ function HomeContent() {
                     style={{ transformPerspective: 1200 }}
                   >
                     <h3 className={s.compareTitle}>
-                      {compareSide === 'after'
-                        ? t('landingSaas.compare.afterTitle')
-                        : t('landingSaas.compare.beforeTitle')}
+                      {compareSide === 'after' ? t('landingSaas.compare.afterTitle') : t('landingSaas.compare.beforeTitle')}
                     </h3>
                     <ul className={s.compareList}>
                       {compareKeys.map((key, idx) => (
@@ -716,9 +704,7 @@ function HomeContent() {
             <p className={s.bottomSub}>{t('landingSaas.bottom.sub')}</p>
             <div className={s.heroActions}>
               <Link to={workspaceHref} className={s.ctaBtnLg}>
-                <span>
-                  {user ? t('landingSaas.nav.openWorkspace') : t('landingSaas.bottom.ctaPrimary')}
-                </span>
+                <span>{user ? t('landingSaas.nav.openWorkspace') : t('landingSaas.bottom.ctaPrimary')}</span>
                 <span className={s.btnArrow} aria-hidden="true">
                   <ArrowRightIcon width={16} height={16} />
                 </span>

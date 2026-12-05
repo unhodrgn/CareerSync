@@ -7,10 +7,16 @@ describe('safeUrl', () => {
     expect(safeUrl('http://example.test/a?b=1')).toBe('http://example.test/a?b=1');
   });
 
-  test.each(['javascript:alert(1)', ' JavaScript:alert(1)', 'data:text/html,<script>alert(1)</script>', 'vbscript:x', 'file:///etc/passwd', '/relative', 'not a url', ''])(
-    'drops %j',
-    (url) => {
-      expect(safeUrl(url)).toBeUndefined();
-    },
-  );
+  test.each([
+    'javascript:alert(1)',
+    ' JavaScript:alert(1)',
+    'data:text/html,<script>alert(1)</script>',
+    'vbscript:x',
+    'file:///etc/passwd',
+    '/relative',
+    'not a url',
+    '',
+  ])('drops %j', (url) => {
+    expect(safeUrl(url)).toBeUndefined();
+  });
 });

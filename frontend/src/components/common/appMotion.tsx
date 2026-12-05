@@ -25,19 +25,6 @@ export function AppMotionProvider({ children }: { children: ReactNode }) {
 }
 
 /** Shared-element pill background that glides smoothly between active tabs or sidebar links. */
-export function SlidingPill({
-  layoutId,
-  className,
-}: {
-  layoutId: string;
-  className?: string;
-}) {
-  return (
-    <m.span
-      layoutId={layoutId}
-      className={className}
-      transition={PILL_SPRING}
-      aria-hidden="true"
-    />
-  );
+export function SlidingPill({ layoutId, className }: { layoutId: string; className?: string }) {
+  return <m.span layoutId={layoutId} className={className} transition={PILL_SPRING} aria-hidden="true" />;
 }

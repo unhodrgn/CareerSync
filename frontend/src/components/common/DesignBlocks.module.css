@@ -307,7 +307,9 @@
   align-items: center;
   gap: 6px;
   white-space: nowrap;
-  transition: background-color 140ms var(--motion-ease, var(--ease-out)), color 140ms var(--motion-ease, var(--ease-out));
+  transition:
+    background-color 140ms var(--motion-ease, var(--ease-out)),
+    color 140ms var(--motion-ease, var(--ease-out));
 }
 
 .segBtn:hover,
@@ -353,7 +355,9 @@
   inset: 0;
   border-radius: inherit;
   background: var(--ds-surface);
-  box-shadow: 0 2px 6px rgb(16 24 40 / 0.08), 0 0 0 1px rgb(16 24 40 / 0.03);
+  box-shadow:
+    0 2px 6px rgb(16 24 40 / 0.08),
+    0 0 0 1px rgb(16 24 40 / 0.03);
   z-index: 0;
 }
 

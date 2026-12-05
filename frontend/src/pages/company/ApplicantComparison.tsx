@@ -32,15 +32,22 @@ async function load(jobId: number, aId: number | null, bId: number | null) {
   const ready = evaluatedApplicants(ranking);
   const pair = selectPair(ranking, aId, bId);
   if (!pair) return { job, ranking, ready, candidates: [] };
-  const candidates = await Promise.all(pair.map(async row => ({ row, result: await api.evaluation(row.application_id) })));
-  const consistent = ranking.job_id === jobId && candidates.every(({ row, result }) =>
-    result.job_id === jobId && result.application_id === row.application_id && result.status === 'done' &&
-    result.fit === row.fit && result.items.length === row.scores.length &&
-    result.items.every(item =>
-      row.scores.some(score => score.criterion_id === item.criterion_id && score.score === item.score) &&
-      ranking.criteria.some(criterion => criterion.id === item.criterion_id && criterion.weight === item.weight)
-    )
-  );
+  const candidates = await Promise.all(pair.map(async (row) => ({ row, result: await api.evaluation(row.application_id) })));
+  const consistent =
+    ranking.job_id === jobId &&
+    candidates.every(
+      ({ row, result }) =>
+        result.job_id === jobId &&
+        result.application_id === row.application_id &&
+        result.status === 'done' &&
+        result.fit === row.fit &&
+        result.items.length === row.scores.length &&
+        result.items.every(
+          (item) =>
+            row.scores.some((score) => score.criterion_id === item.criterion_id && score.score === item.score) &&
+            ranking.criteria.some((criterion) => criterion.id === item.criterion_id && criterion.weight === item.weight),
+        ),
+    );
   if (!consistent) throw new ApiError(409, 'COMPARISON_CHANGED', t('compare.changed'));
   return { job, ranking, ready, candidates };
 }
@@ -68,20 +75,40 @@ function Comparison({ jobId }: { jobId: string }) {
     setParams({ a: String(nextA), b: String(nextB) }, { replace: true });
   };
 
-  const rows = data?.ranking.criteria.map(criterion => ({
-    criterion,
-    left: first?.result.items.find(item => item.criterion_id === criterion.id),
-    right: second?.result.items.find(item => item.criterion_id === criterion.id),
-  })) ?? [];
+  const rows =
+    data?.ranking.criteria.map((criterion) => ({
+      criterion,
+      left: first?.result.items.find((item) => item.criterion_id === criterion.id),
+      right: second?.result.items.find((item) => item.criterion_id === criterion.id),
+    })) ?? [];
 
   return (
     <div className={ui.page}>
       <PageHead title={t('compare.title')} lead={data?.job.title} back={back} />
       {state.status === 'loading' && <Loading />}
-      {state.status === 'error' && (state.error instanceof ApiError && state.error.code === 'COMPARISON_CHANGED' ? (
-        <Empty title={t('compare.changed')} action={<button type="button" className={cx(ui.btn, ui.secondary)} onClick={reload}>{t('common.refresh')}</button>} />
-      ) : <ErrorPanel error={state.error} onRetry={reload} />)}
-      {data && (!first || !second) && <Empty title={t('compare.notEnough')} action={<Link className={cx(ui.btn, ui.secondary)} to={back.to}>{back.label}</Link>} />}
+      {state.status === 'error' &&
+        (state.error instanceof ApiError && state.error.code === 'COMPARISON_CHANGED' ? (
+          <Empty
+            title={t('compare.changed')}
+            action={
+              <button type="button" className={cx(ui.btn, ui.secondary)} onClick={reload}>
+                {t('common.refresh')}
+              </button>
+            }
+          />
+        ) : (
+          <ErrorPanel error={state.error} onRetry={reload} />
+        ))}
+      {data && (!first || !second) && (
+        <Empty
+          title={t('compare.notEnough')}
+          action={
+            <Link className={cx(ui.btn, ui.secondary)} to={back.to}>
+              {back.label}
+            </Link>
+          }
+        />
+      )}
       {data && first && second && (
         <div className={s.layout}>
           {data.ready.length >= 2 && (
@@ -93,10 +120,7 @@ function Comparison({ jobId }: { jobId: string }) {
                   value={first.row.application_id}
                   onChange={(e) => {
                     const nextA = Number(e.target.value);
-                    const nextB =
-                      nextA === second.row.application_id
-                        ? first.row.application_id
-                        : second.row.application_id;
+                    const nextB = nextA === second.row.application_id ? first.row.application_id : second.row.application_id;
                     updatePair(nextA, nextB);
                   }}
                 >
@@ -123,10 +147,7 @@ function Comparison({ jobId }: { jobId: string }) {
                   value={second.row.application_id}
                   onChange={(e) => {
                     const nextB = Number(e.target.value);
-                    const nextA =
-                      nextB === first.row.application_id
-                        ? second.row.application_id
-                        : first.row.application_id;
+                    const nextA = nextB === first.row.application_id ? second.row.application_id : first.row.application_id;
                     updatePair(nextA, nextB);
                   }}
                 >
@@ -140,15 +161,17 @@ function Comparison({ jobId }: { jobId: string }) {
             </div>
           )}
           <div className={s.people}>
-            {[first, second].map(candidate => (
+            {[first, second].map((candidate) => (
               <section key={candidate.row.application_id} className={cx(ui.panel, s.person)}>
                 <h2>{candidateLabel(candidate)}</h2>
-                <p className={s.fit}>{candidate.result.fit?.toFixed(1)} <span>/ 100</span></p>
+                <p className={s.fit}>
+                  {candidate.result.fit?.toFixed(1)} <span>/ 100</span>
+                </p>
                 <CandidateCv
                   applicationId={candidate.row.application_id}
                   jobId={candidate.result.job_id}
                   name={candidate.row.name}
-                  quotes={candidate.result.items.flatMap(item => item.evidence)}
+                  quotes={candidate.result.items.flatMap((item) => item.evidence)}
                 />
                 {hasGate(candidate.result.required_gate) && (
                   <details className={s.cv}>
@@ -172,9 +195,15 @@ function Comparison({ jobId }: { jobId: string }) {
             <table role="table" className={s.table} aria-label={t('compare.matrix')}>
               <thead role="rowgroup">
                 <tr role="row">
-                  <th role="columnheader" scope="col">{t('compare.requirement')}</th>
-                  <th role="columnheader" scope="col">{candidateLabel(first)}</th>
-                  <th role="columnheader" scope="col">{candidateLabel(second)}</th>
+                  <th role="columnheader" scope="col">
+                    {t('compare.requirement')}
+                  </th>
+                  <th role="columnheader" scope="col">
+                    {candidateLabel(first)}
+                  </th>
+                  <th role="columnheader" scope="col">
+                    {candidateLabel(second)}
+                  </th>
                 </tr>
               </thead>
               <tbody role="rowgroup">
@@ -213,11 +242,9 @@ function formatPoints(value: number): string {
   }
   return formatter.format(value);
 }
-const asNumber = (value: number | null | undefined) => typeof value === 'number' && Number.isFinite(value) ? value : null;
+const asNumber = (value: number | null | undefined) => (typeof value === 'number' && Number.isFinite(value) ? value : null);
 
-function DifferenceSummary({ first, second, rows }: {
-  first: Candidate; second: Candidate; rows: DifferenceRow[];
-}) {
+function DifferenceSummary({ first, second, rows }: { first: Candidate; second: Candidate; rows: DifferenceRow[] }) {
   const leftFit = first.result.fit ?? 0;
   const rightFit = second.result.fit ?? 0;
   const differences = rows.map(({ criterion, left, right }) => ({
@@ -230,39 +257,63 @@ function DifferenceSummary({ first, second, rows }: {
   const leftTotal = differences.reduce((sum, row) => sum + (row.left ?? 0), 0);
   const rightTotal = differences.reduce((sum, row) => sum + (row.right ?? 0), 0);
   // The server rounds each overall Fit after summing its contributions.
-  const weighted = differences.length > 0 && differences.every(row => row.left !== null && row.right !== null)
-    && Math.abs(leftTotal - leftFit) <= 0.050001 && Math.abs(rightTotal - rightFit) <= 0.050001;
-  const impacts = differences.map(row => ({
-    ...row,
-    gap: weighted && row.left !== null && row.right !== null ? row.left - row.right : null,
-  })).sort((a, b) => Math.abs(b.gap ?? 0) - Math.abs(a.gap ?? 0));
+  const weighted =
+    differences.length > 0 &&
+    differences.every((row) => row.left !== null && row.right !== null) &&
+    Math.abs(leftTotal - leftFit) <= 0.050001 &&
+    Math.abs(rightTotal - rightFit) <= 0.050001;
+  const impacts = differences
+    .map((row) => ({
+      ...row,
+      gap: weighted && row.left !== null && row.right !== null ? row.left - row.right : null,
+    }))
+    .sort((a, b) => Math.abs(b.gap ?? 0) - Math.abs(a.gap ?? 0));
   const tied = leftFit === rightFit;
-  const lead = impacts.find(row => row.gap !== null && Math.abs(row.gap) >= 0.005);
-  const counterpoint = impacts.find(row => row.gap !== null && row.gap <= -0.005 && row.id !== lead?.id);
+  const lead = impacts.find((row) => row.gap !== null && Math.abs(row.gap) >= 0.005);
+  const counterpoint = impacts.find((row) => row.gap !== null && row.gap <= -0.005 && row.id !== lead?.id);
   const firstName = first.row.name;
   const secondName = second.row.name;
   const difference = Math.abs(leftFit - rightFit).toFixed(1);
-  const leadingName = (gap: number) => gap > 0 ? firstName : secondName;
-  const scoreLabel = (score: number | undefined) => score === undefined ? '—' : t('apl.detail.score', { n: formatPoints(score) });
-  const impactLabel = (gap: number | null) => gap === null ? t('compare.impactMissing')
-    : Math.abs(gap) < 0.005 ? t('compare.impactEqual')
-      : t('compare.impactLead', { name: leadingName(gap), n: formatPoints(Math.abs(gap)) });
+  const leadingName = (gap: number) => (gap > 0 ? firstName : secondName);
+  const scoreLabel = (score: number | undefined) => (score === undefined ? '—' : t('apl.detail.score', { n: formatPoints(score) }));
+  const impactLabel = (gap: number | null) =>
+    gap === null
+      ? t('compare.impactMissing')
+      : Math.abs(gap) < 0.005
+        ? t('compare.impactEqual')
+        : t('compare.impactLead', { name: leadingName(gap), n: formatPoints(Math.abs(gap)) });
 
   return (
     <section className={cx(ui.panel, s.summary)} aria-labelledby="fit-explanation-title">
       <h2 id="fit-explanation-title">{t('compare.explanationTitle')}</h2>
       <dl className={s.totals}>
-        <div><dt>{firstName}</dt><dd>{t('apl.detail.score', { n: leftFit.toFixed(1) })}</dd></div>
-        <div><dt>{secondName}</dt><dd>{t('apl.detail.score', { n: rightFit.toFixed(1) })}</dd></div>
-        <div><dt>{t('compare.totalGapLabel')}</dt><dd>{t('apl.detail.score', { n: difference })}</dd></div>
+        <div>
+          <dt>{firstName}</dt>
+          <dd>{t('apl.detail.score', { n: leftFit.toFixed(1) })}</dd>
+        </div>
+        <div>
+          <dt>{secondName}</dt>
+          <dd>{t('apl.detail.score', { n: rightFit.toFixed(1) })}</dd>
+        </div>
+        <div>
+          <dt>{t('compare.totalGapLabel')}</dt>
+          <dd>{t('apl.detail.score', { n: difference })}</dd>
+        </div>
       </dl>
       {tied && <p>{tieNote(first.row, second.row)}</p>}
       {lead && lead.gap !== null && (
         <div className={s.leadReason}>
           <div>
             <p className={s.leadPoints}>{t('compare.largestImpact', { criterion: lead.name })}</p>
-            <p>{t('compare.leadScores', { first: firstName, firstScore: scoreLabel(lead.leftScore),
-              second: secondName, secondScore: scoreLabel(lead.rightScore), weight: formatPoints(lead.weight) })}</p>
+            <p>
+              {t('compare.leadScores', {
+                first: firstName,
+                firstScore: scoreLabel(lead.leftScore),
+                second: secondName,
+                secondScore: scoreLabel(lead.rightScore),
+                weight: formatPoints(lead.weight),
+              })}
+            </p>
             <p>{t('compare.leadPoints', { name: leadingName(lead.gap), n: formatPoints(Math.abs(lead.gap)) })}</p>
           </div>
           <EvidenceLink criterion={lead} />
@@ -270,7 +321,9 @@ function DifferenceSummary({ first, second, rows }: {
       )}
       {counterpoint && counterpoint.gap !== null && (
         <div className={s.counterpoint}>
-          <p>{counterpoint.name} · {impactLabel(counterpoint.gap)}</p>
+          <p>
+            {counterpoint.name} · {impactLabel(counterpoint.gap)}
+          </p>
           <EvidenceLink criterion={counterpoint} />
         </div>
       )}
@@ -279,21 +332,44 @@ function DifferenceSummary({ first, second, rows }: {
       <table role="table" className={s.impactTable} aria-label={t('compare.impactTable')}>
         <thead role="rowgroup">
           <tr role="row">
-            <th role="columnheader" scope="col">{t('compare.criterionColumn')}</th>
-            <th role="columnheader" scope="col">{firstName}</th>
-            <th role="columnheader" scope="col">{secondName}</th>
-            <th role="columnheader" scope="col">{t('compare.weightColumn')}</th>
-            <th role="columnheader" scope="col">{t('compare.impactColumn')}</th>
+            <th role="columnheader" scope="col">
+              {t('compare.criterionColumn')}
+            </th>
+            <th role="columnheader" scope="col">
+              {firstName}
+            </th>
+            <th role="columnheader" scope="col">
+              {secondName}
+            </th>
+            <th role="columnheader" scope="col">
+              {t('compare.weightColumn')}
+            </th>
+            <th role="columnheader" scope="col">
+              {t('compare.impactColumn')}
+            </th>
           </tr>
         </thead>
         <tbody role="rowgroup">
-          {impacts.map(row => (
+          {impacts.map((row) => (
             <tr role="row" key={row.id} data-leading={row.id === lead?.id ? true : undefined}>
-              <th role="rowheader" scope="row">{row.name}</th>
-              <td role="cell"><span className={s.mobileLabel}>{firstName}</span><span>{scoreLabel(row.leftScore)}</span></td>
-              <td role="cell"><span className={s.mobileLabel}>{secondName}</span><span>{scoreLabel(row.rightScore)}</span></td>
-              <td role="cell"><span className={s.mobileLabel}>{t('compare.weightColumn')} </span>{formatPoints(row.weight)}%</td>
-              <td role="cell" className={s.impactResult}>{impactLabel(row.gap)}</td>
+              <th role="rowheader" scope="row">
+                {row.name}
+              </th>
+              <td role="cell">
+                <span className={s.mobileLabel}>{firstName}</span>
+                <span>{scoreLabel(row.leftScore)}</span>
+              </td>
+              <td role="cell">
+                <span className={s.mobileLabel}>{secondName}</span>
+                <span>{scoreLabel(row.rightScore)}</span>
+              </td>
+              <td role="cell">
+                <span className={s.mobileLabel}>{t('compare.weightColumn')} </span>
+                {formatPoints(row.weight)}%
+              </td>
+              <td role="cell" className={s.impactResult}>
+                {impactLabel(row.gap)}
+              </td>
             </tr>
           ))}
         </tbody>
@@ -303,18 +379,27 @@ function DifferenceSummary({ first, second, rows }: {
         {weighted ? (
           <>
             <ul className={s.calculationSteps}>
-              {impacts.map(row => (
-                <li key={row.id}><strong>{row.name}</strong>{' · '}
-                  ({row.leftScore} − {row.rightScore}) × {formatPoints(row.weight)}% ≈ {t('apl.detail.score', { n: signed(row.gap ?? 0) })}
+              {impacts.map((row) => (
+                <li key={row.id}>
+                  <strong>{row.name}</strong>
+                  {' · '}({row.leftScore} − {row.rightScore}) × {formatPoints(row.weight)}% ≈{' '}
+                  {t('apl.detail.score', { n: signed(row.gap ?? 0) })}
                 </li>
               ))}
             </ul>
-            <p>{t('compare.roundingDifference', {
-              before: formatPoints(Math.abs(leftTotal - rightTotal)), left: leftFit.toFixed(1), right: rightFit.toFixed(1), after: difference,
-            })}</p>
+            <p>
+              {t('compare.roundingDifference', {
+                before: formatPoints(Math.abs(leftTotal - rightTotal)),
+                left: leftFit.toFixed(1),
+                right: rightFit.toFixed(1),
+                after: difference,
+              })}
+            </p>
             <p className={ui.caption}>{t('compare.roundingNote')}</p>
           </>
-        ) : <p className={ui.caption}>{t('compare.impactMissing')}</p>}
+        ) : (
+          <p className={ui.caption}>{t('compare.impactMissing')}</p>
+        )}
       </details>
     </section>
   );
@@ -323,15 +408,18 @@ function DifferenceSummary({ first, second, rows }: {
 function EvidenceLink({ criterion }: { criterion: { id: number; name: string } }) {
   const id = evidenceId(criterion.id);
   return (
-    <a className={cx(ui.btn, ui.secondary, ui.small)} href={`#${id}`}
-      onClick={event => {
+    <a
+      className={cx(ui.btn, ui.secondary, ui.small)}
+      href={`#${id}`}
+      onClick={(event) => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
         const target = document.getElementById(id);
         if (!target) return;
         event.preventDefault();
         target.focus({ preventScroll: true });
         target.scrollIntoView({ block: 'start' });
-      }}>
+      }}
+    >
       {t('compare.evidenceLink', { criterion: criterion.name })}
     </a>
   );
@@ -366,10 +454,14 @@ function EvidenceCell({ candidate, item }: { candidate: Candidate; item?: Criter
       <strong className={s.mobileName}>{candidateLabel(candidate)}</strong>
       {item ? (
         <>
-          <p className={s.criterionScore}>{item.score} <span>/ 100</span></p>
+          <p className={s.criterionScore}>
+            {item.score} <span>/ 100</span>
+          </p>
           <CriterionEvidence item={item} />
         </>
-      ) : <p className={ui.caption}>{t('compare.noScore')}</p>}
+      ) : (
+        <p className={ui.caption}>{t('compare.noScore')}</p>
+      )}
     </td>
   );
 }

@@ -56,7 +56,15 @@ interface Handoff {
 }
 
 let nextKey = 1;
-const blankForm: Form = { title: '', employment_type: 'full_time', min_experience_years: '', location: '', salary_note: '', deadline: '', description: '' };
+const blankForm: Form = {
+  title: '',
+  employment_type: 'full_time',
+  min_experience_years: '',
+  location: '',
+  salary_note: '',
+  deadline: '',
+  description: '',
+};
 
 const formOf = (job: JobOut): Form => ({
   title: job.title,
@@ -69,7 +77,14 @@ const formOf = (job: JobOut): Form => ({
 });
 
 const rowsOf = (set: CriteriaSetOut): Row[] =>
-  set.items.map((c) => ({ key: nextKey++, id: c.id, name: c.name, description: c.description, category: c.category, weight: String(c.weight) }));
+  set.items.map((c) => ({
+    key: nextKey++,
+    id: c.id,
+    name: c.name,
+    description: c.description,
+    category: c.category,
+    weight: String(c.weight),
+  }));
 
 const bodyOf = (f: Form): JobCreate => ({
   title: f.title.trim(),
@@ -173,7 +188,15 @@ function Loader({ jobId, inStudio = false, studioBar }: { jobId: number | null; 
   return <Editor initial={state === 'new' ? null : state} inStudio={inStudio} studioBar={studioBar} />;
 }
 
-function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobOut; criteria: CriteriaSetOut } | null; inStudio?: boolean; studioBar?: StudioBarProps }) {
+function Editor({
+  initial,
+  inStudio = false,
+  studioBar,
+}: {
+  initial: { job: JobOut; criteria: CriteriaSetOut } | null;
+  inStudio?: boolean;
+  studioBar?: StudioBarProps;
+}) {
   const navigate = useNavigate();
   const location = useLocation();
   const handoff = (location.state as { handoff?: Handoff } | null)?.handoff;
@@ -252,21 +275,26 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
   const addAll = (suggestions: { name: string; description: string; category: string; weight: number }[]) => {
     setRows((old) => {
       const seen = new Set(old.map((r) => r.name.trim().toLowerCase()));
-      const fresh = suggestions.filter((s) => {
-        const name = s.name.trim().toLowerCase();
-        if (!name || seen.has(name)) return false;
-        seen.add(name);
-        return true;
-      }).slice(0, MAX_CRITERIA - old.length).map((s) => ({
-        key: nextKey++, name: s.name, description: s.description,
-        category: (CATEGORIES.includes(s.category as Category) ? s.category : 'other') as Category,
-        weight: String(s.weight),
-      }));
+      const fresh = suggestions
+        .filter((s) => {
+          const name = s.name.trim().toLowerCase();
+          if (!name || seen.has(name)) return false;
+          seen.add(name);
+          return true;
+        })
+        .slice(0, MAX_CRITERIA - old.length)
+        .map((s) => ({
+          key: nextKey++,
+          name: s.name,
+          description: s.description,
+          category: (CATEGORIES.includes(s.category as Category) ? s.category : 'other') as Category,
+          weight: String(s.weight),
+        }));
       if (fresh.length === 0) return old;
       const combined = [...old, ...fresh];
       const raw = combined.map((r) => Math.max(1, Number(r.weight) || 1));
       const total = raw.reduce((a, b) => a + b, 0);
-      const exact = raw.map((v) => v / total * (WEIGHT_TOTAL - combined.length));
+      const exact = raw.map((v) => (v / total) * (WEIGHT_TOTAL - combined.length));
       const units = exact.map(Math.floor);
       const remain = WEIGHT_TOTAL - combined.length - units.reduce((a, b) => a + b, 0);
       const order = exact.map((v, i) => ({ i, rem: v - units[i] })).sort((a, b) => b.rem - a.rem || a.i - b.i);
@@ -430,7 +458,10 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
       let criteriaError: unknown = null;
       if (rows.length) {
         try {
-          await api.saveCriteria(current.id, rows.map((r) => ({ name: r.name.trim(), description: r.description.trim(), category: r.category, weight: Number(r.weight) })));
+          await api.saveCriteria(
+            current.id,
+            rows.map((r) => ({ name: r.name.trim(), description: r.description.trim(), category: r.category, weight: Number(r.weight) })),
+          );
         } catch (e) {
           criteriaError = e;
         }
@@ -439,7 +470,12 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
       navigate(generatePath(paths.company.jobEdit, { jobId: String(current.id) }), {
         replace: true,
         state: {
-          handoff: { rows: criteriaError ? handoffRows : undefined, criteriaError, saved: !criteriaError, then: criteriaError ? undefined : then } satisfies Handoff,
+          handoff: {
+            rows: criteriaError ? handoffRows : undefined,
+            criteriaError,
+            saved: !criteriaError,
+            then: criteriaError ? undefined : then,
+          } satisfies Handoff,
         },
       });
       return null;
@@ -643,7 +679,12 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
 
   return (
     <div className={w.page}>
-      {!inStudio && (job ? <JobHeader job={job} /> : <PageHead title={t('editor.newTitle')} back={{ to: paths.company.jobs, label: t('jobTabs.back') }} />)}
+      {!inStudio &&
+        (job ? (
+          <JobHeader job={job} />
+        ) : (
+          <PageHead title={t('editor.newTitle')} back={{ to: paths.company.jobs, label: t('jobTabs.back') }} />
+        ))}
 
       {/* Unified Studio Control Bar: Job Switcher + Stepper + Weight Distribution */}
       <section className={w.filterCard} aria-label={t('editor.weights.title')}>
@@ -681,9 +722,7 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
               onClick={() => setStep('criteria')}
             >
               {t('m6.editor.step2')}
-              <span className={total === WEIGHT_TOTAL && rows.length > 0 ? w.pillMetaTag : w.pillMetaGray}>
-                {total}%
-              </span>
+              <span className={total === WEIGHT_TOTAL && rows.length > 0 ? w.pillMetaTag : w.pillMetaGray}>{total}%</span>
             </button>
           </div>
 
@@ -698,9 +737,7 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
           <div className={w.rowBetween}>
             <div className={w.flexRow}>
               <strong className={w.sectionTitleSm}>{t('m6.editor.weightBarTitle')}</strong>
-              <span className={w.mutedCaption}>
-                {t('m6.editor.weightCount', { n: rows.length, max: MAX_CRITERIA })}
-              </span>
+              <span className={w.mutedCaption}>{t('m6.editor.weightCount', { n: rows.length, max: MAX_CRITERIA })}</span>
             </div>
             <span className={total === WEIGHT_TOTAL ? w.pillMetaTag : w.pillMetaBlue}>
               {total}% / {WEIGHT_TOTAL}%
@@ -787,7 +824,13 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
                     />
                   </Field>
                   <Field label={t('editor.location')} error={fieldErrors.location}>
-                    <input className={ui.input} value={form.location} maxLength={100} readOnly={closed} onChange={(e) => setField('location', e.target.value)} />
+                    <input
+                      className={ui.input}
+                      value={form.location}
+                      maxLength={100}
+                      readOnly={closed}
+                      onChange={(e) => setField('location', e.target.value)}
+                    />
                   </Field>
                   <Field label={t('editor.deadline')} hint={t('editor.deadlineHint')} error={fieldErrors.deadline}>
                     <input
@@ -799,7 +842,13 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
                     />
                   </Field>
                   <Field label={t('editor.salary')} hint={t('editor.salaryHint')} error={fieldErrors.salary_note} className={s.span2}>
-                    <input className={ui.input} value={form.salary_note} maxLength={100} readOnly={closed} onChange={(e) => setField('salary_note', e.target.value)} />
+                    <input
+                      className={ui.input}
+                      value={form.salary_note}
+                      maxLength={100}
+                      readOnly={closed}
+                      onChange={(e) => setField('salary_note', e.target.value)}
+                    />
                   </Field>
                 </div>
               </section>
@@ -810,7 +859,12 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
                     {t('editor.jd')}
                   </h2>
                   {!basicsLocked && !draftOpen && (
-                    <button type="button" className={cx(ui.btn, ui.secondary, ui.small)} disabled={busy !== null} onClick={async () => (job ? setDraftOpen(true) : ensureSaved('draft'))}>
+                    <button
+                      type="button"
+                      className={cx(ui.btn, ui.secondary, ui.small)}
+                      disabled={busy !== null}
+                      onClick={async () => (job ? setDraftOpen(true) : ensureSaved('draft'))}
+                    >
                       <AiMark />
                       {t('editor.aiDraft')}
                     </button>
@@ -866,149 +920,154 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
           {step === 'criteria' && (
             <>
               <section className={w.card} aria-labelledby="criteria-title">
-            <div className={s.sectionHead}>
-              <div>
-                <h2 id="criteria-title" className={ui.panelTitle}>
-                  {t('editor.criteria')}
-                  <span className={ui.count}>
-                    {rows.length}/{MAX_CRITERIA}
-                  </span>
-                </h2>
-                <p className={ui.caption} style={{ marginTop: 4 }}>
-                  {t('editor.criteriaLead')}
-                </p>
-                {/* Always in the DOM so the warning is announced when it appears */}
-                <div role="status" className={s.reweighNote}>
-                  {reweighRisk && (
-                    <p className={ui.notice}>
-                      <AlertIcon width={16} height={16} />
-                      {reweighText(analyzed, 'warning')}
+                <div className={s.sectionHead}>
+                  <div>
+                    <h2 id="criteria-title" className={ui.panelTitle}>
+                      {t('editor.criteria')}
+                      <span className={ui.count}>
+                        {rows.length}/{MAX_CRITERIA}
+                      </span>
+                    </h2>
+                    <p className={ui.caption} style={{ marginTop: 4 }}>
+                      {t('editor.criteriaLead')}
                     </p>
-                  )}
-                </div>
-              </div>
-              {!basicsLocked && (
-                <div className={w.flexRow}>
-                  <button type="button" className={cx(ui.btn, ui.secondary, ui.small)} onClick={() => addRow()} disabled={rows.length >= MAX_CRITERIA}>
-                    <PlusIcon width={15} height={15} />
-                    {t('editor.criterion.add')}
-                  </button>
-                  {!analysis && (
-                    <button type="button" className={cx(ui.btn, ui.secondary, ui.small)} disabled={busy !== null} onClick={onAnalyze}>
-                      {/* The button asks the AI for criteria */}
-                      <AiMark />
-                      {busy === 'analyze' ? t('editor.suggest.running') : t('editor.suggest')}
-                    </button>
-                  )}
-                </div>
-              )}
-            </div>
-            {busy === 'analyze' && (
-              <div style={{ marginBottom: 12 }}>
-                <AiBusy>{t('ai.working.suggest')}</AiBusy>
-              </div>
-            )}
-
-            {rows.length === 0 ? (
-              <p className={ui.caption}>{t('editor.criteriaEmpty')}</p>
-            ) : (
-              <>
-                <div className={s.critHeader} data-locked={basicsLocked ? 'true' : undefined} aria-hidden="true">
-                  <span>#</span>
-                  <span>{t('editor.criterion.name')}</span>
-                  <span>{t('editor.criterion.category')}</span>
-                  <span className={s.critHeaderWeight}>{t('editor.criterion.weight')}</span>
-                  {!basicsLocked && <span />}
-                </div>
-                <ul className={s.critList}>
-                  {rows.map((r, i) => (
-                    <CriterionRow
-                      key={r.key}
-                      index={i}
-                      color={SEGMENT_COLORS[i % SEGMENT_COLORS.length]}
-                      row={r}
-                      locked={basicsLocked}
-                      weightLocked={closed}
-                      error={rowErrors[r.key]}
-                      hits={hits[r.key] ?? []}
-                      onChange={(patch) => updateRow(r.key, patch)}
-                      onBlurCheck={() => checkRow(r)}
-                      onRemove={() => removeRow(r.key)}
-                    />
-                  ))}
-                </ul>
-              </>
-            )}
-
-            <div className={s.critFoot}>
-              {closed ? (
-                <span />
-              ) : (
-                <div className={w.flexRow}>
-                  <button
-                    ref={triggerFor('weights')}
-                    type="button"
-                    className={cx(ui.btn, published ? ui.primary : ui.secondary, ui.small)}
-                    disabled={busy !== null || (!dirty && !!job)}
-                    onClick={askSave}
-                  >
-                    {busy === 'save' ? t('editor.saving') : t('editor.save')}
-                  </button>
-                  <button
-                    type="button"
-                    className={cx(ui.btn, ui.quiet, ui.small)}
-                    disabled={busy !== null || !dirty}
-                    onClick={discardChanges}
-                  >
-                    {t('common.cancel')}
-                  </button>
-                  {notice && (
-                    <span
-                      className={ui.done}
-                      ref={notice === 'editor.published' ? successRef : undefined}
-                      tabIndex={notice === 'editor.published' ? -1 : undefined}
-                      role={notice === 'editor.published' ? undefined : 'status'}
-                    >
-                      <CheckIcon width={15} height={15} />
-                      {t(notice)}
-                      {notice === 'editor.published' && job && (
-                        <Link to={generatePath(paths.company.applicants, { jobId: String(job.id) })} className={ui.linkTone}>
-                          {t('editor.toApplicants')}
-                        </Link>
+                    {/* Always in the DOM so the warning is announced when it appears */}
+                    <div role="status" className={s.reweighNote}>
+                      {reweighRisk && (
+                        <p className={ui.notice}>
+                          <AlertIcon width={16} height={16} />
+                          {reweighText(analyzed, 'warning')}
+                        </p>
                       )}
-                    </span>
+                    </div>
+                  </div>
+                  {!basicsLocked && (
+                    <div className={w.flexRow}>
+                      <button
+                        type="button"
+                        className={cx(ui.btn, ui.secondary, ui.small)}
+                        onClick={() => addRow()}
+                        disabled={rows.length >= MAX_CRITERIA}
+                      >
+                        <PlusIcon width={15} height={15} />
+                        {t('editor.criterion.add')}
+                      </button>
+                      {!analysis && (
+                        <button type="button" className={cx(ui.btn, ui.secondary, ui.small)} disabled={busy !== null} onClick={onAnalyze}>
+                          {/* The button asks the AI for criteria */}
+                          <AiMark />
+                          {busy === 'analyze' ? t('editor.suggest.running') : t('editor.suggest')}
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
-              )}
-              <div className={s.total}>
-                {!closed && rows.length > 0 && total !== WEIGHT_TOTAL && (
-                  <button type="button" className={cx(ui.btn, ui.secondary, ui.small)} onClick={balanceWeights}>
-                    {t('m6.editor.balance100')}
-                  </button>
+                {busy === 'analyze' && (
+                  <div style={{ marginBottom: 12 }}>
+                    <AiBusy>{t('ai.working.suggest')}</AiBusy>
+                  </div>
                 )}
-                <span>{t('editor.total')}</span>
-                <span className={s.totalValue} data-off={rows.length > 0 && total !== WEIGHT_TOTAL ? true : undefined}>
-                  {total} / {WEIGHT_TOTAL}
-                </span>
-              </div>
-            </div>
-            {totalError && (
-              <div style={{ marginTop: 10 }}>
-                <InlineError>{t('editor.totalError', { n: total })}</InlineError>
-              </div>
-            )}
 
-            {analysis && (
-              <CriteriaSuggestions
-                result={analysis}
-                existing={rows.map((r) => r.name)}
-                full={rows.length >= MAX_CRITERIA}
-                onClose={() => setAnalysis(null)}
-                onAdd={(c) => addRow({ name: c.name, description: c.description, category: c.category, weight: String(c.weight) })}
-                onAddAll={addAll}
-              />
-            )}
-          </section>
+                {rows.length === 0 ? (
+                  <p className={ui.caption}>{t('editor.criteriaEmpty')}</p>
+                ) : (
+                  <>
+                    <div className={s.critHeader} data-locked={basicsLocked ? 'true' : undefined} aria-hidden="true">
+                      <span>#</span>
+                      <span>{t('editor.criterion.name')}</span>
+                      <span>{t('editor.criterion.category')}</span>
+                      <span className={s.critHeaderWeight}>{t('editor.criterion.weight')}</span>
+                      {!basicsLocked && <span />}
+                    </div>
+                    <ul className={s.critList}>
+                      {rows.map((r, i) => (
+                        <CriterionRow
+                          key={r.key}
+                          index={i}
+                          color={SEGMENT_COLORS[i % SEGMENT_COLORS.length]}
+                          row={r}
+                          locked={basicsLocked}
+                          weightLocked={closed}
+                          error={rowErrors[r.key]}
+                          hits={hits[r.key] ?? []}
+                          onChange={(patch) => updateRow(r.key, patch)}
+                          onBlurCheck={() => checkRow(r)}
+                          onRemove={() => removeRow(r.key)}
+                        />
+                      ))}
+                    </ul>
+                  </>
+                )}
+
+                <div className={s.critFoot}>
+                  {closed ? (
+                    <span />
+                  ) : (
+                    <div className={w.flexRow}>
+                      <button
+                        ref={triggerFor('weights')}
+                        type="button"
+                        className={cx(ui.btn, published ? ui.primary : ui.secondary, ui.small)}
+                        disabled={busy !== null || (!dirty && !!job)}
+                        onClick={askSave}
+                      >
+                        {busy === 'save' ? t('editor.saving') : t('editor.save')}
+                      </button>
+                      <button
+                        type="button"
+                        className={cx(ui.btn, ui.quiet, ui.small)}
+                        disabled={busy !== null || !dirty}
+                        onClick={discardChanges}
+                      >
+                        {t('common.cancel')}
+                      </button>
+                      {notice && (
+                        <span
+                          className={ui.done}
+                          ref={notice === 'editor.published' ? successRef : undefined}
+                          tabIndex={notice === 'editor.published' ? -1 : undefined}
+                          role={notice === 'editor.published' ? undefined : 'status'}
+                        >
+                          <CheckIcon width={15} height={15} />
+                          {t(notice)}
+                          {notice === 'editor.published' && job && (
+                            <Link to={generatePath(paths.company.applicants, { jobId: String(job.id) })} className={ui.linkTone}>
+                              {t('editor.toApplicants')}
+                            </Link>
+                          )}
+                        </span>
+                      )}
+                    </div>
+                  )}
+                  <div className={s.total}>
+                    {!closed && rows.length > 0 && total !== WEIGHT_TOTAL && (
+                      <button type="button" className={cx(ui.btn, ui.secondary, ui.small)} onClick={balanceWeights}>
+                        {t('m6.editor.balance100')}
+                      </button>
+                    )}
+                    <span>{t('editor.total')}</span>
+                    <span className={s.totalValue} data-off={rows.length > 0 && total !== WEIGHT_TOTAL ? true : undefined}>
+                      {total} / {WEIGHT_TOTAL}
+                    </span>
+                  </div>
+                </div>
+                {totalError && (
+                  <div style={{ marginTop: 10 }}>
+                    <InlineError>{t('editor.totalError', { n: total })}</InlineError>
+                  </div>
+                )}
+
+                {analysis && (
+                  <CriteriaSuggestions
+                    result={analysis}
+                    existing={rows.map((r) => r.name)}
+                    full={rows.length >= MAX_CRITERIA}
+                    onClose={() => setAnalysis(null)}
+                    onAdd={(c) => addRow({ name: c.name, description: c.description, category: c.category, weight: String(c.weight) })}
+                    onAddAll={addAll}
+                  />
+                )}
+              </section>
 
               <div className={w.stepFoot}>
                 <button type="button" className={w.btnOutline} onClick={() => setStep('details')}>
@@ -1018,12 +1077,24 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
                 {!closed && (
                   <div className={w.flexRow}>
                     {job && status === 'draft' && (
-                      <button ref={triggerFor('delete')} type="button" className={cx(ui.btn, ui.quiet, ui.small)} disabled={busy !== null} onClick={() => openConfirm('delete')}>
+                      <button
+                        ref={triggerFor('delete')}
+                        type="button"
+                        className={cx(ui.btn, ui.quiet, ui.small)}
+                        disabled={busy !== null}
+                        onClick={() => openConfirm('delete')}
+                      >
                         {t('editor.delete')}
                       </button>
                     )}
                     {published && (
-                      <button ref={triggerFor('close')} type="button" className={cx(ui.btn, ui.quiet, ui.small)} disabled={busy !== null} onClick={() => openConfirm('close')}>
+                      <button
+                        ref={triggerFor('close')}
+                        type="button"
+                        className={cx(ui.btn, ui.quiet, ui.small)}
+                        disabled={busy !== null}
+                        onClick={() => openConfirm('close')}
+                      >
                         {t('editor.close')}
                       </button>
                     )}
@@ -1061,7 +1132,14 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
                   onKeyDown={onConfirmKey}
                 />
               ) : confirm === 'weights' ? (
-                <div ref={focus.regionRef} tabIndex={-1} role="group" aria-labelledby="reweigh-title" className={s.confirmBlock} onKeyDown={onConfirmKey}>
+                <div
+                  ref={focus.regionRef}
+                  tabIndex={-1}
+                  role="group"
+                  aria-labelledby="reweigh-title"
+                  className={s.confirmBlock}
+                  onKeyDown={onConfirmKey}
+                >
                   <p className={s.confirmTitle} id="reweigh-title">
                     {t('editor.reweighTitle')}
                   </p>
@@ -1085,9 +1163,15 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
                   onKeyDown={onConfirmKey}
                 >
                   <span className={ui.actionBarText}>
-                    <strong>{t(confirm === 'close' ? 'editor.closeTitle' : 'editor.deleteTitle')}</strong> {t(confirm === 'close' ? 'editor.closeBody' : 'editor.deleteBody')}
+                    <strong>{t(confirm === 'close' ? 'editor.closeTitle' : 'editor.deleteTitle')}</strong>{' '}
+                    {t(confirm === 'close' ? 'editor.closeBody' : 'editor.deleteBody')}
                   </span>
-                  <button type="button" className={cx(ui.btn, ui.secondary)} disabled={busy !== null} onClick={confirm === 'close' ? onClose : onDelete}>
+                  <button
+                    type="button"
+                    className={cx(ui.btn, ui.secondary)}
+                    disabled={busy !== null}
+                    onClick={confirm === 'close' ? onClose : onDelete}
+                  >
                     {t(confirm === 'close' ? 'editor.close' : 'editor.deleteConfirm')}
                   </button>
                   <button type="button" className={cx(ui.btn, ui.quiet)} disabled={busy !== null} onClick={() => setConfirm(null)}>
@@ -1099,7 +1183,11 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
                   {/* A live region for every notice except Published, which takes focus and is read once that way */}
                   <span className={ui.actionBarText} role={notice === 'editor.published' ? undefined : 'status'}>
                     {notice ? (
-                      <span className={ui.done} ref={notice === 'editor.published' ? successRef : undefined} tabIndex={notice === 'editor.published' ? -1 : undefined}>
+                      <span
+                        className={ui.done}
+                        ref={notice === 'editor.published' ? successRef : undefined}
+                        tabIndex={notice === 'editor.published' ? -1 : undefined}
+                      >
                         <CheckIcon width={16} height={16} />
                         {t(notice)}
                         {notice === 'editor.published' && job && (
@@ -1117,12 +1205,24 @@ function Editor({ initial, inStudio = false, studioBar }: { initial: { job: JobO
                     )}
                   </span>
                   {job && status === 'draft' && (
-                    <button ref={triggerFor('delete')} type="button" className={cx(ui.btn, ui.quiet)} disabled={busy !== null} onClick={() => openConfirm('delete')}>
+                    <button
+                      ref={triggerFor('delete')}
+                      type="button"
+                      className={cx(ui.btn, ui.quiet)}
+                      disabled={busy !== null}
+                      onClick={() => openConfirm('delete')}
+                    >
                       {t('editor.delete')}
                     </button>
                   )}
                   {published && (
-                    <button ref={triggerFor('close')} type="button" className={cx(ui.btn, ui.quiet)} disabled={busy !== null} onClick={() => openConfirm('close')}>
+                    <button
+                      ref={triggerFor('close')}
+                      type="button"
+                      className={cx(ui.btn, ui.quiet)}
+                      disabled={busy !== null}
+                      onClick={() => openConfirm('close')}
+                    >
                       {t('editor.close')}
                     </button>
                   )}
@@ -1260,7 +1360,13 @@ function PublishConfirm({
   onKeyDown: (e: KeyboardEvent) => void;
 }) {
   const id = useId();
-  const locked = [t('editor.titleLabel'), t('editor.employment'), t('editor.minExperience'), t('editor.jd'), t('editor.publishLockedCriteria')];
+  const locked = [
+    t('editor.titleLabel'),
+    t('editor.employment'),
+    t('editor.minExperience'),
+    t('editor.jd'),
+    t('editor.publishLockedCriteria'),
+  ];
   const editable = [t('editor.location'), t('editor.deadline'), t('editor.salary'), t('editor.publishEditableWeights')];
   return (
     <div ref={regionRef} tabIndex={-1} role="group" aria-labelledby={`${id}-title`} className={s.confirmBlock} onKeyDown={onKeyDown}>
@@ -1379,7 +1485,12 @@ function CriterionRow({
       </label>
       <label className={ui.field}>
         <span className={ui.visuallyHidden}>{t('editor.criterion.category')}</span>
-        <select className={ui.select} value={row.category} disabled={locked} onChange={(e) => onChange({ category: e.target.value as Category })}>
+        <select
+          className={ui.select}
+          value={row.category}
+          disabled={locked}
+          onChange={(e) => onChange({ category: e.target.value as Category })}
+        >
           {CATEGORIES.map((x) => (
             <option key={x} value={x}>
               {t(`category.${x}`)}
@@ -1503,17 +1614,21 @@ function TwoWayPreview({ rows, total, importance }: { rows: Row[]; total: number
 }
 
 function WeightChart({ rows, total }: { rows: Row[]; total: number }) {
-  const groups = CATEGORIES.map(category => {
-    const items = rows.filter(row => row.category === category)
-      .map(row => ({ ...row, value: Number(row.weight) || 0 }))
+  const groups = CATEGORIES.map((category) => {
+    const items = rows
+      .filter((row) => row.category === category)
+      .map((row) => ({ ...row, value: Number(row.weight) || 0 }))
       .sort((a, b) => b.value - a.value);
     return { category, items, weight: items.reduce((sum, item) => sum + item.value, 0) };
-  }).filter(group => group.items.length > 0)
+  })
+    .filter((group) => group.items.length > 0)
     .sort((a, b) => b.weight - a.weight);
 
   return (
     <section className={s.previewSide}>
-      <h2 className={s.weightHeading} id="weight-chart-title">{t('editor.weights.title')}</h2>
+      <h2 className={s.weightHeading} id="weight-chart-title">
+        {t('editor.weights.title')}
+      </h2>
       <p className={s.weightTotal} data-off={rows.length > 0 && total !== WEIGHT_TOTAL ? true : undefined} aria-live="polite">
         {t('editor.weights.total')} <strong>{total}%</strong>
       </p>
@@ -1522,7 +1637,11 @@ function WeightChart({ rows, total }: { rows: Row[]; total: number }) {
       ) : (
         <>
           <div className={s.weightScale} aria-hidden="true">
-            <div><span>0%</span><span>50%</span><span>100%</span></div>
+            <div>
+              <span>0%</span>
+              <span>50%</span>
+              <span>100%</span>
+            </div>
           </div>
           <ul className={s.weightGroups}>
             {groups.map(({ category, items, weight }) => (
@@ -1531,7 +1650,7 @@ function WeightChart({ rows, total }: { rows: Row[]; total: number }) {
                   {t(`category.${category}`)} <strong>{weight}%</strong>
                 </h3>
                 <ul className={s.weightCriteria}>
-                  {items.map(item => (
+                  {items.map((item) => (
                     <li key={item.key} className={s.weightCriterion}>
                       <span>{item.name.trim() || t('editor.weights.untitled')}</span>
                       <span className={s.weightTrack} aria-hidden="true">

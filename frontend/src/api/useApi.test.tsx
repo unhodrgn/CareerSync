@@ -36,10 +36,13 @@ describe('useApi', () => {
 
   test('aborts the request of the old deps', async () => {
     const signals: (AbortSignal | null | undefined)[] = [];
-    vi.stubGlobal('fetch', vi.fn((_url: string, init: RequestInit) => {
-      signals.push(init.signal);
-      return new Promise<Response>(() => undefined); // never answers
-    }));
+    vi.stubGlobal(
+      'fetch',
+      vi.fn((_url: string, init: RequestInit) => {
+        signals.push(init.signal);
+        return new Promise<Response>(() => undefined); // never answers
+      }),
+    );
     const { rerender, unmount } = renderHook(({ id }) => useApi(() => api.job(id), [id]), { initialProps: { id: 1 } });
     rerender({ id: 2 });
     expect(signals).toHaveLength(2);
