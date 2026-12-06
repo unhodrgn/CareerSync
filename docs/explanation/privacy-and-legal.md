@@ -8,7 +8,7 @@ The uploaded PDF is turned into text and masked once, at upload; only the masked
 
 Before any text reaches the LLM, the CV is masked: email, phone, URLs, 주민번호 (resident registration number), birth date and address by pattern, and, on a best-effort basis, names: the seeker's own name (the account name and its spellings such as romanized or without diacritics, labeled name lines such as 성명/Name (full name), and a name at the top of the CV) and names on labeled lines such as 추천인/담당자/Reference (referee/contact person). Other people's names without such a label, school and company names, and a name mentioned only by its given name are not masked.
 
-What can still reach the LLM, and is tracked: unlabeled names of other people and unusual spellings (PROJECT_DOCUMENTATION.md issue 33), lines such as gender, age or military service (Q24), and company-written text such as a recruiter's own contact details in a JD (issue 40). Name masking applies to CVs uploaded after D39; CVs stored before keep their masked text.
+What can still reach the LLM, and is tracked: unlabeled names of other people and unusual spellings (PROJECT_DOCUMENTATION.md issue 33), gender, age or military-service wording that `clean_cv` does not recognize (D115: every model input is built from `clean_cv`, while the stored masked text keeps these lines), and company-written text such as a recruiter's own contact details in a JD (issue 40). Name masking applies to CVs uploaded after D39; CVs stored before keep their masked text.
 
 ## Consent (D17)
 
@@ -43,4 +43,4 @@ Interview practice questions also pass `data/interview_blocklist.yaml`, which is
 
 The `law_ref` values in the blocklists are an unverified reading of the law; their legal validity is still to be checked (Q14, PROJECT_DOCUMENTATION.md issue 21).
 
-The product does not collect sensitive group attributes as fields; free text in a CV can still contain them (Q24). A bias audit on synthetic labeled data is planned.
+The product does not collect sensitive group attributes as fields; free text in a CV can still contain them; `clean_cv` cuts gender, age and military service from every model input, best effort (D115). A bias audit on synthetic labeled data is planned.

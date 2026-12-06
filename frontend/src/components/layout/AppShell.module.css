@@ -1074,3 +1074,16 @@
 .accountItem:hover {
   background: var(--ds-sunken);
 }
+
+/* A photo fills the avatar button (the initials keep its padding) */
+.avatarBtn.avatarPhoto {
+  padding: 0;
+  overflow: hidden;
+}
+
+.avatarImg {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}

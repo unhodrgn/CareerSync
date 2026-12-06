@@ -11,6 +11,7 @@ import { BookmarkFilledIcon, BookmarkIcon, CheckIcon, ClockIcon, MapPinIcon, Ref
 import { bandLabel, employmentLabel } from '@/components/common/Labels';
 import { useSavedJobs } from '@/components/common/savedJobs';
 import { Empty, Loading } from '@/components/common/States';
+import { onTabListKey } from '@/components/common/tabKeys';
 import { PreferenceUnsetNote, preferenceStatus, ScoreNote } from '@/components/seeker/Match';
 import SeekerGate from '@/components/seeker/SeekerGate';
 import { t } from '@/i18n';
@@ -129,11 +130,12 @@ export default function RecommendedJobs() {
       <div className={w.twoCol}>
         <section className={w.listSurface} aria-label={t('m6.jobs.listAria')}>
           <div className={w.rowBetween}>
-            <div className={designStyles.segmented} role="tablist" aria-label={t('m6.jobs.listAria')}>
+            <div className={designStyles.segmented} role="tablist" onKeyDown={onTabListKey} aria-label={t('m6.jobs.listAria')}>
               <button
                 type="button"
                 role="tab"
                 aria-selected={tab === 'recommended'}
+                tabIndex={tab === 'recommended' ? 0 : -1}
                 className={designStyles.segBtn}
                 data-active={tab === 'recommended'}
                 onClick={() => changeTab('recommended')}
@@ -147,6 +149,7 @@ export default function RecommendedJobs() {
                 type="button"
                 role="tab"
                 aria-selected={tab === 'saved'}
+                tabIndex={tab === 'saved' ? 0 : -1}
                 className={designStyles.segBtn}
                 data-active={tab === 'saved'}
                 onClick={() => changeTab('saved')}
@@ -160,6 +163,7 @@ export default function RecommendedJobs() {
                 type="button"
                 role="tab"
                 aria-selected={tab === 'applied'}
+                tabIndex={tab === 'applied' ? 0 : -1}
                 className={designStyles.segBtn}
                 data-active={tab === 'applied'}
                 onClick={() => changeTab('applied')}

@@ -1,0 +1,624 @@
+/* AI interviews page. A doubled class (.x.x) sits on top of a workspace class and overrides some of its properties: it must
+   win whichever of the two files loads first. */
+
+.headRow {
+  gap: 12px;
+}
+
+.roomDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ds-emerald);
+  display: inline-block;
+}
+
+.liveBadge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  cursor: pointer;
+}
+
+/* Banners (open session, session ended) */
+.banner.banner {
+  padding: 14px 18px;
+  border-color: var(--ds-ai-line);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.bannerOpen.bannerOpen {
+  background: var(--ds-accent-wash);
+}
+
+.bannerEnded.bannerEnded {
+  background: var(--ds-emerald-soft);
+}
+
+.bannerTitle {
+  font-size: 14.5px;
+}
+
+.bannerTitleDone {
+  font-size: 14.5px;
+  color: var(--ds-match-from);
+}
+
+.bannerText {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--ds-ink-2);
+}
+
+.bannerNote {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  color: var(--ds-ink-2);
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.bannerLead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.checkBadge {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--ds-emerald);
+  color: #fff;
+  display: grid;
+  place-items: center;
+  flex: none;
+}
+
+/* Lobby */
+.emeraldIcon {
+  color: var(--ds-emerald);
+}
+
+.previewFull {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scaleX(-1);
+}
+
+.stageIdle {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  padding: 20px 28px;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  max-width: 380px;
+  margin: auto;
+}
+
+.micCircle {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: rgb(25 195 141 / 0.16);
+  border: 1px solid rgb(25 195 141 / 0.32);
+  display: grid;
+  place-items: center;
+  color: var(--ds-emerald);
+}
+
+.stack4 {
+  display: grid;
+  gap: 4px;
+}
+
+.stageTitle {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.stageSub {
+  font-size: 13px;
+  color: var(--ds-on-match-muted);
+}
+
+.stageStatus {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--ds-on-match-muted);
+  line-height: 1.55;
+}
+
+.stageFooter {
+  background: linear-gradient(0deg, rgb(0 0 0 / 0.56) 0%, transparent 100%);
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.78);
+}
+
+.inlineIcon {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.configCard.configCard {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.stack16 {
+  display: grid;
+  gap: 16px;
+}
+
+.lobbyHeading {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+}
+
+.lobbyDesc {
+  margin: 4px 0 0;
+  font-size: 13px;
+  color: var(--ds-muted);
+  line-height: 1.5;
+}
+
+.roleSelect.roleSelect {
+  width: 100%;
+}
+
+.consentBox {
+  background: var(--ds-sunken);
+  border-radius: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--ds-line);
+  display: grid;
+  gap: 8px;
+}
+
+.consentLabel {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.consentCheck {
+  margin-top: 2px;
+}
+
+.termsToggle {
+  justify-self: start;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-muted);
+  cursor: pointer;
+}
+
+.termsList {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 12px;
+  color: var(--ds-ink-2);
+  display: grid;
+  gap: 4px;
+  line-height: 1.5;
+}
+
+.stack10 {
+  display: grid;
+  gap: 10px;
+}
+
+.startBtn.startBtn {
+  width: 100%;
+  min-height: 44px;
+  font-size: 14.5px;
+}
+
+/* Live studio */
+.studioCard.studioCard {
+  min-height: 520px;
+}
+
+.studioStage.studioStage {
+  min-height: 456px;
+}
+
+.rolePill.rolePill {
+  font-weight: 500;
+  letter-spacing: 0;
+  max-width: 60%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.avatarVideo {
+  width: 100%;
+  height: 100%;
+  max-height: 460px;
+  object-fit: cover;
+  display: block;
+}
+
+.studioIdle {
+  text-align: center;
+  padding: 28px;
+  display: grid;
+  gap: 12px;
+  justify-items: center;
+  max-width: 400px;
+}
+
+.micCircleLive {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: rgb(25 195 141 / 0.16);
+  border: 1px solid rgb(25 195 141 / 0.35);
+  display: grid;
+  place-items: center;
+  color: var(--ds-emerald);
+}
+
+.studioIdleTitle {
+  font-size: 16px;
+}
+
+.studioStatus {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ds-on-match-muted);
+  line-height: 1.55;
+}
+
+.pip {
+  position: absolute;
+  right: 14px;
+  bottom: 14px;
+  width: 152px;
+  height: 108px;
+  object-fit: cover;
+  transform: scaleX(-1);
+  border-radius: 14px;
+  border: 1.5px solid rgb(255 255 255 / 0.28);
+  background: var(--ds-dark-card-soft);
+  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  display: block;
+}
+
+/* After .avatarVideo and .pip, so a hidden video stays hidden */
+.hidden {
+  display: none;
+}
+
+.micStatus {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  color: var(--ds-ai-on-dark);
+}
+
+.micDot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ds-muted);
+}
+
+.micDot[data-state='live'] {
+  background: var(--ds-emerald);
+}
+
+.micDot[data-state='muted'] {
+  background: var(--color-gap);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.studioError {
+  padding: 0 16px 12px;
+}
+
+.topicsTitle {
+  margin: 0;
+  font-size: 15.5px;
+  font-weight: 700;
+}
+
+.stack6 {
+  display: grid;
+  gap: 6px;
+}
+
+.progressMeta {
+  font-size: 12px;
+  color: var(--ds-muted);
+}
+
+.progressPct {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.topicChips {
+  margin-top: 2px;
+}
+
+.mutedText {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ds-muted);
+  line-height: 1.55;
+}
+
+.speaker {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ds-muted);
+  margin-bottom: 3px;
+}
+
+.speakerYou {
+  color: var(--ds-match-from);
+}
+
+/* History */
+.deleteConfirm {
+  padding: 14px;
+  border-radius: 14px;
+  border: 1px solid var(--color-danger-line);
+  background: var(--color-danger-soft);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.deleteTitle {
+  font-size: 14px;
+  color: var(--color-danger);
+}
+
+.row8 {
+  display: flex;
+  gap: 8px;
+}
+
+.roleName {
+  font-weight: 600;
+}
+
+.doneIcon {
+  color: var(--ds-emerald-text);
+}
+
+.cellEnd {
+  text-align: right;
+}
+
+.rowActions {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.loadMore {
+  display: flex;
+  justify-content: center;
+  margin-top: 12px;
+}
+
+/* Feedback report */
+.limitedNotice {
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--color-gap-soft);
+  border: 1px solid var(--color-gap-line);
+  font-size: 13px;
+  color: var(--ds-ink-2);
+  display: grid;
+  gap: 4px;
+}
+
+.reportKicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.reportKickerText {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ds-muted);
+}
+
+.reportTitle {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.reportMeta {
+  margin: 3px 0 0;
+  font-size: 12.5px;
+  color: var(--ds-muted);
+}
+
+.statGood.statGood {
+  color: var(--ds-emerald-text);
+}
+
+.statPartial.statPartial {
+  color: var(--color-gap);
+}
+
+.statBad.statBad {
+  color: var(--color-danger);
+}
+
+.statNone.statNone {
+  color: var(--ds-muted);
+}
+
+.coverage {
+  display: grid;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--ds-line-soft);
+}
+
+.coverageLabel {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--ds-ink-2);
+}
+
+.reportCard.reportCard {
+  display: grid;
+  gap: 14px;
+  align-content: start;
+}
+
+.reportCardTight.reportCardTight {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.cardHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.iconBadge {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+
+.iconGood {
+  background: var(--ds-emerald-soft);
+  color: var(--ds-emerald-text);
+}
+
+.iconGap {
+  background: var(--color-gap-soft);
+  color: var(--color-gap);
+}
+
+.cardTitle {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.mutedNote {
+  margin: 0;
+  font-size: 13px;
+  color: var(--ds-muted);
+}
+
+.stack12 {
+  display: grid;
+  gap: 12px;
+}
+
+.strength {
+  display: grid;
+  gap: 8px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--ds-line-soft);
+}
+
+.strength:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.strengthText {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  display: grid;
+  gap: 8px;
+  line-height: 1.55;
+}
+
+.listTight {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  display: grid;
+  gap: 6px;
+  line-height: 1.5;
+}
+
+.soft {
+  color: var(--ds-ink-2);
+}
+
+.plainList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 8px;
+}
+
+.resourceLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--ds-blue-text);
+  text-decoration: none;
+}

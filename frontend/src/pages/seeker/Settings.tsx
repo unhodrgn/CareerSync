@@ -8,6 +8,7 @@ import { designStyles, SegmentedTabPill, StatusPill } from '@/components/common/
 import { ArrowRightIcon, CheckIcon, DocumentIcon, ShieldLockIcon, SlidersIcon, SparkleIcon } from '@/components/common/icons';
 import { InlineError } from '@/components/common/States';
 import { useConfirmFocus } from '@/components/common/useConfirmFocus';
+import { onTabListKey } from '@/components/common/tabKeys';
 import Preferences from './Preferences';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
@@ -65,7 +66,13 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
 
   return (
     <div className={w.page}>
-      <div className={designStyles.segmented} role="tablist" aria-label={t('m6.settings.navAria')} style={{ justifySelf: 'start' }}>
+      <div
+        className={designStyles.segmented}
+        role="tablist"
+        onKeyDown={onTabListKey}
+        aria-label={t('m6.settings.navAria')}
+        style={{ justifySelf: 'start' }}
+      >
         {(
           [
             ['account', t('m6.settings.tabAccount')],
@@ -78,6 +85,7 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
             type="button"
             role="tab"
             aria-selected={tab === key}
+            tabIndex={tab === key ? 0 : -1}
             className={designStyles.segBtn}
             data-active={tab === key}
             onClick={() => setTab(key)}

@@ -16,6 +16,7 @@ from ai.embedding.skills import SkillDictionary
 from ai.guardrails.blocklist import Blocklist
 from ai.guardrails.criteria import check_criterion
 from ai.guardrails.cv_clean import escape_tags
+from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.extract import PROMPT_DIR
 
@@ -229,8 +230,10 @@ def make_draft(inp: DraftInput, skills: SkillDictionary, blocklist: Blocklist, l
             if draft.requirements:
                 return draft, f"llm:{llm.model}"
             log.warning("JD draft by LLM has no requirements left after screening, using the template")
+            telemetry.fallback("jd_draft", "unusable_output")
         except LLMError as e:
             log.warning("JD draft by LLM failed, using the template: %s", type(e).__name__)
+            telemetry.fallback("jd_draft", "llm_error")
     return screen(draft_rules(inp, skills), blocklist), "rules"
 
 

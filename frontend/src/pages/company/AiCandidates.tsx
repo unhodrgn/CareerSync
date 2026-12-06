@@ -4,6 +4,7 @@ import { api } from '@/api/client';
 import { useApi } from '@/api/useApi';
 import { designStyles, SegmentedTabPill } from '@/components/common/DesignBlocks';
 import { Empty, ErrorPanel, Loading } from '@/components/common/States';
+import { onTabListKey } from '@/components/common/tabKeys';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
 import w from '@/styles/workspace.module.css';
@@ -58,11 +59,12 @@ export default function AiCandidates({ initialTab }: { initialTab?: 'discover' |
   return (
     <div className={w.page}>
       <div className={w.rowBetween}>
-        <div className={designStyles.segmented} role="tablist" aria-label={t('m6.talentPool.title')}>
+        <div className={designStyles.segmented} role="tablist" onKeyDown={onTabListKey} aria-label={t('m6.talentPool.title')}>
           <button
             type="button"
             role="tab"
             aria-selected={activeTab === 'discover'}
+            tabIndex={activeTab === 'discover' ? 0 : -1}
             className={designStyles.segBtn}
             data-active={activeTab === 'discover'}
             onClick={() => switchTab('discover')}
@@ -74,6 +76,7 @@ export default function AiCandidates({ initialTab }: { initialTab?: 'discover' |
             type="button"
             role="tab"
             aria-selected={activeTab === 'offers'}
+            tabIndex={activeTab === 'offers' ? 0 : -1}
             className={designStyles.segBtn}
             data-active={activeTab === 'offers'}
             onClick={() => switchTab('offers')}

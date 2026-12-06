@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from ai.jd.draft import DraftInput, ProjectInfo, make_draft
 from ai.parsing.extract import analyze_jd, fix_weights
+from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.profile import JdAnalysis, SuggestedCriterion
 from ai.parsing.universal_jd import SCHEMA_VERSION, analyze_universal_jd
@@ -58,6 +59,7 @@ def _analyze_source(title: str, text: str, min_years: int | None, llm: LLMClient
     except LLMError as exc:
         # Preserve the existing rules fallback and make its provenance explicit.
         log.warning("Universal JD analysis failed, using rules: %s", type(exc).__name__)
+        telemetry.fallback("jd_universal", "llm_error")
         analysis, method = analyze_jd(title, legacy_label + text, min_years, ai_runtime.skills(), None)
         analysis.warnings.append("Universal LLM analysis failed; rules-based suggestions only.")
         return analysis, method

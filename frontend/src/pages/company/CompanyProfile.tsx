@@ -11,6 +11,7 @@ import { ErrorPanel, InlineError, Loading } from '@/components/common/States';
 import { useConfirmFocus } from '@/components/common/useConfirmFocus';
 import { errorText } from '@/api/errors';
 import ui from '@/components/common/ui.module.css';
+import { onTabListKey } from '@/components/common/tabKeys';
 import s from '@/components/company/company.module.css';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
@@ -41,7 +42,7 @@ export default function CompanyProfile() {
   return (
     <div className={w.page}>
       <div className={w.rowBetween} style={{ gap: 12 }}>
-        <div className={designStyles.segmented} role="tablist" aria-label={t('m6.settings.navAria')}>
+        <div className={designStyles.segmented} role="tablist" onKeyDown={onTabListKey} aria-label={t('m6.settings.navAria')}>
           {(
             [
               ['company', t('m6.cProf.tabCompany')],
@@ -55,6 +56,7 @@ export default function CompanyProfile() {
               type="button"
               role="tab"
               aria-selected={tab === key}
+              tabIndex={tab === key ? 0 : -1}
               className={designStyles.segBtn}
               data-active={tab === key}
               onClick={() => setTab(key)}

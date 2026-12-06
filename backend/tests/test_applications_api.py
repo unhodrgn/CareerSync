@@ -331,8 +331,16 @@ def test_no_personal_data_reaches_the_llm(client, db, world, job, monkeypatch):
     assert ev.llm_model == "fake-llm"
 
 
-# The account name also romanized, and a labeled reference (D39)
-PRIVATE_CV = SAMPLE_CV.replace("김지원\n", "김지원 | Jiwon Kim\n", 1) + "추천인: 박서준 팀장 (넥스트코드)\n- KIM JI-WON 명의로 사내 기술 발표\n"
+# The account name also romanized, and a labeled reference (D39); gender, age and military service in a personal line, an
+# experience line and a 병역사항 block (D115: `clean_cv` keeps them from every model)
+PRIVATE_CV = (
+    SAMPLE_CV.replace("김지원\n", "김지원 | Jiwon Kim\n", 1)
+    .replace("생년월일: 1997.05.12\n", "생년월일: 1997.05.12\n성별: 남  나이: 만 27세 (1997년생)\n", 1)
+    .replace("- Java, Spring Boot 기반 주문 API 개발\n", "- Java, Spring Boot 기반 주문 API 개발 (군필, 27세)\n", 1)
+    + "추천인: 박서준 팀장 (넥스트코드)\n- KIM JI-WON 명의로 사내 기술 발표\n"
+    + "\n병역사항\n육군 병장 만기전역 2016.03 ~ 2017.12\n"
+)
+PERSONAL_FACTS = ("성별", "27세", "1997년생", "군필", "병장", "만기전역")
 
 
 def test_no_personal_data_reaches_the_llm_on_any_seeker_path(client, db, world, job, monkeypatch):
@@ -350,6 +358,7 @@ def test_no_personal_data_reaches_the_llm_on_any_seeker_path(client, db, world, 
     assert client.post(f"/api/jobs/{gap_job}/publish", headers=world["recruiter"]).status_code == 200
 
     cv = confirm(client, h, upload(client, h, PRIVATE_CV).json()).json()
+    assert all(fact in cv["masked_text"] for fact in PERSONAL_FACTS)  # stored as uploaded; only the model's view is cleaned
     assert client.post(f"/api/jobs/{job}/applications", headers=h).status_code == 201
     assert client.post(f"/api/cv/{cv['id']}/review", headers=h).status_code == 200
     assert client.post(f"/api/jobs/{job}/interview-questions", headers=h).status_code == 200
@@ -360,7 +369,7 @@ def test_no_personal_data_reaches_the_llm_on_any_seeker_path(client, db, world, 
     assert sum("<cv_excerpts>" in p for p in prompts) >= 2  # rubric scoring and interview questions
     assert len(prompts) >= 5  # and CV structuring and the CV review
     for p in prompts:
-        for secret in ("jiwon.kim@example.com", "010-1234-5678", "테헤란로", "김지원", "jiwon kim", "kim ji-won", "박서준"):
+        for secret in ("jiwon.kim@example.com", "010-1234-5678", "테헤란로", "김지원", "jiwon kim", "kim ji-won", "박서준", *PERSONAL_FACTS):
             assert secret not in p.lower()
 
 
@@ -389,7 +398,7 @@ def test_no_personal_data_reaches_the_llm_on_the_company_verification_path(clien
     assert len(llm.calls) == 1  # the verification prompt, and nothing else
     prompt = llm.calls[0][1]
     assert "Verified CV quotes" in prompt and "[NAME]" in prompt  # it was built from the masked claim lines, the named one included
-    for secret in ("jiwon.kim@example.com", "010-1234-5678", "테헤란로", "김지원", "jiwon kim", "kim ji-won", "박서준"):
+    for secret in ("jiwon.kim@example.com", "010-1234-5678", "테헤란로", "김지원", "jiwon kim", "kim ji-won", "박서준", *PERSONAL_FACTS):
         assert secret not in prompt.lower()
 
 

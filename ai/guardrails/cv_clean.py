@@ -3,8 +3,8 @@
 Shared by the practice interview, where `ai/interview/cv_context.py` is the one door the CV passes through, and by the
 recruiter verification questions (`ai/career/verification.py`). It reads text only and calls no model.
 
-The stored masked CV still carries age, gender and military-service text (Q24: `mask_pii` only masks what it can name, and
-Q24 is unresolved), so nothing in `ai/interview/` reads it directly. `clean_cv` makes the version a model may be given,
+The stored masked CV still carries age, gender and military-service text (D115: `mask_pii` only masks what it can name, and
+every model input is built from `clean_cv` instead), so nothing in `ai/interview/` reads it directly. `clean_cv` makes the version a model may be given,
 in steps that do not depend on one another:
 
 1. Structure. Only text under a known section heading (experience, education, project, certificate, skill, summary,
