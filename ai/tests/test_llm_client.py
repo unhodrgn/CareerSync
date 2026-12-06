@@ -356,6 +356,60 @@ def test_groq_client_invalid_json_and_connection_exhaustion():
         _groq_client(broken, max_retries=1).complete_json("sys", "usr", _Out)
 
 
+_OK = {"choices": [{"finish_reason": "stop", "message": {"content": '{"answer": "ok"}'}}]}
+_BAD_OUTPUT = (  # (status, body): a new httpx.Response per request
+    (200, {"choices": [{"finish_reason": "stop", "message": {"content": "{not-json"}}]}),
+    (200, {"choices": [{"finish_reason": "stop", "message": {"content": '{"wrong": 1}'}}]}),
+    (200, {"choices": [{"finish_reason": "length", "message": {"content": '{"answer": "par'}}]}),
+    (400, {"error": {"code": "json_validate_failed", "message": "Failed to generate JSON", "failed_generation": "{secret"}}),
+)
+
+
+@pytest.mark.parametrize("bad", _BAD_OUTPUT, ids=["invalid-json", "wrong-schema", "unfinished", "groq-json-mode-400"])
+def test_groq_client_retries_a_bad_model_output_once(bad):
+    calls = 0
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(bad[0], json=bad[1]) if calls == 1 else httpx.Response(200, json=_OK)
+
+    assert _groq_client(handler, max_retries=0).complete_json("sys", "usr", _Out) == _Out(answer="ok")
+    assert calls == 2
+
+
+@pytest.mark.parametrize("bad", _BAD_OUTPUT, ids=["invalid-json", "wrong-schema", "unfinished", "groq-json-mode-400"])
+def test_a_bad_model_output_twice_is_invalid_output_and_never_opens_the_circuit(bad):
+    calls = 0
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(bad[0], json=bad[1])
+
+    client = GroqClient(api_key="gsk-test", max_retries=0, circuit_failure_threshold=1, circuit_cooldown_seconds=60.0)
+    client._retry_backoff = 0
+    client._client = httpx.Client(transport=httpx.MockTransport(handler))
+    for expected_calls in (2, 4):  # a threshold of 1 would shed the second request if bad output counted
+        with pytest.raises(LLMError) as exc:
+            client.complete_json("sys", "usr", _Out)
+        assert exc.value.kind == "invalid_output" and calls == expected_calls
+        assert "secret" not in str(exc.value)  # Groq's failed_generation is never carried
+
+
+def test_another_400_is_not_retried():
+    calls = 0
+
+    def handler(_request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        return httpx.Response(400, json={"error": {"code": "model_not_found", "message": "no such model"}})
+
+    with pytest.raises(LLMError) as exc:
+        _groq_client(handler).complete_json("sys", "usr", _Out)
+    assert (exc.value.kind, calls) == ("http_400", 1)
+
+
 def test_groq_client_honors_retry_after_and_exponential_jitter(monkeypatch):
     import ai.llm.client as client_mod
 

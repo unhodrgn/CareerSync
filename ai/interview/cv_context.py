@@ -1,6 +1,6 @@
 """The one door the CV passes through on its way into the interview (docs/DECISIONS.md D61, D62, D85).
 
-The stored masked CV still carries age, gender and military-service text (Q24), so nothing in `ai/interview/` reads it
+The stored masked CV still carries age, gender and military-service text (D115), so nothing in `ai/interview/` reads it
 directly. `clean_cv` (in `ai/guardrails/cv_clean.py` since D85, which describes its steps; re-exported here) makes the
 version the interview may use, and this module is the only one of the interview package that imports it. The planning
 prompt (`make_bank`), the evidence lines, the warm-up and every quote are built from `CleanCv.text` only.

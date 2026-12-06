@@ -90,7 +90,7 @@ def make_session(ids: Ids, **overrides) -> InterviewSession:
 
 # ── S2: a seeker who can start a practice interview, a clock that can move, and a planning model that records how it was called ──
 
-# A masked CV as it is stored (Q24: it still has what the interview must not use). The lines before the first section heading and
+# A masked CV as it is stored (D115: it still has what the interview must not use). The lines before the first section heading and
 # the 인적사항 block are removed by `clean_cv`; the rest is the cleaned CV.
 SAMPLE_CV = """홍길동 | 서울특별시 강남구 테헤란로 123 거주중인 개발자
 성별: 남

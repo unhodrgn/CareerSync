@@ -1,7 +1,7 @@
 """Architecture guards of the backend interview code (M4 S2). AST scans, like `test_interview_model_boundary.py`; they read source
 files and run nothing.
 
-Where the stored masked CV may go (it still has age, gender and military-service text, Q24), who may import the interview code, and
+Where the stored masked CV may go (it still has age, gender and military-service text, D115), who may import the interview code, and
 that the seeker API (M4 S4) is one router module with no placeholder and no agent endpoint, and that the interview code reads no
 environment variable and has no LiveKit. Each scanner has a self-test: it flags what it exists to flag.
 Like the other guards it sees names and calls, not meaning: a CV text copied into another variable under a name nobody scans,

@@ -5,20 +5,20 @@
     "embedding": "intfloat/multilingual-e5-base",
     "prompt": "v2",
     "skills": "2026-10-14",
-    "cases": "213404e1df17"
+    "cases": "4235e11d5248"
   },
   "metrics": {
     "criteria": 60,
-    "agreement": 0.95,
-    "false_credit": 0.05,
-    "missed": 0.05,
-    "mean_met": 89.4,
-    "mean_unmet": 24.1,
+    "agreement": 0.9833,
+    "false_credit": 0.0455,
+    "missed": 0.0,
+    "mean_met": 91.4,
+    "mean_unmet": 27.3,
     "evidence_hit": 1.0,
     "evidence_in_cv": 1.0,
     "scoring_fallback_rate": 0.0,
     "scoring_fallbacks": {},
-    "scoring_quotes_dropped": 0.05
+    "scoring_quotes_dropped": 0.0
   },
   "by_category": {
     "certificate": {
@@ -43,31 +43,31 @@
     },
     "experience": {
       "criteria": 11,
-      "agreement": 0.9091,
-      "false_credit": 0.1667,
+      "agreement": 1.0,
+      "false_credit": 0.0,
       "missed": 0.0,
       "mean_met": 100.0,
-      "mean_unmet": 50.3,
+      "mean_unmet": 49.3,
       "evidence_hit": null,
       "evidence_in_cv": 1.0
     },
     "other": {
       "criteria": 6,
-      "agreement": 0.8333,
+      "agreement": 1.0,
       "false_credit": 0.0,
-      "missed": 0.2,
-      "mean_met": 80.0,
-      "mean_unmet": 0.0,
+      "missed": 0.0,
+      "mean_met": 87.5,
+      "mean_unmet": 25.0,
       "evidence_hit": 1.0,
       "evidence_in_cv": 1.0
     },
     "project": {
       "criteria": 7,
       "agreement": 0.8571,
-      "false_credit": null,
-      "missed": 0.1429,
-      "mean_met": 75.0,
-      "mean_unmet": null,
+      "false_credit": 1.0,
+      "missed": 0.0,
+      "mean_met": 79.2,
+      "mean_unmet": 75.0,
       "evidence_hit": 1.0,
       "evidence_in_cv": 1.0
     },
@@ -85,20 +85,20 @@
   "llm": {
     "cv_structure": {
       "calls": 12,
-      "errors": 1,
-      "latency_ms_p50": 8860,
-      "latency_ms_p95": 11281,
-      "in_tokens": 15378,
-      "out_tokens": 6078,
+      "errors": 2,
+      "latency_ms_p50": 8891,
+      "latency_ms_p95": 10890,
+      "in_tokens": 15375,
+      "out_tokens": 6629,
       "cost_usd": null
     },
     "scoring": {
       "calls": 13,
       "errors": 0,
-      "latency_ms_p50": 937,
-      "latency_ms_p95": 10015,
+      "latency_ms_p50": 7047,
+      "latency_ms_p95": 8141,
       "in_tokens": 8003,
-      "out_tokens": 1955,
+      "out_tokens": 1867,
       "cost_usd": null
     }
   },
@@ -324,6 +324,7 @@
       "evidence_hit": true,
       "evidence_in_cv": [
         true,
+        true,
         true
       ]
     },
@@ -389,6 +390,7 @@
       "evidence_hit": true,
       "evidence_in_cv": [
         true,
+        true,
         true
       ]
     },
@@ -449,8 +451,8 @@
       "criterion": "경력 7년 이상",
       "category": "experience",
       "met": false,
-      "score": 80,
-      "passed": true,
+      "score": 74,
+      "passed": false,
       "method": "rule:experience",
       "evidence_hit": null,
       "evidence_in_cv": [
@@ -461,9 +463,9 @@
       "case": "kr-devops",
       "criterion": "장애 대응 자동화 경험",
       "category": "project",
-      "met": true,
-      "score": 50,
-      "passed": false,
+      "met": false,
+      "score": 75,
+      "passed": true,
       "method": "llm:openai/gpt-oss-120b",
       "evidence_hit": null,
       "evidence_in_cv": [
@@ -514,7 +516,7 @@
       "case": "kr-ml-engineer",
       "criterion": "논문 게재 경험",
       "category": "other",
-      "met": true,
+      "met": false,
       "score": 50,
       "passed": false,
       "method": "llm:openai/gpt-oss-120b",
@@ -798,7 +800,6 @@
       "method": "llm:openai/gpt-oss-120b",
       "evidence_hit": true,
       "evidence_in_cv": [
-        true,
         true
       ]
     },

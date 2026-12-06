@@ -3,7 +3,7 @@
 
 The CV boundary (every line of it is enforced by a test, `ai/tests/test_interview_backend_boundary.py`):
 
-1. `stored_cv`, the stored masked CV (it still has age, gender and military-service text, Q24), is used in exactly two
+1. `stored_cv`, the stored masked CV (it still has age, gender and military-service text, D115), is used in exactly two
    places: `clean_cv(stored_cv)` and `build_plan(..., stored_cv, ...)`. Both are deterministic, local code. Nothing else sees it.
 2. The planning model gets `clean.text` only, through `make_bank` -> `make_questions` -> `GatedClient` -> `compose` -> `ask`
    (`ai.interview.cv_context`, `ai.interview.boundary`). The model call, if any, is the one inside `make_bank`.

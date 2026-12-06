@@ -5,15 +5,15 @@
     "embedding": "intfloat/multilingual-e5-base",
     "prompt": "v2",
     "skills": "2026-10-14",
-    "cases": "213404e1df17"
+    "cases": "4235e11d5248"
   },
   "metrics": {
     "criteria": 60,
-    "agreement": 0.85,
-    "false_credit": 0.05,
-    "missed": 0.2,
-    "mean_met": 83.1,
-    "mean_unmet": 26.6,
+    "agreement": 0.8333,
+    "false_credit": 0.0,
+    "missed": 0.2632,
+    "mean_met": 82.9,
+    "mean_unmet": 27.3,
     "evidence_hit": 1.0,
     "evidence_in_cv": 1.0,
     "scoring_fallback_rate": null,
@@ -43,31 +43,31 @@
     },
     "experience": {
       "criteria": 11,
-      "agreement": 0.9091,
-      "false_credit": 0.1667,
+      "agreement": 1.0,
+      "false_credit": 0.0,
       "missed": 0.0,
       "mean_met": 100.0,
-      "mean_unmet": 50.3,
+      "mean_unmet": 49.3,
       "evidence_hit": null,
       "evidence_in_cv": 1.0
     },
     "other": {
       "criteria": 6,
-      "agreement": 0.8333,
+      "agreement": 0.3333,
       "false_credit": 0.0,
-      "missed": 0.2,
-      "mean_met": 70.0,
+      "missed": 1.0,
+      "mean_met": 50.0,
       "mean_unmet": 50.0,
-      "evidence_hit": 1.0,
+      "evidence_hit": null,
       "evidence_in_cv": 1.0
     },
     "project": {
       "criteria": 7,
-      "agreement": 0.0,
-      "false_credit": null,
+      "agreement": 0.1429,
+      "false_credit": 0.0,
       "missed": 1.0,
-      "mean_met": 46.4,
-      "mean_unmet": null,
+      "mean_met": 50.0,
+      "mean_unmet": 25.0,
       "evidence_hit": null,
       "evidence_in_cv": 1.0
     },
@@ -209,10 +209,10 @@
       "criterion": "웹 접근성 개선 경험",
       "category": "other",
       "met": true,
-      "score": 75,
-      "passed": true,
+      "score": 50,
+      "passed": false,
       "method": "retrieval",
-      "evidence_hit": true,
+      "evidence_hit": null,
       "evidence_in_cv": [
         true
       ]
@@ -427,8 +427,8 @@
       "criterion": "경력 7년 이상",
       "category": "experience",
       "met": false,
-      "score": 80,
-      "passed": true,
+      "score": 74,
+      "passed": false,
       "method": "rule:experience",
       "evidence_hit": null,
       "evidence_in_cv": [
@@ -439,7 +439,7 @@
       "case": "kr-devops",
       "criterion": "장애 대응 자동화 경험",
       "category": "project",
-      "met": true,
+      "met": false,
       "score": 25,
       "passed": false,
       "method": "rule:project",
@@ -492,11 +492,11 @@
       "case": "kr-ml-engineer",
       "criterion": "논문 게재 경험",
       "category": "other",
-      "met": true,
-      "score": 75,
-      "passed": true,
+      "met": false,
+      "score": 50,
+      "passed": false,
       "method": "retrieval",
-      "evidence_hit": true,
+      "evidence_hit": null,
       "evidence_in_cv": [
         true
       ]
@@ -769,10 +769,10 @@
       "criterion": "침해사고 대응 경험",
       "category": "other",
       "met": true,
-      "score": 75,
-      "passed": true,
+      "score": 50,
+      "passed": false,
       "method": "retrieval",
-      "evidence_hit": true,
+      "evidence_hit": null,
       "evidence_in_cv": [
         true,
         true
@@ -809,10 +809,10 @@
       "criterion": "테스트 자동화 경험",
       "category": "other",
       "met": true,
-      "score": 75,
-      "passed": true,
+      "score": 50,
+      "passed": false,
       "method": "retrieval",
-      "evidence_hit": true,
+      "evidence_hit": null,
       "evidence_in_cv": [
         true,
         true
