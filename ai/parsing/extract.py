@@ -11,6 +11,7 @@ from pathlib import Path
 
 from ai.embedding.skills import SkillDictionary
 from ai.guardrails.cv_clean import clean_cv, escape_tags
+from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.profile import (
     Certificate,
@@ -396,6 +397,7 @@ def structure_cv(masked_text: str, skills: SkillDictionary, llm: LLMClient | Non
                 return normalize_profile(profile, skills), f"llm:{llm.model}"
             except LLMError as e:
                 log.warning("CV structuring by LLM failed, using rules: %s", type(e).__name__)
+                telemetry.fallback("cv_structure", "llm_error")
     return normalize_profile(structure_cv_rules(masked_text, skills), skills), "rules"
 
 
@@ -500,6 +502,7 @@ def analyze_jd(title: str, text: str, min_years: int | None, skills: SkillDictio
             return _finalize_jd_analysis(result, min_years, skills), f"llm:{llm.model}"
         except LLMError as e:
             log.warning("JD analysis by LLM failed, using rules: %s", type(e).__name__)
+            telemetry.fallback("jd_analysis", "llm_error")
     return analyze_jd_rules(title, text, min_years, skills), "rules"
 
 

@@ -18,6 +18,8 @@ from typing import Any, Protocol, TypeVar
 
 from pydantic import BaseModel, ValidationError
 
+from ai.llm import telemetry
+
 log = logging.getLogger(__name__)
 
 T = TypeVar("T", bound=BaseModel)
@@ -49,7 +51,15 @@ _FENCE = re.compile(r"^\s*```(?:json)?\s*|\s*```\s*$", re.IGNORECASE)
 
 
 class LLMError(RuntimeError):
-    """The model call failed or returned nothing usable (refusal, truncation, invalid JSON)."""
+    """The model call failed or returned nothing usable (refusal, truncation, invalid JSON).
+
+    `kind` is a fixed name for telemetry (`timeout`, `connection`, `http_<status>`, `invalid_output`, `circuit_open`,
+    `client_error`, `error`); the message is never logged there, as it can quote the model's output.
+    """
+
+    def __init__(self, message: str, kind: str = "error"):
+        super().__init__(message)
+        self.kind = kind
 
 
 class LLMConfigError(RuntimeError):
@@ -101,7 +111,7 @@ class _CircuitBreaker:
     def before_call(self) -> None:
         with self._lock:
             if self._opened_until and time.monotonic() < self._opened_until:
-                raise LLMError("LLM circuit breaker is open")
+                raise LLMError("LLM circuit breaker is open", "circuit_open")
 
     def record_success(self) -> None:
         with self._lock:
@@ -146,35 +156,40 @@ class AnthropicClient:
     def _handle_exception(self, e: BaseException) -> LLMError:
         sdk = self._anthropic
         if isinstance(e, sdk.APIStatusError):
-            return LLMError(f"LLM API error {type(e).__name__} {e.status_code}: {e.message}")
+            return LLMError(f"LLM API error {type(e).__name__} {e.status_code}: {e.message}", f"http_{e.status_code}")
+        if isinstance(e, sdk.APITimeoutError):
+            return LLMError(f"LLM connection error {type(e).__name__}", "timeout")
         if isinstance(e, sdk.APIConnectionError):
-            return LLMError(f"LLM connection error {type(e).__name__}")
+            return LLMError(f"LLM connection error {type(e).__name__}", "connection")
         if isinstance(e, sdk.AnthropicError):
-            return LLMError(f"LLM client error {type(e).__name__}: {e}")
+            return LLMError(f"LLM client error {type(e).__name__}: {e}", "client_error")
         if isinstance(e, ValueError):
-            return LLMError(f"LLM output failed validation: {e}")
+            return LLMError(f"LLM output failed validation: {e}", "invalid_output")
         log.exception("unexpected error from the LLM client")
-        return LLMError(f"LLM client failed unexpectedly: {type(e).__name__}: {e}")
+        return LLMError(f"LLM client failed unexpectedly: {type(e).__name__}: {e}", "client_error")
 
     @staticmethod
     def _extract_output(response: Any, schema: type[T]) -> T:
         if response.stop_reason not in _ANTHROPIC_FINISHED or response.parsed_output is None:
-            raise LLMError(f"LLM returned no usable output (stop_reason={response.stop_reason})")
+            raise LLMError(f"LLM returned no usable output (stop_reason={response.stop_reason})", "invalid_output")
         return response.parsed_output  # type: ignore[return-value]
 
     def complete_json(self, system: str, user: str, schema: type[T], max_tokens: int = 4000) -> T:
-        try:
-            response = self._client.messages.parse(
-                model=self.model,
-                max_tokens=max_tokens,
-                system=system,
-                messages=[{"role": "user", "content": user}],
-                output_config={"effort": self.effort},
-                output_format=schema,
-            )
-        except Exception as e:  # noqa: BLE001
-            raise self._handle_exception(e) from e
-        return self._extract_output(response, schema)
+        with telemetry.llm_call(schema, "anthropic", self.model) as call:
+            try:
+                response = self._client.messages.parse(
+                    model=self.model,
+                    max_tokens=max_tokens,
+                    system=system,
+                    messages=[{"role": "user", "content": user}],
+                    output_config={"effort": self.effort},
+                    output_format=schema,
+                )
+            except Exception as e:  # noqa: BLE001
+                raise self._handle_exception(e) from e
+            usage = getattr(response, "usage", None)
+            call.usage(getattr(usage, "input_tokens", None), getattr(usage, "output_tokens", None))
+            return self._extract_output(response, schema)
 
     def close(self) -> None:
         self._client.close()
@@ -236,26 +251,30 @@ class GroqClient:
         try:
             data = response.json()
         except ValueError as e:
-            raise LLMError("LLM returned invalid JSON response envelope") from e
+            raise LLMError("LLM returned invalid JSON response envelope", "invalid_output") from e
 
         choices = data.get("choices") if isinstance(data, dict) else None
         if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
-            raise LLMError("LLM returned no usable output (missing choices)")
+            raise LLMError("LLM returned no usable output (missing choices)", "invalid_output")
 
         choice = choices[0]
         finish_reason = choice.get("finish_reason")
         message = choice.get("message")
         content = message.get("content") if isinstance(message, dict) else None
         if finish_reason != "stop" or not isinstance(content, str) or not content.strip():
-            raise LLMError(f"LLM returned no usable output (finish_reason={finish_reason})")
+            raise LLMError(f"LLM returned no usable output (finish_reason={finish_reason})", "invalid_output")
 
         cleaned = _FENCE.sub("", content.strip()).strip()
         try:
             return schema.model_validate_json(cleaned)
         except (ValidationError, ValueError) as e:
-            raise LLMError(f"LLM output failed validation: {e}") from e
+            raise LLMError(f"LLM output failed validation: {e}", "invalid_output") from e
 
     def complete_json(self, system: str, user: str, schema: type[T], max_tokens: int = 4000) -> T:
+        with telemetry.llm_call(schema, "groq", self.model) as call:
+            return self._complete_json(system, user, schema, max_tokens, call)
+
+    def _complete_json(self, system: str, user: str, schema: type[T], max_tokens: int, call: telemetry.Call) -> T:
         self._breaker.before_call()
         payload = self._build_payload(system, user, schema, max_tokens)
         httpx = self._httpx
@@ -268,10 +287,10 @@ class GroqClient:
                     time.sleep(_backoff_delay(attempt, self._retry_backoff))
                     continue
                 self._breaker.record_failure()
-                raise LLMError(f"LLM connection error {type(e).__name__}") from e
+                raise LLMError(f"LLM connection error {type(e).__name__}", "timeout" if isinstance(e, httpx.TimeoutException) else "connection") from e
             except Exception as e:  # noqa: BLE001
                 log.exception("unexpected error from the LLM client")
-                raise LLMError(f"LLM client failed unexpectedly: {type(e).__name__}: {e}") from e
+                raise LLMError(f"LLM client failed unexpectedly: {type(e).__name__}: {e}", "client_error") from e
 
             if response.status_code in _RETRYABLE_STATUS:
                 if attempt < self.max_retries:
@@ -279,17 +298,27 @@ class GroqClient:
                     time.sleep(_backoff_delay(attempt, self._retry_backoff, retry_after))
                     continue
                 self._breaker.record_failure()
-                raise LLMError(f"LLM API error HTTPStatusError {response.status_code}")
+                raise LLMError(f"LLM API error HTTPStatusError {response.status_code}", f"http_{response.status_code}")
             if response.status_code >= 400:
-                raise LLMError(f"LLM API error HTTPStatusError {response.status_code}")
+                raise LLMError(f"LLM API error HTTPStatusError {response.status_code}", f"http_{response.status_code}")
             break
 
         assert response is not None
         self._breaker.record_success()
+        call.usage(*_groq_usage(response))
         return self._parse_response(response, schema)
 
     def close(self) -> None:
         self._client.close()
+
+
+def _groq_usage(response: Any) -> tuple[object, object]:
+    """(prompt_tokens, completion_tokens) from a chat completion, or Nones when the body has no usage."""
+    try:
+        usage = response.json().get("usage") or {}
+        return usage.get("prompt_tokens"), usage.get("completion_tokens")
+    except (ValueError, AttributeError):
+        return None, None
 
 
 def ai_mode() -> str:

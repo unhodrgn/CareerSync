@@ -12,6 +12,7 @@ from pydantic import BaseModel, Field
 from ai.career.gaps import Gap
 from ai.career.resources import Resource, Resources
 from ai.guardrails.cv_clean import escape_tags
+from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.extract import PROMPT_DIR
 
@@ -120,6 +121,7 @@ def make_roadmap(
             return roadmap_llm(gaps, job_title, job_text, criteria, have, resources, llm), f"llm:{llm.model}"
         except LLMError as e:
             log.warning("roadmap by LLM failed, using the template: %s", type(e).__name__)
+            telemetry.fallback("roadmap", "llm_error")
     return roadmap_rules(gaps, resources), "rules"
 
 
