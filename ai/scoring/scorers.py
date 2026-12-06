@@ -22,6 +22,7 @@ from ai.embedding.model import Embedder
 from ai.embedding.skills import SkillDictionary
 from ai.guardrails.cv_clean import CleanCv, clean_cv, escape_tags, unescape_quote
 from ai.guardrails.evidence import verify_quotes
+from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.extract import _RANGE, PROMPT_DIR, line_in_text, stated_experience, verified_experience
 from ai.parsing.sections import Chunk, split_sections
@@ -443,6 +444,7 @@ def score_llm(c: Criterion, candidate: Candidate, ctx: ScoringContext) -> Criter
             out = ctx.llm.complete_json(system, user, RubricOut, max_tokens=2000)
         except LLMError as e:
             log.warning("rubric scoring failed for criterion %s: %s", c.id, type(e).__name__)
+            telemetry.fallback("scoring", "llm_error")
             break
         if out.level == 0:
             return _result(c, 0, out.reason or "No relevant content", [], f"llm:{ctx.llm.model}")
@@ -452,9 +454,12 @@ def score_llm(c: Criterion, candidate: Candidate, ctx: ScoringContext) -> Criter
             if not cleaned.mentions_removed(q)
         ]
         verified = verify_quotes(candidate_quotes, candidate.text)
+        telemetry.quotes("scoring", len(out.evidence), len(verified))
         if verified:
             return _result(c, out.level, out.reason, verified, f"llm:{ctx.llm.model}")
         log.info("criterion %s: no evidence quote survived the check, retrying once", c.id)
+    else:
+        telemetry.fallback("scoring", "no_verified_quote")
     return score_retrieval(c, candidate, ctx)
 
 

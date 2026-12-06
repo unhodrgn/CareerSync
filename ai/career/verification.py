@@ -15,6 +15,7 @@ from ai.guardrails.blocklist import Blocklist
 from ai.guardrails.cv_clean import clean_cv, escape_tags
 from ai.guardrails.evidence import verify_quotes
 from ai.guardrails.sensitive import is_sensitive
+from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.extract import PROMPT_DIR
 
@@ -174,19 +175,23 @@ def _validate_questions(
     valid_criteria = {c.id: c for c in criteria}
     valid: list[VerificationQuestion] = []
     seen_questions: set[str] = set()
+    returned = kept = 0
     for q in output.questions:
         criterion = valid_criteria.get(q.criterion_id)
         quote = escaped_to_quote.get(q.cv_quote, q.cv_quote)
+        returned += 1
         if criterion is None or quote not in quote_set:
             continue
         if not verify_quotes([quote], masked_cv):
             continue
+        kept += 1
         if q.question in seen_questions or not _safe_output(q.question, q.reason, q.check_points, blocklists):
             continue
         seen_questions.add(q.question)
         valid.append(
             VerificationQuestion(q.question, criterion.id, criterion.name, quote, q.reason, tuple(q.check_points))
         )
+    telemetry.quotes("verification", returned, kept)
     return valid
 
 
@@ -208,9 +213,11 @@ def generate_questions(
             valid = _validate_questions(output, masked_cv, criteria, candidates, blocklists)
             if valid:
                 return valid[:MAX_QUESTIONS], f"llm:{llm.model}"
+            telemetry.fallback("verification", "unusable_output")
         except LLMError:
             # Never log the model response, quoted CV text, or other applicant data.
             log.warning("Recruiter question generation failed; falling back to rules")
+            telemetry.fallback("verification", "llm_error")
     return [
         q
         for q in _rules(candidates)

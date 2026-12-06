@@ -20,6 +20,7 @@ from ai.guardrails.blocklist import Blocklist
 from ai.guardrails.criteria import check_criterion
 from ai.guardrails.cv_clean import clean_cv, escape_tags, unescape_quote
 from ai.guardrails.evidence import verify_quotes
+from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.extract import PROMPT_DIR
 from ai.scoring.retrieval import cv_chunks, retrieve
@@ -238,6 +239,7 @@ def _finalize_interview(
 ) -> list[Question]:
     names = {c.id: c.name for c in criteria}
     kept, seen = [], set()
+    returned = kept_quotes = 0
     for q in out.questions:
         text = _clean(q.question, 300)
         if not text or text in seen:
@@ -252,8 +254,10 @@ def _finalize_interview(
         depth = q.depth if cid is not None and type(q.depth) is int and q.depth in DEPTHS else None
         raw_quote = unescape_quote(q.cv_quote, masked_text) if q.cv_quote else None
         verified = verify_quotes([raw_quote], masked_text) if raw_quote else []
+        returned, kept_quotes = returned + bool(raw_quote), kept_quotes + bool(verified)
         seen.add(text)
         kept.append(Question(text, cid, names.get(cid), q.kind, intent, tips, verified[0] if verified else None, depth))
+    telemetry.quotes("interview_questions", returned, kept_quotes)
     if len(kept) < MIN_QUESTIONS:
         raise LLMError(f"interview: only {len(kept)} usable questions")
     if fill_missing:
@@ -344,6 +348,7 @@ def make_questions(
         except LLMError as e:
             # The type only: the message of an LLM error can quote the model's output, which can quote CV lines (D65)
             log.warning("interview questions by LLM failed, using the template: %s", type(e).__name__)
+            telemetry.fallback("interview_questions", "llm_error")
     rule_depths = (single_depth,) if single_depth is not None else depths
     return interview_rules(criteria, blocklists, depths=rule_depths, max_questions=max_questions), "rules"
 
