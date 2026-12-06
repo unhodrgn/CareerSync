@@ -8,9 +8,9 @@ from ai.guardrails.evidence import quote_in_text, verify_quotes
 from ai.parsing.extract import structure_cv
 from ai.parsing.pii import mask_pii
 from ai.parsing.profile import Certificate, CvProfile, Education, Experience
-from ai.scoring.fit import RankItem, aggregate_fit, rank, score_candidate, summary_comment
+from ai.scoring.fit import STRONG_SCORE, RankItem, aggregate_fit, rank, score_candidate, summary_comment
 from ai.scoring.retrieval import keywords
-from ai.scoring.scorers import education_target, required_years, verified_direct_skill_trace, wanted_majors
+from ai.scoring.scorers import EXPERIENCE_SHORT_MAX, education_target, required_years, verified_direct_skill_trace, wanted_majors
 from ai.scoring.types import Candidate, Criterion, JobContext
 from ai.tests.helpers import EMBEDDER, SAMPLE_CV, SKILLS, FakeLLM
 
@@ -432,6 +432,21 @@ def test_period_based_experience_is_unchanged_on_the_sample_cv():
     assert "~5 years 8 months verified experience (required 10 years)" == r.reason and len(r.evidence) == 2
 
 
+@pytest.mark.parametrize(
+    "required, score",
+    [("경력 6년 이상", 74), ("경력 5년 8개월 이상", 100), ("경력 5년 이상", 100)],  # 68 months: 94% of 6 years is capped
+)
+def test_experience_short_of_the_requirement_never_counts_as_strong(required, score):
+    r = run([Criterion(1, required, "", "experience", 100)])[0]
+    assert (r.score, r.method) == (score, "rule:experience")
+    assert EXPERIENCE_SHORT_MAX == STRONG_SCORE - 1  # D113: short of the requirement stays below STRONG_SCORE
+
+
+def test_stated_experience_short_of_the_requirement_is_capped_too():
+    r = run([Criterion(1, "경력 3년 이상", "", "experience", 100)], cand=_stated_cv("경력: 2년 9개월"))[0]
+    assert (r.score, r.method) == (74, "rule:experience-stated")  # 33 of 36 months = 92
+
+
 def test_a_certificate_added_only_to_the_profile_is_not_counted():
     generic = Criterion(1, "관련 자격증", "", "certificate", 100)
     original = run([generic])[0]
@@ -534,9 +549,15 @@ def test_contact_and_heading_chunks_are_not_retrieval_candidates():
     assert has_content("[NAME] 백엔드 개발자")
 
 
-def test_judgeable_free_text_criteria_keep_the_retrieval_score():
-    r = _score(Criterion(1, "추천 시스템", "추천 API 설계 경험", "other", 100))
-    assert r.method == "retrieval" and r.score > 0 and r.evidence
+@pytest.mark.parametrize("steps", [None, ((0.0, 75),)], ids=["weak-match-25", "strong-match-75"])
+def test_free_text_criteria_with_evidence_get_the_neutral_score_with_the_evidence_in_rules_mode(monkeypatch, steps):
+    """D117: retrieval finds where an `other` criterion is mentioned but cannot judge how strongly (D114), so it shows the
+    lines and gives the neutral score, never more and never less than a CV with nothing found."""
+    if steps:
+        monkeypatch.setattr("ai.scoring.scorers._RETRIEVAL_STEPS", steps)  # any match would be 75
+    r = _score(Criterion(1, "배포", "AWS 배포 경험", "other", 100))  # 25 with the real steps
+    assert (r.score, r.method) == (50, "retrieval") and r.evidence
+    assert r.reason.startswith("Relevant content found")
 
 
 def test_llm_mode_is_unchanged_on_llm_failure():
@@ -547,6 +568,20 @@ def test_llm_mode_is_unchanged_on_llm_failure():
     assert (r.score, r.method) == (0, "retrieval")  # no neutral score when an LLM is configured
     project = _score(DEFAULT_PROJECT, job=_job("Python"), llm=FakeLLM(LLMError("down")))
     assert project.method == "retrieval"
+
+
+@pytest.mark.parametrize(
+    "criterion",
+    [Criterion(1, "배포", "AWS 배포 경험", "other", 100), Criterion(1, "추천 시스템 프로젝트", "추천 API 설계 경험", "project", 100)],
+    ids=["other", "project"],
+)
+def test_the_retrieval_fallback_of_an_llm_failure_never_counts_as_strong(monkeypatch, criterion):
+    """D118: retrieval cannot judge how strongly the CV shows a judgment criterion (D114), so the fallback stays at 50."""
+    from ai.llm.client import LLMError
+
+    monkeypatch.setattr("ai.scoring.scorers._RETRIEVAL_STEPS", ((0.0, 75),))  # any match would be 75
+    r = _score(criterion, job=_job("Python"), llm=FakeLLM(LLMError("down")))
+    assert (r.score, r.method) == (50, "retrieval") and r.evidence
 
 
 def test_scoring_context_caches_passage_embeddings_across_criteria():

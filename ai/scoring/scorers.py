@@ -22,6 +22,7 @@ from ai.embedding.model import Embedder
 from ai.embedding.skills import SkillDictionary
 from ai.guardrails.cv_clean import CleanCv, clean_cv, escape_tags, unescape_quote
 from ai.guardrails.evidence import verify_quotes
+from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.extract import _RANGE, PROMPT_DIR, line_in_text, stated_experience, verified_experience
 from ai.parsing.sections import Chunk, split_sections
@@ -283,11 +284,21 @@ def score_experience(c: Criterion, candidate: Candidate, ctx: ScoringContext) ->
         # No employment period in the CV text: the total the CV states, reported as stated, not verified (D48)
         stated_months, line = stated
         reason = f"Stated experience {_span(stated_months) if stated_months else '0 years'} (required {_span(target_months)}); employment periods not verified"
-        return _result(c, 100 * stated_months / target_months, reason, [line], "rule:experience-stated")
+        return _result(c, _experience_score(stated_months, target_months), reason, [line], "rule:experience-stated")
     if not months:
         return _result(c, 0, "No verified experience found", [], "rule:experience")
     reason = f"~{_span(months)} verified experience (required {_span(target_months)})"
-    return _result(c, 100 * months / target_months, reason, evidence, "rule:experience")
+    return _result(c, _experience_score(months, target_months), reason, evidence, "rule:experience")
+
+
+# One below fit.STRONG_SCORE (fit imports this module): experience short of the requirement never counts as strong (D113)
+EXPERIENCE_SHORT_MAX = 74
+
+
+def _experience_score(months: int, target_months: int) -> float:
+    """The share of the required months, as 0..100; short of the requirement at most EXPERIENCE_SHORT_MAX."""
+    score = 100 * months / target_months
+    return score if months >= target_months else min(score, EXPERIENCE_SHORT_MAX)
 
 
 # ── certificate ──
@@ -412,7 +423,7 @@ def score_llm(c: Criterion, candidate: Candidate, ctx: ScoringContext) -> Criter
     assert ctx.llm is not None
     cleaned = ctx.cleaned_cv(candidate)
     if not cleaned:
-        return score_retrieval(c, candidate, ctx)
+        return _retrieval_fallback(c, candidate, ctx)
     clean_items = ctx.clean_chunks(candidate)
     if not clean_items:
         return _result(c, 0, NO_EVIDENCE, [], f"llm:{ctx.llm.model}")
@@ -443,6 +454,7 @@ def score_llm(c: Criterion, candidate: Candidate, ctx: ScoringContext) -> Criter
             out = ctx.llm.complete_json(system, user, RubricOut, max_tokens=2000)
         except LLMError as e:
             log.warning("rubric scoring failed for criterion %s: %s", c.id, type(e).__name__)
+            telemetry.fallback("scoring", "llm_error")
             break
         if out.level == 0:
             return _result(c, 0, out.reason or "No relevant content", [], f"llm:{ctx.llm.model}")
@@ -452,10 +464,21 @@ def score_llm(c: Criterion, candidate: Candidate, ctx: ScoringContext) -> Criter
             if not cleaned.mentions_removed(q)
         ]
         verified = verify_quotes(candidate_quotes, candidate.text)
+        telemetry.quotes("scoring", len(out.evidence), len(verified))
         if verified:
             return _result(c, out.level, out.reason, verified, f"llm:{ctx.llm.model}")
         log.info("criterion %s: no evidence quote survived the check, retrying once", c.id)
-    return score_retrieval(c, candidate, ctx)
+    else:
+        telemetry.fallback("scoring", "no_verified_quote")
+    return _retrieval_fallback(c, candidate, ctx)
+
+
+def _retrieval_fallback(c: Criterion, candidate: Candidate, ctx: ScoringContext) -> CriterionResult:
+    """The retrieval score when the rubric cannot run, at most 50: retrieval cannot judge how strongly (D114, D118)."""
+    result = score_retrieval(c, candidate, ctx)
+    if result.score <= RULES_NEUTRAL_SCORE:
+        return result
+    return _result(c, RULES_NEUTRAL_SCORE, result.reason, list(result.evidence), result.method)
 
 
 # Relevance (0..1, see retrieval.Passage) → score, without an LLM
@@ -483,12 +506,14 @@ def score_retrieval(c: Criterion, candidate: Candidate, ctx: ScoringContext) -> 
 
 
 def _retrieval_or_neutral(c: Criterion, candidate: Candidate, ctx: ScoringContext) -> CriterionResult:
-    """Retrieval for vague `other` criteria; in AI_MODE=rules one it cannot judge gets the same neutral score for
-    everyone (D28)."""
+    """`other` criteria in AI_MODE=rules: the neutral score for everyone (D28); retrieval only shows where the CV mentions
+    it, since it cannot judge how strongly (D114, D117)."""
     result = score_retrieval(c, candidate, ctx)
-    if result.score == 0 and ctx.llm is None:
+    if ctx.llm is not None:
+        return result
+    if result.score == 0:
         return _result(c, RULES_NEUTRAL_SCORE, RULES_NEUTRAL_REASON, [], "rule:neutral", evidence_required=False)
-    return result
+    return _result(c, RULES_NEUTRAL_SCORE, result.reason, list(result.evidence), result.method)
 
 
 def _term_lines(term: str, text: str) -> list[str]:

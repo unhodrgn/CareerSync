@@ -44,6 +44,11 @@ block:
   - [젊은 인재, age]
   - [95년생 이후, age]
   - [Age limit 30, age]
+  - [군필자 우대, military.service]
+  - [병역필 또는 면제자, military.service]
+  - [병역 사항 확인, military.service]
+  - [군 복무 완료자, military.service]
+  - [Military service completed, military.service]
   - [기독교 신자 우대, religion]
   - [종교 활동, religion]
   - [장애 없는 분, health.disability]
@@ -80,6 +85,8 @@ allow:
   - 재산세 계산 시스템 개발
   - 결혼 정보 서비스 백엔드 개발
   - 나이브 베이즈 분류기 구현
+  - 전역 변수 관리 경험
+  - 군집 분석 모델 개발
   - 서버 30대 규모 클러스터 운영 경험
   - 어린이 교육 앱 개발
   - 건강 상태 모니터링 앱 개발

@@ -22,6 +22,7 @@ import {
 import { ApplicationStatusTag, employmentLabel } from '@/components/common/Labels';
 import { useSavedJobs } from '@/components/common/savedJobs';
 import { ErrorPanel, Loading } from '@/components/common/States';
+import { onTabListKey } from '@/components/common/tabKeys';
 import { ScoreGuide } from '@/components/seeker/Match';
 import { getLocaleTag, t, useLocale } from '@/i18n';
 import { APPLICATION_STATUSES, type ApplicationOut } from '@/types/application';
@@ -298,13 +299,14 @@ export default function Dashboard() {
             <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>
               {recos.length > 0 ? t('m6.dash.recommendedRoles') : t('m6.dash.openRoles')}
             </h2>
-            <div className={designStyles.segmented} role="tablist" aria-label={t('m6.dash.jobType')}>
+            <div className={designStyles.segmented} role="tablist" onKeyDown={onTabListKey} aria-label={t('m6.dash.jobType')}>
               {(['all', 'full_time', 'contract', 'intern'] as const).map((m) => (
                 <button
                   key={m}
                   type="button"
                   role="tab"
                   aria-selected={modeFilter === m}
+                  tabIndex={modeFilter === m ? 0 : -1}
                   className={designStyles.segBtn}
                   data-active={modeFilter === m}
                   onClick={() => setModeFilter(m)}

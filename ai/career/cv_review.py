@@ -21,6 +21,7 @@ from ai.embedding.skills import SkillDictionary
 from ai.guardrails.blocklist import Blocklist
 from ai.guardrails.cv_clean import CleanCv, clean_cv, unescape_quote
 from ai.guardrails.evidence import verify_quotes
+from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.extract import _RANGE, PROMPT_DIR, line_in_text, verified_experience
 from ai.parsing.profile import CvProfile
@@ -219,6 +220,7 @@ def _validate(
     cleaned: CleanCv | None = None,
 ) -> list[ReviewItem]:
     out = []
+    returned = kept = 0
     for item in raw:
         title, detail = _clean(item.title, 60), _clean(item.detail, 300)
         if not title or not detail:
@@ -228,8 +230,10 @@ def _validate(
         quote = unescape_quote(item.cv_quote, text) if item.cv_quote else None
         if quote and cleaned is not None and cleaned.mentions_removed(quote):
             quote = None
+        returned += bool(item.cv_quote)
         if quote and not verify_quotes([quote], text):
             quote = None
+        kept += quote is not None
         if quote_required and quote is None:
             log.info("CV review strength dropped (quote not in the CV): %s", title)
             continue
@@ -239,6 +243,7 @@ def _validate(
         out.append(ReviewItem(title, detail, quote))
         if len(out) == MAX_LLM_ITEMS:
             break
+    telemetry.quotes("cv_review", returned, kept)
     return out
 
 
@@ -274,6 +279,7 @@ def make_llm_review(text: str, blocklists: Sequence[Blocklist], llm: LLMClient) 
         return review_llm(text, blocklists, llm), f"llm:{llm.model}"
     except LLMError as e:
         log.warning("CV review by LLM failed, using rules: %s", type(e).__name__)
+        telemetry.fallback("cv_review", "llm_error")
         return None, "rules"
 
 

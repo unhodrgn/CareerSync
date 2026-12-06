@@ -9,7 +9,7 @@
 #
 # law_ref values are an unverified reading of the law; re-check their legal validity before the demo.
 
-version: "2026.10.1"
+version: "2026.12.1"
 
 rules:
   # ── 채용절차법 제4조의3 제1호: 구직자 본인의 용모·키·체중 등 신체적 조건 ──
@@ -136,6 +136,15 @@ rules:
       - '\d{2,4}\s*년생'
       - '\bage\s*(limit|under|below|above)\b'
       - '\bunder\s*\d{2}\s*(years|yrs)\b'
+  - id: military.service
+    category: military_service
+    law_ref: "남녀고용평등법 제2조 제1호 (간접차별)"
+    reason: "Completed military service applies almost only to men, so requiring or preferring it is indirect gender discrimination and cannot be used as an evaluation criterion."
+    patterns:
+      - '군필'
+      - '병역\s*(필|미필|면제|여부|사항|이행|의무)'
+      - '군\s*(미필|면제|복무)'
+      - '\bmilitary\s*service\b'
   - id: religion
     category: religion
     law_ref: "고용정책기본법 제7조"

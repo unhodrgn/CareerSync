@@ -22,6 +22,9 @@ x-backend: &backend
     LLM_PROVIDER: ${LLM_PROVIDER:-groq}
     LLM_API_KEY: ${LLM_API_KEY:-${GROQ_API_KEY:-}}
     LLM_MODEL: ${LLM_MODEL:-}
+    # 3.4 telemetry: USD per million tokens for the cost estimate in the ai_call log line; empty = no estimate
+    LLM_INPUT_USD_PER_MTOK: ${LLM_INPUT_USD_PER_MTOK:-}
+    LLM_OUTPUT_USD_PER_MTOK: ${LLM_OUTPUT_USD_PER_MTOK:-}
     # docs/DECISIONS.md D26: the demo uses e5 (about 1 GB, downloaded once into the hf-cache volume)
     EMBEDDING_MODEL: ${EMBEDDING_MODEL:-intfloat/multilingual-e5-base}
     EVALUATION_QUEUE_MODE: ${EVALUATION_QUEUE_MODE:-worker}

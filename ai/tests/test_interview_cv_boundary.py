@@ -1,7 +1,7 @@
 """The CV boundary of the practice interview (ai/interview/cv_context.py, sensitive.py; docs/DECISIONS.md D62).
 
 Synthetic CVs only, FakeLLM only, no network. The stored masked CV still holds age, gender and military-service text
-(Q24), so these tests prove that none of it can reach a model-bound input through any interview path: the planning prompt,
+(D115), so these tests prove that none of it can reach a model-bound input through any interview path: the planning prompt,
 the plan and its warm-up, the per-turn model input, `TurnContext.to_text()` used directly, and every
 line the interviewer may speak. The structure layer is proved with canary lines that no vocabulary could ever match,
 so a pass cannot be the vocabulary alone; the professional lines of the same CVs must survive."""
@@ -177,13 +177,13 @@ def raw_cv_lines(masked: str) -> list[str]:
     return [line.strip().lstrip("-• ").strip() for line in masked.splitlines() if line.strip()]
 
 
-# ── The premise (Q24) and the structure layer ──
+# ── The premise (D115) and the structure layer ──
 
 
 def test_premise_the_stored_masked_cv_still_carries_the_topics(lang):
-    """Q24: `mask_pii` is unchanged and does not remove these lines. If it ever does, update this test, keep the boundary."""
+    """D115: `mask_pii` is unchanged and does not remove these lines. If it ever does, update this test, keep the boundary."""
     stored = lang.masked
-    assert leaks(stored, lang.sensitive[:3]) and leaks(stored, ["병역", "Military"]), "the stored CV no longer carries them (Q24 closed?)"
+    assert leaks(stored, lang.sensitive[:3]) and leaks(stored, ["병역", "Military"]), "the stored CV no longer carries them (D115 changed?)"
     assert all(c in stored for c in CANARIES)
 
 

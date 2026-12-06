@@ -1,0 +1,38 @@
+/* Job editor spacing that used to be inline. Doubled classes beat the workspace/ui classes they sit beside, whatever
+   order the CSS files load in. */
+.basicsTitle.basicsTitle {
+  margin-bottom: 16px;
+}
+
+.leadCaption.leadCaption {
+  margin-top: 4px;
+}
+
+.busyRow {
+  margin-bottom: 12px;
+}
+
+.totalError {
+  margin-top: 10px;
+}
+
+.minW0 {
+  min-width: 0;
+}
+
+.critDesc.critDesc {
+  margin: 2px 0 0;
+}
+
+.removeBtn.removeBtn {
+  margin-top: 4px;
+}
+
+.seekerNote.seekerNote {
+  margin-top: 8px;
+}
+
+/* Width and colour come from the data (inline) */
+.segment {
+  transition: width 160ms ease;
+}
