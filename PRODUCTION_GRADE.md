@@ -92,17 +92,21 @@ Scope: horizontal scaling readiness, durable workers, persistent vector storage,
 
 Scope: browser-hardened auth, maintainable frontend architecture with automated E2E coverage, and full AI observability & regression benchmarking.
 
-- [ ] **3.1 Hardened cookie auth, token revocation & strict origin/URL checks**
+- [x] **3.1 Hardened cookie auth, token revocation & strict origin/URL checks**
   - Move JWT from `sessionStorage` to `HttpOnly; Secure; SameSite` cookies with refresh tokens and revocation (`token_version` / blocklist) on logout and password change.
   - Configure strict `CORSMiddleware` and validate `https?://` scheme on all external links rendered by the frontend.
-- [ ] **3.2 Frontend decomposition, CSS Modules & error/a11y hardening**
+  - Done: HttpOnly session cookies with 15-minute access tokens, refresh tokens and `token_version` revocation (D109, migration `0019`), strict CORS and Origin checks, external links through `safeUrl` (http/https only), Log in with Google linked to verified emails (D107, D110, migration `0020`); the CSP allows inline styles for the Google button only (D111).
+- [x] **3.2 Frontend decomposition, CSS Modules & error/a11y hardening**
   - Split oversized pages (`JobEditor.tsx`, `Interviews.tsx`, `Cv.tsx`, `AppShell.tsx`) into domain hooks and smaller components; replace inline `style={{ ... }}` with consistent CSS Modules.
   - Add a root React `ErrorBoundary` and `errorElement` on the `/` route; fix remaining accessibility gaps (focus trap in `OriginalCvDrawer`, arrow-key navigation for tablists, clean up stray `<audio>` nodes on LiveKit track detach).
-- [ ] **3.3 Frontend tooling & full E2E pipeline in CI**
+  - Done: `JobEditor`, `Interviews` and `Cv` became folders with a domain hook and subcomponents, `AppShell` was split into sidebar, menus and hooks; inline styles moved to CSS Modules (only data-driven widths and colours stay inline). Root `ErrorBoundary`, arrow/Home/End keys on every tablist, focus traps for the original-CV and mobile drawers, LiveKit audio elements removed on detach. Checked against local screenshot baselines and browser flows.
+- [x] **3.3 Frontend tooling & full E2E pipeline in CI**
   - Add ESLint + Prettier, Vitest + React Testing Library component coverage, and Playwright E2E flows (`login -> CV upload -> apply -> scoring -> interview`) executed in `.github/workflows/ci.yml`.
-- [ ] **3.4 AI observability & automated offline quality evaluation**
+  - Done: ESLint + Prettier, Vitest + React Testing Library, and the Playwright main flow (sign-up → CV upload → apply → scoring → practice interview) as CI jobs.
+- [x] **3.4 AI observability & automated offline quality evaluation**
   - Add standardized PII-free AI telemetry logs (latency, input/output tokens, estimated cost, rules fallback rate, dropped-quote rate per feature/model).
   - Build an automated offline AI evaluation suite to benchmark scoring and quote accuracy across prompt (`v2 -> v3`) and model upgrades.
+  - Done: `ai/llm/telemetry.py` logs `ai_call` / `ai_fallback` / `ai_quotes` lines with numbers and fixed names only; token prices from `LLM_INPUT_USD_PER_MTOK` / `LLM_OUTPUT_USD_PER_MTOK`. `scripts/run_eval.py` runs `data/eval/scoring_cases.json` through production scoring and compares reports with the baselines in `data/eval/baselines/`; real-model runs are allowed by D112. First results: rules agreement 0.85, `openai/gpt-oss-120b` 0.95; one finding is open as Q46.
 
 ---
 
@@ -110,3 +114,4 @@ Scope: browser-hardened auth, maintainable frontend architecture with automated 
 
 - **2026-12-04 — Stage 1 completed:** Hardened `interview_agent` secret representation, shutdown cleanup, and controller concurrency; unified `clean_cv()` and `</>` tag escaping across all LLM call sites; removed hardcoded Compose secret defaults and added production fail-closed startup checks; moved `career_service` and `cv_review_service` off `FOR UPDATE` locks during LLM calls via `career_llm_leases` (migration `0015`); cached CV passage embeddings inside `ScoringContext`. Verified with the root `pytest` suite (doc-drift guards included) and the `interview_agent` test suite.
 - **2026-12-05 — Stage 2 completed** (2.3 dropped; HSTS and the email flows deferred, see the notes above): worker queue and stored CV vectors (2.1, 2.2); DB quotas and rate limits (2.4); preloads, int32 ID bounds and KST dates (2.5); JD cache reuse and LLM retry/circuit breaker (2.6); LiveKit wrapper and dead-code cleanup (2.7); Nginx frontend with CSP, non-root images, hourly retention and CI audits (2.8); paging, server-side saved jobs, auto-refresh of pending evaluations, request abort and client cache (2.9). Migrations up to `0018`. Verified with the full root `pytest` suite on SQLite (all passing), the new migrations and tests on a disposable PostgreSQL, `npm run build`, and Compose runs in `AI_MODE=rules` checked in headless Chrome.
+- **2026-12-06 — Stage 3 completed:** cookie sessions with revocation and Google login (3.1); frontend split into folders with hooks and CSS Modules, error boundary and keyboard/focus fixes (3.2); lint, format, unit tests and the Playwright main flow in CI (3.3); PII-free AI telemetry, token prices as config and the offline scoring evaluation with real-model baselines (3.4). Migrations up to `0020`. Verified with the full root `pytest` suite, `npm run build`, Vitest, the Playwright main flow on a disposable Compose stack in `AI_MODE=rules`, and one real-model evaluation run.
