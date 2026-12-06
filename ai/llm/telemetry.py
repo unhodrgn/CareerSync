@@ -86,8 +86,11 @@ class Call:
     out_tokens: int | None = None
 
     def usage(self, in_tokens: object, out_tokens: object) -> None:
-        self.in_tokens = in_tokens if isinstance(in_tokens, int) else None
-        self.out_tokens = out_tokens if isinstance(out_tokens, int) else None
+        """Adds one response's tokens: a call that retried a bad output is billed for both responses."""
+        if isinstance(in_tokens, int):
+            self.in_tokens = (self.in_tokens or 0) + in_tokens
+        if isinstance(out_tokens, int):
+            self.out_tokens = (self.out_tokens or 0) + out_tokens
 
 
 @contextmanager

@@ -277,6 +277,24 @@ class GroqClient:
     def _complete_json(self, system: str, user: str, schema: type[T], max_tokens: int, call: telemetry.Call) -> T:
         self._breaker.before_call()
         payload = self._build_payload(system, user, schema, max_tokens)
+        # A bad model output (invalid JSON, wrong schema, unfinished, Groq's JSON-mode 400) is random, so it is asked
+        # for once more; it is not an outage, so it never counts toward the circuit breaker
+        for output_attempt in range(2):
+            response = self._post(payload)
+            call.usage(*_groq_usage(response))
+            try:
+                if response.status_code == 400:
+                    raise LLMError("LLM output failed Groq JSON validation", "invalid_output")
+                return self._parse_response(response, schema)
+            except LLMError as e:
+                if output_attempt:
+                    raise
+                log.info("LLM output unusable (%s), asking once more", e.kind)
+        raise AssertionError("unreachable")
+
+    def _post(self, payload: dict[str, Any]) -> Any:
+        """The response, after the transport retries; raises for an outage or a request error. A 400 comes back only
+        for Groq's json_validate_failed (the model's output, not the request)."""
         httpx = self._httpx
         response = None
         for attempt in range(self.max_retries + 1):
@@ -299,17 +317,28 @@ class GroqClient:
                     continue
                 self._breaker.record_failure()
                 raise LLMError(f"LLM API error HTTPStatusError {response.status_code}", f"http_{response.status_code}")
-            if response.status_code >= 400:
+            if response.status_code >= 400 and not _json_validate_failed(response):
                 raise LLMError(f"LLM API error HTTPStatusError {response.status_code}", f"http_{response.status_code}")
             break
 
         assert response is not None
         self._breaker.record_success()
-        call.usage(*_groq_usage(response))
-        return self._parse_response(response, schema)
+        return response
 
     def close(self) -> None:
         self._client.close()
+
+
+def _json_validate_failed(response: Any) -> bool:
+    """Groq's JSON mode refused the model's output (400 `json_validate_failed`). Only the code is read, never the
+    `failed_generation` it carries."""
+    if response.status_code != 400:
+        return False
+    try:
+        error = response.json().get("error")
+        return isinstance(error, dict) and error.get("code") == "json_validate_failed"
+    except (ValueError, AttributeError):
+        return False
 
 
 def _groq_usage(response: Any) -> tuple[object, object]:

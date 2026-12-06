@@ -268,6 +268,7 @@ export function useInterviewRoom({ reloadHistory, onFinished }: { reloadHistory:
     } catch (e) {
       cleanupRoom();
       setRoomState('idle');
+      setStatusMsg(t('m6.sInt.statusReady'));
       setRoomError(errorText(e));
       if (createdOrRejoined) reloadHistory();
     } finally {

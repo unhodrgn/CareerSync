@@ -1,5 +1,5 @@
 {
-  "about": "Synthetic CVs for the offline scoring evaluation (ai/eval/run.py). No real person: names, emails and phone numbers are invented and masked before scoring, as at upload. Each criterion is labelled met (the CV shows it) or not, and a met criterion may name a phrase its evidence should contain. Changing a label changes the pytest thresholds in ai/tests/test_eval.py.",
+  "about": "Synthetic CVs for the offline scoring evaluation (ai/eval/run.py). No real person: names, emails and phone numbers are invented and masked before scoring, as at upload. Each criterion is labelled met (the CV shows it well enough for a strong score, STRONG_SCORE 75) or not: experience short of the requirement stays below 75 (D113), and one plain instance of a project/other criterion is 50 (D114); and a met criterion may name a phrase its evidence should contain. Changing a label changes the pytest thresholds in ai/tests/test_eval.py.",
   "today": "2026-12-01",
   "cases": [
     {
@@ -67,7 +67,7 @@
         { "name": "Go", "category": "skill", "weight": 10, "met": false },
         { "name": "AWS 자격증", "category": "certificate", "weight": 10, "met": true, "evidence": "AWS" },
         { "name": "경력 7년 이상", "category": "experience", "weight": 15, "met": false },
-        { "name": "장애 대응 자동화 경험", "description": "장애 감지와 복구를 자동화한 경험", "category": "project", "weight": 30, "met": true, "evidence": "자동화" }
+        { "name": "장애 대응 자동화 경험", "description": "장애 감지와 복구를 자동화한 경험", "category": "project", "weight": 30, "met": false, "note": "one plain instance, no scope or result: 50 (D114)" }
       ]
     },
     {
@@ -79,7 +79,7 @@
         { "name": "PyTorch", "category": "skill", "weight": 25, "met": true, "evidence": "PyTorch" },
         { "name": "TensorFlow", "category": "skill", "weight": 10, "met": false },
         { "name": "인공지능학과 전공", "category": "education", "weight": 15, "met": true, "evidence": "인공지능" },
-        { "name": "논문 게재 경험", "description": "학회나 저널에 논문을 게재한 경험", "category": "other", "weight": 30, "met": true, "evidence": "논문" },
+        { "name": "논문 게재 경험", "description": "학회나 저널에 논문을 게재한 경험", "category": "other", "weight": 30, "met": false, "note": "one paper, no further scope: 50 (D114)" },
         { "name": "경력 5년 이상", "category": "experience", "weight": 20, "met": false }
       ]
     },

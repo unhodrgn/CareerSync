@@ -35,7 +35,7 @@
 - [x] PostgreSQL migration QA (M0 reset and M1 restore) on the approved existing test database *(passed 21/11/2026 and accepted by Long; outcome recorded in D70; the database ends at revision `0012` with no data and no seed)*
 - [x] PostgreSQL test tiers, JSONB diagnostics and concurrency verification against the same database *(§4A.5; Tiers A, B and C, the race repeats and the JSONB diagnostics passed on 21 and 22/11/2026 after the fixes of D73 to D75; the schema was restored and `alembic check` passed on 22/11/2026; outcome in D77)*
 - [x] Q42 resolved *(the one index `uq_job_criteria_job_name` is filtered out of the comparison in `backend/migrations/env.py`; `alembic check` exits 0 at head; D76)*
-- [x] M5 — realtime interview agent *(S0–S5 done; Linux lock frozen and live checklist C1–C8 closed on Compose; not production-ready: Q24, Q35 open)*
+- [x] M5 — realtime interview agent *(S0–S5 done; Linux lock frozen and live checklist C1–C8 closed on Compose; not production-ready: Q35 open)*
 - [x] Full English conversion before M6 (D94 PR 2/3 & PR 3/3, D95) *(11 `v2` English prompts, English PII tokens, rules outputs, blocklists/resources, `interview_agent/` default `en` + spoken PII + `devclient/`, English `demo_cv.pdf` + `scripts/seed.py`, and synced docs; verified offline via `scripts/run_all_tests.py` + `frontend` build)*
 - [ ] Anam Avatar integration on `interview_agent/` + `devclient/` with audio-only fallback (D90) *(implemented, offline tests + Compose Case 1 audio-only + Case 2 error fallback + Case 3 live Anam video/audio session 14 verified; pending user's visual lip-sync & live English voice check on `devclient/`)*
 - [x] M6 — full frontend rebuild including AI Interview UI (D88, D96) *(implemented and locally verified offline)*
@@ -190,7 +190,7 @@ The PostgreSQL rows ran with the hashing embedder and the fake LLM (no model cal
 
 **Earlier local baseline:** 3,088 passed, 57 skipped before Stage 1 guard and surrogate additions. This is historical; the latest full-suite result is recorded in Section 1.
 
-**Status:** Implemented and locally verified; verified on PostgreSQL (migrations, D70; gated tests, JSONB and concurrency, D77). Not production-ready: Q24, Q35 and Q39 are open and M5 is not started.
+**Status:** Implemented and locally verified; verified on PostgreSQL (migrations, D70; gated tests, JSONB and concurrency, D77). Not production-ready: Q35 and Q39 are open (Q24 closed, D115) and M5 is not started.
 
 ### 4.3 M4 Operational Rules and Known Limits
 
@@ -317,7 +317,7 @@ The runbook and the full record of the migration QA (21/11/2026) and the Postgre
 - [x] Add tests for disconnect, deletion and end-of-session behavior *(offline, against the real application: deletion, the seeker's End, leaving, a closed transport, time, consent withdrawal; a real LiveKit disconnect is the live check C6c)*
 - [x] Verify model/agent boundaries and avoid bypassing the approved `compose()` / `ask()` flow *(S2: `interview_agent/` is in the architecture scans; D80)*
 
-**Status:** Completed (S0 to S5): the Linux lock is frozen and the live checklist C1 to C8 closed on the Compose stack on 25/11/2026 (§5.9). Not production-ready: Q24 and Q35 are open. The plan (§5.1 to §5.8, removed on 04/12/2026) was approved by Long on 22/11/2026 with changes (D79, D80, D81; Q35 widened).
+**Status:** Completed (S0 to S5): the Linux lock is frozen and the live checklist C1 to C8 closed on the Compose stack on 25/11/2026 (§5.9). Not production-ready: Q35 is open (Q24 closed, D115). The plan (§5.1 to §5.8, removed on 04/12/2026) was approved by Long on 22/11/2026 with changes (D79, D80, D81; Q35 widened).
 
 **Milestone order after M5 (Long, 23/11/2026).** (1) The Anam avatar on the interview agent, tested with the developer client (`interview_agent/devclient/`); then (2) M6, which is now a full rebuild of the frontend that includes the interview UI (§6). Neither is planned in detail yet: each gets its own plan, approved before work starts. This is an order, not a decision record: nothing about it is in `docs/DECISIONS.md` (D55 still calls the avatar optional).
 
@@ -352,7 +352,7 @@ Mutation checks (throwaway plugins outside the repository): with the abort turne
 
 **S3 demo over real HTTP (22/11/2026).** The backend ran on the pinned FastAPI against the same scratch SQLite file. A runner in the model mode (a counting fake model, not Groq) started a session and answered once (1 model call); the seeker then withdrew the consent through `DELETE /api/users/me/consent/ai`: the seeker's detail read `aborted` / `consent_withdrawn` with 3 turns stored; the next `answer()` stopped with `consent_withdrawn`, the model was not called again, and no turn was stored afterwards.
 
-**S4 live run (22/11/2026, 16:27 UTC; session 3, `seeker2@demo.test`, `AI_MODE=llm`).** The first attempt crashed in every job before anything was spoken: the LiveKit Groq plugin was imported inside the job, off the main thread, and LiveKit registers a plugin only on the main thread. Fixed before this run: `turn_model.py` imports the plugin at the top and `voice.py` imports it when the worker starts; a setup failure now ends the job (`setup_failed`) and deletes the room so the seeker can join the same session again (Q43). Results, from the timing report (`interview_agent/.runs`, numbers only) and Long's own assessment:
+**S4 live run (22/11/2026, 16:27 UTC; session 3, `seeker2@demo.test`, `AI_MODE=llm`).** The first attempt crashed in every job before anything was spoken: the LiveKit Groq plugin was imported inside the job, off the main thread, and LiveKit registers a plugin only on the main thread. Fixed before this run: `turn_model.py` imports the plugin at the top and `voice.py` imports it when the worker starts; a setup failure now ends the job (`setup_failed`) and deletes the room so the seeker can join the same session again (D116). Results, from the timing report (`interview_agent/.runs`, numbers only) and Long's own assessment:
 
 | Item | Result |
 |---|---|
@@ -445,7 +445,7 @@ The M5 plan (stack options, scope, architecture, required behaviours, files, sta
 
 ### 7.2 Privacy, Security & Reliability
 
-- [ ] Resolve Q24
+- [x] Resolve Q24 *(D115)*
 - [ ] Resolve Q35 before production model use
 - [x] Resolve Q39 *(closed 22/11/2026, D81)*
 - [ ] Review authentication and authorization for every new route
@@ -487,7 +487,7 @@ The M5 plan (stack options, scope, architecture, required behaviours, files, sta
 
 ### 8.2 Release Readiness
 
-- [ ] Resolve production blockers Q24 and Q35 *(Q39 closed, D81)*
+- [ ] Resolve production blockers Q24 and Q35 *(Q39 closed, D81; Q24 closed, D115)*
 - [ ] Review environment variables and deployment configuration
 - [ ] Verify no credentials, `.env` files or local secrets are included
 - [ ] Review migrations and database restore procedure
@@ -512,29 +512,29 @@ The M5 plan (stack options, scope, architecture, required behaviours, files, sta
 | M4 — Database and seeker API | Implemented, locally verified and verified on PostgreSQL; not production-ready | S1–S4.5 implemented; migration QA passed (D70); the gated tests, the JSONB diagnostics and the concurrency tests passed on PostgreSQL (D77). Q24, Q35, Q39 and M5 are open. |
 | PostgreSQL safety hardening | Completed; exercised on PostgreSQL | W1/W2/W3/W5 and 80 N1–N9 tests added; the guards ran in front of every PostgreSQL step and the N1–N9 tests passed on PostgreSQL (D77). |
 | PostgreSQL QA | Passed: migration QA (M0 + M1) 21/11/2026; test tiers, restore and `alembic check` 22/11/2026 | Tiers A, B and C passed after the fixes of D73 to D75 (outcome D77); the schema was restored, and `alembic check` exits 0 with the filter of D76. The database is at `0012` (28 application tables), no data, no seed. Scope in D71; procedures and results in §4A.4 and §4A.5. The close-out is complete (CO4, the docstrings of eight test files, done 22/11/2026). |
-| M5 — Realtime agent | Implemented, locally verified, and live-verified on Compose (not production-ready: Q24, Q35 open) | Internal agent API, the agent core, consent withdrawal (D81), join token route, and LiveKit voice worker/controller/`devclient/` exist; the 147 gated tests (the 7 of M5 included) passed on PostgreSQL; Compose `agent` image uses frozen `requirements.linux.lock.txt` (`--no-deps` + `pip check`); live checklist C1–C8 closed across sessions 3, 6 (live Korean speech), and 8–11 (25/11/2026, headless `livekit.rtc` on Compose). |
+| M5 — Realtime agent | Implemented, locally verified, and live-verified on Compose (not production-ready: Q35 open) | Internal agent API, the agent core, consent withdrawal (D81), join token route, and LiveKit voice worker/controller/`devclient/` exist; the 147 gated tests (the 7 of M5 included) passed on PostgreSQL; Compose `agent` image uses frozen `requirements.linux.lock.txt` (`--no-deps` + `pip check`); live checklist C1–C8 closed across sessions 3, 6 (live Korean speech), and 8–11 (25/11/2026, headless `livekit.rtc` on Compose). |
 | Anam Avatar (D90) | Implemented, locally verified, and live-verified on Compose (`Case 1`–`3` headless; visual lip-sync check on `devclient/` pending) | `livekit-plugins-anam==1.8.12` wired in `voice.py`, `config.py`, `timing.py`, Compose, and `devclient/` (avatar video + local-only muted camera preview + `setTrackSubscriptionPermissions`); rebuilds a fresh `AgentSession` on failure/timeout; verified in offline tests and live Compose sessions 12 (`INTERVIEW_AGENT_AVATAR=off`), 13 (`APIStatusError` 401 -> `avatar=audio_only`), and 14 (live Anam `avatar=anam`, `start_to_join_s=1.301`, `409` video frames, synchronized audio playback, `1.312 s` cutoff on `/end`). Default speech language switched to `en` per D95 (`devclient/` and `interview_agent` offline tests updated). Live English voice + human visual lip-sync check on `devclient/` remains optional before M6. |
 | Pre-M6 English completion (D95) | Implemented, doc-synced, and offline-verified | `before_m6` Batches 1–4 complete: `ai/prompts/v2/` (`PROMPT_VERSION` = `v2`), English PII tokens/rules/blocklists/resources, English `interview_agent` (`en` default) + `devclient/`, English `data/demo/demo_cv.pdf` + `scripts/seed.py`, D95 + doc sync. Full offline `run_all_tests.py` + `frontend` build passed. |
 | M6 — Frontend rebuild & interview UI | Implemented and locally verified offline | Full frontend rebuild including the interview UI (D88, D96); shell and motion amended by D98. |
 | M6.1 / M6.2 — UI standardization, recruiter overview, avatar, universal JD analysis | Implemented and locally verified offline | Migrations `0013` and `0014` (PR #40, PR #41); see §1. |
 | M7 — Audit waves 1–4 | Completed (30/11/2026) | Contract, AI rule 6, i18n and documentation fixes (D98). |
 | UI languages (D99) | Implemented | English (default), Korean and Vietnamese with a runtime switch (PR #46); doc cleanup 04/12/2026. |
-| Platform integration/release | Not Started | Depends on the end-to-end validation of §7, the pending Anam visual check (D90) and open legal/matching decisions (Q14, Q24, Q35). |
+| Platform integration/release | Not Started | Depends on the end-to-end validation of §7, the pending Anam visual check (D90) and open legal/matching decisions (Q14, Q35). |
 
 ### Current Blocking Issue
 
-**No technical blocker.** The migration QA (M0 + M1) passed on 21/11/2026 (D70). The PostgreSQL test tiers passed, the schema was restored and `alembic check` exits 0 (22/11/2026; D76, D77). The documentation guards run clean: Q41 is closed by D72, which exempts this tracker from three of them. M5 live checks (C1–C8) and the Linux dependency lock closed on 25/11/2026; Anam Avatar implementation + audio-only fallback (D90) is verified offline and on Compose (sessions 12–13); what remains before M6/release is the visual Case 3 Anam check on `devclient/`, the M6 frontend rebuild (D88), and open legal/matching decisions (Q14, Q24, Q35).
+**No technical blocker.** The migration QA (M0 + M1) passed on 21/11/2026 (D70). The PostgreSQL test tiers passed, the schema was restored and `alembic check` exits 0 (22/11/2026; D76, D77). The documentation guards run clean: Q41 is closed by D72, which exempts this tracker from three of them. M5 live checks (C1–C8) and the Linux dependency lock closed on 25/11/2026; Anam Avatar implementation + audio-only fallback (D90) is verified offline and on Compose (sessions 12–13); what remains before M6/release is the visual Case 3 Anam check on `devclient/`, the M6 frontend rebuild (D88), and open legal/matching decisions (Q14, Q35).
 
 ### Next Priority
 
 1. Phase 2 Case 3: user visual Anam Avatar lip-sync verification on `interview_agent/devclient/` with real Anam credentials.
-2. Phase 7 (§7): platform integration and end-to-end testing. Q14, Q24 and Q35 remain open before production use.
+2. Phase 7 (§7): platform integration and end-to-end testing. Q14 and Q35 remain open before production use.
 
 ### Open Items and Decisions
 
 | Item | Status | Handling |
 |---|---|---|
-| Q24 | Open | Keep unresolved; use the authoritative decision record for exact scope. |
+| Q24 | Closed (D115) | Every model input is built from `clean_cv`; the stored masked text keeps the lines. |
 | Q35 — processor disclosure / consent | Open — production blocker | Per D52 and Q35, PII-masked text goes to Groq (the Interview Agent's per-turn analysis), and the candidate's raw voice goes to LiveKit Inference for speech recognition and, with the turn detector pinned to `v1` in the PoC, for turn detection. Masking is best effort (D39, D53). Whether these processors need the same legal check as Q29, and a notice that names them to the candidate, is open. Current consent wording does not name the processors (D65). Resolve before production use; do not call current consent legal approval. |
 | Q39 — consent withdrawal during a live session | Closed 22/11/2026 (D81) | Option (c): withdrawing the AI consent ends the seeker's active sessions (`consent_withdrawn`), and the agent checks the context before each model call. Implemented in M5 stage S3 and locally verified; the PostgreSQL race test has not been run. |
 | Q41 — tracker vs doc-drift guards | Closed 21/11/2026 (D72) | Long excluded this tracker from the English-only, hand-typed-test-count and referenced-ID guards: it is a working tracker, not a source of decisions. One named entry, `TRACKER` in `backend/tests/docs/markdown.py`, applied by those three tests only; every other guard, the folder-tree guard included, still reads it. The tracker's own text is not changed by this. |
@@ -618,7 +618,7 @@ Add a new row whenever a coherent implementation, verification, migration, decis
 4. Keep **implemented**, **locally verified**, **verified on PostgreSQL**, and **production-ready** as separate states.
 5. Record exact test commands and actual result counts, including skipped tests and why they were skipped.
 6. Update the progress log after each coherent completed batch or important blocker.
-7. Keep open decisions Q24 and Q35 visible until formally resolved.
+7. Keep open decision Q35 visible until formally resolved.
 8. Do not treat a plan, prompt, code review or skipped PostgreSQL test as proof that PostgreSQL behavior passed.
 9. Do not execute destructive database operations until the read-only inventory has been reviewed and the user has explicitly approved the operation.
 10. Never bypass database safety guards. Never read `.env` or `.mcp.json` for this QA workflow.

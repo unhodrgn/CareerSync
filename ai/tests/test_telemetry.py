@@ -182,3 +182,11 @@ def test_cv_review_logs_its_quotes_and_fallback_without_cv_text(lines):
     invented = {"strengths": [{"title": "Kafka", "detail": "운영 경험", "cv_quote": "Kafka 클러스터 50대 운영"}], "improvements": []}
     assert make_llm_review(SAMPLE_CV, [], FakeLLM(invented)) == (None, "rules")
     assert lines() == ["ai_quotes feature=cv_review returned=1 kept=0", "ai_fallback feature=cv_review reason=llm_error"]
+
+
+def test_a_call_that_retried_a_bad_output_counts_the_tokens_of_both_responses():
+    call = telemetry.Call()
+    call.usage(1000, 500)
+    call.usage(None, None)  # a response without usage keeps what was counted
+    call.usage(1000, 600)
+    assert (call.in_tokens, call.out_tokens) == (2000, 1100)
