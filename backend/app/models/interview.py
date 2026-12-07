@@ -32,6 +32,7 @@ from sqlalchemy import text as sql_text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from ai.lang import DEFAULT_LANGUAGE, language_check
 from app.db.session import Base
 
 InterviewJson = JSON(none_as_null=True).with_variant(JSONB(none_as_null=True), "postgresql")
@@ -68,6 +69,7 @@ class InterviewSession(Base):
         CheckConstraint(_in("status", InterviewStatus.ALL), name="ck_interview_sessions_status"),
         CheckConstraint("feedback_attempts >= 0", name="ck_interview_sessions_feedback_attempts"),
         CheckConstraint("feedback IS NULL OR feedback_method IS NOT NULL", name="ck_interview_sessions_feedback_method"),
+        CheckConstraint(language_check("language"), name="ck_interview_sessions_language"),
         Index("ix_interview_sessions_seeker_created", "seeker_id", "created_at"),
         # A seeker has at most one session that is planning, created or live
         Index(
@@ -94,6 +96,8 @@ class InterviewSession(Base):
     plan_method: Mapped[str | None] = mapped_column(String(80))
     plan_sha256: Mapped[str | None] = mapped_column(String(64))
     prompt_version: Mapped[str] = mapped_column(String(20))
+    # The language of the plan, the interviewer and the feedback, chosen when the session is created (D119)
+    language: Mapped[str] = mapped_column(String(2), default=DEFAULT_LANGUAGE, server_default=DEFAULT_LANGUAGE)
     # The InterviewLimits the session runs with
     limits: Mapped[dict] = mapped_column(InterviewJson)
     # coverage_snapshot of the engine (codes only), as validated by the backend

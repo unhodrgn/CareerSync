@@ -118,6 +118,7 @@ class _Source:
     interrupted: bool  # aborted, and the last coverage the agent posted says it was still listening (D64)
     attempts: int
     turns: tuple[Turn, ...]
+    language: str  # the session's: the report is written in it (D119)
 
 
 @dataclass(frozen=True)
@@ -132,6 +133,7 @@ class _Kit:
     resources: Resources
     skills: SkillDictionary
     blocklists: tuple[Blocklist, ...]
+    language: str
 
 
 @dataclass(frozen=True)
@@ -240,7 +242,7 @@ def ensure(db: Session, user: User, session_id: int, *, clock: Clock = utcnow) -
 
     blocklists = tuple(career_service.interview_blocklists())
     views = _build_views(source, blocklists)
-    kit = _Kit(ai_runtime.resources(), ai_runtime.skills(), blocklists)
+    kit = _Kit(ai_runtime.resources(), ai_runtime.skills(), blocklists, source.language)
     llm = ai_runtime.llm()  # None in rules mode
 
     if not views.trusted:
@@ -280,7 +282,7 @@ def _read(db: Session, user: User, seeker_id: int, session_id: int, now: datetim
         )
     )
     interrupted = eff.status == InterviewStatus.ABORTED and coverage is not None and coverage.get("phase") == "listening"
-    return _Source(row.id, seeker_id, row.plan, row.plan_sha256, coverage, interrupted, int(row.feedback_attempts or 0), turns)
+    return _Source(row.id, seeker_id, row.plan, row.plan_sha256, coverage, interrupted, int(row.feedback_attempts or 0), turns, row.language)
 
 
 # ── The views ──
@@ -319,19 +321,19 @@ def _build_views(source: _Source, blocklists: tuple[Blocklist, ...]) -> _Views:
 
 
 def _rules_report(views: _Views, kit: _Kit) -> FeedbackReport:
-    return rules_feedback(views.safe_turns, views.safe_plan, resources=kit.resources, skills=kit.skills, blocklists=kit.blocklists)
+    return rules_feedback(views.safe_turns, views.safe_plan, resources=kit.resources, skills=kit.skills, blocklists=kit.blocklists, language=kit.language)
 
 
 def _would_ask(views: _Views, kit: _Kit) -> bool:
     """True when `make_feedback` would send a request: the exact test it applies itself (no questions, no answers or a seam that matches
     the vocabulary give None). It is asked before anything is reserved, so a reservation is never spent on a call that cannot happen."""
-    return feedback_request(views.safe_turns, views.safe_plan, blocklists=kit.blocklists, skills=kit.skills) is not None
+    return feedback_request(views.safe_turns, views.safe_plan, blocklists=kit.blocklists, skills=kit.skills, language=kit.language) is not None
 
 
 def _model_report(safe_turns: tuple[SafeTurn, ...], safe_plan: SafePlan, kit: _Kit, llm: LLMClient) -> FeedbackReport:
     """The one model call of a lease: `make_feedback` composes the request from the two views and sends it. It never raises on a model
     problem: a failed call, an invalid answer or nothing usable gives the rules report, whose method is "rules"."""
-    return make_feedback(safe_turns, safe_plan, resources=kit.resources, skills=kit.skills, blocklists=kit.blocklists, llm=llm)
+    return make_feedback(safe_turns, safe_plan, resources=kit.resources, skills=kit.skills, blocklists=kit.blocklists, llm=llm, language=kit.language)
 
 
 # ── T1: the lease, the attempt and the reservation ──

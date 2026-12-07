@@ -142,7 +142,7 @@ def test_make_bank_sends_the_job_text_and_the_criteria_cut():
 def _capture_planner(monkeypatch):
     seen = {}
 
-    def fake(job_title, job_text, criteria, masked_text, embedder, blocklists, llm):
+    def fake(job_title, job_text, criteria, masked_text, embedder, blocklists, llm, language="en"):
         seen.update(job_title=job_title, job_text=job_text, criteria=criteria, masked_text=masked_text, llm=llm)
         return [], "rules"
 

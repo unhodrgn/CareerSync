@@ -1,4 +1,5 @@
 // Mirrors backend/app/schemas/interview.py.
+import type { Locale } from '@/components/common/locale';
 
 export interface ConsentItemOut {
   key: string;
@@ -23,6 +24,8 @@ export interface InterviewCreateIn {
   consent_transcript: boolean;
   consent_version: string;
   depth?: 1 | 2 | 3;
+  /** Default: the seeker's UI language (D119). */
+  language?: Locale;
 }
 
 export interface TopicOut {
@@ -49,6 +52,7 @@ export interface SessionOut {
   end_reason: string | null;
   plan_method: string | null;
   depth: number | null;
+  language: Locale;
   max_seconds: number | null;
   created_at: string;
   started_at: string | null;

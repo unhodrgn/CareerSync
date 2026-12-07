@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { clearApiCache } from '@/api/cache';
 import { api, SESSION_EXPIRED_EVENT } from '@/api/client';
+import { useLocale } from '@/i18n';
 import { paths } from '@/routes/paths';
 import type { GoogleRegisterIn, UserOut } from '@/types/auth';
 import type { Role } from '@/types/common';
@@ -31,6 +32,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUserState] = useState<UserOut | null>(null);
   const [status, setStatus] = useState<AuthStatus>(() => (hasSession() ? 'loading' : 'guest'));
   const [sessionExpired, setSessionExpired] = useState(false);
+  const { locale } = useLocale();
+
+  // The account keeps the language chosen in the UI, so AI text made for the user follows it (D119)
+  useEffect(() => {
+    if (!user || user.locale === locale) return;
+    let cancelled = false;
+    api
+      .updateMe({ locale })
+      .then((next) => {
+        if (!cancelled) setUserState(next);
+      })
+      .catch(() => undefined); // the next change or sign-in tries again
+    return () => {
+      cancelled = true;
+    };
+  }, [user, locale]);
 
   // A session from an earlier visit (any tab of this browser): load its user, or stay a guest if it has ended
   useEffect(() => {

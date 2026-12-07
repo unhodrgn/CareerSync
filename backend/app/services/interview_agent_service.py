@@ -5,7 +5,7 @@ session's room first (`app/core/agent_auth.py`). It is a read: nothing is settle
 
 What the agent gets: the plan the backend stored (canonical, no CV quote, no weight), its digest, the limits the session runs with, the
 effective status and deadlines (`interview_time.derive`, so a session past its deadline reads `aborted`), the last stored sequence number,
-whether the seeker has the current AI consent (D81), and the seeker's display name as `mask_names`, so that the agent masks the name before
+whether the seeker has the current AI consent (D81), the session's language (D119), and the seeker's display name as `mask_names`, so that the agent masks the name before
 any model sees an answer (D80 (3); the agent keeps it in memory only). Never: the CV, the email, a weight, the feedback, the coverage.
 An unknown, deleted or expired session is 404 `INTERVIEW_NOT_FOUND`, as everywhere in the interview API.
 """
@@ -36,6 +36,7 @@ class AgentContext:
     last_seq: int
     ai_consent: bool
     mask_names: tuple[str, ...]
+    language: str
 
 
 def context(db: Session, session_id: int, *, clock: Clock = utcnow) -> AgentContext:
@@ -61,6 +62,7 @@ def context(db: Session, session_id: int, *, clock: Clock = utcnow) -> AgentCont
         last_seq=int(last_seq or 0),
         ai_consent=seeker is not None and interview_service.has_ai_consent(seeker),
         mask_names=(name,) if name else (),
+        language=row.language,
     )
     db.rollback()  # a read: end the transaction it opened
     return result

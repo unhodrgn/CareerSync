@@ -44,6 +44,7 @@ from sqlalchemy.exc import IntegrityError, SQLAlchemyError
 from sqlalchemy.orm import Session
 
 from ai.interview import InterviewPlan, PlanCriterion, plan_view_from
+from ai.lang import LANGUAGES
 from ai.parsing.extract import PROMPT_VERSION
 from app.core.config import settings
 from app.core.errors import AppError
@@ -109,6 +110,7 @@ class SessionView:
     end_reason: str | None
     plan_method: str | None
     depth: int | None
+    language: str
     max_seconds: int | None
     created_at: datetime
     started_at: datetime | None
@@ -198,10 +200,13 @@ def create_session(
     consent_transcript: object,
     consent_version: object,
     depth: int = 2,
+    language: str | None = None,
     clock: Clock = utcnow,
 ) -> CreatedSession:
     if type(depth) is not int or depth not in (1, 2, 3):
         raise ValueError("depth must be 1, 2, or 3")
+    if language is not None and language not in LANGUAGES:
+        raise ValueError("language must be en, ko or vi")
     _seeker_only(user)
     profile = recommendation_service.check_seeker(db, user)
     job = _open_job(db, job_id)
@@ -209,6 +214,7 @@ def create_session(
     criteria = _plan_criteria(db, job.id)
     seeker_id, profile_id, cv_document_id = user.id, profile.id, profile.cv_document_id
     job_pk, job_title, job_text = job.id, job.title, job.description
+    language = language or user.locale
 
     now = now_from(clock)
     settle(db, seeker_id, now)  # a stale session must not keep the seeker from starting a new one
@@ -216,7 +222,7 @@ def create_session(
     _best_effort(db, lambda: purge_expired(db, now=now, seeker_id=None, batch=settings.INTERVIEW_LAZY_PURGE_BATCH))
 
     llm = ai_runtime.llm()  # None in rules mode
-    session_id, plan_claimed = _reserve(db, seeker_id, job_pk, profile_id, llm is not None, now)  # T1, committed
+    session_id, plan_claimed = _reserve(db, seeker_id, job_pk, profile_id, language, llm is not None, now)  # T1, committed
     limited = llm is not None and not plan_claimed
 
     stored_cv = _read_stored_cv(db, cv_document_id)
@@ -233,6 +239,7 @@ def create_session(
             limits=limits_from_settings(),
             llm=llm if plan_claimed else None,
             depth=depth,
+            language=language,
         )
     except PlanRefused as refused:
         _abort_planning(db, session_id, "plan_unavailable", clock)
@@ -273,7 +280,9 @@ def create_session(
     return CreatedSession(_view(db, row, title, t3), limited)
 
 
-def _reserve(db: Session, seeker_id: int, job_id: int, cv_profile_id: int, model_configured: bool, now: datetime) -> tuple[int, bool]:
+def _reserve(
+    db: Session, seeker_id: int, job_id: int, cv_profile_id: int, language: str, model_configured: bool, now: datetime
+) -> tuple[int, bool]:
     """T1: the planning session and its reservations, in one transaction. (session id, whether a planning-model attempt was
     reserved.) A refusal rolls the whole transaction back, so it takes nothing."""
     row = InterviewSession(
@@ -282,6 +291,7 @@ def _reserve(db: Session, seeker_id: int, job_id: int, cv_profile_id: int, model
         cv_profile_id=cv_profile_id,
         status=InterviewStatus.PLANNING,
         prompt_version=PROMPT_VERSION,
+        language=language,
         limits=limits_data(limits_from_settings()),
         consent_version=settings.INTERVIEW_CONSENT_VERSION,
         consent_at=now,
@@ -457,6 +467,7 @@ def _view(db: Session, row: InterviewSession, title: str, now: datetime) -> Sess
         end_reason=eff.end_reason,
         plan_method=row.plan_method,
         depth=depth,
+        language=row.language,
         max_seconds=limits.get("max_seconds"),
         created_at=as_utc(row.created_at),  # type: ignore[arg-type]
         started_at=as_utc(row.started_at),

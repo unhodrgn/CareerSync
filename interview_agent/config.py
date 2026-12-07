@@ -98,7 +98,7 @@ def load_settings(env: Mapping[str, str] | None = None) -> AgentSettings:
 # | `INTERVIEW_AGENT_STT_MODEL` | `deepgram/nova-3` | LiveKit Inference speech recognition model |
 # | `INTERVIEW_AGENT_TTS_MODEL` | `cartesia/sonic-3` | LiveKit Inference speech synthesis model |
 # | `INTERVIEW_AGENT_TTS_VOICE` | a Cartesia sample voice | The voice id; change it to customize the interviewer's voice |
-# | `INTERVIEW_AGENT_LANGUAGE` | `en` | Language passed to STT and TTS (`en`, `ko`, …) |
+# | `INTERVIEW_AGENT_LANGUAGE` | `en` | Fallback language (`en`, `ko`, `vi`) when the session context has none; a session runs in its own language (D119) |
 # | `INTERVIEW_AGENT_ENDPOINT_MIN_SECONDS` | `3.0` | Wait after the candidate's last speech when the turn detector thinks the sentence is complete |
 # | `INTERVIEW_AGENT_ENDPOINT_MAX_SECONDS` | `6.0` | Wait when it thinks the candidate is not done; the turn ends after this whatever it says |
 # | `INTERVIEW_AGENT_STATUS_POLL_SECONDS` | `5` | How often the worker asks the backend whether the session is still active (D80) |
@@ -113,6 +113,7 @@ DEFAULT_TTS_MODEL = "cartesia/sonic-3"
 DEFAULT_TTS_VOICE = "9626c31c-bec5-4cca-baa8-f8ba9e84c8bc"
 LANGUAGE = "en"
 TURN_DETECTOR_VERSION = "v1"  # the full model, served by LiveKit Inference; without a version `start` would run the local v1-mini
+TURN_DETECTOR_LANGUAGES = ("en", "ko")  # of the product languages (D119), those the audio turn detector supports
 DEFAULT_AVATAR_MODE = "auto"
 DEFAULT_AVATAR_JOIN_TIMEOUT_SECONDS = 30.0
 LIVEKIT_VARIABLES = ("LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET")

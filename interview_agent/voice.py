@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import dataclasses
 import json
 import logging
 import sys
@@ -53,7 +54,7 @@ from livekit.plugins import anam, silero
 
 from ai.interview import mask_spoken
 from interview_agent.backend_client import SessionClient
-from interview_agent.config import TURN_DETECTOR_VERSION, ConfigError, VoiceSettings, agent_name_from_env, load_voice_settings
+from interview_agent.config import TURN_DETECTOR_LANGUAGES, TURN_DETECTOR_VERSION, ConfigError, VoiceSettings, agent_name_from_env, load_voice_settings
 from interview_agent.controller import VoiceController
 from interview_agent.rooms import session_id_from_metadata
 from interview_agent.runner import InterviewRunner, Stopped
@@ -116,16 +117,22 @@ class InterviewerAgent(Agent):
 
 
 def build_session(settings: VoiceSettings, vad) -> AgentSession:
+    """`settings.language` is the session's (D119): the entrypoint replaces the configured default with it once the runner has opened."""
+    turn_detection = (
+        # The multi-language audio turn detector (supports English and Korean, not Vietnamese), asked for by version: without `version`, `start` would run the local
+        # v1-mini. v1 streams the candidate's audio to LiveKit Inference a second time (Q35). With `local_fallback=True` a failure, a timeout or a used-up
+        # allowance moves the session to v1-mini for the rest of it instead of ending turns on the delay alone; the report shows it.
+        {"turn_detection": inference.TurnDetector(version=TURN_DETECTOR_VERSION, local_fallback=True)}
+        if settings.language in TURN_DETECTOR_LANGUAGES
+        else {}  # Vietnamese: voice activity and the fixed delays below end a turn
+    )
     return AgentSession(
         stt=inference.STT(settings.stt_model, language=settings.language),
         tts=inference.TTS(settings.tts_model, voice=settings.tts_voice, language=settings.language),
         vad=vad,
         # No `llm`: see the module docstring. The per-turn model call is `turn_model`'s, through the engine's `ask`.
         turn_handling={
-            # The multi-language audio turn detector (supports English and Korean), asked for by version: without `version`, `start` would run the local v1-mini. v1 streams
-            # the candidate's audio to LiveKit Inference a second time (Q35). With `local_fallback=True` a failure, a timeout or a used-up
-            # allowance moves the session to v1-mini for the rest of it instead of ending turns on the delay alone; the report shows it.
-            "turn_detection": inference.TurnDetector(version=TURN_DETECTOR_VERSION, local_fallback=True),
+            **turn_detection,
             # Give a candidate time to think between clauses. Both delays are set because the SDK fills a missing key with its shorter defaults.
             "endpointing": {"mode": "fixed", "min_delay": settings.endpoint_min, "max_delay": settings.endpoint_max},
             "preemptive_generation": {"enabled": False},
@@ -314,7 +321,7 @@ async def run_voice_interview(ctx: JobContext) -> None:
         await ctx.connect(auto_subscribe=AutoSubscribe.AUDIO_ONLY)
         http, model = await clients
         client = SessionClient(http, agent_settings.secret, session_id, room=None if fake else ctx.room.name)
-        runner = InterviewRunner(client, data_dir=agent_settings.data_dir, model=model, llm_timeout=agent_settings.llm_timeout)
+        runner = InterviewRunner(client, data_dir=agent_settings.data_dir, model=model, llm_timeout=agent_settings.llm_timeout, language=settings.language)
         try:
             await runner.open()  # nothing is spoken for a session that is gone, over, or not joinable
         except Stopped as stop:
@@ -322,6 +329,10 @@ async def run_voice_interview(ctx: JobContext) -> None:
             ctx.shutdown(reason=f"not started: {stop.reason}")
             return
 
+        settings = dataclasses.replace(settings, language=runner.language)
+        timing.settings["language"] = runner.language
+        if runner.language not in TURN_DETECTOR_LANGUAGES:
+            timing.settings["turn_detector"] = None  # none was asked for: see build_session
         vad = ctx.proc.userdata.get("vad") or silero.VAD.load()
         session = build_session(settings, vad)
         session, avatar_active = await start_avatar(session, ctx, settings, vad, timing)
@@ -353,8 +364,8 @@ async def run_voice_interview(ctx: JobContext) -> None:
         agent.on_turn = lambda text: (timing.mark("turn_committed"), controller.submit(text))
         timing.note_detector(requested=TURN_DETECTOR_VERSION, at_start=turn_detection_label(session))
         log.info(
-            "voice session %s: stt=%s tts=%s detector=%s endpointing min=%.1fs max=%.1fs ai_mode=%s avatar=%s",
-            session_id, settings.stt_model, settings.tts_model, turn_detection_label(session), settings.endpoint_min, settings.endpoint_max, agent_settings.ai_mode, "anam" if avatar_active else "audio_only",
+            "voice session %s: language=%s stt=%s tts=%s detector=%s endpointing min=%.1fs max=%.1fs ai_mode=%s avatar=%s",
+            session_id, settings.language, settings.stt_model, settings.tts_model, turn_detection_label(session), settings.endpoint_min, settings.endpoint_max, agent_settings.ai_mode, "anam" if avatar_active else "audio_only",
         )
 
         def watch_detector(where: str) -> None:

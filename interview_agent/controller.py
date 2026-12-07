@@ -25,11 +25,18 @@ import logging
 import time
 from collections.abc import Awaitable, Callable, Iterator
 
+from ai.lang import say
 from interview_agent.runner import InterviewRunner, Stopped
 
 log = logging.getLogger("interview_agent.controller")
 
-GREETING = "Hello. I am the AI interviewer for CareerSync. This mock interview is for practice only and is not used for employment decisions. Let's begin with the first question."
+# The opening line, in the session's language (D119). Fixed text, not screened.
+GREETINGS = {
+    "en": "Hello. I am the AI interviewer for CareerSync. This mock interview is for practice only and is not used for employment decisions. Let's begin with the first question.",
+    "ko": "안녕하세요. 저는 CareerSync의 AI 면접관입니다. 이 모의 면접은 연습용이며 채용 결정에 쓰이지 않습니다. 지금부터 질문을 드리겠습니다.",
+    "vi": "Xin chào. Tôi là người phỏng vấn AI của CareerSync. Buổi phỏng vấn thử này chỉ để luyện tập và không được dùng cho quyết định tuyển dụng. Chúng ta bắt đầu với câu hỏi đầu tiên nhé.",
+}
+GREETING = GREETINGS["en"]
 
 
 class VoiceController:
@@ -101,7 +108,7 @@ class VoiceController:
                     return
                 if self.timing is not None:
                     self.timing.reply_handed_to_speech(opening=True)
-                await self._speak_one(GREETING)
+                await self._speak_one(say(GREETINGS, self.runner.language))
                 if self.done.is_set():
                     return
                 async with self._runner_lock:

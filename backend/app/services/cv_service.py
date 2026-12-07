@@ -223,7 +223,7 @@ def upload(db: Session, user: User, file_name: str, data: bytes) -> CvProfile:
         raise AppError(429, "CV_DAILY_LIMIT", f"You can upload up to {settings.CV_DAILY_UPLOADS} CVs a day.")
     # PostgreSQL text cannot hold U+0000, and a PDF or a file name can carry one: dropped before anything is made from it, never refused (D74)
     masked = mask_pii(pdf.text.replace("\x00", ""), [user.display_name] if user.display_name else [], ai_runtime.skills())
-    profile, method = structure_cv(masked.text, ai_runtime.skills(), ai_runtime.llm())
+    profile, method = structure_cv(masked.text, ai_runtime.skills(), ai_runtime.llm(), user.locale)  # summary in the seeker's language (D119)
     chunks = build_document_chunks(masked.text)
     doc = CvDocument(
         seeker_id=user.id,

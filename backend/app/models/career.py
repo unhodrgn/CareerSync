@@ -9,6 +9,7 @@ from datetime import datetime
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 
+from ai.lang import DEFAULT_LANGUAGE, language_check
 from app.db.session import Base
 from app.models.cv import JsonType
 
@@ -22,9 +23,10 @@ class CareerContent(Base):
     __tablename__ = "career_contents"
     __table_args__ = (
         UniqueConstraint(
-            "seeker_id", "job_id", "cv_profile_id", "kind", "prompt_version", "method", name="uq_career_contents_key"
+            "seeker_id", "job_id", "cv_profile_id", "kind", "prompt_version", "method", "language", name="uq_career_contents_key"
         ),
         CheckConstraint("kind IN ('roadmap', 'interview')", name="ck_career_contents_kind"),
+        CheckConstraint(language_check("language"), name="ck_career_contents_language"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -34,6 +36,7 @@ class CareerContent(Base):
     kind: Mapped[str] = mapped_column(String(20))
     prompt_version: Mapped[str] = mapped_column(String(20))
     method: Mapped[str] = mapped_column(String(80))
+    language: Mapped[str] = mapped_column(String(2), default=DEFAULT_LANGUAGE, server_default=DEFAULT_LANGUAGE)
     content: Mapped[dict] = mapped_column(JsonType)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 
@@ -47,7 +50,10 @@ class CvReview(Base):
     """
 
     __tablename__ = "cv_reviews"
-    __table_args__ = (UniqueConstraint("cv_document_id", "prompt_version", "method", name="uq_cv_reviews_key"),)
+    __table_args__ = (
+        UniqueConstraint("cv_document_id", "prompt_version", "method", "language", name="uq_cv_reviews_key"),
+        CheckConstraint(language_check("language"), name="ck_cv_reviews_language"),
+    )
 
     id: Mapped[int] = mapped_column(primary_key=True)
     cv_document_id: Mapped[int] = mapped_column(ForeignKey("cv_documents.id", ondelete="CASCADE"), index=True)
@@ -55,6 +61,7 @@ class CvReview(Base):
     seeker_id: Mapped[int] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
     prompt_version: Mapped[str] = mapped_column(String(20))
     method: Mapped[str] = mapped_column(String(80))
+    language: Mapped[str] = mapped_column(String(2), default=DEFAULT_LANGUAGE, server_default=DEFAULT_LANGUAGE)
     content: Mapped[dict] = mapped_column(JsonType)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
 

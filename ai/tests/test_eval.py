@@ -39,7 +39,7 @@ def test_the_report_names_what_it_measured(report, cases):
         "mode": "rules",
         "model": None,
         "embedding": EMBEDDER.name,
-        "prompt": "v2",
+        "prompt": "v3",
         "skills": SKILLS.version,
         "cases": cases[2],
     }

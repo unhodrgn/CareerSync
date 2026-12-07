@@ -25,10 +25,11 @@ import sys
 import httpx
 
 from interview_agent.backend_client import SessionClient
+from ai.lang import say
 from interview_agent.config import ConfigError, load_settings
+from interview_agent.controller import GREETINGS
 from interview_agent.runner import InterviewRunner, Stopped
 
-GREETING = "Hello. I am the AI interviewer for CareerSync. This mock interview is for practice only and is not used for employment decisions."
 
 
 def parse_command(line: str) -> tuple[str, float | str]:
@@ -89,7 +90,7 @@ async def run(args: argparse.Namespace, read=input, write=print) -> int:
         write(f"session {session_id} (AI_MODE={settings.ai_mode})")
         try:
             await runner.open()
-            write(f"Interviewer> {GREETING}")
+            write(f"Interviewer> {say(GREETINGS, runner.language)}")
             for line in await runner.start():
                 write(f"Interviewer> {line}")
             while not runner.finished:

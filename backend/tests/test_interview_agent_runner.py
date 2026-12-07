@@ -122,6 +122,32 @@ def test_a_whole_interview_in_rules_mode_completes_with_one_end_event_and_its_fe
     assert feedback.status_code == 200 and feedback.json()["final"] is True
 
 
+def test_a_vietnamese_session_plans_speaks_and_reports_in_vietnamese(api_seeker, db, world, clock):
+    """D119: the language chosen at creation reaches the plan, the agent's engine and the rules report."""
+    from ai.interview import rules
+    from ai.interview.feedback import TEXTS as FEEDBACK_TEXTS
+    from app.services import interview_service
+
+    created = interview_service.create_session(
+        db, world.user, world.job_id, consent_transcript=True, consent_version="2026-11-26", language="vi", clock=clock
+    )
+    sid = created.view.id
+
+    async def go(http):
+        runner = make_runner(http, sid, clock)
+        spoken = await interview(runner, clock, text="Tôi đã dùng Java và Spring Boot để xây dựng API đặt hàng.")
+        return runner, spoken
+
+    runner, spoken = drive(go)
+    assert runner.language == "vi" and runner.stopped == "completed"
+    closings = {rules.line(k, "vi") for k in ("closing_plan_exhausted", "closing_time", "closing_empty_plan")}
+    assert spoken[-1] in closings
+    feedback = api_seeker.post(f"/api/interview-sessions/{sid}/feedback", headers=auth(world.user)).json()
+    assert feedback["final"] is True
+    text = json.dumps(feedback["report"], ensure_ascii=False)
+    fixed = [v["vi"].split("{")[0] for v in FEEDBACK_TEXTS.values() if isinstance(v["vi"], str) and len(v["vi"].split("{")[0]) > 8]
+    assert any(part in text for part in fixed)  # the rules report's own sentences are the Vietnamese ones
+
 def test_the_seekers_name_is_masked_before_anything_is_posted(wired, db, sid, clock):
     async def go(http):
         runner = make_runner(http, sid, clock)

@@ -63,6 +63,7 @@ def create_interview_session(job_id: Int32Path, body: InterviewCreateIn, db: DbS
         consent_transcript=body.consent_transcript,
         consent_version=body.consent_version,
         depth=body.depth,
+        language=body.language,
         clock=clock,
     )
     return {"session": created.view, "limited": created.limited}

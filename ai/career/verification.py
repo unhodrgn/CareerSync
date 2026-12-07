@@ -17,13 +17,15 @@ from ai.guardrails.evidence import verify_quotes
 from ai.guardrails.sensitive import is_sensitive
 from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
-from ai.parsing.extract import PROMPT_DIR
+from ai.lang import DEFAULT_LANGUAGE, say
+from ai.parsing.extract import prompt
 
 log = logging.getLogger(__name__)
 MAX_QUESTIONS = 3
 _TERMS = re.compile(r"[A-Za-z][A-Za-z0-9.+#-]*|[가-힣]{2,}")
 _CLAIM = re.compile(
     r"개선|최적화|구현|개발|구축|설계|운영|전환|리팩터링|"
+    r"phát triển|cải thiện|tối ưu|triển khai|xây dựng|thiết kế|vận hành|chuyển đổi|tái cấu trúc|tự động hóa|"
     r"develop|improv|optim|migrat|built|design|implement|creat|architect|reduc|increas|launch|lead|led|manag|deploy|automat|scal",
     re.I,
 )
@@ -98,10 +100,10 @@ def evidence_candidates(masked_cv: str, criteria: Sequence[CriterionInfo]) -> li
                 continue
             # A quantified result WITH explicit ownership is relatively well explained.
             if _NUMBER.search(quote) and re.search(
-                r"직접|담당|제가|본인|\b(?:i|led|owned|designed|built|implemented|developed|architected)\b", quote, re.I
+                r"직접|담당|제가|본인|trực tiếp|phụ trách|\b(?:i|led|owned|designed|built|implemented|developed|architected|tôi)\b", quote, re.I
             ):
                 continue
-            priority = len(common) * 10 + (5 if any(k in quote.lower() for k in ("개선", "최적화", "improv", "optim")) else 0)
+            priority = len(common) * 10 + (5 if any(k in quote.lower() for k in _IMPROVED) else 0)
             ranked.append((priority, criterion, quote))
     ranked.sort(key=lambda x: -x[0])
     found: list[tuple[CriterionInfo, str]] = []
@@ -116,19 +118,48 @@ def evidence_candidates(masked_cv: str, criteria: Sequence[CriterionInfo]) -> li
     return found
 
 
-def _rules(items: list[tuple[CriterionInfo, str]]) -> list[VerificationQuestion]:
+_IMPROVED = ("개선", "최적화", "improv", "optim", "cải thiện", "tối ưu")
+_PERFORMANCE = (*_IMPROVED, "성능", "perform", "latenc", "throughput", "reduc", "faster", "hiệu năng", "giảm")
+# Rules-mode questions in the job's language (D119)
+TEXTS = {
+    "perf_question": {
+        "en": "For {name}, how did you measure performance before and after optimization, and which part did you modify directly?",
+        "ko": "{name}와(과) 관련해 최적화 전후의 성능을 어떻게 측정했고, 어느 부분을 직접 수정했나요?",
+        "vi": "Với {name}, bạn đã đo hiệu năng trước và sau khi tối ưu như thế nào, và bạn đã trực tiếp sửa phần nào?",
+    },
+    "perf_reason": {
+        "en": "Measurement metrics and your individual contribution need clarification.",
+        "ko": "측정 지표와 개인 기여도에 대한 확인이 필요합니다.",
+        "vi": "Cần làm rõ chỉ số đo lường và đóng góp cá nhân.",
+    },
+    "perf_check_1": {"en": "Baseline and post-change metrics/tools", "ko": "변경 전후 지표와 측정 도구", "vi": "Chỉ số/công cụ đo trước và sau thay đổi"},
+    "perf_check_2": {"en": "Code changes you directly made", "ko": "직접 수정한 코드", "vi": "Các thay đổi mã do ứng viên trực tiếp thực hiện"},
+    "perf_check_3": {"en": "How the improvement was verified", "ko": "개선 효과를 검증한 방법", "vi": "Cách xác minh mức cải thiện"},
+    "own_question": {
+        "en": "In your work related to {name}, which parts did you own and how did you implement them?",
+        "ko": "{name}와(과) 관련된 업무에서 어떤 부분을 맡았고, 어떻게 구현했나요?",
+        "vi": "Trong công việc liên quan đến {name}, bạn phụ trách những phần nào và đã triển khai chúng như thế nào?",
+    },
+    "own_reason": {
+        "en": "Individual ownership and implementation details are unclear from the CV alone.",
+        "ko": "CV만으로는 개인의 담당 범위와 구현 내용이 분명하지 않습니다.",
+        "vi": "Chỉ dựa vào CV thì chưa rõ phạm vi phụ trách và chi tiết triển khai của cá nhân.",
+    },
+    "own_check_1": {"en": "Scope of your personal ownership", "ko": "개인이 맡은 범위", "vi": "Phạm vi phụ trách của cá nhân"},
+    "own_check_2": {"en": "Implementation and testing steps", "ko": "구현과 테스트 과정", "vi": "Các bước triển khai và kiểm thử"},
+    "own_check_3": {"en": "Challenges and resolution rationale", "ko": "어려웠던 점과 해결 근거", "vi": "Khó khăn và lý do chọn cách giải quyết"},
+}
+
+
+def _rules(items: list[tuple[CriterionInfo, str]], language: str = DEFAULT_LANGUAGE) -> list[VerificationQuestion]:
     questions: list[VerificationQuestion] = []
     seen_questions: set[str] = set()
     seen_quotes: set[str] = set()
     for criterion, quote in items:
-        if any(word in quote.lower() for word in ("개선", "최적화", "성능", "improv", "optim", "perform", "latenc", "throughput", "reduc", "faster")):
-            question = f"For {criterion.name}, how did you measure performance before and after optimization, and which part did you modify directly?"
-            reason = "Measurement metrics and your individual contribution need clarification."
-            checks = ("Baseline and post-change metrics/tools", "Code changes you directly made", "How the improvement was verified")
-        else:
-            question = f"In your work related to {criterion.name}, which parts did you own and how did you implement them?"
-            reason = "Individual ownership and implementation details are unclear from the CV alone."
-            checks = ("Scope of your personal ownership", "Implementation and testing steps", "Challenges and resolution rationale")
+        kind = "perf" if any(word in quote.lower() for word in _PERFORMANCE) else "own"
+        question = say(TEXTS[f"{kind}_question"], language, name=criterion.name)
+        reason = say(TEXTS[f"{kind}_reason"], language)
+        checks = tuple(say(TEXTS[f"{kind}_check_{i}"], language) for i in (1, 2, 3))
         if question in seen_questions or quote in seen_quotes:
             continue
         seen_questions.add(question)
@@ -144,8 +175,9 @@ def _prepare_prompt(
     job_description: str,
     criteria: Sequence[CriterionInfo],
     candidates: list[tuple[CriterionInfo, str]],
+    language: str = DEFAULT_LANGUAGE,
 ) -> tuple[str, str]:
-    system = (PROMPT_DIR / "cv_verification.md").read_text(encoding="utf-8")
+    system = prompt("cv_verification.md", language)
     criteria_lines = "\n".join(
         f"{c.id} | {escape_tags(c.name)} | {c.category} | {escape_tags(c.description)}"
         for c in criteria
@@ -202,12 +234,13 @@ def generate_questions(
     masked_cv: str,
     blocklists: Sequence[Blocklist],
     llm: LLMClient | None,
+    language: str = DEFAULT_LANGUAGE,
 ) -> tuple[list[VerificationQuestion], str]:
     candidates = evidence_candidates(masked_cv, criteria)
     if not candidates:
         return [], "rules"
     if llm is not None:
-        system, user_prompt = _prepare_prompt(job_title, job_description, criteria, candidates)
+        system, user_prompt = _prepare_prompt(job_title, job_description, criteria, candidates, language)
         try:
             output = llm.complete_json(system, user_prompt, _LlmResult, max_tokens=1500)
             valid = _validate_questions(output, masked_cv, criteria, candidates, blocklists)
@@ -220,7 +253,7 @@ def generate_questions(
             telemetry.fallback("verification", "llm_error")
     return [
         q
-        for q in _rules(candidates)
+        for q in _rules(candidates, language)
         if _safe_output(q.question, q.reason, q.check_points, blocklists)
     ][:MAX_QUESTIONS], "rules"
 

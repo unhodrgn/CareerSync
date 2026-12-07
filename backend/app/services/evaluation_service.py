@@ -167,6 +167,7 @@ def evaluate(db: Session, ev: Evaluation, token: datetime) -> None:
             llm=llm,
             precomputed_vectors=precomputed,
             today=kst_today(),
+            language=job.language,  # the reasons are for the company (D119); fixed once the job is published
         )
 
         owner = _write_if_owner(

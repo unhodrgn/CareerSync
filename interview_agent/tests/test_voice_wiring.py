@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 from interview_agent import voice
-from interview_agent.config import DEFAULT_AGENT_NAME, ConfigError, load_voice_settings
+from interview_agent.config import DEFAULT_AGENT_NAME, TURN_DETECTOR_LANGUAGES, ConfigError, load_voice_settings
 from interview_agent.rooms import session_id_from_metadata
 
 VOICE = Path(voice.__file__)
@@ -76,6 +76,14 @@ def test_the_speech_services_are_livekit_inference_with_the_models_of_the_decisi
     assert (type(session.tts).__name__, session.tts.model, session.tts.provider) == ("TTS", "cartesia/sonic-3", "livekit")
     assert session.tts._opts.language == "en" and session.tts._opts.voice
     assert voice.turn_detection_label(session) == "turn-detector-v1"  # asked for by version: `start` would run the local v1-mini otherwise
+
+
+@pytest.mark.parametrize("language", ["ko", "vi"])
+def test_speech_follows_the_session_language_and_vietnamese_has_no_turn_detector(monkeypatch, language):
+    session = built(monkeypatch, INTERVIEW_AGENT_LANGUAGE=language)
+    assert session.tts._opts.language == language and session.stt._opts.language == language
+    has_detector = voice.turn_detection_label(session) == "turn-detector-v1"
+    assert has_detector == (language in TURN_DETECTOR_LANGUAGES)  # Vietnamese: voice activity and the fixed delays end a turn
 
 
 def test_the_models_and_the_voice_can_be_changed_by_the_environment_without_code(monkeypatch):
@@ -249,7 +257,7 @@ def test_a_session_that_fails_to_start_closes_the_client_leaves_through_the_runn
     left = []
 
     class FakeRunner:
-        names, timings = (), []
+        names, timings, language = (), [], "en"
 
         def __init__(self, *_, **__):
             pass
@@ -299,7 +307,7 @@ def test_shutdown_closes_both_http_and_model_clients_and_logs_only_error_type(mo
             raise RuntimeError("secret-token-should-not-appear-in-logs")
 
     class FakeRunner:
-        names, timings = (), []
+        names, timings, language = (), [], "en"
 
         def __init__(self, *_, **__):
             pass

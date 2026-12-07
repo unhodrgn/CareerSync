@@ -79,6 +79,14 @@ _ENGLISH_NAME_RE = re.compile(
     r"|(?P<pre2>(?i:\b(?:i\s+am|i'm|this\s+is)\s+))(?P<name2>[A-Z][A-Za-z'-]+\s+[A-Z][A-Za-z'-]+)"
 )
 
+# Vietnamese introductions (D119): "tên tôi là Nguyễn Văn An", "tôi tên là An", "tôi là Nguyễn An" (two capitalized words or more).
+# The name words start with a capital letter, as the speech recognizer writes names.
+_VI_UPPER = "A-ZÀÁÂÃÈÉÊÌÍÒÓÔÕÙÚÝĂĐĨŨƠƯ" + "".join(chr(c) for c in range(0x1EA0, 0x1EFA, 2))
+_VI_NAME_WORD = rf"[{_VI_UPPER}][^\W\d_]*"
+_VI_NAME_RE = re.compile(
+    rf"(?P<pre>(?i:\b(?:tên\s+(?:tôi|em|mình)\s+là|(?:tôi|em|mình)\s+tên\s+là|(?:tôi|em|mình)\s+tên)\s+))(?P<name>{_VI_NAME_WORD}(?:\s+{_VI_NAME_WORD}){{0,3}})"
+    rf"|(?P<pre2>(?i:\b(?:tôi|em|mình)\s+là\s+))(?P<name2>{_VI_NAME_WORD}(?:\s+{_VI_NAME_WORD}){{1,3}})"
+)
 
 @dataclass(frozen=True)
 class SpokenMaskResult:
@@ -129,6 +137,7 @@ def mask_spoken(text: str, names: Sequence[str] = ()) -> SpokenMaskResult:
     out = sub_name(_LABELED_NAME_RE, out, _NON_NAME_ROLES)
     out = sub_name(_INTRO_NAME_RE, out, _NON_NAME_ROLES)
     out = sub_name(_ENGLISH_NAME_RE, out, _EN_NON_NAME_ROLES)
+    out = sub_name(_VI_NAME_RE, out)
     for pattern in _account_patterns(names):
         out = sub(pattern, NAME_TOKEN, "name", out)
     return SpokenMaskResult(" ".join(out.split()), dict(kinds))

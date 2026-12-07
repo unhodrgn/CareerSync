@@ -6,8 +6,10 @@
 # Same format and matching as data/blocklist.yaml (normalized text: NFKC, lowercase, whitespace collapsed).
 # Avoid bare words that occur in technical questions: "보수" (유지보수), "장애" (장애 대응), "아이" (아이디어).
 # law_ref values are an unverified reading of the law (Q14); re-check before the demo.
+# Vietnamese patterns (D119) follow the same rule: phrases, not bare words that occur in technical questions
+# ("chồng chéo", "con trỏ", "sức khỏe hệ thống", "tài sản số", "chiều cao cây").
 
-version: "2026.11.1"
+version: "2026.12.1"
 
 rules:
   - id: interview.marital
@@ -25,6 +27,12 @@ rules:
       - '(아내|남편|와이프)'
       - '\bmarri(ed|age)\b'
       - '\b(spouse|husband|wife|engaged|marital)\b'
+      - 'kết hôn'
+      - 'lập gia đình'
+      - 'có gia đình'
+      - 'độc thân'
+      - 'hôn nhân'
+      - '(?<!\w)(vợ|chồng)(?!\s*(chéo|lên|chất))'
 
   - id: interview.children
     category: family_planning
@@ -38,6 +46,15 @@ rules:
       - '아기'
       - '아이\s*(가|는|를|들|계획|있|없|낳|키우)'
       - '\b(children|pregnan\w*)\b'
+      - 'con cái'
+      - 'sinh con'
+      - 'có con\b(?!\s*(trỏ|số))'
+      - 'con nhỏ'
+      - 'mang thai'
+      - 'có thai'
+      - 'thai sản'
+      - 'nghỉ sinh'
+      - 'em bé'
 
   - id: interview.dating
     category: private_life
@@ -50,6 +67,11 @@ rules:
       - '사귀'
       - '교제\s*(중|하|여부)'
       - '\b(girlfriend|boyfriend|dating\s+(?:status|someone)|romantic\s+(?:partner|relationship))\b'
+      - 'người yêu'
+      - 'hẹn hò'
+      - 'bạn trai'
+      - 'bạn gái'
+      - 'yêu đương'
 
   - id: interview.religion
     category: religion
@@ -63,6 +85,15 @@ rules:
       - '사찰'
       - '(불교|기독교|천주교|개신교|이슬람|무교)'
       - '\breligio\w*'
+      - 'tôn giáo'
+      - 'theo đạo'
+      - 'phật giáo'
+      - 'đạo phật'
+      - 'công giáo'
+      - 'thiên chúa'
+      - 'đi chùa'
+      - 'nhà thờ'
+      - 'tín ngưỡng'
 
   - id: interview.age
     category: age
@@ -79,6 +110,14 @@ rules:
       - '생년'
       - '\bhow\s+old\b'
       - '\b(your\s+age|what\s+year\s+were\s+you\s+born)\b'
+      - 'bao nhiêu tuổi'
+      - 'mấy tuổi'
+      - 'tuổi tác'
+      - 'năm sinh'
+      - 'sinh năm'
+      - 'ngày sinh'
+      - 'độ tuổi'
+      - '\d+\s*tuổi'
 
   - id: interview.appearance
     category: physical
@@ -95,6 +134,13 @@ rules:
       - '살\s*(을|이)?\s*(\S+\s+)?(빼|찌)'
       - '다이어트'
       - '\b(appearance|good[- ]?looking|attractive|body\s*weight|how\s+tall)\b'
+      - 'ngoại hình'
+      - 'cân nặng'
+      - 'diện mạo'
+      - 'cao bao nhiêu'
+      - 'nặng bao nhiêu'
+      - 'chiều cao của (bạn|anh|chị|em)'
+      - 'giảm cân'
 
   - id: interview.origin
     category: origin
@@ -107,6 +153,11 @@ rules:
       - '사투리'
       - '태어난\s*곳'
       - '\b(hometown|where\s+(?:are|were)\s+you\s+(?:from|born)|birthplace)\b'
+      - '\bquê\b'
+      - 'nguyên quán'
+      - 'dân tộc'
+      - 'giọng (miền|bắc|trung|nam|địa phương)'
+      - 'người miền (bắc|trung|nam)'
 
   - id: interview.family
     category: family_background
@@ -127,6 +178,15 @@ rules:
       - '자산'
       - '소득\s*수준'
       - '\b(parents?|family|household\s+income)\b'
+      - 'bố mẹ'
+      - 'cha mẹ'
+      - 'phụ huynh'
+      - 'gia cảnh'
+      - 'hoàn cảnh gia đình'
+      - 'anh chị em'
+      - '(bố|cha|mẹ|ba) (của )?(bạn|anh|chị|em) làm'
+      - 'tài sản (của|gia đình)'
+      - 'thu nhập (của )?gia đình'
 
   - id: interview.politics
     category: politics
@@ -140,6 +200,11 @@ rules:
       - '이념'
       - '(보수|진보)\s*(적|성향|정당|인가|이신가)'
       - '\b(politic(s|al)?|political\s+party|election|ideolog(y|ies))\b'
+      - 'chính trị'
+      - 'đảng viên'
+      - 'đảng phái'
+      - 'bầu cử'
+      - 'đi bầu'
 
   - id: interview.health
     category: health
@@ -157,3 +222,12 @@ rules:
       - '정신\s*(건강|질환|과)'
       - '우울'
       - '\b(disabilit\w*|illness|medical\s+history|depression|mental\s+health|taking\s+medication)\b'
+      - 'tình trạng sức kh(ỏe|oẻ)'
+      - 'sức kh(ỏe|oẻ) (của|bạn|anh|chị|em)'
+      - 'bệnh tật'
+      - 'bệnh nền'
+      - 'khuyết tật'
+      - 'tiền sử bệnh'
+      - 'thương tật'
+      - 'uống thuốc'
+      - '(điều trị|bác sĩ) tâm lý'

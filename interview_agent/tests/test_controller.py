@@ -5,7 +5,7 @@ import asyncio
 
 import pytest
 
-from interview_agent.controller import GREETING, VoiceController
+from interview_agent.controller import GREETING, GREETINGS, VoiceController
 from interview_agent.runner import Stopped
 from interview_agent.timing import SessionTiming
 
@@ -26,6 +26,7 @@ class FakeRunner:
 
     def __init__(self):
         self.engine = object()
+        self.language = "en"
         self.finished = False
         self.stopped = None
         self.timings = []
@@ -115,6 +116,19 @@ def test_the_opening_says_it_is_an_ai_then_stores_the_first_question_then_speaks
     controller, runner, voice = run(go())
     assert voice.spoken == [GREETING, "첫 질문입니다."] and "AI" in GREETING and "practice" in GREETING.lower()
     assert runner.calls == ["start"] and not controller.busy and not controller.done.is_set()
+
+
+@pytest.mark.parametrize("language", ["ko", "vi"])
+def test_the_greeting_is_in_the_session_language(language):
+    runner = FakeRunner()
+    runner.language = language
+
+    async def go():
+        controller, _, voice, _ = make(runner=runner)
+        await controller.run_opening()
+        return voice
+
+    assert run(go()).spoken[0] == GREETINGS[language] != GREETING
 
 
 def test_an_answer_before_the_opening_is_over_is_dropped():
