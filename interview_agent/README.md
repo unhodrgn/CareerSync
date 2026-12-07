@@ -43,11 +43,11 @@ installed: everything goes through LiveKit Inference, whose gateway routes by th
 
 | Part | Model id (default) | Where it runs | Language support |
 |---|---|---|---|
-| Speech recognition | `deepgram/nova-3` (`inference.STT`, `provider == "livekit"`) | LiveKit Inference gateway | Defaults to English (`INTERVIEW_AGENT_LANGUAGE=en`); `ko` / `ko-KR` also supported |
+| Speech recognition | `deepgram/nova-3` (`inference.STT`, `provider == "livekit"`) | LiveKit Inference gateway | In the session's language (`en`, `ko`, `vi`, from the context, D119); `INTERVIEW_AGENT_LANGUAGE` (default `en`) only when the context has none |
 | Speech synthesis | `cartesia/sonic-3` (`inference.TTS`, `provider == "livekit"`) with the voice `INTERVIEW_AGENT_TTS_VOICE` | LiveKit Inference gateway | Defaults to `en` with a Cartesia sample voice; change voice/language via env vars |
-| Turn detection | `turn-detector-v1` (`inference.TurnDetector(version="v1", local_fallback=True)`) | LiveKit Inference gateway; falls back to the local `v1-mini` | English & Korean supported by the detector |
+| Turn detection | `turn-detector-v1` (`inference.TurnDetector(version="v1", local_fallback=True)`) | LiveKit Inference gateway; falls back to the local `v1-mini` | English and Korean only: a Vietnamese session runs without it (voice activity and the fixed endpointing delays end a turn) |
 | Voice activity | Silero VAD (`livekit-plugins-silero`) | local, in the worker | language independent |
-| Per-turn analysis | `openai/gpt-oss-120b` (`livekit-plugins-groq`) | Groq, `AI_MODE=llm` only | English & Korean supported |
+| Per-turn analysis | `openai/gpt-oss-120b` (`livekit-plugins-groq`) | Groq, `AI_MODE=llm` only | Answers in the session's language (the turn prompt names it) |
 | Session LLM | none (`session.llm is None`, a test checks it) | | |
 | Avatar (optional) | Anam (`livekit-plugins-anam`, `D90`) | Anam Cloud (`avatar.start`); falls back cleanly to audio-only when unconfigured or failing | watermark (`show_ai_avatar_disclosure=True`) + spoken greeting |
 
@@ -86,7 +86,7 @@ in the terminal that starts it.
 | `INTERVIEW_AGENT_NAME` | `careersync-interviewer` | `careersync-interviewer` | Leave both unset; a test checks that the defaults agree |
 | `INTERVIEW_AGENT_STT_MODEL`, `INTERVIEW_AGENT_TTS_MODEL` | | `deepgram/nova-3`, `cartesia/sonic-3` | Change the model without code |
 | `INTERVIEW_AGENT_TTS_VOICE` | | a Cartesia sample voice | The voice id |
-| `INTERVIEW_AGENT_LANGUAGE` | | `en` | Language passed to STT and TTS (`en`, `ko`, …) |
+| `INTERVIEW_AGENT_LANGUAGE` | | `en` | Fallback language (`en`, `ko`, `vi`) when the session context has none; a session runs in its own language (D119) |
 | `INTERVIEW_AGENT_ENDPOINT_MIN_SECONDS`, `..._MAX_SECONDS` | | `3.0`, `6.0` | End-of-turn waits (the PoC's values) |
 | `INTERVIEW_AGENT_STATUS_POLL_SECONDS` | | `5` | How often the worker asks the backend whether the session is still active |
 | `INTERVIEW_AGENT_CONSOLE_SESSION_ID` | | | `console` mode only |

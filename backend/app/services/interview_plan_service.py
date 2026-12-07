@@ -37,6 +37,7 @@ from ai.embedding.skills import SkillDictionary
 from ai.guardrails.blocklist import Blocklist
 from ai.interview import CleanCv, InterviewLimits, InterviewPlan, PlanCriterion, build_plan, clean_cv, make_bank, validate_plan
 from ai.llm.client import LLMClient
+from ai.lang import DEFAULT_LANGUAGE
 from app.core.config import settings
 
 NUL = "\x00"  # PostgreSQL TEXT and JSONB cannot hold it: a plan that has one is refused, never cleaned (D65)
@@ -129,6 +130,7 @@ def build_canonical_plan(
     limits: InterviewLimits,
     llm: LLMClient | None,
     depth: int = 2,
+    language: str = DEFAULT_LANGUAGE,
 ) -> CanonicalPlan:
     """The plan to store, or `PlanRefused`. `llm` is None when no model attempt may be made (rules mode, the model quota
     used up): the bank is then the D21 template. This function calls the model (inside `make_bank`) and must be called with
@@ -137,13 +139,13 @@ def build_canonical_plan(
     if has_nul(clean.text):  # before any model sees it, and before anything is made from it
         raise PlanRefused("nul_cv")
     infos = [CriterionInfo(c.id, c.name, c.category, c.description) for c in criteria]
-    bank, method = make_bank(job_title, job_text, infos, clean.text, embedder, blocklists, llm)
+    bank, method = make_bank(job_title, job_text, infos, clean.text, embedder, blocklists, llm, language)
     if has_nul(bank):  # the generated questions, intents, tips and quotes
         raise PlanRefused("nul_bank")
     if has_surrogate(bank):  # a surrogate is refused the same way (D73)
         raise PlanRefused("surrogate_bank")
-    plan = build_plan(criteria, prefilter_bank(bank, clean), stored_cv, (), blocklists, limits, skills, method, depth)
-    return seal(plan, clean, blocklists)
+    plan = build_plan(criteria, prefilter_bank(bank, clean), stored_cv, (), blocklists, limits, skills, method, depth, language)
+    return seal(plan, clean, blocklists, language)
 
 
 def prefilter_bank(bank: Sequence[Question], clean: CleanCv) -> list[Question]:
@@ -158,14 +160,14 @@ def prefilter_bank(bank: Sequence[Question], clean: CleanCv) -> list[Question]:
     return kept
 
 
-def seal(plan: InterviewPlan, clean: CleanCv, blocklists: Sequence[Blocklist]) -> CanonicalPlan:
+def seal(plan: InterviewPlan, clean: CleanCv, blocklists: Sequence[Blocklist], language: str = DEFAULT_LANGUAGE) -> CanonicalPlan:
     """The canonical form of a plan, or `PlanRefused`. Pure: no model, no database."""
     if not plan.items:
         raise PlanRefused("empty_plan")
-    first = validate_plan(plan, blocklists=blocklists, cv_text=None)
+    first = validate_plan(plan, blocklists=blocklists, cv_text=None, language=language)
     if first.issues or first.plan != plan:
         raise PlanRefused("not_canonical")
-    second = validate_plan(first.plan, blocklists=blocklists, cv_text=None)
+    second = validate_plan(first.plan, blocklists=blocklists, cv_text=None, language=language)
     if second.issues or second.plan != first.plan:
         raise PlanRefused("not_a_fixed_point")
     final = first.plan

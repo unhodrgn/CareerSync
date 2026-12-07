@@ -4,6 +4,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, field_validator, model_validator
 
+from ai.lang import Language
 from app.core.config import settings
 
 _EMAIL = re.compile(r"^[^@\s]+@[^@\s]+\.[^@\s]+$")
@@ -104,6 +105,7 @@ class UserOut(BaseModel):
     display_name: str
     avatar_data_url: str | None = None
     company_id: int | None
+    locale: Language = Field(description="The language the user last chose in the UI; AI text for a seeker follows it (D119)")
     consent_version: str | None
     created_at: datetime
     consent_ai_at: datetime | None = Field(None, exclude=True)
@@ -138,6 +140,7 @@ _ALLOWED_AVATAR_PREFIXES = (
 class AccountUpdateIn(BaseModel):
     display_name: str | None = Field(default=None, min_length=1, max_length=50)
     avatar_data_url: str | None = Field(default=None, max_length=350_000)
+    locale: Language | None = Field(default=None, description="The UI language the user chose (D119)")
 
     @field_validator("display_name")
     @classmethod

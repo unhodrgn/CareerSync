@@ -13,19 +13,22 @@ from app.schemas.gate import RequiredGateBrief, RequiredGateOut, RequirementChec
 from app.services import cv_service
 
 
-def compute(profile: CvProfile, min_years: int | None, data: ProfileData | None = None, today: str | None = None) -> RequiredGate:
-    """The gate of one CV version against one job's minimum. Pass `data` when the caller already has
-    `cv_service.to_profile_data(profile)`."""
+def compute(
+    profile: CvProfile, min_years: int | None, data: ProfileData | None = None, today: str | None = None, language: str = "en"
+) -> RequiredGate:
+    """The gate of one CV version against one job's minimum, its reasons in the reader's `language` (D119: the seeker's
+    for a seeker, the job's for the company). Pass `data` when the caller already has `cv_service.to_profile_data(profile)`."""
     data = data if data is not None else cv_service.to_profile_data(profile)
-    return required_gate(profile.document.masked_text, data.experiences, min_years, today or kst_ym())
+    return required_gate(profile.document.masked_text, data.experiences, min_years, today or kst_ym(), language)
 
 
 class Gates:
     """Memo for one request: the profile data is read once per CV version and the gate once per (CV version,
     minimum), however many jobs or candidates the request goes through."""
 
-    def __init__(self, today: str | None = None):
+    def __init__(self, today: str | None = None, language: str = "en"):
         self.today = today or kst_ym()
+        self.language = language
         self._data: dict[int, ProfileData] = {}
         self._gates: dict[tuple[int, int | None], RequiredGate] = {}
 
@@ -34,7 +37,7 @@ class Gates:
         if key not in self._gates:
             if profile.id not in self._data:
                 self._data[profile.id] = cv_service.to_profile_data(profile)
-            self._gates[key] = compute(profile, min_years, self._data[profile.id], self.today)
+            self._gates[key] = compute(profile, min_years, self._data[profile.id], self.today, self.language)
         return self._gates[key]
 
 

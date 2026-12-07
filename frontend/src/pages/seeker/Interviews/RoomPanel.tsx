@@ -13,6 +13,7 @@ import {
   VideoIcon,
 } from '@/components/common/icons';
 import { cx } from '@/components/common/Page';
+import { LOCALE_META, SUPPORTED_LOCALES, type Locale } from '@/components/common/locale';
 import { InlineError, Loading } from '@/components/common/States';
 import { t } from '@/i18n';
 import w from '@/styles/workspace.module.css';
@@ -78,7 +79,7 @@ export function EndedBanner({ statusMsg, onViewFeedback }: { statusMsg: string; 
   );
 }
 
-/** Before a session (or after one ended): the camera/mic preview stage and the role, depth and consent choices. */
+/** Before a session (or after one ended): the camera/mic preview stage and the role, depth, language and consent choices. */
 export function Lobby({
   room,
   jobs,
@@ -88,6 +89,8 @@ export function Lobby({
   onJob,
   depth,
   onDepth,
+  language,
+  onLanguage,
   consent,
   agreed,
   onAgreed,
@@ -101,6 +104,8 @@ export function Lobby({
   onJob: (id: number) => void;
   depth: Depth;
   onDepth: (depth: Depth) => void;
+  language: Locale;
+  onLanguage: (language: Locale) => void;
   consent: ApiState<ConsentTextOut>;
   agreed: boolean;
   onAgreed: (agreed: boolean) => void;
@@ -200,6 +205,25 @@ export function Lobby({
                 </button>
               ))}
             </div>
+          </div>
+
+          {/* Interview language (D119): defaults to the UI language */}
+          <div className={w.filterField}>
+            <label htmlFor="interview-language-select" className={w.filterLabel}>
+              {t('m6.sInt.languageLabel')}
+            </label>
+            <select
+              id="interview-language-select"
+              className={cx(w.jobSelect, css.roleSelect)}
+              value={language}
+              onChange={(e) => onLanguage(e.target.value as Locale)}
+            >
+              {SUPPORTED_LOCALES.map((x) => (
+                <option key={x} value={x} lang={x}>
+                  {LOCALE_META[x].nativeLabel}
+                </option>
+              ))}
+            </select>
           </div>
 
           {/* Compact Collapsible Consent */}

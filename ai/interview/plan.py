@@ -29,11 +29,29 @@ from ai.interview.types import (
     UncoveredCriterion,
 )
 from ai.interview.validate import validate_plan
+from ai.lang import DEFAULT_LANGUAGE, say
 from ai.parsing.sections import heading_key
 from ai.scoring.retrieval import has_content
 
 _EVIDENCE_MIN_CHARS, _EVIDENCE_MAX_CHARS = 12, 90
-_TIPS = ("Start with the context and your role", "Walk through challenges and how you solved them", "Finish with the outcome and what you learned")
+# The plan's own intents and tips, in the session's language (D119)
+_TIPS = {
+    "en": ("Start with the context and your role", "Walk through challenges and how you solved them", "Finish with the outcome and what you learned"),
+    "ko": ("상황과 본인의 역할을 먼저 설명하기", "어려웠던 점과 해결 과정을 구체적으로", "결과와 배운 점으로 마무리하기"),
+    "vi": ("Bắt đầu bằng bối cảnh và vai trò của bạn", "Trình bày các khó khăn và cách bạn đã giải quyết", "Kết thúc bằng kết quả và bài học rút ra"),
+}
+TEXTS = {
+    "fallback_intent": {
+        "en": "Check experience and understanding related to '{name}'",
+        "ko": "'{name}' 관련 경험과 이해 수준 확인",
+        "vi": "Kiểm tra kinh nghiệm và hiểu biết liên quan đến '{name}'",
+    },
+    "warmup_intent": {
+        "en": "Check role and contributions in the experience listed on the CV",
+        "ko": "이력서에 적은 경험의 역할과 기여 확인",
+        "vi": "Kiểm tra vai trò và đóng góp trong trải nghiệm ghi trên CV",
+    },
+}
 _KIND = {"skill": "technical", "certificate": "technical", "other": "behavioral"}  # any other category: "experience"
 _VALID_DEPTHS = frozenset({1, 2, 3})
 
@@ -88,10 +106,11 @@ def _item(
     blocklists: Sequence[Blocklist],
     skills: SkillDictionary | None,
     topic_text: Sequence[str],
+    language: str,
 ) -> PlanItem:
-    rephrase = rules.rephrase_text(name, q.kind)
+    rephrase = rules.rephrase_text(name, q.kind, language)
     if screen_spoken(rephrase, blocklists) is None:
-        rephrase = rules.GENERIC_REPHRASE
+        rephrase = rules.line("generic_rephrase", language)
     keywords = () if q.kind == "behavioral" else rules.topic_keywords(*topic_text, skills=skills)
     depth = q.depth if q.criterion_id is not None and type(q.depth) is int and q.depth in _VALID_DEPTHS else None
     return PlanItem(
@@ -99,7 +118,7 @@ def _item(
         kind=q.kind,
         question=q.question,
         rephrase=rephrase,
-        rubric=rules.make_rubric(name or "this question", category, description, skills),
+        rubric=rules.make_rubric(name or rules.line("this_question", language), category, description, skills, language),
         topic_keywords=keywords,
         criterion_id=q.criterion_id,
         criterion_name=name,
@@ -119,18 +138,24 @@ def _criterion_item(
     skills: SkillDictionary | None,
     clean: CleanCv,
     depth: int,
+    language: str,
 ) -> PlanItem | None:
     description = for_model_block(c.description)  # the company's text, cut of what touches age, gender or military service
     bank_questions = list(bank.get(c.id, ()))
     info = CriterionInfo(c.id, c.name, c.category, description)
-    templates = [q for q in interview_rules([info], blocklists) if q.criterion_id == c.id]
+    templates = [q for q in interview_rules([info], blocklists, language=language) if q.criterion_id == c.id]
     candidates: list[Question] = []
     for d in _depth_order(depth):
         candidates.extend(q for q in bank_questions if type(q.depth) is int and q.depth == d)
         candidates.extend(q for q in templates if type(q.depth) is int and q.depth == d)
     candidates.extend(q for q in bank_questions if not (type(q.depth) is int and q.depth in _VALID_DEPTHS))
     fallback = Question(
-        rules.fallback_question(c.name), c.id, c.name, _KIND.get(c.category, "experience"), f"Check experience and understanding related to '{c.name}'", _TIPS[:2]
+        rules.fallback_question(c.name, language),
+        c.id,
+        c.name,
+        _KIND.get(c.category, "experience"),
+        say(TEXTS["fallback_intent"], language, name=c.name),
+        _TIPS.get(language, _TIPS["en"])[:2],
     )
     for q in [*candidates, fallback]:
         # Exact duplicates only: templates of two criteria differ in the name alone and are still two questions
@@ -145,36 +170,44 @@ def _criterion_item(
                 blocklists=blocklists,
                 skills=skills,
                 topic_text=(c.name, description),
+                language=language,
             )
     return None
 
 
 def _warmup(
-    general: Sequence[Question], lines: Sequence[str], clean: CleanCv, blocklists: Sequence[Blocklist], skills: SkillDictionary | None
+    general: Sequence[Question],
+    lines: Sequence[str],
+    clean: CleanCv,
+    blocklists: Sequence[Blocklist],
+    skills: SkillDictionary | None,
+    language: str = DEFAULT_LANGUAGE,
 ) -> PlanItem | None:
     """A question grounded in a line of the candidate's own CV, or None when the CV gives no usable line. `clean` is the
     cleaned CV (`clean_cv`): a quote or line that is not in it, however it got here, grounds nothing."""
     for q in general:  # an LLM bank question that already quotes the CV (verified there, and again here)
         if q.cv_quote and q.kind != "behavioral" and verify_quotes([q.cv_quote], clean.text) and _screened(q, blocklists, clean):
             return _item("warmup", q, category="experience", name=None, description="", importance=None,
-                         blocklists=blocklists, skills=skills, topic_text=(q.cv_quote,))
+                         blocklists=blocklists, skills=skills, topic_text=(q.cv_quote,), language=language)
     for line in evidence_lines(lines):  # the caller's lines get the same filters as lines made by `evidence_lines`
         if not clean.contains(line):  # word for word: a line that only resembles a cleaned one is not grounded
             continue
-        q = Question(rules.warmup_question(line), None, None, "experience", "Check role and contributions in the experience listed on the CV", _TIPS, line)
+        q = Question(rules.warmup_question(line, language), None, None, "experience", say(TEXTS["warmup_intent"], language), _TIPS.get(language, _TIPS["en"]), line)
         if _screened(q, blocklists, clean):
             return _item("warmup", q, category="experience", name=None, description="", importance=None,
-                         blocklists=blocklists, skills=skills, topic_text=(line,))
+                         blocklists=blocklists, skills=skills, topic_text=(line,), language=language)
     return None
 
 
-def _behavioral(general: Sequence[Question], blocklists: Sequence[Blocklist], skills: SkillDictionary | None, clean: CleanCv) -> PlanItem | None:
+def _behavioral(
+    general: Sequence[Question], blocklists: Sequence[Blocklist], skills: SkillDictionary | None, clean: CleanCv, language: str = DEFAULT_LANGUAGE
+) -> PlanItem | None:
     pool = [q for q in general if q.kind == "behavioral"]
-    pool += [q for q in interview_rules([], blocklists) if q.kind == "behavioral"]  # the D21 general questions
+    pool += [q for q in interview_rules([], blocklists, language=language) if q.kind == "behavioral"]  # the D21 general questions
     for q in pool:
         if _screened(q, blocklists, clean):
             return _item("behavioral", q, category="other", name=None, description="", importance=None,
-                         blocklists=blocklists, skills=skills, topic_text=())
+                         blocklists=blocklists, skills=skills, topic_text=(), language=language)
     return None
 
 
@@ -188,11 +221,13 @@ def build_plan(
     skills: SkillDictionary | None = None,
     bank_method: str = "rules",
     depth: int = 2,
+    language: str = DEFAULT_LANGUAGE,
 ) -> InterviewPlan:
     """`questions`: the D21 bank (may be empty, never trusted). `cv_lines`: candidate lines from `evidence_lines` over the CV
     excerpts. `masked_cv`: the stored masked CV. It is cleaned here (`clean_cv`, D62) and every quote and line is verified
     against the cleaned text only. The finished plan then goes through `validate_plan` (D61), the same function the engine
-    applies to any plan it is given, so a bank question, its intent, tips and quote, and the rubric are all checked."""
+    applies to any plan it is given, so a bank question, its intent, tips and quote, and the rubric are all checked.
+    `language`: the session's (D119): the templates, fixed lines, intents, tips and generic rubric points are written in it."""
     if type(depth) is not int or depth not in _VALID_DEPTHS:
         raise ValueError("depth must be 1, 2, or 3")
     for c in criteria:
@@ -208,12 +243,12 @@ def build_plan(
             bank.setdefault(q.criterion_id, []).append(q)
 
     clean = clean_cv(masked_cv)
-    warmup = _warmup(general, cv_lines, clean, blocklists, skills)
-    behavioral = _behavioral(general, blocklists, skills, clean)
+    warmup = _warmup(general, cv_lines, clean, blocklists, skills, language)
+    behavioral = _behavioral(general, blocklists, skills, clean, language)
     asked = [i.question for i in (warmup, behavioral) if i is not None]
     built: list[tuple[PlanCriterion, PlanItem | None]] = []
     for c in ordered:
-        item = _criterion_item(c, bank, asked, blocklists, skills, clean, depth)
+        item = _criterion_item(c, bank, asked, blocklists, skills, clean, depth, language)
         if item is not None:
             asked.append(item.question)
         built.append((c, item))
@@ -228,4 +263,4 @@ def build_plan(
     uncovered += [UncoveredCriterion(c.id, c.name, c.importance, "no_question") for c, item in built if item is None]
     items = [i for i in (warmup,) if i is not None] + [item for _, item in eligible[:slots]] + [i for i in (behavioral,) if i is not None]
     plan = InterviewPlan(tuple(items), tuple(uncovered), bank_method=bank_method, depth=depth)
-    return validate_plan(plan, blocklists=blocklists, cv_text=masked_cv, skills=skills).plan
+    return validate_plan(plan, blocklists=blocklists, cv_text=masked_cv, skills=skills, language=language).plan

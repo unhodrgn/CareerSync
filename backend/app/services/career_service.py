@@ -38,7 +38,12 @@ from app.services import ai_runtime, criteria_service, recommendation_service
 log = logging.getLogger(__name__)
 T = TypeVar("T")
 
-NO_GAP_MESSAGE = "You have every skill and certificate this job asks for."
+NO_GAP_TEXTS = {
+    "en": "You have every skill and certificate this job asks for.",
+    "ko": "이 공고가 요구하는 기술과 자격증을 모두 갖추고 있습니다.",
+    "vi": "Bạn đã có mọi kỹ năng và chứng chỉ mà công việc này yêu cầu.",
+}
+NO_GAP_MESSAGE = NO_GAP_TEXTS["en"]
 
 
 def _open_job(db: Session, job_id: int) -> JobPosting:
@@ -48,8 +53,9 @@ def _open_job(db: Session, job_id: int) -> JobPosting:
     return job
 
 
-def _cached(db: Session, seeker_id: int, job_id: int, cv_id: int, kind: str, llm_mode: bool) -> CareerContent | None:
+def _cached(db: Session, seeker_id: int, job_id: int, cv_id: int, kind: str, llm_mode: bool, language: str) -> CareerContent | None:
     q = select(CareerContent).where(
+        CareerContent.language == language,
         CareerContent.seeker_id == seeker_id,
         CareerContent.job_id == job_id,
         CareerContent.cv_profile_id == cv_id,
@@ -77,7 +83,7 @@ def llm_generations_today(db: Session, seeker_id: int) -> int:
     return career + reviews
 
 
-def _store(db: Session, seeker_id: int, job_id: int, cv_id: int, kind: str, method: str, content: dict) -> None:
+def _store(db: Session, seeker_id: int, job_id: int, cv_id: int, kind: str, method: str, content: dict, language: str) -> None:
     try:
         with db.begin_nested():
             db.add(
@@ -86,6 +92,7 @@ def _store(db: Session, seeker_id: int, job_id: int, cv_id: int, kind: str, meth
                     job_id=job_id,
                     cv_profile_id=cv_id,
                     kind=kind,
+                    language=language,
                     prompt_version=PROMPT_VERSION,
                     method=method,
                     content=content,
@@ -229,23 +236,24 @@ def _serve(
     kind: str,
     rules_content: Callable[[], dict],
     llm_content: Callable[[], tuple[dict, str]],
+    language: str,
 ) -> tuple[dict, str, bool]:
     """(content, method, limited): the cache first; then the template (AI_MODE=rules, cached) or one LLM
-    generation coordinated by a short-lived DB lease so no lock is held during the LLM call."""
+    generation coordinated by a short-lived DB lease so no lock is held during the LLM call. One result per language (D119)."""
     seeker_id, job_id, profile_id = user.id, job.id, profile.id
     llm_mode = ai_runtime.mode() == "llm"
-    if (hit := _cached(db, seeker_id, job_id, profile_id, kind, llm_mode)) is not None:
+    if (hit := _cached(db, seeker_id, job_id, profile_id, kind, llm_mode, language)) is not None:
         return hit.content, hit.method, False
     if not llm_mode:
         content = rules_content()
-        _store(db, seeker_id, job_id, profile_id, kind, "rules", content)
+        _store(db, seeker_id, job_id, profile_id, kind, "rules", content, language)
         db.commit()
         return content, "rules", False
 
-    resource_key = f"career:{kind}:{seeker_id}:{job_id}:{profile_id}:{PROMPT_VERSION}"
+    resource_key = f"career:{kind}:{seeker_id}:{job_id}:{profile_id}:{PROMPT_VERSION}:{language}"
 
     def check_cached() -> CareerContent | None:
-        return _cached(db, seeker_id, job_id, profile_id, kind, True)
+        return _cached(db, seeker_id, job_id, profile_id, kind, True, language)
 
     db.rollback()
     status, payload = claim_llm_lease(db, seeker_id, resource_key, check_cached)
@@ -268,7 +276,7 @@ def _serve(
     try:
         content, method = llm_content()
         if method != "rules":  # a template fallback after an LLM failure is not cached, so the next call retries
-            _store(db, seeker_id, job_id, profile_id, kind, method, content)
+            _store(db, seeker_id, job_id, profile_id, kind, method, content, language)
         db.execute(
             delete(CareerLlmLease).where(
                 CareerLlmLease.resource_key == resource_key,
@@ -287,22 +295,29 @@ def _serve(
 def roadmap(db: Session, user: User, job_id: int) -> RoadmapOut:
     profile = recommendation_service.check_seeker(db, user)
     job = _open_job(db, job_id)
-    job_title, job_description = job.title, job.description
+    job_title, job_description, language = job.title, job.description, user.locale
     criteria, _job_text, cv_text = _context(db, job, profile)
     skills = ai_runtime.skills()
     gaps = find_gaps(criteria, f"{job_title}\n{job_description}", cv_text, skills)
     if not gaps:
         # Nothing to learn: no LLM call, nothing cached, not counted
-        return RoadmapOut(job_id=job_id, method="rules", gaps=[], steps=[], message=NO_GAP_MESSAGE)
+        return RoadmapOut(job_id=job_id, method="rules", gaps=[], steps=[], message=NO_GAP_TEXTS[language])
     resources = ai_runtime.resources()
 
     def llm_content() -> tuple[dict, str]:
         have = skills.find_in_text(cv_text)
-        steps, method = make_roadmap(gaps, job_title, job_description, criteria, have, resources, ai_runtime.llm())
+        steps, method = make_roadmap(gaps, job_title, job_description, criteria, have, resources, ai_runtime.llm(), language)
         return _roadmap_content(gaps, steps), method
 
     content, method, limited = _serve(
-        db, user, job, profile, CareerContentKind.ROADMAP, lambda: _roadmap_content(gaps, roadmap_rules(gaps, resources)), llm_content
+        db,
+        user,
+        job,
+        profile,
+        CareerContentKind.ROADMAP,
+        lambda: _roadmap_content(gaps, roadmap_rules(gaps, resources, language)),
+        llm_content,
+        language,
     )
     return RoadmapOut(job_id=job_id, method=method, limited=limited, **content)
 
@@ -335,7 +350,7 @@ def _questions_content(questions: list[Question]) -> dict:
 def interview_questions(db: Session, user: User, job_id: int) -> InterviewOut:
     profile = recommendation_service.check_seeker(db, user)
     job = _open_job(db, job_id)
-    job_title, job_description = job.title, job.description
+    job_title, job_description, language = job.title, job.description, user.locale
     criteria = [
         CriterionInfo(c.id, c.name, c.category, c.description) for c in criteria_service.load_for_scoring(db, job.id).items
     ]
@@ -356,6 +371,7 @@ def interview_questions(db: Session, user: User, job_id: int) -> InterviewOut:
             fill_missing=False,
             max_questions=MAX_QUESTIONS,
             single_depth=2,
+            language=language,
         )
         return _questions_content(questions), method
 
@@ -365,7 +381,8 @@ def interview_questions(db: Session, user: User, job_id: int) -> InterviewOut:
         job,
         profile,
         CareerContentKind.INTERVIEW,
-        lambda: _questions_content(interview_rules(criteria, blocklists, depths=(2,), max_questions=MAX_QUESTIONS)),
+        lambda: _questions_content(interview_rules(criteria, blocklists, depths=(2,), max_questions=MAX_QUESTIONS, language=language)),
         llm_content,
+        language,
     )
     return InterviewOut(job_id=job_id, method=method, limited=limited, **content)

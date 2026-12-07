@@ -45,6 +45,7 @@ from ai.interview.types import (
     TurnContext,
 )
 from ai.llm.client import LLMClient
+from ai.lang import DEFAULT_LANGUAGE, LANGUAGE_NAMES
 from ai.parsing.extract import PROMPT_DIR
 
 log = logging.getLogger(__name__)
@@ -56,8 +57,9 @@ _STRICT = ConfigDict(extra="forbid", strict=True)  # no extra fields, no coercio
 
 
 @lru_cache(maxsize=None)
-def _prompt(name: str) -> str:
-    return (PROMPT_DIR / name).read_text(encoding="utf-8")
+def _prompt(name: str, language: str = DEFAULT_LANGUAGE) -> str:
+    """The prompt asking for text in `language` (D119)."""
+    return (PROMPT_DIR / name).read_text(encoding="utf-8").replace("{LANGUAGE}", LANGUAGE_NAMES[language])
 
 
 _flat = for_model  # the one exit for text that goes to a model (sensitive.py)
@@ -158,7 +160,7 @@ def prepare_turn(engine: InterviewEngine, text: str) -> TurnRequest | None:
     if rules.analyze(context.answer, item).answer_type in STRUCTURAL_ANSWER_TYPES:
         return None
     try:
-        model_input = compose("turn", _prompt(TURN_PROMPT), context.sections(), TurnLlmOut, TURN_MAX_TOKENS)
+        model_input = compose("turn", _prompt(TURN_PROMPT, getattr(engine, "language", DEFAULT_LANGUAGE)), context.sections(), TurnLlmOut, TURN_MAX_TOKENS)
     except ValueError:  # the cut text still matches the vocabulary across a seam: no model is asked, the rules decide
         return None
     return TurnRequest(

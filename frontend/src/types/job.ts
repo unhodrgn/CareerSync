@@ -1,4 +1,5 @@
 // Mirrors backend/app/schemas/job.py.
+import type { Locale } from '@/components/common/locale';
 
 export type EmploymentType = 'full_time' | 'contract' | 'intern';
 export type JobStatusName = 'draft' | 'published' | 'closed';
@@ -14,6 +15,8 @@ export interface JobOut {
   min_experience_years: number | null;
   location: string;
   salary_note: string;
+  /** Language of the AI text for this job (D119). */
+  language: Locale;
   /** `YYYY-MM-DD` or null (Open until filled). */
   deadline: string | null;
   /** The deadline has passed (shown as Close); status is unchanged. */
@@ -62,6 +65,8 @@ export interface JobCreate {
   location: string;
   salary_note: string;
   deadline: string | null;
+  /** Default: the recruiter's UI language (D119). */
+  language?: Locale;
 }
 
 /** Partial update: only the fields sent change. After publish only deadline, location and salary_note. */

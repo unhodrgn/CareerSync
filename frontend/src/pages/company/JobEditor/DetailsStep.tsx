@@ -1,6 +1,7 @@
 import { AiMark } from '@/components/common/Ai';
 import { ArrowRightIcon } from '@/components/common/icons';
 import { cx } from '@/components/common/Page';
+import { LOCALE_META, SUPPORTED_LOCALES, type Locale } from '@/components/common/locale';
 import ui from '@/components/common/ui.module.css';
 import JdDraftPanel from '@/components/company/JdDraftPanel';
 import SourceImportPanel from '@/components/company/SourceImportPanel';
@@ -104,6 +105,20 @@ export function DetailsStep({ ed }: { ed: JobEditorState }) {
               readOnly={closed}
               onChange={(e) => setField('salary_note', e.target.value)}
             />
+          </Field>
+          <Field label={t('editor.language')} hint={t('editor.languageHint')}>
+            <select
+              className={ui.select}
+              value={form.language}
+              disabled={basicsLocked}
+              onChange={(e) => setField('language', e.target.value as Locale)}
+            >
+              {SUPPORTED_LOCALES.map((x) => (
+                <option key={x} value={x} lang={x}>
+                  {LOCALE_META[x].nativeLabel}
+                </option>
+              ))}
+            </select>
           </Field>
         </div>
       </section>

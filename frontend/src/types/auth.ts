@@ -1,4 +1,5 @@
 // Mirrors backend/app/schemas/auth.py.
+import type { Locale } from '@/components/common/locale';
 import type { Role } from './common';
 
 export interface RegisterIn {
@@ -46,6 +47,8 @@ export interface UserOut {
   display_name: string;
   avatar_data_url?: string | null;
   company_id: number | null;
+  /** The language the user last chose in the UI; AI text for a seeker follows it (D119). */
+  locale: Locale;
   consent_version: string | null;
   created_at: string;
   /** The consent text version the server asks for now. */
@@ -59,6 +62,7 @@ export interface UserOut {
 export interface AccountUpdateIn {
   display_name?: string;
   avatar_data_url?: string | null;
+  locale?: Locale;
 }
 
 export interface PasswordChangeIn {

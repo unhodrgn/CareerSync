@@ -26,6 +26,7 @@ SESSIONS = {
     "plan_method": ("String(80)", True),
     "plan_sha256": ("String(64)", True),
     "prompt_version": ("String(20)", False),
+    "language": ("String(2)", False),  # migration 0021 (D119)
     "limits": ("JSON", False),
     "coverage": ("JSON", True),
     "consent_version": ("String(20)", False),
@@ -101,6 +102,7 @@ def test_keys_checks_and_indexes_are_the_approved_ones():
         "ck_interview_sessions_status",
         "ck_interview_sessions_feedback_attempts",
         "ck_interview_sessions_feedback_method",
+        "ck_interview_sessions_language",  # migration 0021 (D119)
     }
     assert {c.name for c in turns.constraints if c.__class__.__name__ == "CheckConstraint"} == {
         "ck_interview_turns_seq",

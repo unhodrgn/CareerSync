@@ -3,7 +3,7 @@ import { generatePath, useLocation, useNavigate } from 'react-router';
 import { ApiError, api } from '@/api/client';
 import { errorCode, errorText } from '@/api/errors';
 import { useConfirmFocus } from '@/components/common/useConfirmFocus';
-import { t, type MessageKey } from '@/i18n';
+import { getLocale, t, type MessageKey } from '@/i18n';
 import { paths } from '@/routes/paths';
 import { CATEGORIES, type Category, type CriteriaSetOut, type GuardrailHit, type Importance } from '@/types/criteria';
 import type { CriteriaPreviewOut, JobCreate, JobOut } from '@/types/job';
@@ -37,7 +37,7 @@ export function useJobEditor(initial: { job: JobOut; criteria: CriteriaSetOut } 
   const handoff = (location.state as { handoff?: Handoff } | null)?.handoff;
 
   const [job, setJob] = useState<JobOut | null>(initial?.job ?? null);
-  const [savedForm, setSavedForm] = useState<Form>(initial ? formOf(initial.job) : blankForm);
+  const [savedForm, setSavedForm] = useState<Form>(initial ? formOf(initial.job) : { ...blankForm, language: getLocale() });
   const [form, setForm] = useState<Form>(savedForm);
   const [savedCriteria, setSavedCriteria] = useState<CriteriaSetOut | null>(initial?.criteria ?? null);
   const [savedRows, setSavedRows] = useState<Row[]>(() => (initial ? rowsOf(initial.criteria) : []));

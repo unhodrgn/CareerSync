@@ -48,7 +48,11 @@ _SENSITIVE = re.compile(
     # military: English
     r"|\b(?:military|army|navy|veteran|soldier|infantry|artillery|barracks|marines?|reservist|conscript\w*|enlist\w*|drafted"
     r"|sergeant|corporal|lieutenant|ROK|ROTC|KATUSA)\b|\bair\s*force\b|\bsignal\s*corps\b|\bboot\s*camp\b|\breserve\s+forces?\b"
-    r"|national\s*service|mandatory\s*service|honorabl\w+\s+discharge",
+    r"|national\s*service|mandatory\s*service|honorabl\w+\s+discharge"
+    # Vietnamese (D119): age, gender and military service ("chồng chéo" is "overlapping", not a husband)
+    r"|\d{1,2}\s*tuổi|\btuổi\b(?!\s*thọ)|năm sinh|ngày sinh|sinh năm|giới tính|nam giới|nữ giới|phụ nữ|đàn ông|đàn bà|\bvợ\b|\bchồng\b(?!\s*chéo)"
+    r"|mang thai|thai sản|nghĩa vụ quân sự|quân sự|quân đội|bộ đội|xuất ngũ|nhập ngũ|tại ngũ|quân nhân|sĩ quan|binh sĩ|binh nhì|binh nhất"
+    r"|hạ sĩ|trung sĩ|thượng sĩ",
     re.IGNORECASE,
 )
 _SENTENCE = re.compile(r"(?<=[.!?。])\s+|\n+|(?<=[다요죠])\s+")

@@ -36,6 +36,7 @@ from pathlib import Path
 from ai.guardrails.blocklist import load_blocklist
 from ai.interview import InterviewEngine, InterviewLimits, InterviewPlan, ask, coverage_snapshot, parse_turn, prepare_turn
 from ai.interview.types import Phase
+from ai.lang import DEFAULT_LANGUAGE, LANGUAGES
 
 from interview_agent.backend_client import Ended, Gone, Refused, SeqGap, SessionClient, Transient
 
@@ -62,13 +63,15 @@ def load_blocklists(data_dir: Path) -> list:
 
 
 class InterviewRunner:
-    def __init__(self, client: SessionClient, *, data_dir: Path, model=None, llm_timeout: float = 3.0, clock: Callable[[], float] = time.monotonic):
+    def __init__(self, client: SessionClient, *, data_dir: Path, model=None, llm_timeout: float = 3.0, clock: Callable[[], float] = time.monotonic,
+                 language: str = DEFAULT_LANGUAGE):
         self.client = client
         self.data_dir = data_dir
         self.model = model  # an LLMClient-shaped object (turn_model.GroqTurnClient), or None for the rules
         self.llm_timeout = llm_timeout
         self.clock = clock
         self.engine: InterviewEngine | None = None
+        self.language = language  # the session's (D119), from the context (this default only if it has none): the engine's fixed lines, the greeting, speech in and out
         self.names: tuple[str, ...] = ()  # the seeker's display name from the context: in memory only, for masking (D80 (3)); never logged or posted
         self.stopped: str | None = None
         self.timings: list[tuple[str, float]] = []  # (outcome, seconds) of each model call, for the latency report
@@ -92,7 +95,9 @@ class InterviewRunner:
         plan = InterviewPlan.from_dict(context["plan"])
         limits = InterviewLimits(**context["limits"])
         self.names = tuple(context.get("mask_names") or ())
-        engine = InterviewEngine(plan, blocklists=load_blocklists(self.data_dir), limits=limits, names=list(self.names))
+        if context.get("language") in LANGUAGES:
+            self.language = context["language"]
+        engine = InterviewEngine(plan, blocklists=load_blocklists(self.data_dir), limits=limits, names=list(self.names), language=self.language)
         if engine.plan_issues:  # the stored plan is a fixed point of validation; another plan would shift the item indexes
             raise self._stop("plan_mismatch")
         self.engine, self._plan = engine, plan

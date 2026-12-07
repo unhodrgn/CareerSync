@@ -53,6 +53,7 @@ from ai.interview.sensitive import is_sensitive, safe_text
 from ai.interview.types import IMPORTANCE_RANK, RUBRIC_NOTICE
 from ai.interview.views import SafeItem, SafePlan, SafeTurn, SafeUncovered
 from ai.llm.client import LLMClient
+from ai.lang import DEFAULT_LANGUAGE, LANGUAGE_NAMES, say
 from ai.parsing.extract import PROMPT_DIR
 
 log = logging.getLogger(__name__)
@@ -65,22 +66,118 @@ MAX_TEXT_CHARS, MAX_QUESTION_CHARS = 200, 200
 MIN_QUOTE_CHARS, MAX_QUOTE_CHARS, MAX_QUOTES = 8, 120, 2  # evidence is a phrase, not a word
 MAX_TRANSCRIPT_CHARS = 12000  # the earliest turns that fit go into the request; the quote check uses exactly those
 
-WARMUP_LABEL = "CV-based experience"  # shown for the CV-grounded warm-up, whose question text is never repeated in the report
-BEHAVIORAL_LABEL = "Behavioral example"
 STRENGTH_STATUSES = frozenset({"demonstrated", "partial"})
 GAP_STATUSES = frozenset({"partial", "not_shown", "skipped", "asked", "not_asked"})
 SECTIONS = ("strengths", "gaps", "improvements", "practice_questions")
 
-# Fixed sentences of the rules report; a test screens every one of them
-NOTE_NO_ITEMS = "There are no prepared questions to review."
-NOTE_NO_ANSWERS = "No answers were recorded to review. Please check your microphone and try practicing again."
-NOTE_ABORTED = "The practice session ended early, so some questions were not covered."
-NOTE_TIME = "Scheduled time ended before all questions were covered."
-ADVICE_STRUCTURE = "Structuring answers by situation, your role, actions taken, and outcomes makes evidence clearer."
-ADVICE_UNSURE = "Even on unfamiliar topics, start with what you do know so you can practice explaining your reasoning."
-ADVICE_UNCOVERED = "Try practicing the topics that were not covered next time."
-ADVICE_KEEP = "Carry the clear structure of your strongest answers into other questions as well."
-BEHAVIORAL_PRACTICE = "If you have a similar experience, try explaining the situation, what you did, and the outcome."
+# Every fixed sentence of the rules report, in the session's language (D119); a test screens every one of them
+TEXTS = {
+    "warmup_label": {"en": "CV-based experience", "ko": "이력서 기반 경험", "vi": "Trải nghiệm trên CV"},
+    "behavioral_label": {"en": "Behavioral example", "ko": "경험 사례", "vi": "Ví dụ tình huống"},
+    "note_no_items": {
+        "en": "There are no prepared questions to review.",
+        "ko": "준비된 질문이 없어 확인할 내용이 없습니다.",
+        "vi": "Không có câu hỏi nào được chuẩn bị nên không có gì để xem lại.",
+    },
+    "note_no_answers": {
+        "en": "No answers were recorded to review. Please check your microphone and try practicing again.",
+        "ko": "기록된 답변이 없어 확인할 내용이 없습니다. 마이크 연결을 확인하고 다시 연습해 보세요.",
+        "vi": "Không có câu trả lời nào được ghi lại để xem lại. Hãy kiểm tra micro và luyện tập lại.",
+    },
+    "note_aborted": {
+        "en": "The practice session ended early, so some questions were not covered.",
+        "ko": "연습이 도중에 중단되어 다루지 못한 질문이 있습니다.",
+        "vi": "Buổi luyện tập kết thúc sớm nên có câu hỏi chưa được đề cập.",
+    },
+    "note_time": {
+        "en": "Scheduled time ended before all questions were covered.",
+        "ko": "준비된 시간이 끝나 다루지 못한 질문이 있습니다.",
+        "vi": "Đã hết thời gian dự kiến trước khi đề cập hết các câu hỏi.",
+    },
+    "advice_structure": {
+        "en": "Structuring answers by situation, your role, actions taken, and outcomes makes evidence clearer.",
+        "ko": "답변을 상황, 맡은 역할, 해결 과정, 결과 순서로 구성하면 근거가 더 분명해집니다.",
+        "vi": "Trình bày câu trả lời theo thứ tự tình huống, vai trò, hành động và kết quả sẽ giúp dẫn chứng rõ ràng hơn.",
+    },
+    "advice_unsure": {
+        "en": "Even on unfamiliar topics, start with what you do know so you can practice explaining your reasoning.",
+        "ko": "잘 모르는 질문도 아는 부분부터 말씀해 보세요. 이해한 만큼 말하는 것이 연습에 도움이 됩니다.",
+        "vi": "Ngay cả với chủ đề chưa quen, hãy bắt đầu từ những gì bạn biết để luyện cách giải thích suy nghĩ của mình.",
+    },
+    "advice_uncovered": {
+        "en": "Try practicing the topics that were not covered next time.",
+        "ko": "다루지 못한 항목은 다시 연습해 보세요.",
+        "vi": "Lần sau hãy luyện tập các chủ đề chưa được đề cập.",
+    },
+    "advice_keep": {
+        "en": "Carry the clear structure of your strongest answers into other questions as well.",
+        "ko": "근거가 잘 드러난 답변의 구성을 다른 질문에서도 이어 가 보세요.",
+        "vi": "Hãy áp dụng cấu trúc rõ ràng của những câu trả lời tốt nhất cho các câu hỏi khác.",
+    },
+    "behavioral_practice": {
+        "en": "If you have a similar experience, try explaining the situation, what you did, and the outcome.",
+        "ko": "비슷한 경험이 있다면 상황, 본인이 한 일, 결과 순서로 설명해 보세요.",
+        "vi": "Nếu bạn có trải nghiệm tương tự, hãy thử trình bày tình huống, những gì bạn đã làm và kết quả.",
+    },
+    "strength_demonstrated": {
+        "en": "In '{name}', you clearly explained {points}.",
+        "ko": "'{name}' 질문에서 {points}에 대해 근거를 들어 설명했습니다.",
+        "vi": "Ở '{name}', bạn đã giải thích rõ ràng về {points}.",
+    },
+    "strength_demonstrated_generic": {
+        "en": "In '{name}', you explained the topic with clear supporting details.",
+        "ko": "'{name}' 질문에서 관련 내용을 근거를 들어 설명했습니다.",
+        "vi": "Ở '{name}', bạn đã giải thích chủ đề với các chi tiết rõ ràng.",
+    },
+    "strength_partial": {
+        "en": "In '{name}', you partially covered {points}.",
+        "ko": "'{name}' 질문에서 {points}에 대해 일부 설명했습니다.",
+        "vi": "Ở '{name}', bạn đã đề cập một phần về {points}.",
+    },
+    "strength_partial_generic": {
+        "en": "In '{name}', you shared some relevant points.",
+        "ko": "'{name}' 질문에서 관련 내용을 일부 설명했습니다.",
+        "vi": "Ở '{name}', bạn đã chia sẻ một số ý liên quan.",
+    },
+    "gap_skipped": {
+        "en": "You skipped the question on '{name}', so those details were not covered.",
+        "ko": "'{name}' 질문은 건너뛰어 확인하지 못했습니다.",
+        "vi": "Bạn đã bỏ qua câu hỏi về '{name}' nên các chi tiết đó chưa được đề cập.",
+    },
+    "gap_not_covered": {
+        "en": "'{name}' was not covered during this practice session.",
+        "ko": "'{name}' 항목은 이번 연습에서 다루지 못했습니다.",
+        "vi": "'{name}' chưa được đề cập trong buổi luyện tập này.",
+    },
+    "gap_not_shown": {
+        "en": "In '{name}', {point} has not been covered yet.",
+        "ko": "'{name}'에서 {point}에 대한 설명이 아직 나오지 않았습니다.",
+        "vi": "Ở '{name}', phần {point} chưa được đề cập.",
+    },
+    "gap_more_detail": {
+        "en": "In '{name}', adding more detail on {point} would help.",
+        "ko": "'{name}'에서 {point}에 대해서는 더 구체적인 설명이 필요합니다.",
+        "vi": "Ở '{name}', bạn nên bổ sung thêm chi tiết về {point}.",
+    },
+    "gap_limited": {
+        "en": "There was limited detail shown for '{name}'.",
+        "ko": "'{name}' 질문에서 확인된 내용이 충분하지 않았습니다.",
+        "vi": "Phần '{name}' chưa thể hiện được nhiều chi tiết.",
+    },
+    "practice_example": {
+        "en": "Could you give a concrete example from your work about {point}?",
+        "ko": "{point}에 대해 실제 경험이나 사례를 들어 설명해 보세요.",
+        "vi": "Bạn có thể đưa ra một ví dụ cụ thể từ công việc của mình về {point} không?",
+    },
+}
+# The English sentences under their old names
+WARMUP_LABEL = TEXTS["warmup_label"]["en"]  # shown for the CV-grounded warm-up, whose question text is never repeated in the report
+BEHAVIORAL_LABEL = TEXTS["behavioral_label"]["en"]
+NOTE_NO_ITEMS, NOTE_NO_ANSWERS, NOTE_ABORTED, NOTE_TIME = (TEXTS[k]["en"] for k in ("note_no_items", "note_no_answers", "note_aborted", "note_time"))
+ADVICE_STRUCTURE, ADVICE_UNSURE, ADVICE_UNCOVERED, ADVICE_KEEP = (
+    TEXTS[k]["en"] for k in ("advice_structure", "advice_unsure", "advice_uncovered", "advice_keep")
+)
+BEHAVIORAL_PRACTICE = TEXTS["behavioral_practice"]["en"]
 FIXED_LINES = (NOTE_NO_ITEMS, NOTE_NO_ANSWERS, NOTE_ABORTED, NOTE_TIME, ADVICE_STRUCTURE, ADVICE_UNSURE, ADVICE_UNCOVERED, ADVICE_KEEP)
 
 # A number with a unit, a rank, a grade, a verdict: things a feedback text must not say. (A bare number such as "Java 17" is fine.)
@@ -88,11 +185,16 @@ _SCORE_LIKE = re.compile(
     r"\d\s*(?:점|%|퍼센트|등|위|개|명|문항|문제|건|번째|회|/)"
     r"|\b\d+\s*(?:out of|points?|pts|percent)\b"
     r"|\b(?:scores?|scored|rating|rated|rank|ranked|ranking|percentile|grades?|graded|top\s*\d+|hire[d]?|hiring|reject(?:ed)?|pass(?:ed)?|fail(?:ed)?)\b"
-    r"|순위|등수|등급|백분위|평점|상위|하위|적합|부적합|가산점|감점|우수한 지원자|다른 지원자|다른 사람보다|평균보다|비교하면",
+    r"|순위|등수|등급|백분위|평점|상위|하위|적합|부적합|가산점|감점|우수한 지원자|다른 지원자|다른 사람보다|평균보다|비교하면"
+    r"|\d\s*điểm|chấm điểm|xếp hạng|trúng tuyển|không đạt|bị loại|ứng viên khác|so với người khác",
     re.IGNORECASE,
 )
 # A model sentence about the company, a requirement or an expectation: the report never says what a job or a company wants
-_CLAIMS = re.compile(r"회사|기업|공고|요구|필수|우대|요건|기대|\b(?:company|employer|requirements?|required|expect\w*)\b", re.IGNORECASE)
+_CLAIMS = re.compile(
+    r"회사|기업|공고|요구|필수|우대|요건|기대|công ty|doanh nghiệp|nhà tuyển dụng|yêu cầu|bắt buộc|kỳ vọng"
+    r"|\b(?:company|employer|requirements?|required|expect\w*)\b",
+    re.IGNORECASE,
+)
 _LATIN = re.compile(r"[A-Za-z][A-Za-z0-9+#]*(?:[.\-][A-Za-z0-9+#]+)*")
 _SENTENCE_START_ALLOW = frozenset({
     "you", "your", "try", "consider", "explain", "describe", "share", "walk", "focus", "keep", "start",
@@ -105,7 +207,7 @@ _SENTENCE_START_ALLOW = frozenset({
     "since", "because", "if", "as", "there", "here", "it", "also", "please", "give", "state", "clarify",
     "specify", "summarize", "practice", "review", "carry", "regarding", "having", "using", "showing", "star",
 })
-_WORD = re.compile(r"[a-z0-9+#.\-]{2,}|[가-힣]{2,}")  # Latin and Hangul runs apart: "API를" is "api" and a particle
+_WORD = re.compile(r"[a-zà-ỹđ0-9+#.\-]{2,}|[가-힣]{2,}")  # Latin (Vietnamese letters included) and Hangul runs apart: "API를" is "api" and a particle
 _STOP = (
     "설명", "경험", "사례", "대해", "구체", "있는", "해보", "보세요", "주세요", "관련", "내용", "방법", "어떻게", "무엇", "실제", "이번", "연습", "활용", "능력", "이해", "수준", "지식",
     "explain", "describe", "experience", "example", "examples", "practical", "detail", "details", "about",
@@ -113,13 +215,16 @@ _STOP = (
     "into", "related", "relevant", "topic", "question", "answer", "answers", "using", "used", "work",
     "concept", "concepts", "knowledge", "understanding", "proficiency", "skill", "skills", "share", "tell",
     "walk", "through", "concrete", "practice", "based", "real", "level", "more", "most",
+    "giải", "thích", "trình", "bày", "bạn", "của", "về", "này", "những", "một", "với", "cho", "kinh", "nghiệm", "ví", "dụ",
+    "cụ", "thể", "chia", "sẻ", "hãy", "không", "làm", "việc", "câu", "hỏi", "trả", "lời", "liên", "quan", "thực", "tế",
 )
 _FENCE = re.compile(r"^\s*```(?:json)?\s*(.*?)\s*```\s*$", re.DOTALL | re.IGNORECASE)
 
 
 @lru_cache(maxsize=None)
-def _prompt(name: str) -> str:
-    return (PROMPT_DIR / name).read_text(encoding="utf-8")
+def _prompt(name: str, language: str = DEFAULT_LANGUAGE) -> str:
+    """The prompt asking for text in `language` (D119)."""
+    return (PROMPT_DIR / name).read_text(encoding="utf-8").replace("{LANGUAGE}", LANGUAGE_NAMES[language])
 
 
 # ── The report ──
@@ -247,6 +352,7 @@ class _Context:
     latin: frozenset[str]
     skills: frozenset[str]  # skills and certificates the plan or the candidate named
     lines: tuple[SafeTurn, ...]  # the transcript lines that were used (the earliest that fit the cap)
+    language: str = DEFAULT_LANGUAGE  # the session's (D119): the report's own sentences, and what the model is asked to write in
 
     @property
     def has_answers(self) -> bool:
@@ -257,8 +363,8 @@ def _norm(text: str) -> str:
     return " ".join(text.split())
 
 
-def _name(item: SafeItem) -> str:
-    return item.criterion_name.value or (WARMUP_LABEL if item.topic_id == "warmup" else BEHAVIORAL_LABEL)
+def _name(item: SafeItem, language: str = DEFAULT_LANGUAGE) -> str:
+    return item.criterion_name.value or say(TEXTS["warmup_label" if item.topic_id == "warmup" else "behavioral_label"], language)
 
 
 def _check_inputs(transcript: Iterable[SafeTurn], plan: SafePlan) -> tuple[SafeTurn, ...]:
@@ -280,7 +386,7 @@ def _within_cap(lines: Sequence[SafeTurn]) -> tuple[SafeTurn, ...]:
     return tuple(kept)
 
 
-def _context(transcript: Sequence[SafeTurn], plan: SafePlan, skills: SkillDictionary | None) -> _Context:
+def _context(transcript: Sequence[SafeTurn], plan: SafePlan, skills: SkillDictionary | None, language: str = DEFAULT_LANGUAGE) -> _Context:
     lines = _within_cap(transcript)
     items = {item.topic_id: item for item in plan.items}
     uncovered = {f"c{u.criterion_id}": u for u in plan.uncovered if f"c{u.criterion_id}" not in items and u.name}
@@ -308,6 +414,7 @@ def _context(transcript: Sequence[SafeTurn], plan: SafePlan, skills: SkillDictio
         frozenset(token.lower() for token in _LATIN.findall(grounding)),
         named,
         lines,
+        language,
     )
 
 
@@ -362,7 +469,8 @@ def _looks_like_invented_tech(line: str, ctx: _Context) -> bool:
         if token[0].isupper():
             before = line[: m.start()].rstrip()
             at_sentence_start = not before or before[-1] in ".!?"
-            if not at_sentence_start or token.lower() not in _SENTENCE_START_ALLOW:
+            # Only English sentences are checked word by word at their start: a Vietnamese one begins with any common word
+            if not at_sentence_start or (ctx.language == DEFAULT_LANGUAGE and token.lower() not in _SENTENCE_START_ALLOW):
                 return True
     return False
 
@@ -415,13 +523,9 @@ def _rules_strengths(ctx: _Context, plan: SafePlan, blocklists: Sequence[Blockli
         levels = dict(item.levels)
         wanted = ("demonstrated",) if item.status == "demonstrated" else ("demonstrated", "partial")
         shown = [text.value for pid, text in item.rubric if levels.get(pid) in wanted and text]
-        name = _name(item)
-        if item.status == "demonstrated":
-            candidates = [f"In '{name}', you clearly explained {', '.join(shown[:n])}." for n in (2, 1) if shown[:n]]
-            candidates.append(f"In '{name}', you explained the topic with clear supporting details.")
-        else:
-            candidates = [f"In '{name}', you partially covered {', '.join(shown[:n])}." for n in (2, 1) if shown[:n]]
-            candidates.append(f"In '{name}', you shared some relevant points.")
+        name, key = _name(item, ctx.language), "strength_demonstrated" if item.status == "demonstrated" else "strength_partial"
+        candidates = [say(TEXTS[key], ctx.language, name=name, points=", ".join(shown[:n])) for n in (2, 1) if shown[:n]]
+        candidates.append(say(TEXTS[f"{key}_generic"], ctx.language, name=name))
         if (text := _first_ok(candidates, blocklists)) is not None:
             out.append(Strength(item.topic_id, text, quotes))
         if len(out) == MAX_STRENGTHS:
@@ -429,33 +533,29 @@ def _rules_strengths(ctx: _Context, plan: SafePlan, blocklists: Sequence[Blockli
     return tuple(out)
 
 
-def _gap_lines(item: SafeItem) -> list[str]:
-    name = _name(item)
+def _gap_lines(item: SafeItem, language: str = DEFAULT_LANGUAGE) -> list[str]:
+    name = _name(item, language)
     if item.status == "skipped":
-        return [f"You skipped the question on '{name}', so those details were not covered."]
+        return [say(TEXTS["gap_skipped"], language, name=name)]
     if item.status in ("asked", "not_asked"):
-        return [f"'{name}' was not covered during this practice session."]
+        return [say(TEXTS["gap_not_covered"], language, name=name)]
     levels = dict(item.levels)
     lines = []
     for pid, text in item.rubric:
         level = levels.get(pid, "not_shown")
         if level == "demonstrated" or not text:
             continue
-        lines.append(
-            f"In '{name}', {text.value} has not been covered yet."
-            if level == "not_shown"
-            else f"In '{name}', adding more detail on {text.value} would help."
-        )
-    return lines[:2] or [f"There was limited detail shown for '{name}'."]
+        lines.append(say(TEXTS["gap_not_shown" if level == "not_shown" else "gap_more_detail"], language, name=name, point=text.value))
+    return lines[:2] or [say(TEXTS["gap_limited"], language, name=name)]
 
 
 def _rules_gaps(ctx: _Context, plan: SafePlan, blocklists: Sequence[Blocklist]) -> tuple[Gap, ...]:
     out: list[Gap] = []
     for item in _ordered(plan):
         if item.status in GAP_STATUSES:
-            out += [Gap(item.topic_id, line) for text in _gap_lines(item) if (line := screen_feedback(text, blocklists)) is not None]
+            out += [Gap(item.topic_id, line) for text in _gap_lines(item, ctx.language) if (line := screen_feedback(text, blocklists)) is not None]
     for tid, u in ctx.uncovered.items():
-        if line := screen_feedback(f"'{u.name.value}' was not covered during this practice session.", blocklists):
+        if line := screen_feedback(say(TEXTS["gap_not_covered"], ctx.language, name=u.name.value), blocklists):
             out.append(Gap(tid, line))
     return tuple(out[:MAX_GAPS])
 
@@ -464,14 +564,14 @@ def _rules_improvements(ctx: _Context, plan: SafePlan, blocklists: Sequence[Bloc
     statuses = {item.status for item in plan.items}
     wanted = []
     if statuses & {"partial", "not_shown"}:
-        wanted.append(ADVICE_STRUCTURE)
+        wanted.append("advice_structure")
     if statuses & {"not_shown", "skipped"}:
-        wanted.append(ADVICE_UNSURE)
+        wanted.append("advice_unsure")
     if ctx.uncovered or statuses & {"asked", "not_asked"}:
-        wanted.append(ADVICE_UNCOVERED)
+        wanted.append("advice_uncovered")
     if "demonstrated" in statuses:
-        wanted.append(ADVICE_KEEP)
-    return tuple(line for text in wanted if (line := screen_feedback(text, blocklists)) is not None)[:MAX_IMPROVEMENTS]
+        wanted.append("advice_keep")
+    return tuple(line for key in wanted if (text := say(TEXTS[key], ctx.language)) and (line := screen_feedback(text, blocklists)) is not None)[:MAX_IMPROVEMENTS]
 
 
 def _rules_practice(ctx: _Context, plan: SafePlan, blocklists: Sequence[Blocklist]) -> tuple[PracticeQuestion, ...]:
@@ -483,15 +583,15 @@ def _rules_practice(ctx: _Context, plan: SafePlan, blocklists: Sequence[Blocklis
         levels = dict(item.levels)
         missing = [text.value for pid, text in item.rubric if levels.get(pid, "not_shown") != "demonstrated" and text]
         if item.topic_id.startswith("c"):
-            candidates = [f"Could you give a concrete example from your work about {missing[0]}?"] if missing else []
-            candidates.append(rules.fallback_question(_name(item)))
+            candidates = [say(TEXTS["practice_example"], ctx.language, point=missing[0])] if missing else []
+            candidates.append(rules.fallback_question(_name(item, ctx.language), ctx.language))
         else:
-            candidates = [BEHAVIORAL_PRACTICE]
+            candidates = [say(TEXTS["behavioral_practice"], ctx.language)]
         if (line := _first_ok(candidates, blocklists, "question")) is not None and not is_duplicate(line, seen, ratio=1.0):
             seen.append(line)
             out.append(PracticeQuestion(item.topic_id, line))
     for tid, u in ctx.uncovered.items():
-        if len(out) < MAX_PRACTICE and (line := screen_feedback(rules.fallback_question(u.name.value), blocklists, "question")) is not None:
+        if len(out) < MAX_PRACTICE and (line := screen_feedback(rules.fallback_question(u.name.value, ctx.language), blocklists, "question")) is not None:
             if not is_duplicate(line, seen, ratio=1.0):
                 seen.append(line)
                 out.append(PracticeQuestion(tid, line))
@@ -519,8 +619,8 @@ def _links(ctx: _Context, topic_ids: Iterable[str], resources: Resources | None,
     return tuple(out[:MAX_RESOURCES])
 
 
-def _topics(plan: SafePlan) -> tuple[TopicFeedback, ...]:
-    return tuple(TopicFeedback(item.topic_id, _name(item), item.importance, item.status) for item in plan.items)
+def _topics(plan: SafePlan, language: str = DEFAULT_LANGUAGE) -> tuple[TopicFeedback, ...]:
+    return tuple(TopicFeedback(item.topic_id, _name(item, language), item.importance, item.status) for item in plan.items)
 
 
 def _uncovered(ctx: _Context) -> tuple[UncoveredTopic, ...]:
@@ -530,22 +630,22 @@ def _uncovered(ctx: _Context) -> tuple[UncoveredTopic, ...]:
 def _notes(ctx: _Context, plan: SafePlan) -> tuple[str, ...]:
     notes = []
     if not plan.items:
-        notes.append(NOTE_NO_ITEMS)
+        notes.append("note_no_items")
     elif not ctx.has_answers:
-        notes.append(NOTE_NO_ANSWERS)
+        notes.append("note_no_answers")
     unfinished = any(item.status in ("asked", "not_asked") for item in plan.items)
     if plan.phase == "aborted":
-        notes.append(NOTE_ABORTED)
+        notes.append("note_aborted")
     elif plan.end_reason == "time" and unfinished:
-        notes.append(NOTE_TIME)
-    return tuple(notes)
+        notes.append("note_time")
+    return tuple(say(TEXTS[key], ctx.language) for key in notes)
 
 
 def _rules(ctx: _Context, plan: SafePlan, resources: Resources | None, skills: SkillDictionary | None, blocklists: Sequence[Blocklist]) -> FeedbackReport:
     gaps = _rules_gaps(ctx, plan, blocklists)
     return FeedbackReport(
         method="rules",
-        topics=_topics(plan),
+        topics=_topics(plan, ctx.language),
         strengths=_rules_strengths(ctx, plan, blocklists),
         gaps=gaps,
         improvements=_rules_improvements(ctx, plan, blocklists),
@@ -563,10 +663,11 @@ def rules_feedback(
     resources: Resources | None = None,
     skills: SkillDictionary | None = None,
     blocklists: Sequence[Blocklist] = (),
+    language: str = DEFAULT_LANGUAGE,
 ) -> FeedbackReport:
-    """The deterministic report: no model, no key, the same input always gives the same report."""
+    """The deterministic report: no model, no key, the same input always gives the same report. Written in `language` (D119)."""
     lines = _check_inputs(transcript, plan)
-    return _rules(_context(lines, plan, skills), plan, resources, skills, blocklists)
+    return _rules(_context(lines, plan, skills, language), plan, resources, skills, blocklists)
 
 
 # ── The model path ──
@@ -608,7 +709,7 @@ class ParsedFeedback:
 def _request(ctx: _Context, plan: SafePlan, blocklists: Sequence[Blocklist], skills: SkillDictionary | None) -> FeedbackRequest | None:
     if not plan.items or not ctx.has_answers:  # an empty or answerless interview gives a model nothing to work with
         return None
-    plan_lines = [safe_text(f"{item.topic_id} | {_name(item)} | {item.importance or '-'} | {item.status}") for item in plan.items]
+    plan_lines = [safe_text(f"{item.topic_id} | {_name(item, ctx.language)} | {item.importance or '-'} | {item.status}") for item in plan.items]
     plan_lines += [safe_text(f"{tid} | {u.name.value} | {u.importance} | not_asked") for tid, u in ctx.uncovered.items()]
     rubric_lines = []
     for item in plan.items:
@@ -624,7 +725,7 @@ def _request(ctx: _Context, plan: SafePlan, blocklists: Sequence[Blocklist], ski
         ("transcript", tuple(t for t in transcript_lines if t)),
     ]
     try:
-        model_input = compose("feedback", _prompt(FEEDBACK_PROMPT), sections, FeedbackLlmOut, FEEDBACK_MAX_TOKENS)
+        model_input = compose("feedback", _prompt(FEEDBACK_PROMPT, ctx.language), sections, FeedbackLlmOut, FEEDBACK_MAX_TOKENS)
     except ValueError:  # the cut text still matches the vocabulary across a seam: no model is asked, the rules report stands
         return None
     return FeedbackRequest(model_input, ctx, tuple(blocklists), skills)
@@ -636,11 +737,12 @@ def feedback_request(
     *,
     blocklists: Sequence[Blocklist] = (),
     skills: SkillDictionary | None = None,
+    language: str = DEFAULT_LANGUAGE,
 ) -> FeedbackRequest | None:
     """The request for the model, or None when no model should be asked (no questions, no answers, a seam that matches the
     vocabulary). Built from the two views only, through `boundary.compose`."""
     lines = _check_inputs(transcript, plan)
-    return _request(_context(lines, plan, skills), plan, blocklists, skills)
+    return _request(_context(lines, plan, skills, language), plan, blocklists, skills)
 
 
 def _load(raw: Any) -> tuple[FeedbackLlmOut | None, str]:
@@ -762,12 +864,13 @@ def make_feedback(
     skills: SkillDictionary | None = None,
     blocklists: Sequence[Blocklist] = (),
     llm: LLMClient | None = None,
+    language: str = DEFAULT_LANGUAGE,
 ) -> FeedbackReport:
     """The final feedback. `transcript` and `plan` are the outputs of `transcript_view` / `plan_view` (or `*_from`), nothing else.
     Never raises on a model problem: the rules report is computed first, and any failure of the call, an invalid answer or an
     answer with nothing usable returns it unchanged (D54). One request to the model at most."""
     lines = _check_inputs(transcript, plan)
-    ctx = _context(lines, plan, skills)
+    ctx = _context(lines, plan, skills, language)
     fallback = _rules(ctx, plan, resources, skills, blocklists)
     if llm is None:
         return fallback

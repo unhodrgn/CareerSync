@@ -9,7 +9,7 @@ from dataclasses import replace
 import pytest
 
 from ai.interview import InterviewPlan, PlanCriterion, boundary, clean_cv, validate_plan
-from ai.parsing.extract import PROMPT_DIR
+from ai.parsing.extract import prompt
 from app.services import ai_runtime, career_service
 from app.services import interview_plan_service as plans
 from app.services.interview_plan_service import PlanRefused, build_canonical_plan, plan_digest, seal
@@ -138,7 +138,7 @@ def test_the_model_gets_the_cleaned_cv_and_never_what_was_removed():
         assert line not in user and line not in system
     for word in ("홍길동", "서울특별시", "군필", "병장", "취미", "성별"):
         assert word not in user
-    assert system == (PROMPT_DIR / STATIC_PROMPT).read_text(encoding="utf-8")  # the static prompt, with no CV text in it
+    assert system == prompt(STATIC_PROMPT, "en")  # the static prompt (its language filled), with no CV text in it
 
 
 def test_the_planning_call_goes_through_compose_and_ask(monkeypatch):

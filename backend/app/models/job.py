@@ -5,6 +5,7 @@ from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy import JSON, CheckConstraint, Date, DateTime, ForeignKey, SmallInteger, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
+from ai.lang import DEFAULT_LANGUAGE, language_check
 from app.db.session import Base
 
 
@@ -28,6 +29,7 @@ class JobPosting(Base):
         ),
         CheckConstraint("min_experience_years BETWEEN 0 AND 30", name="ck_job_postings_min_experience"),
         CheckConstraint("length(description) <= 10000", name="ck_job_postings_description_len"),
+        CheckConstraint(language_check("language"), name="ck_job_postings_language"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -40,6 +42,8 @@ class JobPosting(Base):
     min_experience_years: Mapped[int | None] = mapped_column(SmallInteger)
     location: Mapped[str] = mapped_column(String(100), default="", server_default="")
     salary_note: Mapped[str] = mapped_column(String(100), default="", server_default="")
+    # AI text for the company (evaluation reasons, JD analysis and draft) is made in this language (D119)
+    language: Mapped[str] = mapped_column(String(2), default=DEFAULT_LANGUAGE, server_default=DEFAULT_LANGUAGE)
     deadline: Mapped[date | None] = mapped_column(Date)
     status: Mapped[str] = mapped_column(String(10), default=JobStatus.DRAFT, server_default=JobStatus.DRAFT)
     # Bumped on every criteria save, so cached rankings know to recompute weighted totals
@@ -57,11 +61,13 @@ class JobPosting(Base):
 class JobRequirementAnalysis(Base):
     """Versioned snapshot; never changes the actual published criteria."""
     __tablename__ = "job_requirement_analyses"
+    __table_args__ = (CheckConstraint(language_check("language"), name="ck_job_requirement_analyses_language"),)
 
     id: Mapped[int] = mapped_column(primary_key=True)
     job_id: Mapped[int] = mapped_column(ForeignKey("job_postings.id", ondelete="CASCADE"), index=True)
     source_sha256: Mapped[str] = mapped_column(String(64))
     schema_version: Mapped[str] = mapped_column(String(40))
     method: Mapped[str] = mapped_column(String(200))
+    language: Mapped[str] = mapped_column(String(2), default=DEFAULT_LANGUAGE, server_default=DEFAULT_LANGUAGE)
     payload: Mapped[dict] = mapped_column(JSON().with_variant(JSONB(), "postgresql"))
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())

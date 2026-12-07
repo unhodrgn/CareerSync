@@ -16,7 +16,7 @@ def me(user: CurrentUser):
     return user
 
 
-@router.patch("/me", response_model=UserOut, summary="Update current user's display name or avatar")
+@router.patch("/me", response_model=UserOut, summary="Update current user's display name, avatar or UI language")
 def update_me(body: AccountUpdateIn, db: DbSession, user: CurrentUser):
     return auth_service.update_account(db, user, body)
 

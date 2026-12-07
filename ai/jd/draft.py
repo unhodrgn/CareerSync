@@ -18,7 +18,8 @@ from ai.guardrails.criteria import check_criterion
 from ai.guardrails.cv_clean import escape_tags
 from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
-from ai.parsing.extract import PROMPT_DIR
+from ai.lang import DEFAULT_LANGUAGE, say
+from ai.parsing.extract import prompt
 
 log = logging.getLogger(__name__)
 
@@ -27,8 +28,18 @@ MAX_ITEM_CHARS = 200
 MAX_INTRO_CHARS = 500
 MAX_DESCRIPTION_CHARS = 10000
 
-EMPLOYMENT_LABELS = {"full_time": "Full-time", "contract": "Contract", "intern": "Internship"}
-SECTION_TITLES = (("responsibilities", "Responsibilities"), ("requirements", "Qualifications"), ("preferred", "Preferred Qualifications"))
+EMPLOYMENT_LABELS = {
+    "full_time": {"en": "Full-time", "ko": "정규직", "vi": "Toàn thời gian"},
+    "contract": {"en": "Contract", "ko": "계약직", "vi": "Hợp đồng"},
+    "intern": {"en": "Internship", "ko": "인턴", "vi": "Thực tập"},
+}
+# Section headings of the description; analyze_jd reads each language's (ai/parsing/extract.py _JD_HEADINGS)
+SECTION_KEYS = ("responsibilities", "requirements", "preferred")
+SECTION_TITLES = {
+    "responsibilities": {"en": "Responsibilities", "ko": "주요 업무", "vi": "Mô tả công việc"},
+    "requirements": {"en": "Qualifications", "ko": "자격 요건", "vi": "Yêu cầu"},
+    "preferred": {"en": "Preferred Qualifications", "ko": "우대 사항", "vi": "Ưu tiên"},
+}
 
 # Pay words and amounts ("4,000만 원", "5천만원", "$120,000"); "5억 건" (a count) and "3원칙" are not amounts
 _MONEY = re.compile(
@@ -45,9 +56,74 @@ _PHONE = re.compile(r"(?<!\d)0\d{1,2}[-.\s)]?\d{3,4}[-.\s]?\d{4}(?!\d)")
 # Sentence ends followed by space, or line breaks
 _SENTENCE_BREAK = re.compile(r"(?<=[.!?。])\s+|\n+")
 
-REASON_MONEY = "Salary and compensation details are not written by AI. Enter them directly if needed."
-REASON_CONTACT = "Links, email addresses, and phone numbers are not allowed."
-REASON_LENGTH = f"Exceeds {MAX_ITEM_CHARS} characters."
+TEXTS = {
+    "reason_money": {
+        "en": "Salary and compensation details are not written by AI. Enter them directly if needed.",
+        "ko": "급여와 보상 정보는 AI가 작성하지 않습니다. 필요하면 직접 입력해 주세요.",
+        "vi": "AI không viết thông tin lương và đãi ngộ. Hãy tự nhập nếu cần.",
+    },
+    "reason_contact": {
+        "en": "Links, email addresses, and phone numbers are not allowed.",
+        "ko": "링크, 이메일 주소, 전화번호는 넣을 수 없습니다.",
+        "vi": "Không được chứa đường link, địa chỉ email hoặc số điện thoại.",
+    },
+    "reason_length": {"en": "Exceeds {limit} characters.", "ko": "{limit}자를 넘습니다.", "vi": "Vượt quá {limit} ký tự."},
+    "intro_company": {
+        "en": "{company} is looking for a {title}{employment}.",
+        "ko": "{company}에서 {title}{employment}을(를) 찾고 있습니다.",
+        "vi": "{company} đang tìm kiếm {title}{employment}.",
+    },
+    "intro_we": {
+        "en": "We are looking for a {title}{employment}.",
+        "ko": "{title}{employment}을(를) 찾고 있습니다.",
+        "vi": "Chúng tôi đang tìm kiếm {title}{employment}.",
+    },
+    "project": {"en": "Develop and operate {name}{techs}", "ko": "{name} 개발 및 운영{techs}", "vi": "Phát triển và vận hành {name}{techs}"},
+    "role_features": {
+        "en": "Design, build, and maintain features for the {title} role",
+        "ko": "{title} 직무 관련 기능 설계, 개발 및 유지보수",
+        "vi": "Thiết kế, xây dựng và bảo trì các tính năng cho vị trí {title}",
+    },
+    "collaborate": {
+        "en": "Collaborate with the team through code reviews and documentation",
+        "ko": "코드 리뷰와 문서화를 통한 팀 협업",
+        "vi": "Phối hợp với nhóm qua review code và viết tài liệu",
+    },
+    "years": {"en": "{years}+ years of relevant experience", "ko": "관련 경력 {years}년 이상", "vi": "Từ {years} năm kinh nghiệm liên quan"},
+    "entry_level": {"en": "Open to entry-level applicants", "ko": "신입 지원 가능", "vi": "Chấp nhận ứng viên chưa có kinh nghiệm"},
+    "skill": {
+        "en": "Hands-on or project experience with {skill}",
+        "ko": "{skill} 실무 또는 프로젝트 경험",
+        "vi": "Có kinh nghiệm thực tế hoặc dự án với {skill}",
+    },
+    "role_knowledge": {
+        "en": "Knowledge and experience relevant to the {title} role",
+        "ko": "{title} 직무 관련 지식과 경험",
+        "vi": "Có kiến thức và kinh nghiệm liên quan đến vị trí {title}",
+    },
+    "communication": {
+        "en": "Strong communication and collaboration skills",
+        "ko": "원활한 커뮤니케이션 및 협업 능력",
+        "vi": "Kỹ năng giao tiếp và làm việc nhóm tốt",
+    },
+    "tech": {"en": "Experience using {tech}", "ko": "{tech} 사용 경험", "vi": "Có kinh nghiệm sử dụng {tech}"},
+    "problem_solving": {
+        "en": "Ability to identify and solve problems independently",
+        "ko": "스스로 문제를 찾아 해결하는 능력",
+        "vi": "Khả năng tự phát hiện và giải quyết vấn đề",
+    },
+    "talent_profile": {
+        "en": "Alignment with our ideal candidate profile: {profile}",
+        "ko": "회사의 인재상에 부합하는 분: {profile}",
+        "vi": "Phù hợp với hình mẫu ứng viên của công ty: {profile}",
+    },
+}
+
+
+# The default-language reasons, as the callers that check a reason compare them
+REASON_MONEY = say(TEXTS["reason_money"], DEFAULT_LANGUAGE)
+REASON_CONTACT = say(TEXTS["reason_contact"], DEFAULT_LANGUAGE)
+REASON_LENGTH = say(TEXTS["reason_length"], DEFAULT_LANGUAGE, limit=MAX_ITEM_CHARS)
 
 
 @dataclass(frozen=True)
@@ -83,14 +159,15 @@ class JdDraft:
     requirements: list[str]
     preferred: list[str]
     dropped: list[Dropped] = field(default_factory=list)
+    language: str = DEFAULT_LANGUAGE  # of the template text, the reasons and the section headings (D119)
 
     @property
     def description(self) -> str:
         """The JD text, sections in the order `analyze_jd` reads them (자격 요건 before 우대 사항)."""
         parts = [self.intro] if self.intro else []
-        for key, title in SECTION_TITLES:
+        for key in SECTION_KEYS:
             if items := getattr(self, key):
-                parts.append(title + "\n" + "\n".join(f"- {i}" for i in items))
+                parts.append(say(SECTION_TITLES[key], self.language) + "\n" + "\n".join(f"- {i}" for i in items))
         return "\n\n".join(parts)[:MAX_DESCRIPTION_CHARS]
 
 
@@ -105,12 +182,12 @@ def _norm(text: str) -> str:
     return " ".join(text.split()).lstrip("-•·*▪ ").strip()
 
 
-def drop_reason(text: str, blocklist: Blocklist) -> str | None:
+def drop_reason(text: str, blocklist: Blocklist, language: str = DEFAULT_LANGUAGE) -> str | None:
     """Why a sentence may not be in the draft, or None when it may."""
     if _MONEY.search(text):
-        return REASON_MONEY
+        return say(TEXTS["reason_money"], language)
     if _URL.search(text) or _EMAIL.search(text) or _PHONE.search(text):
-        return REASON_CONTACT
+        return say(TEXTS["reason_contact"], language)
     result = check_criterion(text, "", blocklist)
     if not result.allowed:
         hit = result.hits[0]
@@ -125,9 +202,9 @@ def screen(draft: JdDraft, blocklist: Blocklist) -> JdDraft:
 
     def keep(text: str, limit: int) -> bool:
         if len(text) > limit:
-            dropped.append(Dropped(text, REASON_LENGTH if limit == MAX_ITEM_CHARS else f"Exceeds {limit} characters."))
+            dropped.append(Dropped(text, say(TEXTS["reason_length"], draft.language, limit=limit)))
             return False
-        if reason := drop_reason(text, blocklist):
+        if reason := drop_reason(text, blocklist, draft.language):
             dropped.append(Dropped(text, reason))
             return False
         return True
@@ -136,7 +213,7 @@ def screen(draft: JdDraft, blocklist: Blocklist) -> JdDraft:
     sentences = [s for s in (_norm(x) for x in _SENTENCE_BREAK.split(draft.intro)) if s]
     intro = " ".join(s for s in sentences if keep(s, MAX_INTRO_CHARS))
     lists = {}
-    for key, _ in SECTION_TITLES:
+    for key in SECTION_KEYS:
         items = []
         for raw in getattr(draft, key):
             text = _norm(raw)
@@ -146,7 +223,7 @@ def screen(draft: JdDraft, blocklist: Blocklist) -> JdDraft:
             if keep(text, MAX_ITEM_CHARS) and len(items) < MAX_ITEMS:
                 items.append(text)
         lists[key] = items
-    return JdDraft(intro=intro, dropped=[*draft.dropped, *dropped], **lists)
+    return JdDraft(intro=intro, dropped=[*draft.dropped, *dropped], language=draft.language, **lists)
 
 
 # ── Template (AI_MODE=rules, or fallback) ──
@@ -160,11 +237,14 @@ def _skills(inp: DraftInput, skills: SkillDictionary) -> tuple[list[str], list[s
     return wanted, [t for t in techs if t.lower() not in lower]
 
 
-def draft_rules(inp: DraftInput, skills: SkillDictionary) -> JdDraft:
+def draft_rules(inp: DraftInput, skills: SkillDictionary, language: str = DEFAULT_LANGUAGE) -> JdDraft:
     wanted, extra_techs = _skills(inp, skills)
-    employment = EMPLOYMENT_LABELS.get(inp.employment_type, "")
-    who = f"{inp.company_name} is" if inp.company_name else "We are"
-    intro = f"{who} looking for a {inp.title}" + (f" ({employment})" if employment else "") + "."
+    label = EMPLOYMENT_LABELS.get(inp.employment_type)
+    employment = f" ({say(label, language)})" if label else ""
+    if inp.company_name:
+        intro = say(TEXTS["intro_company"], language, company=inp.company_name, title=inp.title, employment=employment)
+    else:
+        intro = say(TEXTS["intro_we"], language, title=inp.title, employment=employment)
     if inp.notes.strip():
         # The company's memo is its own sentence: if it is dropped, the intro sentence stays
         intro += "\n" + _norm(inp.notes)
@@ -172,22 +252,24 @@ def draft_rules(inp: DraftInput, skills: SkillDictionary) -> JdDraft:
     responsibilities = []
     for p in inp.projects[:3]:
         techs = ", ".join(skills.normalize_list(list(p.techs))[:5])
-        responsibilities.append(f"Develop and operate {p.name}" + (f" ({techs})" if techs else ""))
-    responsibilities.append(f"Design, build, and maintain features for the {inp.title} role")
-    responsibilities.append("Collaborate with the team through code reviews and documentation")
+        responsibilities.append(say(TEXTS["project"], language, name=p.name, techs=f" ({techs})" if techs else ""))
+    responsibilities.append(say(TEXTS["role_features"], language, title=inp.title))
+    responsibilities.append(say(TEXTS["collaborate"], language))
 
     years = inp.min_experience_years
-    requirements = [f"{years}+ years of relevant experience" if years else "Open to entry-level applicants"]
-    requirements += [f"Hands-on or project experience with {s}" for s in wanted[:5]]
+    requirements = [say(TEXTS["years"], language, years=years) if years else say(TEXTS["entry_level"], language)]
+    requirements += [say(TEXTS["skill"], language, skill=s) for s in wanted[:5]]
     if not wanted:
-        requirements.append(f"Knowledge and experience relevant to the {inp.title} role")
-    requirements.append("Strong communication and collaboration skills")
+        requirements.append(say(TEXTS["role_knowledge"], language, title=inp.title))
+    requirements.append(say(TEXTS["communication"], language))
 
-    preferred = [f"Experience using {t}" for t in extra_techs[:4]]
-    preferred.append("Ability to identify and solve problems independently")
+    preferred = [say(TEXTS["tech"], language, tech=t) for t in extra_techs[:4]]
+    preferred.append(say(TEXTS["problem_solving"], language))
     if inp.talent_profile.strip() and len(inp.talent_profile) <= 150:
-        preferred.append(f"Alignment with our ideal candidate profile: {_norm(inp.talent_profile)}")
-    return JdDraft(intro=intro, responsibilities=responsibilities, requirements=requirements, preferred=preferred)
+        preferred.append(say(TEXTS["talent_profile"], language, profile=_norm(inp.talent_profile)))
+    return JdDraft(
+        intro=intro, responsibilities=responsibilities, requirements=requirements, preferred=preferred, language=language
+    )
 
 
 # ── LLM ──
@@ -200,7 +282,7 @@ def _llm_input(inp: DraftInput) -> str:
         for p in inp.projects
     )
     return (
-        f"<job>\ntitle: {escape_tags(inp.title)}\nemployment_type: {EMPLOYMENT_LABELS.get(inp.employment_type, escape_tags(inp.employment_type))}\n"
+        f"<job>\ntitle: {escape_tags(inp.title)}\nemployment_type: {say(EMPLOYMENT_LABELS[inp.employment_type], "en") if inp.employment_type in EMPLOYMENT_LABELS else escape_tags(inp.employment_type)}\n"
         f"min_experience_years: {years}\n</job>\n"
         f"<keywords>\n{', '.join(escape_tags(k) for k in inp.keywords)}\n</keywords>\n"
         f"<notes>\n{escape_tags(inp.notes)}\n</notes>\n"
@@ -209,24 +291,25 @@ def _llm_input(inp: DraftInput) -> str:
     )
 
 
-def _to_draft(out: JdDraftLlmOut) -> JdDraft:
+def _to_draft(out: JdDraftLlmOut, language: str = DEFAULT_LANGUAGE) -> JdDraft:
     return JdDraft(
-        intro=out.intro, responsibilities=out.responsibilities, requirements=out.requirements, preferred=out.preferred
+        intro=out.intro, responsibilities=out.responsibilities, requirements=out.requirements, preferred=out.preferred,
+        language=language,
     )
 
 
-def draft_llm(inp: DraftInput, llm: LLMClient) -> JdDraft:
-    out = llm.complete_json(
-        (PROMPT_DIR / "jd_draft.md").read_text(encoding="utf-8"), _llm_input(inp), JdDraftLlmOut, max_tokens=3000
-    )
-    return _to_draft(out)
+def draft_llm(inp: DraftInput, llm: LLMClient, language: str = DEFAULT_LANGUAGE) -> JdDraft:
+    out = llm.complete_json(prompt("jd_draft.md", language), _llm_input(inp), JdDraftLlmOut, max_tokens=3000)
+    return _to_draft(out, language)
 
 
-def make_draft(inp: DraftInput, skills: SkillDictionary, blocklist: Blocklist, llm: LLMClient | None) -> tuple[JdDraft, str]:
+def make_draft(
+    inp: DraftInput, skills: SkillDictionary, blocklist: Blocklist, llm: LLMClient | None, language: str = DEFAULT_LANGUAGE
+) -> tuple[JdDraft, str]:
     """The screened draft and its method (`llm:<model>` or `rules`)."""
     if llm is not None:
         try:
-            draft = screen(draft_llm(inp, llm), blocklist)
+            draft = screen(draft_llm(inp, llm, language), blocklist)
             if draft.requirements:
                 return draft, f"llm:{llm.model}"
             log.warning("JD draft by LLM has no requirements left after screening, using the template")
@@ -234,6 +317,6 @@ def make_draft(inp: DraftInput, skills: SkillDictionary, blocklist: Blocklist, l
         except LLMError as e:
             log.warning("JD draft by LLM failed, using the template: %s", type(e).__name__)
             telemetry.fallback("jd_draft", "llm_error")
-    return screen(draft_rules(inp, skills), blocklist), "rules"
+    return screen(draft_rules(inp, skills, language), blocklist), "rules"
 
 

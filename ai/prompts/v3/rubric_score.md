@@ -10,4 +10,4 @@ Pick exactly one level:
 - 100: led the work or shows depth (design decisions, ownership, measurable outcome).
 
 evidence: 1 to 3 quotes copied character for character from the excerpts that support the level. Empty only for level 0.
-reason: one English sentence explaining the level from the evidence. Do not mention personal attributes, school names or anything outside the excerpts.
+reason: one sentence in {LANGUAGE} explaining the level from the evidence. Do not mention personal attributes, school names or anything outside the excerpts.

@@ -155,7 +155,7 @@ def test_apply_evaluates_and_ranks(client, db, world, job):
     assert skill["entries"]
     assert ev["items"][-1]["direct_skill_basis"] is None
     assert ev["summary"] and "for reference only" in ev["notice"]
-    assert ev["embedding_model"] == "hashing-ngram-v1" and ev["prompt_version"] == "v2"
+    assert ev["embedding_model"] == "hashing-ngram-v1" and ev["prompt_version"] == "v3"
 
 
 def test_weight_change_reranks_without_rescoring(client, db, world, job, monkeypatch):
