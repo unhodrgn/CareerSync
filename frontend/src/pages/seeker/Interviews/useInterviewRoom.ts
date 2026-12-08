@@ -7,7 +7,7 @@ import { t } from '@/i18n';
 import type { SessionOut } from '@/types/interview';
 
 const READY_ATTRIBUTE = 'cs_ready';
-const AVATAR_IDENTITY = 'anam-avatar-agent';
+const AVATAR_IDENTITY = 'simli-avatar-agent';
 const PUBLISH_ON_BEHALF = 'lk.publish_on_behalf';
 const POLL_MS = 2000;
 const AGENT_JOIN_TIMEOUT_MS = 20000;

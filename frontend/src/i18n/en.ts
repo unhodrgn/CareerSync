@@ -1176,7 +1176,7 @@ export default {
   'landingSaas.preview.seeker.gapLabel': 'Missing from CV',
   'landingSaas.preview.seeker.gapValue': 'Airflow — named in the job posting, not found in your CV',
   'landingSaas.preview.seeker.prepTitle': 'AI practice interview ready',
-  'landingSaas.preview.seeker.prepDesc': 'Practice LiveKit + Anam questions tailored to CloudLab’s criteria before you apply.',
+  'landingSaas.preview.seeker.prepDesc': 'Practice LiveKit + Simli questions tailored to CloudLab’s criteria before you apply.',
   'landingSaas.preview.seeker.privacyNote': 'AI never decides. Company criterion weights and internal evaluation evidence stay private.',
 
   'landingSaas.trust.aria': 'Core platform safeguards',
@@ -1184,7 +1184,7 @@ export default {
   'landingSaas.trust.quotes': 'Evidence-linked quotes',
   'landingSaas.trust.legal': 'Legal criteria guardrail',
   'landingSaas.trust.human': 'Human-only status decisions',
-  'landingSaas.trust.interviews': 'LiveKit + Anam interviews',
+  'landingSaas.trust.interviews': 'LiveKit + Simli interviews',
 
   'landingSaas.compare.heading': 'Screening by gut feel misses strong talent and wastes interviews',
   'landingSaas.compare.beforeTitle': 'Without CareerSync',
@@ -1205,7 +1205,7 @@ export default {
     'Paste a JD or upload a poster image to draft structured criteria with a legal guardrail, then balance weights to 100%.',
   'landingSaas.bento.card3.title': 'Interviews that verify',
   'landingSaas.bento.card3.desc':
-    'Targeted verification questions probe unquantified claims while seekers rehearse in LiveKit and Anam avatar rooms.',
+    'Targeted verification questions probe unquantified claims while seekers rehearse in LiveKit and Simli avatar rooms.',
   'landingSaas.bento.card4.title': 'Transparent fit for candidates',
   'landingSaas.bento.card4.desc':
     'Job seekers see their match band, unweighted category scores, and missing skills from their CV—plus anonymous talent offers that reveal identity only on acceptance.',
@@ -1249,7 +1249,7 @@ export default {
     'Practice interviews build a plan from the job’s criteria, ask one question at a time at the candidate’s chosen depth (Introductory, Applied, or Deep-dive), and verify candidate quotes without scoring or giving hiring verdicts.',
   'landingSaas.faq.q4': 'Which tools power the interview?',
   'landingSaas.faq.a4':
-    'Audio and optional visual avatar delivery run through LiveKit and Anam Avatar with audio-only fallback, while every utterance is masked for spoken PII before model analysis.',
+    'Audio and optional visual avatar delivery run through LiveKit and Simli Avatar with audio-only fallback, while every utterance is masked for spoken PII before model analysis.',
   'landingSaas.faq.q5': 'Can I change the criteria after scoring starts?',
   'landingSaas.faq.a5':
     'After a job is published, criterion weights can be rebalanced as long as they total 100%, and existing applicant rankings are recomputed deterministically without new LLM calls.',
@@ -1524,7 +1524,7 @@ export default {
   'm6.cv.copyText': 'Copy text',
   'm6.cv.copied': 'Copied',
 
-  'm6.sInt.subtitle': 'Live voice & Anam AI avatar mock interviews with masked transcripts and rubric-backed feedback.',
+  'm6.sInt.subtitle': 'Live voice & Simli AI avatar mock interviews with masked transcripts and rubric-backed feedback.',
   'm6.sInt.consentTitle': 'AI consent required',
   'm6.sInt.consentBody': 'You have withdrawn AI consent. Agree again to practice voice & avatar interviews.',
   'm6.sInt.consentAction': 'Review AI consent',

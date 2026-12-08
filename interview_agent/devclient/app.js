@@ -1,5 +1,5 @@
 'use strict';
-// Developer page for the voice + Anam avatar interview (M5 S4, D90). Not a service screen: it logs in as a synthetic seeker,
+// Developer page for the voice + Simli avatar interview (M5 S4, D90, D120). Not a service screen: it logs in as a synthetic seeker,
 // shows the transcript consent, creates a session (or joins an existing one), takes the microphone-only token from POST /join,
 // opens a local-only muted camera preview, restricts mic subscribers to the interviewer agent, joins the room and shows masked text.
 // It publishes the MICROPHONE only (the token allows nothing else), sends no data, and uses textContent for everything it renders.
@@ -7,7 +7,7 @@
 const { Room, RoomEvent, ParticipantKind } = LivekitClient;
 
 const READY_ATTRIBUTE = 'cs_ready'; // page -> agent: attached and able to hear the interviewer
-const AVATAR_IDENTITY = 'anam-avatar-agent';
+const AVATAR_IDENTITY = 'simli-avatar-agent';
 const PUBLISH_ON_BEHALF = 'lk.publish_on_behalf';
 const OPEN_SUBSCRIBERS = new URLSearchParams(window.location.search).get('open') === '1';
 const AGENT_JOIN_TIMEOUT_MS = 20000;

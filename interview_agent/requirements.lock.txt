@@ -34,10 +34,10 @@ livekit-agents==1.8.12
 livekit-api==1.2.3
 livekit-blingfire==1.2.1
 livekit-local-inference==0.3.2
-livekit-plugins-anam==1.8.12
 livekit-plugins-groq==1.8.12
 livekit-plugins-openai==1.8.12
 livekit-plugins-silero==1.8.12
+livekit-plugins-simli==1.8.12
 livekit-protocol==1.1.32
 markdown-it-py==4.3.0
 mdurl==0.1.2

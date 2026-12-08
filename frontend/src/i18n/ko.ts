@@ -1195,7 +1195,7 @@ export default {
   'landingSaas.preview.seeker.gapLabel': '이력서에서 빠진 항목',
   'landingSaas.preview.seeker.gapValue': 'Airflow — 공고에는 명시되었으나 이력서에서 찾지 못함',
   'landingSaas.preview.seeker.prepTitle': 'AI 모의 면접 준비 완료',
-  'landingSaas.preview.seeker.prepDesc': '지원 전 클라우드랩 평가 기준에 맞춘 LiveKit + Anam 모의 면접을 연습할 수 있습니다.',
+  'landingSaas.preview.seeker.prepDesc': '지원 전 클라우드랩 평가 기준에 맞춘 LiveKit + Simli 모의 면접을 연습할 수 있습니다.',
   'landingSaas.preview.seeker.privacyNote':
     'AI는 합격 여부를 결정하지 않습니다. 기업의 평가 기준 가중치와 내부 근거는 비공개로 유지됩니다.',
 
@@ -1204,7 +1204,7 @@ export default {
   'landingSaas.trust.quotes': '원문 근거 인용 연결',
   'landingSaas.trust.legal': '차별 기준 법적 가드레일',
   'landingSaas.trust.human': '지원 상태 결정은 사람만',
-  'landingSaas.trust.interviews': 'LiveKit + Anam 면접',
+  'landingSaas.trust.interviews': 'LiveKit + Simli 면접',
 
   'landingSaas.compare.heading': '감에 의존한 서류 심사는 좋은 인재를 놓치고 면접 시간을 낭비합니다',
   'landingSaas.compare.beforeTitle': 'CareerSync 도입 전',
@@ -1224,7 +1224,7 @@ export default {
     '공고 텍스트를 붙여넣거나 포스터 이미지를 올리면 법적 가드레일이 적용된 평가 기준을 제안하고 가중치 합계를 100%로 맞춥니다.',
   'landingSaas.bento.card3.title': '주장을 검증하는 면접',
   'landingSaas.bento.card3.desc':
-    '정량화되지 않은 경력 주장을 짚어내는 검증 질문을 생성하고, 구직자는 LiveKit·Anam 아바타 룸에서 연습합니다.',
+    '정량화되지 않은 경력 주장을 짚어내는 검증 질문을 생성하고, 구직자는 LiveKit·Simli 아바타 룸에서 연습합니다.',
   'landingSaas.bento.card4.title': '구직자를 위한 투명한 적합도',
   'landingSaas.bento.card4.desc':
     '구직자는 적합도 구간, 가중치 미반영 영역별 점수, 이력서에 부족한 기술을 확인하고 수락 전까지 익명이 유지되는 인재 제안을 받을 수 있습니다.',
@@ -1265,7 +1265,7 @@ export default {
     '모의 면접은 공고의 평가 기준을 바탕으로 면접 계획을 세우고, 선택한 깊이(입문·실무·심화)에 맞춰 한 번에 한 질문씩 진행하며 점수나 합격 판정 없이 답변 근거를 확인합니다.',
   'landingSaas.faq.q4': '면접 기능은 어떤 기술로 동작하나요?',
   'landingSaas.faq.a4':
-    'LiveKit과 선택형 Anam 아바타(음성 전용 전환 지원)를 통해 진행되며, 모든 발화는 모델 분석 전 개인정보 마스킹을 거칩니다.',
+    'LiveKit과 선택형 Simli 아바타(음성 전용 전환 지원)를 통해 진행되며, 모든 발화는 모델 분석 전 개인정보 마스킹을 거칩니다.',
   'landingSaas.faq.q5': '채점이 시작된 후에도 기준을 바꿀 수 있나요?',
   'landingSaas.faq.a5':
     '공고 게시 후에도 합계가 100%가 되도록 기준별 가중치를 재조정할 수 있으며, 기존 지원자 순위는 LLM 재호출 없이 결정론적으로 재계산됩니다.',
@@ -1538,7 +1538,7 @@ export default {
   'm6.cv.strengthenHint': '이 항목을 보완하려면 이력서나 원본 PDF를 업데이트하세요.',
   'm6.cv.openCvTab': '이력서 내용 탭 열기',
 
-  'm6.sInt.subtitle': '개인정보 마스킹 대화 기록과 평가 기준 기반 피드백을 지원하는 실시간 음성 · Anam AI 아바타 모의 면접을 진행합니다.',
+  'm6.sInt.subtitle': '개인정보 마스킹 대화 기록과 평가 기준 기반 피드백을 지원하는 실시간 음성 · Simli AI 아바타 모의 면접을 진행합니다.',
   'm6.sInt.consentTitle': 'AI 분석 동의가 필요합니다',
   'm6.sInt.consentBody': 'AI 분석 동의를 철회하여 음성 및 아바타 면접 연습을 이용할 수 없습니다. 다시 동의한 뒤 진행해 주세요.',
   'm6.sInt.consentAction': '동의 상태 확인',
