@@ -50,7 +50,7 @@ import httpx
 from livekit import rtc
 from livekit.agents import Agent, AgentServer, AgentSession, AutoSubscribe, JobContext, JobProcess, cli, inference, room_io
 from livekit.agents.llm import StopResponse
-from livekit.plugins import anam, silero
+from livekit.plugins import silero, simli
 
 from ai.interview import mask_spoken
 from interview_agent.backend_client import SessionClient
@@ -67,12 +67,13 @@ READY_ATTRIBUTE = "cs_ready"  # page -> agent: the browser is attached and can h
 READY_TIMEOUT_SECONDS = 15.0
 CLOSE_TIMEOUT_SECONDS = 15.0
 TICK_SECONDS = 1.0
-AVATAR_IDENTITY = "anam-avatar-agent"
+AVATAR_IDENTITY = "simli-avatar-agent"
+AVATAR_MARGIN_SECONDS = 60  # the avatar outlives the session's time budget by this much, so Simli never ends it first
 PUBLISH_ON_BEHALF = "lk.publish_on_behalf"
 
 
 def is_avatar_participant(participant: Any) -> bool:
-    """True when participant is the Anam avatar worker rather than the candidate."""
+    """True when participant is the Simli avatar worker rather than the candidate."""
     attrs = getattr(participant, "attributes", None) or {}
     return getattr(participant, "identity", None) == AVATAR_IDENTITY or bool(attrs.get(PUBLISH_ON_BEHALF))
 
@@ -146,7 +147,7 @@ def room_options(*, avatar_active: bool = False) -> room_io.RoomOptions:
         video_input=False,  # the candidate's camera is never used (and the token does not allow it)
         text_input=False,
         text_output=False,  # no automatic transcription topic: the page reads the stored, masked transcript from the backend
-        # When Anam is active, TTS audio goes through the avatar worker; on fallback/audio-only the agent publishes directly (D90)
+        # When Simli is active, TTS audio goes through the avatar worker; on fallback/audio-only the agent publishes directly (D90)
         audio_output=not avatar_active,
         close_on_disconnect=True,  # only for CLIENT_INITIATED, ROOM_DELETED, USER_REJECTED: the departure handler covers the rest
         delete_room_on_close=True,  # the room goes as soon as the session ends, so a new join dispatches again
@@ -159,8 +160,9 @@ async def start_avatar(
     settings: VoiceSettings,
     vad: Any,
     timing: SessionTiming,
+    max_seconds: int,
 ) -> tuple[AgentSession, bool]:
-    """Start Anam Avatar if enabled; rebuild a fresh AgentSession for audio-only on failure or missing keys (D90)."""
+    """Start the Simli avatar if enabled; rebuild a fresh AgentSession for audio-only on failure or missing keys (D90, D120)."""
     mode = settings.avatar_mode
     if ctx.is_fake_job():
         timing.note_avatar(mode=mode, active=False, fallback_reason="console_mode")
@@ -170,14 +172,17 @@ async def start_avatar(
         return session, False
     if not settings.avatar_enabled:
         if mode == "on":
-            log.warning("avatar requested (INTERVIEW_AGENT_AVATAR=on) without ANAM_API_KEY/ANAM_AVATAR_ID; falling back to audio-only")
+            log.warning("avatar requested (INTERVIEW_AGENT_AVATAR=on) without SIMLI_API_KEY/SIMLI_FACE_ID; falling back to audio-only")
         timing.note_avatar(mode=mode, active=False, fallback_reason="missing_credentials")
         return session, False
 
-    avatar = anam.AvatarSession(
-        persona_config=anam.PersonaConfig(name="AI Interviewer", avatarId=settings.anam_avatar_id),
-        session_options=anam.SessionOptions(show_ai_avatar_disclosure=True),
-        api_key=settings.anam_api_key,
+    # Simli ends a session after max_idle_time seconds without speech (default 30): the candidate's answers are longer, so both limits
+    # follow the interview's own time budget
+    limit = max_seconds + AVATAR_MARGIN_SECONDS
+    avatar = simli.AvatarSession(
+        simli_config=simli.SimliConfig(
+            api_key=settings.simli_api_key, face_id=settings.simli_face_id, max_session_length=limit, max_idle_time=limit,
+        ),
         avatar_participant_identity=AVATAR_IDENTITY,
     )
     started = time.monotonic()
@@ -335,7 +340,7 @@ async def run_voice_interview(ctx: JobContext) -> None:
             timing.settings["turn_detector"] = None  # none was asked for: see build_session
         vad = ctx.proc.userdata.get("vad") or silero.VAD.load()
         session = build_session(settings, vad)
-        session, avatar_active = await start_avatar(session, ctx, settings, vad, timing)
+        session, avatar_active = await start_avatar(session, ctx, settings, vad, timing, runner.engine.state.limits.max_seconds)
         agent = InterviewerAgent(runner.names)
         closed = asyncio.Event()
         background: set[asyncio.Task] = set()
@@ -365,7 +370,7 @@ async def run_voice_interview(ctx: JobContext) -> None:
         timing.note_detector(requested=TURN_DETECTOR_VERSION, at_start=turn_detection_label(session))
         log.info(
             "voice session %s: language=%s stt=%s tts=%s detector=%s endpointing min=%.1fs max=%.1fs ai_mode=%s avatar=%s",
-            session_id, settings.language, settings.stt_model, settings.tts_model, turn_detection_label(session), settings.endpoint_min, settings.endpoint_max, agent_settings.ai_mode, "anam" if avatar_active else "audio_only",
+            session_id, settings.language, settings.stt_model, settings.tts_model, turn_detection_label(session), settings.endpoint_min, settings.endpoint_max, agent_settings.ai_mode, "simli" if avatar_active else "audio_only",
         )
 
         def watch_detector(where: str) -> None:

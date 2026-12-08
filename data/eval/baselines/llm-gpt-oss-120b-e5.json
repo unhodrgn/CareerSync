@@ -3,22 +3,22 @@
     "mode": "llm",
     "model": "openai/gpt-oss-120b",
     "embedding": "intfloat/multilingual-e5-base",
-    "prompt": "v2",
+    "prompt": "v3",
     "skills": "2026-10-14",
     "cases": "4235e11d5248"
   },
   "metrics": {
     "criteria": 60,
-    "agreement": 0.9833,
+    "agreement": 0.9667,
     "false_credit": 0.0455,
-    "missed": 0.0,
-    "mean_met": 91.4,
+    "missed": 0.0263,
+    "mean_met": 90.8,
     "mean_unmet": 27.3,
     "evidence_hit": 1.0,
     "evidence_in_cv": 1.0,
     "scoring_fallback_rate": 0.0,
     "scoring_fallbacks": {},
-    "scoring_quotes_dropped": 0.0
+    "scoring_quotes_dropped": 0.0909
   },
   "by_category": {
     "certificate": {
@@ -63,10 +63,10 @@
     },
     "project": {
       "criteria": 7,
-      "agreement": 0.8571,
+      "agreement": 0.7143,
       "false_credit": 1.0,
-      "missed": 0.0,
-      "mean_met": 79.2,
+      "missed": 0.1667,
+      "mean_met": 75.0,
       "mean_unmet": 75.0,
       "evidence_hit": 1.0,
       "evidence_in_cv": 1.0
@@ -85,20 +85,20 @@
   "llm": {
     "cv_structure": {
       "calls": 12,
-      "errors": 2,
-      "latency_ms_p50": 8891,
-      "latency_ms_p95": 10890,
-      "in_tokens": 15375,
-      "out_tokens": 6629,
+      "errors": 0,
+      "latency_ms_p50": 13000,
+      "latency_ms_p95": 15172,
+      "in_tokens": 16768,
+      "out_tokens": 7357,
       "cost_usd": null
     },
     "scoring": {
       "calls": 13,
       "errors": 0,
-      "latency_ms_p50": 7047,
-      "latency_ms_p95": 8141,
-      "in_tokens": 8003,
-      "out_tokens": 1867,
+      "latency_ms_p50": 5609,
+      "latency_ms_p95": 8328,
+      "in_tokens": 8016,
+      "out_tokens": 1797,
       "cost_usd": null
     }
   },
@@ -234,6 +234,7 @@
       "method": "llm:openai/gpt-oss-120b",
       "evidence_hit": true,
       "evidence_in_cv": [
+        true,
         true
       ]
     },
@@ -389,7 +390,6 @@
       "method": "llm:openai/gpt-oss-120b",
       "evidence_hit": true,
       "evidence_in_cv": [
-        true,
         true,
         true
       ]
@@ -579,10 +579,10 @@
       "criterion": "웹 서비스 개발 경험",
       "category": "project",
       "met": true,
-      "score": 75,
-      "passed": true,
+      "score": 50,
+      "passed": false,
       "method": "llm:openai/gpt-oss-120b",
-      "evidence_hit": true,
+      "evidence_hit": null,
       "evidence_in_cv": [
         true,
         true

@@ -25,7 +25,7 @@ type InterviewTab = 'room' | 'history' | 'feedback';
 const HISTORY_PAGE = 30;
 
 /**
- * Job Seeker AI Voice & Anam Avatar Interview Studio: the room (useInterviewRoom), the session history and the D63 rubric
+ * Job Seeker AI Voice & Simli Avatar Interview Studio: the room (useInterviewRoom), the session history and the D63 rubric
  * feedback without scores or verdicts.
  */
 export default function SeekerInterviews() {

@@ -295,7 +295,7 @@ export const api = {
     request<CompanyProjectOut>('PUT', `/companies/me/projects/${projectId}`, body),
   deleteProject: (projectId: number) => request<void>('DELETE', `/companies/me/projects/${projectId}`),
 
-  // AI interviews (seeker voice + Anam avatar, D63, D90, D93)
+  // AI interviews (seeker voice + Simli avatar, D63, D90, D93, D120)
   interviewConsent: () => request<ConsentTextOut>('GET', '/interview-consent'),
   createInterviewSession: (jobId: number, body: InterviewCreateIn) =>
     request<CreatedSessionOut>('POST', `/jobs/${jobId}/interview-sessions`, body),

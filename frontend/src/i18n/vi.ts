@@ -1184,7 +1184,7 @@ export default {
   'landingSaas.preview.seeker.gapLabel': 'Chưa có trong CV',
   'landingSaas.preview.seeker.gapValue': 'Airflow — được yêu cầu trong JD nhưng chưa có trong CV của bạn',
   'landingSaas.preview.seeker.prepTitle': 'Sẵn sàng phỏng vấn thử với AI',
-  'landingSaas.preview.seeker.prepDesc': 'Luyện trả lời câu hỏi qua LiveKit + Anam bám sát tiêu chí của CloudLab trước khi nộp hồ sơ.',
+  'landingSaas.preview.seeker.prepDesc': 'Luyện trả lời câu hỏi qua LiveKit + Simli bám sát tiêu chí của CloudLab trước khi nộp hồ sơ.',
   'landingSaas.preview.seeker.privacyNote':
     'AI không ra quyết định tuyển dụng. Trọng số tiêu chí và dẫn chứng nội bộ của doanh nghiệp luôn được bảo mật.',
 
@@ -1193,7 +1193,7 @@ export default {
   'landingSaas.trust.quotes': 'Điểm số có trích dẫn CV',
   'landingSaas.trust.legal': 'Kiểm tra quy chuẩn pháp lý',
   'landingSaas.trust.human': 'Con người quyết định tuyển dụng',
-  'landingSaas.trust.interviews': 'Phỏng vấn LiveKit + Anam',
+  'landingSaas.trust.interviews': 'Phỏng vấn LiveKit + Simli',
 
   'landingSaas.compare.heading': 'Sàng lọc theo cảm tính dễ bỏ lỡ nhân tài và tốn thời gian phỏng vấn',
   'landingSaas.compare.beforeTitle': 'Khi chưa dùng CareerSync',
@@ -1214,7 +1214,7 @@ export default {
     'Dán JD hoặc tải ảnh poster tuyển dụng để tạo nhanh bộ tiêu chí kèm kiểm tra quy chuẩn pháp lý, rồi phân bổ trọng số đủ 100%.',
   'landingSaas.bento.card3.title': 'Phỏng vấn tập trung xác minh',
   'landingSaas.bento.card3.desc':
-    'Câu hỏi xác minh chuyên sâu giúp kiểm chứng các kinh nghiệm chưa rõ số liệu, còn ứng viên có thể luyện tập trước cùng avatar AI trên LiveKit và Anam.',
+    'Câu hỏi xác minh chuyên sâu giúp kiểm chứng các kinh nghiệm chưa rõ số liệu, còn ứng viên có thể luyện tập trước cùng avatar AI trên LiveKit và Simli.',
   'landingSaas.bento.card4.title': 'Độ phù hợp minh bạch cho ứng viên',
   'landingSaas.bento.card4.desc':
     'Ứng viên thấy rõ mức độ phù hợp, điểm theo từng mục (chưa tính trọng số) và kỹ năng còn thiếu trong CV — cùng lời mời ứng tuyển ẩn danh chỉ hé lộ danh tính khi bạn đồng ý.',
@@ -1258,7 +1258,7 @@ export default {
     'Phỏng vấn thử xây dựng bộ câu hỏi bám sát tiêu chí của vị trí, hỏi lần lượt từng câu theo cấp độ ứng viên chọn (Nhập môn, Thực hành hoặc Chuyên sâu) và đào sâu các kinh nghiệm trong CV — hoàn toàn không chấm điểm hay đánh giá đỗ trượt.',
   'landingSaas.faq.q4': 'Tính năng phỏng vấn sử dụng công nghệ nào?',
   'landingSaas.faq.a4':
-    'Âm thanh và avatar hình ảnh (tùy chọn) vận hành trên LiveKit và Anam, có sẵn chế độ dự phòng chỉ dùng giọng nói. Mọi lời thoại đều được ẩn thông tin cá nhân trước khi AI phân tích.',
+    'Âm thanh và avatar hình ảnh (tùy chọn) vận hành trên LiveKit và Simli, có sẵn chế độ dự phòng chỉ dùng giọng nói. Mọi lời thoại đều được ẩn thông tin cá nhân trước khi AI phân tích.',
   'landingSaas.faq.q5': 'Có thể sửa tiêu chí sau khi đã chấm điểm không?',
   'landingSaas.faq.a5':
     'Sau khi đăng tin, bạn vẫn có thể điều chỉnh trọng số các tiêu chí miễn tổng bằng 100%. Bảng xếp hạng ứng viên hiện có sẽ tự động tính lại tức thì, nhất quán mà không cần chạy lại phân tích AI.',
@@ -1533,7 +1533,7 @@ export default {
   'm6.cv.copied': 'Đã sao chép',
 
   'm6.sInt.subtitle':
-    'Luyện phỏng vấn trực tiếp bằng giọng nói & avatar Anam AI, tự động ẩn thông tin cá nhân và nhận xét chi tiết theo tiêu chí.',
+    'Luyện phỏng vấn trực tiếp bằng giọng nói & avatar AI Simli, tự động ẩn thông tin cá nhân và nhận xét chi tiết theo tiêu chí.',
   'm6.sInt.consentTitle': 'Cần đồng ý sử dụng AI',
   'm6.sInt.consentBody': 'Bạn đã rút lại đồng ý sử dụng AI. Hãy đồng ý lại để luyện phỏng vấn bằng giọng nói & avatar.',
   'm6.sInt.consentAction': 'Xem lại đồng ý AI',

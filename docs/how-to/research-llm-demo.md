@@ -1,6 +1,6 @@
 # Local LLM research case (IT01, v16)
 
-This is an opt-in research-only panel in the company Applicants page. It is not the existing job's applicants/evaluation, not a production scorer, and does not connect to the LiveKit/Anam session. It never changes application status or writes scores to the DB. No private JD/CV or experiment output is stored in Git.
+This is an opt-in research-only panel in the company Applicants page. It is not the existing job's applicants/evaluation, not a production scorer, and does not connect to the LiveKit/Simli session. It never changes application status or writes scores to the DB. No private JD/CV or experiment output is stored in Git.
 
 ## Zero-cost demo
 

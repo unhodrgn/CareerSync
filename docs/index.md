@@ -16,7 +16,7 @@ Every CareerSync document, sorted by what it is for. The types follow [Diataxis]
 | [Run locally](how-to/run-locally.md) | How-to | Manual setup: PostgreSQL in Docker, backend and frontend on your machine, `.env`, demo accounts, tests |
 | [Troubleshooting](how-to/troubleshooting.md) | How-to | Fixes for common setup and runtime errors |
 | [Local LLM research case](how-to/research-llm-demo.md) | How-to | Opt-in, dev-only research panel on the company Applicants page (recorded IT01 results, optional paid live run) |
-| [Interview Agent](../interview_agent/README.md) | How-to | Run and check the voice practice-interview worker (LiveKit, optional Anam avatar) and its developer page |
+| [Interview Agent](../interview_agent/README.md) | How-to | Run and check the voice practice-interview worker (LiveKit, optional Simli avatar) and its developer page |
 
 There are no tutorials yet; a guided first-demo walkthrough is planned.
 

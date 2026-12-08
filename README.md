@@ -83,7 +83,7 @@ To run the backend and frontend on your machine instead, see [Run locally](docs/
 | Job recommendation | Partial | 추천 공고 (Recommended jobs): jobs that match the seeker's preferences and the job's criteria, shown with a match score and band (Strong match / Good match / Possible match), category scores and the preference score; the job list and job detail show scores that already exist. Gap: no prompt yet asking a seeker with empty preferences to fill them in |
 | Job preparation | Done | 취업 준비 (Job preparation): skills the job asks for that the CV lacks, with a learning plan, and interview practice questions |
 | Talent recommendation | Done | Companies see anonymous opted-in seekers per published job and send offers; contact details only after the seeker accepts |
-| Practice interview (voice & avatar) | Done | Live voice & Anam AI avatar mock interviews via LiveKit, masked transcripts, and rubric-backed feedback |
+| Practice interview (voice & avatar) | Done | Live voice & Simli AI avatar mock interviews via LiveKit, masked transcripts, and rubric-backed feedback |
 | `docker compose up` | Done | Starts the database, migrations + demo seed, backend and frontend (plus optional `agent` in the `voice` profile) |
 
 ## Known limitations
@@ -139,7 +139,7 @@ API request and response schemas as implemented: Swagger at http://localhost:800
 | `backend/` | FastAPI app, models, services, Alembic migrations and API tests (including the doc-drift guards) |
 | `ai/` | Parsing, PII masking, embeddings, scoring, guardrails, LLM client and prompts; never imports the backend |
 | `frontend/` | React + TypeScript + Vite app (UI in English, Korean and Vietnamese) |
-| `interview_agent/` | LiveKit voice & Anam avatar practice-interview worker and developer client |
+| `interview_agent/` | LiveKit voice & Simli avatar practice-interview worker and developer client |
 | `data/` | Blocklists, skill dictionary, learning resources and the synthetic demo CV |
 | `scripts/` | Demo seed, demo CV builder, Compose init and an end-to-end smoke test |
 | `docs/` | How-to guides, explanations, decisions and source PDFs |
