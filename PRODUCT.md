@@ -39,7 +39,7 @@ One set of company-defined criteria works in both directions on a single platfor
 Binding product rules that every screen must respect (see `docs/DECISIONS.md` for the full text):
 
 - **Seekers see match scores, never weights** (D42, D43, replacing D1): the match score (Final rounded down) with its band (API `very_good` / `good` / `reference`, shown as Strong match / Good match / Possible match; 매우 적합 / 적합 / 참고 before D94), unweighted category scores, the preference score, and per-criterion scores on job detail; never weights and never a score for an applied job. Job-prep gaps are skills/certificates the job names that the CV text lacks, computed by code, not from company scores (D21).
-- **AI never decides** (CLAUDE.md AI rule 5): status changes only from a recruiter click. UI copy must not imply the AI accepted or rejected anyone.
+- **AI never decides** ([AI rule 5](PROJECT_DOCUMENTATION.md#ai-rules)): status changes only from a recruiter click. UI copy must not imply the AI accepted or rejected anyone.
 - **AI results carry a notice** (AI rule 6): responses with AI output include `notice` (`AI_NOTICE`); the UI shows it.
 - **Talent is anonymous until offer acceptance** (D3, D19, D20): companies see `anonymous_id` and verified facts only; acceptance reveals only `display_name` + email. Applicants (who applied) are not anonymous to the company.
 - **Consent gates AI use** (D16, D17): AI consent, re-consent for a newer `CONSENT_VERSION`, and withdrawal each change what a seeker can do; screens must handle the 409 consent states.
@@ -52,7 +52,7 @@ Binding product rules that every screen must respect (see `docs/DECISIONS.md` fo
 
 ## Brand Commitments
 
-- Name: **CareerSync**. Tagline in docs: 기업 맞춤형 AI 채용 매칭 플랫폼 (criteria-based hiring and job matching). Logo mark: drawn in `frontend/src/components/common/icons.tsx` (`LogoMark`); no separate asset file.
+- Name: **CareerSync**. Tagline in docs: 기업 맞춤형 AI 채용 매칭 플랫폼 (criteria-based hiring and job matching). Logo: drawn as inline SVG by `frontend/src/components/common/BrandLogo.tsx` (full, brandmark and wordmark lockups in four tones); the source SVGs are in `frontend/src/assets/brand/logo/`.
 - Voice: user-facing text is written in English first and translated into Korean and Vietnamese for the UI (D94, D99); claims stay factual (what the AI checked, what evidence exists), never promises of hiring outcomes.
 - **Landing visual direction (D97):** the landing is light and template-style: a sky-gradient stage, a floating pill navigation, white sections with rounded cards, Jet Black and Emerald pills, Motion entrance and scroll effects, and screenshots of the running app with synthetic seed data next to the interactive preview. It replaces the earlier binding reference "EN V3 · Dual-Trail Outcome Flow" (confirmed by Long 2026-10-16) and the Dark Charcoal landing of D96. Its visuals guide later landing work; its sample content never overrides product rules: seekers never see weights, scores show as points, and nothing in the "None exist" list below is invented.
 

@@ -27,6 +27,7 @@ class AgentContextOut(BaseModel):
     last_seq: int
     ai_consent: bool
     mask_names: list[str]
+    language: str  # of the interviewer's speech and lines (D119)
 
 
 class TurnEventIn(BaseModel):

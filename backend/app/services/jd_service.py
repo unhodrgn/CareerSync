@@ -20,7 +20,8 @@ from ai.parsing.extract import analyze_jd, fix_weights
 from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.profile import JdAnalysis, SuggestedCriterion
-from ai.parsing.universal_jd import SCHEMA_VERSION, analyze_universal_jd
+from ai.lang import say
+from ai.parsing.universal_jd import SCHEMA_VERSION, TEXTS as JD_TEXTS, analyze_universal_jd
 from ai.scoring.scorers import education_target
 from app.core.config import settings
 from app.core.errors import AppError
@@ -50,25 +51,25 @@ def screen_suggestions(items: list[SuggestedCriterion]) -> tuple[list[SuggestedC
     return (fix_weights(kept) if blocked else kept), blocked
 
 
-def _analyze_source(title: str, text: str, min_years: int | None, llm: LLMClient | None,
+def _analyze_source(title: str, text: str, min_years: int | None, llm: LLMClient | None, language: str,
                     legacy_label: str = "") -> tuple[JdAnalysis, str]:
     if llm is None:
-        return analyze_jd(title, legacy_label + text, min_years, ai_runtime.skills(), None)
+        return analyze_jd(title, legacy_label + text, min_years, ai_runtime.skills(), None, language)
     try:
-        return analyze_universal_jd(title, text, min_years, llm), f"llm:{llm.model}"
+        return analyze_universal_jd(title, text, min_years, llm, language), f"llm:{llm.model}"
     except LLMError as exc:
         # Preserve the existing rules fallback and make its provenance explicit.
         log.warning("Universal JD analysis failed, using rules: %s", type(exc).__name__)
         telemetry.fallback("jd_universal", "llm_error")
-        analysis, method = analyze_jd(title, legacy_label + text, min_years, ai_runtime.skills(), None)
-        analysis.warnings.append("Universal LLM analysis failed; rules-based suggestions only.")
+        analysis, method = analyze_jd(title, legacy_label + text, min_years, ai_runtime.skills(), None, language)
+        analysis.warnings.append(say(JD_TEXTS["llm_failed"], language))
         return analysis, method
 
 
-def _screen(analysis: JdAnalysis) -> list[BlockedSuggestion]:
+def _screen(analysis: JdAnalysis, language: str) -> list[BlockedSuggestion]:
     analysis.criteria, blocked = screen_suggestions(analysis.criteria)
     if analysis.requirement_schema:
-        prefix = "Requirements not mapped to criteria: "
+        prefix = say(JD_TEXTS["unmapped"], language, ids="")
         analysis.warnings = [w for w in analysis.warnings if not w.startswith(prefix)]
         covered = {rid for c in analysis.criteria for rid in c.requirement_ids}
         missing = {r.requirement_id for r in analysis.requirements} - covered
@@ -93,17 +94,18 @@ def analyze(db: Session, user: User, job_id: int) -> JdAnalysisOut:
                 JobRequirementAnalysis.source_sha256 == digest,
                 JobRequirementAnalysis.schema_version == SCHEMA_VERSION,
                 JobRequirementAnalysis.method == f"llm:{llm.model}",
+                JobRequirementAnalysis.language == job.language,
             )
         ).first()
         if cached is not None:
             cached_analysis = JdAnalysis.model_validate(cached.payload)
-            cached_blocked = _screen(cached_analysis)
+            cached_blocked = _screen(cached_analysis, job.language)
             return JdAnalysisOut(job_id=job.id, analysis=cached_analysis, blocked=cached_blocked, method=cached.method)
         if not take_analyze_llm_slot(db, job.company_id):
             llm, limited = None, True
-    analysis, method = _analyze_source(job.title, job.description, job.min_experience_years, llm)
+    analysis, method = _analyze_source(job.title, job.description, job.min_experience_years, llm, job.language)
     unscreened = analysis.model_dump(mode="json")  # stored before _screen, so a cache hit lists `blocked` again
-    blocked = _screen(analysis)
+    blocked = _screen(analysis, job.language)
     if analysis.requirement_schema:
         existing = db.scalar(
             select(JobRequirementAnalysis.id).where(
@@ -111,24 +113,26 @@ def analyze(db: Session, user: User, job_id: int) -> JdAnalysisOut:
                 JobRequirementAnalysis.source_sha256 == digest,
                 JobRequirementAnalysis.schema_version == analysis.requirement_schema,
                 JobRequirementAnalysis.method == method,
+                JobRequirementAnalysis.language == job.language,
             )
         )
         if existing is None:
             db.add(JobRequirementAnalysis(job_id=job.id, source_sha256=digest,
                                          schema_version=analysis.requirement_schema, method=method,
-                                         payload=unscreened))
+                                         language=job.language, payload=unscreened))
             db.commit()
     return JdAnalysisOut(job_id=job.id, analysis=analysis, blocked=blocked, method=method, limited=limited)
 
 
-def preview(db: Session, body: CriteriaPreviewIn, company_id: int | None = None) -> CriteriaPreviewOut:
-    """Analyze unsaved source material; internal specifications are never published or stored."""
+def preview(db: Session, body: CriteriaPreviewIn, company_id: int | None = None, language: str = "en") -> CriteriaPreviewOut:
+    """Analyze unsaved source material; internal specifications are never published or stored. There is no job yet, so the
+    suggestions are in the recruiter's language (D119)."""
     llm, limited = ai_runtime.llm(), False
     if llm is not None and company_id is not None and not take_preview_llm_slot(db, company_id):
         llm, limited = None, True
     label = "Internal project specification" if body.source_type == "project_spec" else "Job posting text"
-    analysis, method = _analyze_source(body.title, body.text, body.min_experience_years, llm, f"{label}\n")
-    blocked = _screen(analysis)
+    analysis, method = _analyze_source(body.title, body.text, body.min_experience_years, llm, language, f"{label}\n")
+    blocked = _screen(analysis, language)
     return CriteriaPreviewOut(analysis=analysis, blocked=blocked, method=method, limited=limited)
 
 
@@ -193,7 +197,7 @@ def draft(db: Session, user: User, job_id: int, body: JdDraftIn) -> JdDraftOut:
     llm, limited = ai_runtime.llm(), False
     if llm is not None and not take_llm_slot(db, job.company_id):
         llm, limited = None, True
-    result, method = make_draft(inp, ai_runtime.skills(), criteria_service.blocklist(), llm)
+    result, method = make_draft(inp, ai_runtime.skills(), criteria_service.blocklist(), llm, job.language)
     return JdDraftOut(
         job_id=job.id,
         description=result.description,

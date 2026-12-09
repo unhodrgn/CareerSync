@@ -67,15 +67,6 @@
   min-width: 0;
 }
 
-.brandName {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: var(--ds-ink);
-  line-height: 1.15;
-  white-space: nowrap;
-}
-
 .roleTag {
   font-size: 11px;
   font-weight: 600;
@@ -270,48 +261,6 @@
   min-width: 0;
 }
 
-.userCard {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  padding: 8px 6px 2px;
-  border-top: 1px solid var(--ds-line);
-  min-width: 0;
-  max-width: 100%;
-}
-
-.userIdentity {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-width: 0;
-  flex: 1;
-  text-decoration: none;
-  color: inherit;
-  border-radius: 8px;
-}
-
-.userAvatar {
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  background: var(--ds-emerald-soft);
-  color: var(--ds-match-from);
-  border: 1px solid rgb(9 49 38 / 0.14);
-  font-size: 12.5px;
-  font-weight: 700;
-  display: grid;
-  place-items: center;
-  flex-shrink: 0;
-}
-
-.userMeta {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-}
-
 .userName {
   font-size: 13px;
   font-weight: 700;
@@ -329,27 +278,6 @@
   text-overflow: ellipsis;
 }
 
-.logoutBtn {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
-  border: 1px solid transparent;
-  background: transparent;
-  color: var(--ds-muted);
-  display: grid;
-  place-items: center;
-  cursor: pointer;
-  flex-shrink: 0;
-  transition:
-    background-color 140ms var(--ease-out),
-    color 140ms var(--ease-out);
-}
-
-.logoutBtn:hover {
-  background: var(--ds-sunken);
-  color: var(--ds-ink);
-}
-
 /* Collapsed Desktop Rail State */
 .shell[data-collapsed='true'] .sidebarHead {
   flex-direction: column;
@@ -360,8 +288,7 @@
 
 .shell[data-collapsed='true'] .brandTextCol,
 .shell[data-collapsed='true'] .groupLabel,
-.shell[data-collapsed='true'] .navItemLabel,
-.shell[data-collapsed='true'] .userMeta {
+.shell[data-collapsed='true'] .navItemLabel {
   display: none;
 }
 
@@ -383,11 +310,6 @@
   height: 16px;
   padding: 0 4px;
   font-size: 10px;
-}
-
-.shell[data-collapsed='true'] .userCard {
-  flex-direction: column;
-  padding: 8px 0 0;
 }
 
 /* ── Content Column & Top Utility Bar ── */
@@ -445,15 +367,6 @@
   text-overflow: ellipsis;
 }
 
-.topSubtitle {
-  margin: 2px 0 0;
-  font-size: 12px;
-  color: var(--ds-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 .mobileMenuBtn {
   display: none;
   width: 44px;
@@ -465,14 +378,6 @@
   place-items: center;
   cursor: pointer;
   flex-shrink: 0;
-}
-
-.mobileSearchBtn {
-  display: none;
-}
-
-.mobileSearchBar {
-  display: none;
 }
 
 .searchForm {
@@ -523,36 +428,6 @@
   gap: 10px;
   flex: 0 1 auto;
   min-width: 0;
-}
-
-.quickActionBtn {
-  height: 38px;
-  padding: 0 14px;
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-emerald-gradient, var(--ds-emerald));
-  color: var(--ds-emerald-on);
-  box-shadow: var(--ds-emerald-shadow, none);
-  font-size: 13px;
-  font-weight: 700;
-  text-decoration: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  transition:
-    box-shadow 140ms var(--ease-out),
-    transform 140ms var(--ease-out),
-    filter 140ms var(--ease-out);
-}
-
-.quickActionBtn:hover {
-  transform: translateY(-1px);
-  box-shadow: var(--ds-emerald-shadow-hover, none);
-  filter: brightness(0.98);
-}
-
-.quickActionBtn:active {
-  transform: scale(0.97);
 }
 
 .iconCircleBtn {
@@ -937,8 +812,7 @@
 
   .shell[data-collapsed='true'] .brandTextCol,
   .shell[data-collapsed='true'] .groupLabel,
-  .shell[data-collapsed='true'] .navItemLabel,
-  .shell[data-collapsed='true'] .userMeta {
+  .shell[data-collapsed='true'] .navItemLabel {
     display: flex;
   }
 
@@ -964,11 +838,6 @@
     font-size: 11px;
   }
 
-  .shell[data-collapsed='true'] .userCard {
-    flex-direction: row;
-    padding: 8px 6px 2px;
-  }
-
   .topBar {
     padding: 0 16px;
   }
@@ -979,10 +848,6 @@
 }
 
 @media (max-width: 640px) {
-  .topSubtitle {
-    display: none;
-  }
-
   .searchForm {
     flex: 1;
     width: auto;
@@ -1001,9 +866,7 @@
   .drawerCloseBtn,
   .navItem,
   .navActiveBg,
-  .logoutBtn,
   .searchInput,
-  .quickActionBtn,
   .iconCircleBtn,
   .avatarBtn,
   .page,

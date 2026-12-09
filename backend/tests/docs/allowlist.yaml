@@ -4,21 +4,13 @@
 # test_doc_links.py: backticked repo paths that intentionally do not exist
 paths:
   - path: ai/prompts/vN
-    reason: Placeholder for a prompt version folder (CLAUDE.md AI rule 11, PROJECT_DOCUMENTATION.md §7)
+    reason: Placeholder for a prompt version folder (AI rule 11 in PROJECT_DOCUMENTATION.md §10, §7)
   - path: backend/.env
     reason: README troubleshooting warns against creating .env there
-  - path: docs/archive
-    reason: The tracker log of 04/12/2026 names the archive folder that D99 deleted
   - path: docs/archive/PROGRESS_BACKEND_AI.md
     reason: Q20 and Q23 cite the snapshot D99 deleted as their source (in the Git history)
-  - path: ai/prompts/v1
-    reason: The tracker log of 04/12/2026 names the v1 prompt folder that D99 deleted
-  - path: ai/prompts/v1/interview_questions.md
-    reason: The tracker log of 26/11/2026 names a v1 prompt that D99 deleted
-  - path: docs/reference/recruiting-agent-thesis-ko.md
-    reason: The tracker log of 04/12/2026 names the file D99 deleted
-  - path: docs/reference/figures
-    reason: The tracker log of 04/12/2026 names the folder D99 deleted
+  - path: ai/prompts/v2
+    reason: D114 and the tracker logs of 27/11/2026 name the English prompt folder that D119 replaced with v3
 
 # test_doc_ids.py: references to IDs that no longer exist and cannot be reworded
 ids: []

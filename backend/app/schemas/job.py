@@ -3,6 +3,8 @@ from typing import Literal
 
 from pydantic import BaseModel, Field, field_validator
 
+from ai.lang import Language
+
 EmploymentType = Literal["full_time", "contract", "intern"]
 JobStatusName = Literal["draft", "published", "closed"]
 
@@ -15,6 +17,7 @@ class JobCreate(BaseModel):
     location: str = Field("", max_length=100)
     salary_note: str = Field("", max_length=100)
     deadline: date | None = None
+    language: Language | None = Field(None, description="Language of the AI text for this job (D119); default: the recruiter's UI language")
 
     @field_validator("title")
     @classmethod
@@ -35,6 +38,7 @@ class JobUpdate(BaseModel):
     location: str | None = Field(None, max_length=100)
     salary_note: str | None = Field(None, max_length=100)
     deadline: date | None = None
+    language: Language | None = None
 
     @field_validator("title")
     @classmethod
@@ -57,6 +61,7 @@ class JobOut(BaseModel):
     min_experience_years: int | None
     location: str
     salary_note: str
+    language: Language = Field(description="Language of the AI text for this job (D119)")
     deadline: date | None
     expired: bool = Field(description="Deadline has passed (shown as Closed); status is unchanged")
     status: JobStatusName

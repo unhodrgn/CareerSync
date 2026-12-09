@@ -94,7 +94,7 @@ function RoleVerificationHub({
   const [copiedId, setCopiedId] = useState<number | null>(null);
   const [error, setError] = useState<unknown>(null);
 
-  const items = list.state.status === 'ok' ? list.state.data.items : [];
+  const items = useMemo(() => (list.state.status === 'ok' ? list.state.data.items : []), [list.state]);
   const interviewCount = items.filter((r) => r.status === 'interview').length;
   const reviewingCount = items.filter((r) => r.status === 'reviewing').length;
 

@@ -107,7 +107,7 @@ def make_world_with_cv(db, cv, email="s9@interview.test"):
 
 def refused_creation(db, world, clock):
     with pytest.raises(AppError) as error:
-        svc.create_session(db, world.user, world.job_id, consent_transcript=True, consent_version="2026-11-26", clock=clock)
+        svc.create_session(db, world.user, world.job_id, consent_transcript=True, consent_version="2026-12-09", clock=clock)
     assert (error.value.status_code, error.value.code) == (422, "INTERVIEW_NOT_AVAILABLE")
     db.rollback()
     return db.query(InterviewSession).filter_by(seeker_id=world.user.id).one()

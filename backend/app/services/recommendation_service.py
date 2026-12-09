@@ -165,7 +165,7 @@ def recommend(db: Session, user: User, limit: int) -> Recommendation:
     db.execute(select(User.id).where(User.id == user.id).with_for_update())
 
     prefs = preference_service.to_preferences(preference_service.get_mine(db, user))
-    gates = gate_service.Gates()
+    gates = gate_service.Gates(language=user.locale)  # the seeker reads the gate reasons (D119)
     passed, gate_of = [], {}
     for job in _candidates(db, user.id):
         facts = JobFacts(title=job.title, description=job.description, location=job.location, employment_type=job.employment_type)
@@ -308,7 +308,7 @@ def job_match(db: Session, user: User, job_id: int) -> JobMatch:
     if profile is None or not _has_ai_consent(user) or _applied(db, user, [job.id]):
         return JobMatch(job_id=job.id, status="none")
     # Required criteria gate (D50): needs no evaluation, so it is shown with every status
-    gate = gate_service.to_out(gate_service.compute(profile, job.min_experience_years))
+    gate = gate_service.to_out(gate_service.compute(profile, job.min_experience_years, language=user.locale))
     none = JobMatch(job_id=job.id, status="none", required_gate=gate)
     ev = db.scalars(select(Evaluation).where(Evaluation.job_id == job.id, Evaluation.cv_profile_id == profile.id)).first()
     if ev is None or ev.status == EvaluationStatus.FAILED:

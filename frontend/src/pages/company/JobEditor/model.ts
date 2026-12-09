@@ -1,3 +1,4 @@
+import { DEFAULT_LOCALE, type Locale } from '@/components/common/locale';
 import type { Category, CriteriaSetOut } from '@/types/criteria';
 import type { EmploymentType, JobCreate, JobListItem, JobOut } from '@/types/job';
 
@@ -26,6 +27,8 @@ export interface Form {
   salary_note: string;
   deadline: string;
   description: string;
+  /** The language of the AI text for the job (D119); locked after publish. */
+  language: Locale;
 }
 
 export interface Row {
@@ -66,6 +69,8 @@ export const blankForm: Form = {
   salary_note: '',
   deadline: '',
   description: '',
+  // A new job starts in the recruiter's UI language (useJobEditor)
+  language: DEFAULT_LOCALE,
 };
 
 export const formOf = (job: JobOut): Form => ({
@@ -76,6 +81,7 @@ export const formOf = (job: JobOut): Form => ({
   salary_note: job.salary_note,
   deadline: job.deadline ?? '',
   description: job.description,
+  language: job.language,
 });
 
 export const rowsOf = (set: CriteriaSetOut): Row[] =>
@@ -96,6 +102,7 @@ export const bodyOf = (f: Form): JobCreate => ({
   location: f.location.trim(),
   salary_note: f.salary_note.trim(),
   deadline: f.deadline || null,
+  language: f.language,
 });
 
 export const sameRows = (a: Row[], b: Row[]) =>

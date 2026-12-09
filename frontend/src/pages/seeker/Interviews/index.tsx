@@ -9,7 +9,8 @@ import { SparkleIcon } from '@/components/common/icons';
 import { cx } from '@/components/common/Page';
 import { Blocked, Empty, ErrorPanel, Loading } from '@/components/common/States';
 import { onTabListKey } from '@/components/common/tabKeys';
-import { t } from '@/i18n';
+import type { Locale } from '@/components/common/locale';
+import { getLocale, t } from '@/i18n';
 import { paths } from '@/routes/paths';
 import w from '@/styles/workspace.module.css';
 import type { FeedbackOut, SessionSummaryOut } from '@/types/interview';
@@ -24,7 +25,7 @@ type InterviewTab = 'room' | 'history' | 'feedback';
 const HISTORY_PAGE = 30;
 
 /**
- * Job Seeker AI Voice & Anam Avatar Interview Studio: the room (useInterviewRoom), the session history and the D63 rubric
+ * Job Seeker AI Voice & Simli Avatar Interview Studio: the room (useInterviewRoom), the session history and the D63 rubric
  * feedback without scores or verdicts.
  */
 export default function SeekerInterviews() {
@@ -57,6 +58,7 @@ export default function SeekerInterviews() {
   const [tab, setTab] = useState<InterviewTab>('room');
   const [jobId, setJobId] = useState<number | null>(initialJobId);
   const [depth, setDepth] = useState<Depth>(2);
+  const [language, setLanguage] = useState<Locale>(getLocale);
   const [agreed, setAgreed] = useState(false);
 
   const [feedbackId, setFeedbackId] = useState<number | null>(null);
@@ -92,7 +94,7 @@ export default function SeekerInterviews() {
 
   const startNew = () => {
     if (!effectiveJobId || consent.state.status !== 'ok' || !agreed) return;
-    void room.start({ jobId: effectiveJobId, consentVersion: consent.state.data.version, depth });
+    void room.start({ jobId: effectiveJobId, consentVersion: consent.state.data.version, depth, language });
   };
 
   const loadFeedback = async (id: number) => {
@@ -205,6 +207,8 @@ export default function SeekerInterviews() {
               onJob={setJobId}
               depth={depth}
               onDepth={setDepth}
+              language={language}
+              onLanguage={setLanguage}
               consent={consent.state}
               agreed={agreed}
               onAgreed={setAgreed}

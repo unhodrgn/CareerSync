@@ -26,7 +26,7 @@ BASE = "/api/internal/interview-sessions"
 ANSWER = "Java와 Spring Boot로 주문 API를 만들고 트랜잭션 경계를 정리했습니다. 테스트 커버리지도 높였습니다."
 CONTEXT_KEYS = {
     "session_id", "status", "end_reason", "joinable", "accepting_turns", "end_grace_open", "active_until", "plan", "plan_sha256", "limits",
-    "last_seq", "ai_consent", "mask_names",
+    "last_seq", "ai_consent", "mask_names", "language",
 }
 
 
@@ -174,6 +174,7 @@ def test_the_context_of_a_created_session(api, db, sid):
     assert body["session_id"] == sid and body["status"] == "created" and body["joinable"] and body["accepting_turns"]
     assert body["plan"] == row.plan and body["plan_sha256"] == row.plan_sha256 and body["limits"] == row.limits
     assert body["last_seq"] == 0 and body["ai_consent"] is True and body["mask_names"] == ["김민준"]
+    assert body["language"] == row.language
     assert not body["end_grace_open"] and body["end_reason"] is None
 
 

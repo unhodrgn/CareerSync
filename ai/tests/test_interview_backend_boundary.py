@@ -102,7 +102,7 @@ PLAN_IMPORTS = {
     ("ai.embedding.model", "Embedder"), ("ai.embedding.skills", "SkillDictionary"), ("ai.guardrails.blocklist", "Blocklist"),
     ("ai.interview", "CleanCv"), ("ai.interview", "InterviewLimits"), ("ai.interview", "InterviewPlan"), ("ai.interview", "PlanCriterion"),
     ("ai.interview", "build_plan"), ("ai.interview", "clean_cv"), ("ai.interview", "make_bank"), ("ai.interview", "validate_plan"),
-    ("ai.llm.client", "LLMClient"), ("app.core.config", "settings"),
+    ("ai.lang", "DEFAULT_LANGUAGE"), ("ai.llm.client", "LLMClient"), ("app.core.config", "settings"),
     ("collections.abc", "Mapping"), ("collections.abc", "Sequence"),
     ("dataclasses", "dataclass"), ("dataclasses", "fields"), ("dataclasses", "is_dataclass"), ("dataclasses", "replace"),
     ("hashlib", None), ("json", None), ("unicodedata", None),

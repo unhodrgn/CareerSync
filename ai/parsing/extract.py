@@ -7,10 +7,12 @@ import logging
 import re
 import unicodedata
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 
 from ai.embedding.skills import SkillDictionary
 from ai.guardrails.cv_clean import clean_cv, escape_tags
+from ai.lang import DEFAULT_LANGUAGE, LANGUAGE_NAMES, say
 from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
 from ai.parsing.profile import (
@@ -27,12 +29,18 @@ from ai.parsing.sections import split_sections
 
 log = logging.getLogger(__name__)
 
-PROMPT_DIR = Path(__file__).resolve().parents[1] / "prompts" / "v2"
-PROMPT_VERSION = "v2"
+PROMPT_DIR = Path(__file__).resolve().parents[1] / "prompts" / "v3"
+PROMPT_VERSION = "v3"  # v3: every prompt writes in the language it is given (D119)
 
 
-def _prompt(name: str) -> str:
+@lru_cache(maxsize=None)
+def _template(name: str) -> str:
     return (PROMPT_DIR / name).read_text(encoding="utf-8")
+
+
+def prompt(name: str, language: str) -> str:
+    """The prompt `name` of PROMPT_DIR, asking for text in `language` (its `{LANGUAGE}` filled)."""
+    return _template(name).replace("{LANGUAGE}", LANGUAGE_NAMES[language])
 
 
 # ── Dates ──
@@ -385,14 +393,16 @@ def normalize_profile(profile: CvProfile, skills: SkillDictionary) -> CvProfile:
     return data
 
 
-def structure_cv(masked_text: str, skills: SkillDictionary, llm: LLMClient | None) -> tuple[CvProfile, str]:
-    """Returns (profile, method). Method is "llm:<model>" or "rules"."""
+def structure_cv(
+    masked_text: str, skills: SkillDictionary, llm: LLMClient | None, language: str = DEFAULT_LANGUAGE
+) -> tuple[CvProfile, str]:
+    """Returns (profile, method). Method is "llm:<model>" or "rules". The LLM writes the summary in `language` (rules: none)."""
     if llm is not None:
         cleaned = clean_cv(masked_text)
         if cleaned:
             try:
                 profile = llm.complete_json(
-                    _prompt("cv_structure.md"), f"<cv>\n{cleaned.text}\n</cv>", CvProfile, max_tokens=8000
+                    prompt("cv_structure.md", language), f"<cv>\n{cleaned.text}\n</cv>", CvProfile, max_tokens=8000
                 )
                 return normalize_profile(profile, skills), f"llm:{llm.model}"
             except LLMError as e:
@@ -401,17 +411,20 @@ def structure_cv(masked_text: str, skills: SkillDictionary, llm: LLMClient | Non
     return normalize_profile(structure_cv_rules(masked_text, skills), skills), "rules"
 
 
-# "3년 이상", "3~5년" (lower bound), "5+ years"; not a year like "2020년"
-_YEARS = re.compile(r"(?<!\d)(\d{1,2})\s*(?:[~\-–]\s*\d{1,2}\s*)?\+?\s*(?:년|years?)", re.IGNORECASE)
+# "3년 이상", "3~5년" (lower bound), "5+ years", "3 năm"; not a year like "2020년"
+_YEARS = re.compile(r"(?<!\d)(\d{1,2})\s*(?:[~\-–]\s*\d{1,2}\s*)?\+?\s*(?:년|years?|năm)", re.IGNORECASE)
 
 
 # JD section headings (a whole line, bullets/brackets/colons ignored), for analyze_jd_rules (D27)
 _JD_HEADINGS = {
     "required": ("자격 요건", "자격요건", "필수 요건", "필수요건", "필수 자격", "필수 사항", "필수사항", "지원 자격", "지원자격",
-                 "필수", "requirements", "qualifications", "required qualifications"),
-    "preferred": ("우대 사항", "우대사항", "우대 조건", "우대조건", "우대", "preferred", "preferred qualifications", "nice to have"),
+                 "필수", "requirements", "qualifications", "required qualifications",
+                 "yêu cầu", "yêu cầu công việc", "yêu cầu ứng viên"),
+    "preferred": ("우대 사항", "우대사항", "우대 조건", "우대조건", "우대", "preferred", "preferred qualifications", "nice to have",
+                  "ưu tiên", "điểm cộng"),
     "other": ("주요 업무", "주요업무", "담당 업무", "담당업무", "업무 내용", "업무내용", "근무 조건", "근무조건", "복리후생", "혜택",
-              "전형 절차", "채용 절차", "회사 소개", "팀 소개", "responsibilities", "benefits"),
+              "전형 절차", "채용 절차", "회사 소개", "팀 소개", "responsibilities", "benefits",
+              "mô tả công việc", "quyền lợi"),
 }
 _JD_HEADING_LOOKUP = {h: key for key, words in _JD_HEADINGS.items() for h in words}
 _JD_HEADING_STRIP = re.compile(r"^[\s#*■□●○◆◇▶▷•\-\[\]【】<>()]+|[\s:：\[\]【】<>()]+$")
@@ -431,7 +444,9 @@ def jd_sections(text: str) -> dict[str, str]:
     return {k: "\n".join(v) for k, v in out.items() if k != "other"}
 
 
-def analyze_jd_rules(title: str, text: str, min_years: int | None, skills: SkillDictionary) -> JdAnalysis:
+def analyze_jd_rules(
+    title: str, text: str, min_years: int | None, skills: SkillDictionary, language: str = DEFAULT_LANGUAGE
+) -> JdAnalysis:
     sections = jd_sections(text)
     if "required" in sections:
         # Headed JD (D27): required skills only from 자격 요건/필수, preferred from 우대 — not from 주요 업무 or the intro
@@ -448,19 +463,39 @@ def analyze_jd_rules(title: str, text: str, min_years: int | None, skills: Skill
     profile = JdProfile(
         required_skills=required, preferred_skills=preferred, min_years=min_years, certificates=certs, education=""
     )
-    return JdAnalysis(profile=profile, criteria=suggest_criteria(profile))
+    return JdAnalysis(profile=profile, criteria=suggest_criteria(profile, language))
 
 
-def suggest_criteria(profile: JdProfile) -> list[SuggestedCriterion]:
-    """A starting criteria set from the JD; the recruiter edits it and the guardrail checks it on save."""
+TEXTS = {
+    "skill_name": {"en": "{skill} proficiency", "ko": "{skill} 활용 능력", "vi": "Thành thạo {skill}"},
+    "skill_description": {
+        "en": "Hands-on experience using {skill} in work or projects",
+        "ko": "업무나 프로젝트에서 {skill}을(를) 직접 사용한 경험",
+        "vi": "Kinh nghiệm thực tế sử dụng {skill} trong công việc hoặc dự án",
+    },
+    "experience_name": {"en": "{years}+ years of experience", "ko": "{years}년 이상 경력", "vi": "Từ {years} năm kinh nghiệm"},
+    "experience_description": {"en": "Relevant work experience", "ko": "관련 업무 경력", "vi": "Kinh nghiệm làm việc liên quan"},
+    "project_name": {"en": "Project experience", "ko": "프로젝트 경험", "vi": "Kinh nghiệm dự án"},
+    "project_description": {
+        "en": "Project experience and personal role relevant to the job",
+        "ko": "직무와 관련된 프로젝트 경험과 본인의 역할",
+        "vi": "Kinh nghiệm dự án và vai trò cá nhân liên quan đến công việc",
+    },
+    "certificate_name": {"en": "Relevant certificates", "ko": "관련 자격증", "vi": "Chứng chỉ liên quan"},
+}
+
+
+def suggest_criteria(profile: JdProfile, language: str = DEFAULT_LANGUAGE) -> list[SuggestedCriterion]:
+    """A starting criteria set from the JD, written in `language`; the recruiter edits it and the guardrail checks it on save."""
     items: list[tuple[str, str, str, int]] = []
     for s in profile.required_skills[:3]:
-        items.append((f"{s} proficiency", f"Hands-on experience using {s} in work or projects", "skill", 3))
+        items.append((say(TEXTS["skill_name"], language, skill=s), say(TEXTS["skill_description"], language, skill=s), "skill", 3))
     if profile.min_years:
-        items.append((f"{profile.min_years}+ years of experience", "Relevant work experience", "experience", 2))
-    items.append(("Project experience", "Project experience and personal role relevant to the job", "project", 2))
+        name = say(TEXTS["experience_name"], language, years=profile.min_years)
+        items.append((name, say(TEXTS["experience_description"], language), "experience", 2))
+    items.append((say(TEXTS["project_name"], language), say(TEXTS["project_description"], language), "project", 2))
     if profile.certificates:
-        items.append(("Relevant certificates", ", ".join(profile.certificates[:3]), "certificate", 1))
+        items.append((say(TEXTS["certificate_name"], language), ", ".join(profile.certificates[:3]), "certificate", 1))
     total = sum(w for *_, w in items)
     weights = [max(1, round(100 * w / total)) for *_, w in items]
     weights[0] += 100 - sum(weights)
@@ -484,25 +519,27 @@ def fix_weights(items: list[SuggestedCriterion]) -> list[SuggestedCriterion]:
     return [i.model_copy(update={"weight": w}) for i, w in zip(items, weights, strict=True)]
 
 
-def _finalize_jd_analysis(result: JdAnalysis, min_years: int | None, skills: SkillDictionary) -> JdAnalysis:
+def _finalize_jd_analysis(result: JdAnalysis, min_years: int | None, skills: SkillDictionary, language: str = DEFAULT_LANGUAGE) -> JdAnalysis:
     result.profile.required_skills = skills.normalize_list(result.profile.required_skills)
     result.profile.preferred_skills = skills.normalize_list(result.profile.preferred_skills)
     if min_years is not None:
         result.profile.min_years = min_years
-    result.criteria = fix_weights(result.criteria) or suggest_criteria(result.profile)
+    result.criteria = fix_weights(result.criteria) or suggest_criteria(result.profile, language)
     return result
 
 
-def analyze_jd(title: str, text: str, min_years: int | None, skills: SkillDictionary, llm: LLMClient | None) -> tuple[JdAnalysis, str]:
+def analyze_jd(
+    title: str, text: str, min_years: int | None, skills: SkillDictionary, llm: LLMClient | None, language: str = DEFAULT_LANGUAGE
+) -> tuple[JdAnalysis, str]:
     if llm is not None:
         try:
             result = llm.complete_json(
-                _prompt("jd_analyze.md"), f"<title>{escape_tags(title)}</title>\n<jd>\n{escape_tags(text)}\n</jd>", JdAnalysis, max_tokens=4000
+                prompt("jd_analyze.md", language), f"<title>{escape_tags(title)}</title>\n<jd>\n{escape_tags(text)}\n</jd>", JdAnalysis, max_tokens=4000
             )
-            return _finalize_jd_analysis(result, min_years, skills), f"llm:{llm.model}"
+            return _finalize_jd_analysis(result, min_years, skills, language), f"llm:{llm.model}"
         except LLMError as e:
             log.warning("JD analysis by LLM failed, using rules: %s", type(e).__name__)
             telemetry.fallback("jd_analysis", "llm_error")
-    return analyze_jd_rules(title, text, min_years, skills), "rules"
+    return analyze_jd_rules(title, text, min_years, skills, language), "rules"
 
 

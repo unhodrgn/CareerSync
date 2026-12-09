@@ -31,54 +31,6 @@
   opacity: 0.45;
 }
 
-/* Jobs rows */
-/* The job icon tile, then the title, status and meta */
-.jobRowLead {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 14px;
-}
-
-/* A closed job's tile recedes with its title */
-[data-closed] .jobRowTile {
-  background: var(--ds-sunken);
-  color: var(--ds-muted);
-}
-
-.jobRowMain {
-  min-width: 0;
-  display: grid;
-  gap: 6px;
-}
-
-.jobRowHead {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-/* Job rows use the Title size, like the seeker job lists */
-.jobRowTitle {
-  font-size: 18px;
-  line-height: 1.35;
-  letter-spacing: -0.02em;
-}
-
-/* A closed job recedes; drafts and published jobs keep an Ink title */
-[data-closed] .jobRowTitle {
-  color: var(--ds-muted);
-}
-
-.jobRowSide {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  font-size: var(--ds-text-caption);
-  color: var(--ds-muted);
-}
-
 /* Job editor: the form on the left, the two-way preview on the right */
 .editor {
   display: grid;
@@ -248,35 +200,6 @@
   grid-column: 2 / -1;
 }
 
-.critLockedInfo {
-  grid-column: 2 / 4;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-}
-
-.critLockedName {
-  font-size: 14px;
-  font-weight: 600;
-  color: var(--ds-ink);
-  overflow-wrap: break-word;
-}
-
-.critLockedWeight {
-  grid-column: 4;
-  justify-self: end;
-  font-size: 13.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  color: var(--ds-ink);
-  padding: 4px 12px;
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-sunken);
-  border: 1px solid var(--ds-line);
-}
-
 .weight {
   display: flex;
   align-items: center;
@@ -432,276 +355,12 @@
   background: var(--ds-accent);
 }
 
-/* Applicants: filters, the ranked table and the selected applicant beside it */
-.filters {
-  margin-bottom: 16px;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 20px;
-  padding: 16px 20px;
-  font-size: 13px;
-  color: var(--ds-muted);
-}
-
-.filterGroup {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-
-.toggle {
-  height: 36px;
-  padding: 0 14px;
-  border: 1px solid var(--ds-line-strong);
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-surface);
-  color: var(--ds-ink-2);
-  font: inherit;
-  font-size: 13.5px;
-  font-weight: var(--ds-weight-bold);
-  cursor: pointer;
-  transition:
-    background-color 160ms var(--ease-out),
-    color 160ms var(--ease-out);
-}
-
-.toggle:hover {
-  background: var(--ds-chip);
-}
-
-.toggle[aria-pressed='true'] {
-  border-color: var(--ds-ink);
-  background: var(--ds-ink);
-  color: var(--ds-bg);
-}
-
-.smallSelect {
-  height: 32px;
-  width: auto;
-  font-size: 13px;
-}
-
-.board {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: start;
-  gap: 20px;
-}
-
-.tableHead {
-  margin-bottom: 10px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.rankingScroll {
-  margin-top: 14px;
-  overflow-x: auto;
-  border: 1px solid var(--ds-line);
-  border-radius: 12px;
-}
-
-.ranking th {
-  padding: 11px 12px;
-  background: var(--ds-sunken);
-}
-
-.board .ranking :is(th, td):first-child {
-  padding-left: 12px;
-}
-.board .ranking :is(th, td):last-child {
-  padding-right: 12px;
-}
-
-.fitRing {
-  display: inline-grid;
-  place-items: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 50%;
-  color: var(--ds-ink);
-  font-weight: var(--ds-weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-
-.fitRing > span {
-  display: grid;
-  place-items: center;
-  width: 39px;
-  height: 39px;
-  border-radius: inherit;
-  background: var(--ds-surface);
-}
-
 .score {
   display: inline-flex;
   align-items: center;
   gap: 6px;
   font-size: 13px;
   font-variant-numeric: tabular-nums;
-}
-
-.applicantRow {
-  cursor: pointer;
-}
-
-.applicantRow:hover td {
-  background: var(--ds-sunken);
-}
-
-.applicantRow[data-selected] td {
-  background: var(--ds-accent-wash);
-}
-
-.applicantRow[data-selected] td:first-child {
-  box-shadow: inset 3px 0 0 var(--ds-accent);
-}
-
-.applicantRow:focus-visible {
-  outline: 2px solid var(--focus-color);
-  outline-offset: -2px;
-}
-
-.rank {
-  width: 28px;
-  height: 28px;
-  display: inline-grid;
-  place-items: center;
-  border-radius: var(--ds-radius-md);
-  background: var(--ds-line);
-  font-size: 13px;
-  font-weight: var(--ds-weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-
-.rank[data-top] {
-  background: var(--ds-accent);
-  color: var(--ds-on-accent);
-}
-
-/* A candidate's abstract avatar with the name or ID beside it, like the profile photos in the reference */
-.person {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-/* A label with the AI spark beside it (the Fit column, the Fit block) */
-.aiHead {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-}
-
-.nameCell {
-  min-width: 0;
-  display: grid;
-  gap: 2px;
-}
-
-.nameCell strong {
-  overflow: hidden;
-  font-size: 15px;
-  font-weight: var(--ds-weight-bold);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.board .applicantRow td {
-  padding-top: 12px;
-  padding-bottom: 12px;
-  white-space: nowrap;
-}
-
-.detail {
-  border: 1px solid var(--ds-line);
-  min-width: 0;
-  border-radius: calc(var(--ds-radius-card) + 4px);
-  background: var(--ds-surface);
-  box-shadow: var(--ds-shadow-card);
-}
-
-.detailPlaceholder {
-  position: sticky;
-  top: calc(var(--shell-top, 0px) + 24px);
-}
-
-.detailNav {
-  position: sticky;
-  top: var(--shell-top, 0px);
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  padding: 10px 12px 6px 20px;
-  border-radius: calc(var(--ds-radius-card) + 4px) calc(var(--ds-radius-card) + 4px) 0 0;
-  background: var(--ds-surface);
-  box-shadow: 0 1px 0 var(--ds-line);
-}
-
-.navPosition {
-  flex: none;
-  font-size: var(--ds-text-caption);
-  font-weight: var(--ds-weight-medium);
-  color: var(--ds-muted);
-  font-variant-numeric: tabular-nums;
-}
-
-/* Once the heading has scrolled away, the strip names the applicant, so the panel is never anonymous */
-.navName {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin-left: 8px;
-  overflow: hidden;
-  font-size: var(--ds-text-caption);
-  font-weight: var(--ds-weight-bold);
-  color: var(--ds-ink);
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  opacity: 0;
-  transition: opacity 160ms var(--ease-out);
-}
-
-.navName[data-shown] {
-  opacity: 1;
-}
-
-.detailBody {
-  padding: 14px 20px 20px;
-}
-
-.personText {
-  min-width: 0;
-}
-
-.truncate {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.nowrap {
-  white-space: nowrap;
-}
-
-/* Applied date and experience under the person and Fit, at the full width of the panel */
-.detailMeta {
-  margin-top: 10px;
-}
-
-.detailName:focus {
-  outline: none;
-}
-
-.detailName:focus-visible {
-  outline: 2px solid var(--focus-color);
-  outline-offset: 3px;
-  border-radius: 4px;
 }
 
 .statusFoot {
@@ -755,14 +414,6 @@
   }
 }
 
-.statusConfirm {
-  gap: var(--ds-space-2);
-}
-
-.statusConfirmBody {
-  color: var(--ds-ink-2);
-}
-
 .statusResult {
   margin: 0;
   min-height: 0;
@@ -790,51 +441,6 @@
   outline: 2px solid var(--focus-color);
   outline-offset: 2px;
   border-radius: 6px;
-}
-
-.undo {
-  margin-left: auto;
-  padding: 0 12px;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.detailHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-}
-
-.detailHead .person {
-  flex: 1 1 auto;
-}
-
-.detailName {
-  margin: 0;
-  font-size: 18px;
-  font-weight: var(--ds-weight-bold);
-  letter-spacing: -0.02em;
-}
-
-.fitBlock {
-  display: grid;
-  justify-items: end;
-  gap: 2px;
-}
-
-.fitBig {
-  font-size: 26px;
-  font-weight: var(--ds-weight-bold);
-  line-height: 1.1;
-  letter-spacing: -0.02em;
-  font-variant-numeric: tabular-nums;
-}
-
-.detailSection {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid var(--ds-line);
 }
 
 .statusOption {
@@ -872,32 +478,6 @@
   border-color: var(--ds-ink);
   background: var(--ds-ink);
   color: var(--ds-bg);
-}
-
-.evalItem {
-  padding: 14px 0;
-  display: grid;
-  gap: 6px;
-}
-
-.evalItem + .evalItem {
-  border-top: 1px solid var(--ds-line);
-}
-
-.evalHead {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 14px;
-  font-weight: var(--ds-weight-bold);
-}
-
-.evalName {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 8px;
 }
 
 /* Talent: standalone M6 cards with 2-col facts and centered score/offer panel */
@@ -1025,65 +605,6 @@
   font-size: 12px;
   color: var(--ds-muted);
   font-variant-numeric: tabular-nums;
-}
-
-.lockLine {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: 13px;
-  color: var(--ds-muted);
-}
-
-/* Sent offers */
-.offerRow {
-  padding: 16px 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) minmax(0, 1fr) auto;
-  align-items: start;
-  gap: 16px;
-}
-
-.offerRow + .offerRow {
-  border-top: 1px solid var(--ds-line);
-}
-
-.offerProfile {
-  grid-column: 1 / -1;
-}
-
-.offerProfile summary {
-  width: fit-content;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  color: var(--ds-accent-text);
-  font-size: 13px;
-  font-weight: var(--ds-weight-bold);
-  list-style: none;
-  cursor: pointer;
-}
-
-.offerProfile summary::-webkit-details-marker {
-  display: none;
-}
-
-.offerProfile[open] summary svg {
-  transform: rotate(180deg);
-}
-
-.offerProfile > div {
-  margin-top: 10px;
-  display: grid;
-  gap: 10px;
-}
-
-/* Company profile */
-.profileGrid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  align-items: start;
-  gap: 24px;
 }
 
 .projectRow {
@@ -1215,130 +736,8 @@
   max-width: 72ch;
 }
 
-.noticeWrap {
-  margin-bottom: 16px;
-}
-
-.noticeWrap:focus {
-  outline: none;
-}
-
-.mobileLabel {
-  display: none;
-}
-
-@media (max-width: 700px) {
-  .ranking {
-    display: block;
-  }
-
-  .ranking thead {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-  }
-
-  .ranking tbody {
-    display: grid;
-  }
-
-  .ranking .applicantRow {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 8px;
-    padding: 12px;
-    border-bottom: 1px solid var(--ds-line);
-  }
-
-  .ranking .applicantRow:last-child {
-    border-bottom: 0;
-  }
-
-  .ranking .applicantRow[data-selected] {
-    background: var(--ds-accent-wash);
-    box-shadow: inset 3px 0 var(--ds-accent-text);
-  }
-
-  .board .ranking .applicantRow td {
-    padding: 0;
-    border: 0;
-    background: transparent;
-    box-shadow: none;
-  }
-
-  .rankCell {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .personCell {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .fitCell {
-    grid-column: 3;
-    grid-row: 1;
-    justify-self: end;
-  }
-  .dateCell {
-    grid-column: 2 / -1;
-    justify-self: end;
-  }
-  .gateCell {
-    grid-column: 1 / 3;
-  }
-
-  .openCell {
-    grid-column: 3;
-    justify-self: end;
-  }
-
-  .mobileLabel {
-    display: inline;
-    margin-right: 5px;
-    color: var(--ds-muted);
-    font-size: var(--ds-text-tiny);
-  }
-
-  .ranking .person {
-    gap: 6px;
-  }
-}
-
-@media (max-width: 370px) {
-  .ranking .person > :first-child {
-    display: none;
-  }
-}
-
-.managedJobs {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-}
-
-.managedJobs > li {
-  grid-template-columns: minmax(0, 1fr);
-  align-content: start;
-  border: 1px solid var(--ds-line);
-  padding: 20px;
-}
-
-.jobRowHead,
-.jobRowSide,
 .jobTitle {
   flex-wrap: wrap;
-}
-
-.jobRowSide {
-  gap: 8px 16px;
-  padding-top: 12px;
-  border-top: 1px solid var(--ds-line);
-}
-
-.jobRowSide > svg {
-  margin-left: auto;
 }
 
 @media (max-width: 1360px) {
@@ -1367,8 +766,7 @@
 }
 
 @media (max-width: 1240px) {
-  .editor,
-  .profileGrid {
+  .editor {
     grid-template-columns: minmax(0, 1fr);
   }
   .preview {
@@ -1376,17 +774,9 @@
   }
 }
 
-@media (max-width: 1080px) {
-  .offerRow {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-}
-
 @media (max-width: 740px) {
-  .managedJobs,
   .grid3,
   .grid2,
-  .offerRow,
   .talentRow,
   .projectRow {
     grid-template-columns: minmax(0, 1fr);
@@ -1421,16 +811,6 @@
     justify-items: start;
     text-align: left;
   }
-}
-
-.rankingHeading {
-  margin: 0 0 12px;
-  font-size: 24px;
-  letter-spacing: -0.035em;
-}
-
-.rankingPanel .ranking td {
-  padding-block: 9px;
 }
 
 .weightHeading {
@@ -1534,16 +914,4 @@
   .preview {
     position: static;
   }
-}
-
-.compareHeading {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px 12px;
-  margin-bottom: 12px;
-}
-
-.compareHeading .rankingHeading {
-  margin: 0;
 }

@@ -1,4 +1,4 @@
-"""Settings of the Interview Agent, from environment variables only (M5; docs/DECISIONS.md D52, D80).
+"""Settings of the Interview Agent, from environment variables only (M5; docs/DECISIONS.md D52, D80, D120).
 
 The agent reads no `.env` file: the shell, Compose or the process manager sets its environment. The secret and the Groq key are never
 logged or printed.
@@ -98,14 +98,14 @@ def load_settings(env: Mapping[str, str] | None = None) -> AgentSettings:
 # | `INTERVIEW_AGENT_STT_MODEL` | `deepgram/nova-3` | LiveKit Inference speech recognition model |
 # | `INTERVIEW_AGENT_TTS_MODEL` | `cartesia/sonic-3` | LiveKit Inference speech synthesis model |
 # | `INTERVIEW_AGENT_TTS_VOICE` | a Cartesia sample voice | The voice id; change it to customize the interviewer's voice |
-# | `INTERVIEW_AGENT_LANGUAGE` | `en` | Language passed to STT and TTS (`en`, `ko`, …) |
+# | `INTERVIEW_AGENT_LANGUAGE` | `en` | Fallback language (`en`, `ko`, `vi`) when the session context has none; a session runs in its own language (D119) |
 # | `INTERVIEW_AGENT_ENDPOINT_MIN_SECONDS` | `3.0` | Wait after the candidate's last speech when the turn detector thinks the sentence is complete |
 # | `INTERVIEW_AGENT_ENDPOINT_MAX_SECONDS` | `6.0` | Wait when it thinks the candidate is not done; the turn ends after this whatever it says |
 # | `INTERVIEW_AGENT_STATUS_POLL_SECONDS` | `5` | How often the worker asks the backend whether the session is still active (D80) |
 # | `INTERVIEW_AGENT_CONSOLE_SESSION_ID` | none | `console` mode only: the session to run (a console job carries no metadata) |
-# | `INTERVIEW_AGENT_AVATAR` | `auto` | `auto` (use Anam when keys are set), `on` (attempt Anam with audio-only fallback), or `off` (audio-only, D90) |
-# | `ANAM_API_KEY`, `ANAM_AVATAR_ID` | none | Optional Anam credentials; missing or failed avatar setup falls back to audio-only (D90) |
-# | `INTERVIEW_AGENT_AVATAR_JOIN_TIMEOUT_SECONDS` | `30` | Seconds to wait for the Anam avatar worker to join and publish video (`5` to `60`) |
+# | `INTERVIEW_AGENT_AVATAR` | `auto` | `auto` (use Simli when keys are set), `on` (attempt Simli with audio-only fallback), or `off` (audio-only, D90) |
+# | `SIMLI_API_KEY`, `SIMLI_FACE_ID` | none | Optional Simli credentials (D120); missing or failed avatar setup falls back to audio-only (D90) |
+# | `INTERVIEW_AGENT_AVATAR_JOIN_TIMEOUT_SECONDS` | `30` | Seconds to wait for the Simli avatar worker to join and publish video (`5` to `60`) |
 DEFAULT_AGENT_NAME = "careersync-interviewer"  # the default of the backend's INTERVIEW_AGENT_NAME; a backend test checks that they agree
 DEFAULT_STT_MODEL = "deepgram/nova-3"
 DEFAULT_TTS_MODEL = "cartesia/sonic-3"
@@ -113,6 +113,7 @@ DEFAULT_TTS_MODEL = "cartesia/sonic-3"
 DEFAULT_TTS_VOICE = "9626c31c-bec5-4cca-baa8-f8ba9e84c8bc"
 LANGUAGE = "en"
 TURN_DETECTOR_VERSION = "v1"  # the full model, served by LiveKit Inference; without a version `start` would run the local v1-mini
+TURN_DETECTOR_LANGUAGES = ("en", "ko")  # of the product languages (D119), those the audio turn detector supports
 DEFAULT_AVATAR_MODE = "auto"
 DEFAULT_AVATAR_JOIN_TIMEOUT_SECONDS = 30.0
 LIVEKIT_VARIABLES = ("LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET")
@@ -131,8 +132,8 @@ class VoiceSettings:
     status_poll: float
     console_session_id: int | None
     avatar_mode: str = DEFAULT_AVATAR_MODE
-    anam_api_key: str = field(default="", repr=False)
-    anam_avatar_id: str = ""
+    simli_api_key: str = field(default="", repr=False)
+    simli_face_id: str = ""
     avatar_join_timeout: float = DEFAULT_AVATAR_JOIN_TIMEOUT_SECONDS
 
     @property
@@ -141,7 +142,7 @@ class VoiceSettings:
 
     @property
     def avatar_enabled(self) -> bool:
-        return self.avatar_requested and bool(self.anam_api_key and self.anam_avatar_id)
+        return self.avatar_requested and bool(self.simli_api_key and self.simli_face_id)
 
 
 def agent_name_from_env(env: Mapping[str, str] | None = None) -> str:
@@ -190,7 +191,7 @@ def load_voice_settings(env: Mapping[str, str] | None = None) -> VoiceSettings:
         status_poll=_number(env, "INTERVIEW_AGENT_STATUS_POLL_SECONDS", 5.0, 1.0, 30.0),
         console_session_id=int(console) if console else None,
         avatar_mode=avatar_mode,
-        anam_api_key=_get(env, "ANAM_API_KEY"),
-        anam_avatar_id=_get(env, "ANAM_AVATAR_ID"),
+        simli_api_key=_get(env, "SIMLI_API_KEY"),
+        simli_face_id=_get(env, "SIMLI_FACE_ID"),
         avatar_join_timeout=avatar_join_timeout,
     )

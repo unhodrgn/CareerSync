@@ -132,7 +132,7 @@ CV = "경력\n- Java, Spring Boot 기반 주문 API 개발\n- 육군 복무 중 
 def test_make_bank_sends_the_job_text_and_the_criteria_cut():
     criteria = [CriterionInfo(1, "백엔드 개발 경험", "experience", "Java Spring API 개발. 병역필 우대"), CriterionInfo(2, "남성 우대", "other", "")]
     llm = FakeLLM(BANK)
-    questions, method = make_bank("백엔드 개발자 (20대 선호)", "Java 개발자를 찾습니다.\n남성 지원자 우대.\nSpring 경험 필수.", criteria, CV, EMBEDDER, BLOCKLISTS, llm)
+    questions, method = make_bank("백엔드 개발자 (20대 선호)", "Java 개발자를 찾습니다.\n남성 지원자 우대.\nSpring 경험 필수.", criteria, CV, EMBEDDER, BLOCKLISTS, llm, language="ko")
     sent = llm.calls[0][1]
     assert method.startswith("llm:") and questions
     assert not is_sensitive(sent) and "남성" not in sent and "병역필" not in sent and "20대" not in sent and "육군" not in sent
@@ -142,7 +142,7 @@ def test_make_bank_sends_the_job_text_and_the_criteria_cut():
 def _capture_planner(monkeypatch):
     seen = {}
 
-    def fake(job_title, job_text, criteria, masked_text, embedder, blocklists, llm):
+    def fake(job_title, job_text, criteria, masked_text, embedder, blocklists, llm, language="en"):
         seen.update(job_title=job_title, job_text=job_text, criteria=criteria, masked_text=masked_text, llm=llm)
         return [], "rules"
 
@@ -343,13 +343,17 @@ AGENT_MODEL_CLIENT = "interview_agent/turn_model.py"  # D52: the one exception t
 AGENT_ASKERS = {"interview_agent/runner.py"}  # the one place of the agent that sends a ModelInput: prepare_turn, ask, parse_turn
 
 
-def _imports_groq_plugin(tree: ast.Module) -> bool:
+# LiveKit plugins that can call a text model; the avatar (simli), VAD (silero) and LiveKit Inference speech services are not among them
+MODEL_PLUGINS = ("openai", "groq", "anthropic", "google", "mistralai")
+
+
+def _imports_model_plugin(tree: ast.Module) -> bool:
     for n in ast.walk(tree):
-        if isinstance(n, ast.ImportFrom) and n.module == "livekit.plugins" and any(a.name == "groq" for a in n.names):
+        if isinstance(n, ast.ImportFrom) and n.module == "livekit.plugins" and any(a.name in MODEL_PLUGINS for a in n.names):
             return True
-        if isinstance(n, ast.ImportFrom) and n.module and n.module.startswith("livekit.plugins.groq"):
+        if isinstance(n, ast.ImportFrom) and n.module and n.module.startswith(tuple(f"livekit.plugins.{p}" for p in MODEL_PLUGINS)):
             return True
-        if isinstance(n, ast.Import) and any(a.name.startswith("livekit.plugins.groq") for a in n.names):
+        if isinstance(n, ast.Import) and any(a.name.startswith(tuple(f"livekit.plugins.{p}" for p in MODEL_PLUGINS)) for a in n.names):
             return True
     return False
 
@@ -362,7 +366,7 @@ def test_the_agent_calls_its_model_in_one_module_and_sends_it_only_what_ask_hand
     """M5 S2 (D52, D62 (B), D80 (5)): the agent's per-turn model is reached in one module, which holds no interview data (it imports
     neither the interview package nor the backend), and the only code of the agent that sends anything to a model is the runner's `ask`
     of a ModelInput that `prepare_turn` built. So what Groq receives is `ModelInput.system` and `ModelInput.user`, nothing else."""
-    assert _agent(_imports_groq_plugin) == {AGENT_MODEL_CLIENT}
+    assert _agent(_imports_model_plugin) == {AGENT_MODEL_CLIENT}
     client = _tree(ROOT / AGENT_MODEL_CLIENT)
     assert not imports_interview(client) and not refers_to_complete_json(client) and not sdk_imports(client)
     # `ask` is handed to a worker thread (`asyncio.to_thread(ask, client, model_input)`), so the scan looks for the name, not a call

@@ -5,8 +5,8 @@ time. It is separate from the global AI-analysis consent (`users.consent_*`, D17
 storing the masked transcript, not the use of AI. Nothing of the interview is read or processed before it passes
 (`interview_service.create_session` calls `require` before it touches the criteria, the CV or a model).
 
-The wording below is an implementation draft that Long approved as such. It is not a legal approval, and the processors that
-see the text (Q35) are not named in it. A change of the text needs a new `INTERVIEW_CONSENT_VERSION`; a test pins both.
+The wording below is an implementation draft that Long approved as such. It is not a legal approval. The `processors` item names
+every party that receives interview data (Q35, D123). A change of the text needs a new `INTERVIEW_CONSENT_VERSION`; a test pins both.
 The retention sentence says the record "becomes subject to deletion": it does not promise a deletion that only a scheduled
 `scripts/purge_interviews.py` run (or the lazy purge) carries out.
 """
@@ -43,6 +43,13 @@ def current() -> ConsentText:
                 "processing",
                 "What you say in a practice interview is transcribed and stored only as text with personal data masked. "
                 "Masking is not perfect, so some personal data may remain. Audio and video are not stored.",
+            ),
+            ConsentItem(
+                "processors",
+                "To run the interview, these services receive data: LiveKit relays your voice in real time and, through its speech "
+                "services, turns it into text (Deepgram), detects the end of your turn and turns the interviewer's lines into speech "
+                "(Cartesia); Simli receives the interviewer's audio to animate the avatar; Groq receives your answers as text with "
+                "personal data masked, to choose the next question. Your voice itself cannot be masked.",
             ),
             ConsentItem("purpose", "The transcript is stored to create a feedback report after the interview and to let you review it later."),
             ConsentItem(

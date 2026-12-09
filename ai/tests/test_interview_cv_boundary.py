@@ -273,7 +273,7 @@ def test_the_topics_are_recognized_in_both_languages(text):
 
 def test_the_planning_prompt_carries_the_cleaned_cv_only(lang):
     llm = FakeLLM(BANK)
-    questions, method = make_bank("백엔드 개발자", "Java Spring API 개발", CRITERIA_INFO, lang.masked, EMBEDDER, BLOCKLISTS, llm)
+    questions, method = make_bank("백엔드 개발자", "Java Spring API 개발", CRITERIA_INFO, lang.masked, EMBEDDER, BLOCKLISTS, llm, language="ko")
     assert method == "llm:fake-llm" and len(questions) == 5
     system, user = llm.calls[0]
     assert leaks(user, lang.sensitive) == [] and leaks(user, CANARIES) == []

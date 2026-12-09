@@ -11,7 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 from interview_agent import voice
-from interview_agent.config import DEFAULT_AGENT_NAME, ConfigError, load_voice_settings
+from interview_agent.config import DEFAULT_AGENT_NAME, TURN_DETECTOR_LANGUAGES, ConfigError, load_voice_settings
 from interview_agent.rooms import session_id_from_metadata
 
 VOICE = Path(voice.__file__)
@@ -78,6 +78,16 @@ def test_the_speech_services_are_livekit_inference_with_the_models_of_the_decisi
     assert voice.turn_detection_label(session) == "turn-detector-v1"  # asked for by version: `start` would run the local v1-mini otherwise
 
 
+@pytest.mark.parametrize("language", ["ko", "vi"])
+def test_speech_follows_the_session_language_and_vietnamese_has_no_turn_detector(monkeypatch, language):
+    session = built(monkeypatch, INTERVIEW_AGENT_LANGUAGE=language)
+    assert session.tts._opts.language == language and session.stt._opts.language == language
+    if language in TURN_DETECTOR_LANGUAGES:
+        assert voice.turn_detection_label(session) == "turn-detector-v1"
+    else:  # Vietnamese: voice activity and the fixed delays end a turn; the SDK default would be the local v1-mini, which has no Vietnamese
+        assert session.turn_detection is None and voice.turn_detection_label(session) == "none"
+
+
 def test_the_models_and_the_voice_can_be_changed_by_the_environment_without_code(monkeypatch):
     session = built(monkeypatch, INTERVIEW_AGENT_STT_MODEL="deepgram/nova-2", INTERVIEW_AGENT_TTS_MODEL="cartesia/sonic-3.5", INTERVIEW_AGENT_TTS_VOICE="voice-from-env")
     assert session.stt.model == "deepgram/nova-2" and session.tts.model == "cartesia/sonic-3.5" and session.tts._opts.voice == "voice-from-env"
@@ -113,8 +123,6 @@ def test_nothing_is_recorded_and_only_audio_is_subscribed_and_a_stop_forces_the_
     assert ast.unparse(say["allow_interruptions"]) == "False" and ast.unparse(say["add_to_chat_ctx"]) == "False"
     (interrupt,) = keywords_of_calls("interrupt")
     assert ast.unparse(interrupt["force"]) == "True", "uninterruptible speech keeps playing unless the interruption is forced"
-    (session_opts,) = keywords_of_calls("SessionOptions")
-    assert ast.unparse(session_opts["show_ai_avatar_disclosure"]) == "True"
 
 
 def test_the_agent_name_is_the_one_the_backend_dispatches():
@@ -213,10 +221,17 @@ class FakeJobContext:
         self.deleted += 1
 
 
-def run_job(monkeypatch, env=None):
+def run_job(monkeypatch, env=None, write_error=None):
     reports = []
+
+    def write(self):
+        reports.append(self.outcome)
+        if write_error:
+            raise write_error
+        return Path("report.json")
+
     monkeypatch.setattr(voice, "load_voice_settings", lambda: settings(**(env or {})))
-    monkeypatch.setattr(voice.SessionTiming, "write", lambda self: reports.append(self.outcome) or Path("report.json"))
+    monkeypatch.setattr(voice.SessionTiming, "write", write)
     ctx = FakeJobContext()
 
     async def main():
@@ -229,7 +244,7 @@ def run_job(monkeypatch, env=None):
 
 
 def test_a_model_client_that_fails_to_build_ends_the_job_and_deletes_the_room_so_the_candidate_can_join_again(monkeypatch):
-    """The live crash of S4: the Groq client failed inside the job, before the shutdown callback existed, so the room stayed and a new join
+    """The live crash of S4: the model client failed inside the job, before the shutdown callback existed, so the room stayed and a new join
     could not dispatch again."""
     def broken(**_):
         raise RuntimeError("Plugins must be registered on the main thread")
@@ -249,7 +264,8 @@ def test_a_session_that_fails_to_start_closes_the_client_leaves_through_the_runn
     left = []
 
     class FakeRunner:
-        names, timings = (), []
+        names, timings, language = (), [], "en"
+        engine = SimpleNamespace(state=SimpleNamespace(limits=SimpleNamespace(max_seconds=600)))  # what start_avatar reads
 
         def __init__(self, *_, **__):
             pass
@@ -276,7 +292,9 @@ def test_a_session_that_fails_to_start_closes_the_client_leaves_through_the_runn
     assert ctx.reasons == ["setup_failed: ConnectionError"] and left == ["agent_error"] and http.closed and ctx.deleted == 1
 
 
-def test_shutdown_closes_both_http_and_model_clients_and_logs_only_error_type(monkeypatch, caplog):
+@pytest.mark.parametrize("write_error", [None, PermissionError(13, "Permission denied", "/app/interview_agent/.runs")])
+def test_shutdown_closes_both_http_and_model_clients_and_logs_only_error_type(monkeypatch, caplog, write_error):
+    """A timing report that cannot be written (the live PermissionError on a read-only .runs) still closes both clients."""
     import logging
 
     closed = []
@@ -299,7 +317,8 @@ def test_shutdown_closes_both_http_and_model_clients_and_logs_only_error_type(mo
             raise RuntimeError("secret-token-should-not-appear-in-logs")
 
     class FakeRunner:
-        names, timings = (), []
+        names, timings, language = (), [], "en"
+        engine = SimpleNamespace(state=SimpleNamespace(limits=SimpleNamespace(max_seconds=600)))  # what start_avatar reads
 
         def __init__(self, *_, **__):
             pass
@@ -314,7 +333,7 @@ def test_shutdown_closes_both_http_and_model_clients_and_logs_only_error_type(mo
     monkeypatch.setattr(voice, "InterviewRunner", FakeRunner)
     monkeypatch.setattr(voice, "build_session", lambda *_: BrokenSession())
     with caplog.at_level(logging.ERROR, logger="interview_agent.voice"):
-        ctx, _reports = run_job(monkeypatch)
+        ctx, _reports = run_job(monkeypatch, write_error=write_error)
     assert ctx.reasons == ["setup_failed: RuntimeError"]
     assert closed == ["http", "model"]
     assert "RuntimeError" in caplog.text and "secret-token-should-not-appear-in-logs" not in caplog.text
@@ -346,14 +365,14 @@ def test_avatar_failure_closes_avatar_and_rebuilds_clean_audio_only_session(monk
             closed_avatar.append(True)
 
     monkeypatch.setattr(voice, "build_session", fake_build)
-    monkeypatch.setattr(voice.anam, "AvatarSession", BrokenAvatar)
-    cfg = settings(INTERVIEW_AGENT_AVATAR="on", ANAM_API_KEY="anam_test", ANAM_AVATAR_ID="av_1")
+    monkeypatch.setattr(voice.simli, "AvatarSession", BrokenAvatar)
+    cfg = settings(INTERVIEW_AGENT_AVATAR="on", SIMLI_API_KEY="simli_test", SIMLI_FACE_ID="face_1")
     ctx = FakeJobContext()
     timing = SessionTiming(12)
     initial_session = SimpleNamespace(tag="initial-session")
     vad_marker = object()
 
-    session, active = asyncio.run(voice.start_avatar(initial_session, ctx, cfg, vad_marker, timing))
+    session, active = asyncio.run(voice.start_avatar(initial_session, ctx, cfg, vad_marker, timing, 600))
     assert active is False and session is rebuilt
     assert closed_avatar == [True] and built_calls == [vad_marker]
     assert timing.avatar["active"] is False and timing.avatar["fallback_reason"] == "avatar_TimeoutError"
@@ -368,12 +387,12 @@ def test_avatar_skips_when_off_or_missing_credentials_and_activates_when_ready(m
 
     t_off = SessionTiming(1)
     s_off, active_off = asyncio.run(
-        voice.start_avatar(initial, ctx, settings(INTERVIEW_AGENT_AVATAR="off", ANAM_API_KEY="k", ANAM_AVATAR_ID="a"), vad_marker, t_off)
+        voice.start_avatar(initial, ctx, settings(INTERVIEW_AGENT_AVATAR="off", SIMLI_API_KEY="k", SIMLI_FACE_ID="a"), vad_marker, t_off, 600)
     )
     assert active_off is False and s_off is initial and t_off.avatar["fallback_reason"] == "disabled"
 
     t_missing = SessionTiming(2)
-    s_missing, active_missing = asyncio.run(voice.start_avatar(initial, ctx, settings(INTERVIEW_AGENT_AVATAR="auto"), vad_marker, t_missing))
+    s_missing, active_missing = asyncio.run(voice.start_avatar(initial, ctx, settings(INTERVIEW_AGENT_AVATAR="auto"), vad_marker, t_missing, 600))
     assert active_missing is False and s_missing is initial and t_missing.avatar["fallback_reason"] == "missing_credentials"
 
     class OkAvatar:
@@ -388,16 +407,20 @@ def test_avatar_skips_when_off_or_missing_credentials_and_activates_when_ready(m
         async def wait_for_join(self, *, timeout):
             self.calls.append(("wait", timeout))
 
-    monkeypatch.setattr(voice.anam, "AvatarSession", OkAvatar)
+    monkeypatch.setattr(voice.simli, "AvatarSession", OkAvatar)
     t_ok = SessionTiming(3)
-    s_ok, active_ok = asyncio.run(voice.start_avatar(initial, ctx, settings(INTERVIEW_AGENT_AVATAR="auto", ANAM_API_KEY="anam_k", ANAM_AVATAR_ID="av_id"), vad_marker, t_ok))
+    s_ok, active_ok = asyncio.run(voice.start_avatar(initial, ctx, settings(INTERVIEW_AGENT_AVATAR="auto", SIMLI_API_KEY="simli_k", SIMLI_FACE_ID="face_id"), vad_marker, t_ok, 600))
     assert active_ok is True and s_ok is initial
     assert t_ok.avatar["active"] is True and t_ok.avatar["fallback_reason"] is None and t_ok.avatar["start_to_join_s"] is not None
     assert OkAvatar.calls[1] == ("start", initial, ctx.room) and OkAvatar.calls[2] == ("wait", 30.0)
+    config = OkAvatar.calls[0][1]["simli_config"]
+    assert (config.api_key, config.face_id) == ("simli_k", "face_id")
+    # Simli's idle limit (default 30 s) would end the avatar during a long answer: both limits outlive the session's 600 s budget
+    assert config.max_idle_time == config.max_session_length == 600 + voice.AVATAR_MARGIN_SECONDS
 
 
 def test_avatar_worker_identification_keeps_disconnect_distinct_from_candidate():
-    assert voice.is_avatar_participant(SimpleNamespace(identity="anam-avatar-agent", attributes={}))
+    assert voice.is_avatar_participant(SimpleNamespace(identity="simli-avatar-agent", attributes={}))
     assert voice.is_avatar_participant(SimpleNamespace(identity="other", attributes={"lk.publish_on_behalf": "agent-1"}))
     assert not voice.is_avatar_participant(SimpleNamespace(identity="candidate-abc", attributes={}))
 

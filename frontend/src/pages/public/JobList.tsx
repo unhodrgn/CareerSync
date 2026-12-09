@@ -40,6 +40,7 @@ export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boo
       if (next !== query) updateFilter('q', next);
     }, 300);
     return () => clearTimeout(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `updateFilter` is rebuilt every render from `params` and `setParams`, listed here
   }, [q, query, params, setParams]);
 
   function updateFilter(name: string, value: string) {

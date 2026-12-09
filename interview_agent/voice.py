@@ -17,7 +17,7 @@ is spoken; the controller says who may talk when. This module only connects them
 Rules kept here (and tested offline in interview_agent/tests):
 
 - **The session has no LLM.** `AgentSession` is built without `llm`: with none, the SDK still runs `on_user_turn_completed` and then skips
-  the reply. So no transcript can reach a model except through `turn_model` (D52, rule 2 of CLAUDE.md, D83). LiveKit's speech services
+  the reply. So no transcript can reach a model except through `turn_model` (D52, AI rule 2, D83). LiveKit's speech services
   (recognition, synthesis, turn detection, voice activity detection) are not LLMs and are governed by D80 and Q35.
 - **No recording.** `session.start(record=False)`: nothing is uploaded to LiveKit Cloud (audio, transcript, traces, logs). Only the microphone
   is subscribed (`AutoSubscribe.AUDIO_ONLY`, no video input), and the token of the page allows a microphone track only.
@@ -38,6 +38,7 @@ from __future__ import annotations
 
 import asyncio
 import contextlib
+import dataclasses
 import json
 import logging
 import sys
@@ -49,11 +50,11 @@ import httpx
 from livekit import rtc
 from livekit.agents import Agent, AgentServer, AgentSession, AutoSubscribe, JobContext, JobProcess, cli, inference, room_io
 from livekit.agents.llm import StopResponse
-from livekit.plugins import anam, silero
+from livekit.plugins import silero, simli
 
 from ai.interview import mask_spoken
 from interview_agent.backend_client import SessionClient
-from interview_agent.config import TURN_DETECTOR_VERSION, ConfigError, VoiceSettings, agent_name_from_env, load_voice_settings
+from interview_agent.config import TURN_DETECTOR_LANGUAGES, TURN_DETECTOR_VERSION, ConfigError, VoiceSettings, agent_name_from_env, load_voice_settings
 from interview_agent.controller import VoiceController
 from interview_agent.rooms import session_id_from_metadata
 from interview_agent.runner import InterviewRunner, Stopped
@@ -66,12 +67,13 @@ READY_ATTRIBUTE = "cs_ready"  # page -> agent: the browser is attached and can h
 READY_TIMEOUT_SECONDS = 15.0
 CLOSE_TIMEOUT_SECONDS = 15.0
 TICK_SECONDS = 1.0
-AVATAR_IDENTITY = "anam-avatar-agent"
+AVATAR_IDENTITY = "simli-avatar-agent"
+AVATAR_MARGIN_SECONDS = 60  # the avatar outlives the session's time budget by this much, so Simli never ends it first
 PUBLISH_ON_BEHALF = "lk.publish_on_behalf"
 
 
 def is_avatar_participant(participant: Any) -> bool:
-    """True when participant is the Anam avatar worker rather than the candidate."""
+    """True when participant is the Simli avatar worker rather than the candidate."""
     attrs = getattr(participant, "attributes", None) or {}
     return getattr(participant, "identity", None) == AVATAR_IDENTITY or bool(attrs.get(PUBLISH_ON_BEHALF))
 
@@ -116,16 +118,24 @@ class InterviewerAgent(Agent):
 
 
 def build_session(settings: VoiceSettings, vad) -> AgentSession:
+    """`settings.language` is the session's (D119): the entrypoint replaces the configured default with it once the runner has opened."""
+    turn_detection = (
+        # The multi-language audio turn detector (supports English and Korean, not Vietnamese), asked for by version: without `version`, `start` would run the local
+        # v1-mini. v1 streams the candidate's audio to LiveKit Inference a second time (Q35). With `local_fallback=True` a failure, a timeout or a used-up
+        # allowance moves the session to v1-mini for the rest of it instead of ending turns on the delay alone; the report shows it.
+        {"turn_detection": inference.TurnDetector(version=TURN_DETECTOR_VERSION, local_fallback=True)}
+        if settings.language in TURN_DETECTOR_LANGUAGES
+        # Vietnamese: no detector, so voice activity and the fixed delays below end a turn. Leaving the key out is not the same: the SDK then
+        # adds the local v1-mini, which has no Vietnamese and only skips each turn ("does not support language")
+        else {"turn_detection": None}
+    )
     return AgentSession(
         stt=inference.STT(settings.stt_model, language=settings.language),
         tts=inference.TTS(settings.tts_model, voice=settings.tts_voice, language=settings.language),
         vad=vad,
         # No `llm`: see the module docstring. The per-turn model call is `turn_model`'s, through the engine's `ask`.
         turn_handling={
-            # The multi-language audio turn detector (supports English and Korean), asked for by version: without `version`, `start` would run the local v1-mini. v1 streams
-            # the candidate's audio to LiveKit Inference a second time (Q35). With `local_fallback=True` a failure, a timeout or a used-up
-            # allowance moves the session to v1-mini for the rest of it instead of ending turns on the delay alone; the report shows it.
-            "turn_detection": inference.TurnDetector(version=TURN_DETECTOR_VERSION, local_fallback=True),
+            **turn_detection,
             # Give a candidate time to think between clauses. Both delays are set because the SDK fills a missing key with its shorter defaults.
             "endpointing": {"mode": "fixed", "min_delay": settings.endpoint_min, "max_delay": settings.endpoint_max},
             "preemptive_generation": {"enabled": False},
@@ -139,7 +149,7 @@ def room_options(*, avatar_active: bool = False) -> room_io.RoomOptions:
         video_input=False,  # the candidate's camera is never used (and the token does not allow it)
         text_input=False,
         text_output=False,  # no automatic transcription topic: the page reads the stored, masked transcript from the backend
-        # When Anam is active, TTS audio goes through the avatar worker; on fallback/audio-only the agent publishes directly (D90)
+        # When Simli is active, TTS audio goes through the avatar worker; on fallback/audio-only the agent publishes directly (D90)
         audio_output=not avatar_active,
         close_on_disconnect=True,  # only for CLIENT_INITIATED, ROOM_DELETED, USER_REJECTED: the departure handler covers the rest
         delete_room_on_close=True,  # the room goes as soon as the session ends, so a new join dispatches again
@@ -152,8 +162,9 @@ async def start_avatar(
     settings: VoiceSettings,
     vad: Any,
     timing: SessionTiming,
+    max_seconds: int,
 ) -> tuple[AgentSession, bool]:
-    """Start Anam Avatar if enabled; rebuild a fresh AgentSession for audio-only on failure or missing keys (D90)."""
+    """Start the Simli avatar if enabled; rebuild a fresh AgentSession for audio-only on failure or missing keys (D90, D120)."""
     mode = settings.avatar_mode
     if ctx.is_fake_job():
         timing.note_avatar(mode=mode, active=False, fallback_reason="console_mode")
@@ -163,14 +174,17 @@ async def start_avatar(
         return session, False
     if not settings.avatar_enabled:
         if mode == "on":
-            log.warning("avatar requested (INTERVIEW_AGENT_AVATAR=on) without ANAM_API_KEY/ANAM_AVATAR_ID; falling back to audio-only")
+            log.warning("avatar requested (INTERVIEW_AGENT_AVATAR=on) without SIMLI_API_KEY/SIMLI_FACE_ID; falling back to audio-only")
         timing.note_avatar(mode=mode, active=False, fallback_reason="missing_credentials")
         return session, False
 
-    avatar = anam.AvatarSession(
-        persona_config=anam.PersonaConfig(name="AI Interviewer", avatarId=settings.anam_avatar_id),
-        session_options=anam.SessionOptions(show_ai_avatar_disclosure=True),
-        api_key=settings.anam_api_key,
+    # Simli ends a session after max_idle_time seconds without speech (default 30): the candidate's answers are longer, so both limits
+    # follow the interview's own time budget
+    limit = max_seconds + AVATAR_MARGIN_SECONDS
+    avatar = simli.AvatarSession(
+        simli_config=simli.SimliConfig(
+            api_key=settings.simli_api_key, face_id=settings.simli_face_id, max_session_length=limit, max_idle_time=limit,
+        ),
         avatar_participant_identity=AVATAR_IDENTITY,
     )
     started = time.monotonic()
@@ -218,10 +232,10 @@ async def restore_direct_audio_output(session: AgentSession, room: rtc.Room) -> 
 
 
 def turn_detection_label(session: AgentSession) -> str:
-    """The end-of-turn detector this session runs right now: `turn-detector-v1` (cloud) or `turn-detector-v1-mini` (local). The detector's
-    public `model` follows a fallback: the SDK swaps it in place."""
+    """The end-of-turn detector this session runs right now: `turn-detector-v1` (cloud), `turn-detector-v1-mini` (local) or `none`
+    (Vietnamese). The detector's public `model` follows a fallback: the SDK swaps it in place."""
     detector = session.turn_detection
-    return str(getattr(detector, "model", detector))
+    return "none" if detector is None else str(getattr(detector, "model", detector))
 
 
 async def wait_candidate_ready(room: rtc.Room, timeout: float = READY_TIMEOUT_SECONDS) -> bool:
@@ -292,8 +306,10 @@ async def run_voice_interview(ctx: JobContext) -> None:
             timing.note_llm(runner.timings)
         if session is not None:
             timing.note_detector(requested=TURN_DETECTOR_VERSION, now=turn_detection_label(session))
-        path = timing.write()
-        log.info("timing report written to %s", path)
+        try:
+            log.info("timing report written to %s", timing.write())
+        except OSError as error:  # a report that cannot be written (e.g. a read-only directory) must not skip the cleanup below
+            log.warning("timing report not written: %s", type(error).__name__)
         log.info("session summary: %s", json.dumps(timing.summary(), ensure_ascii=False))  # numbers and codes only
         http, model = None, None
         with contextlib.suppress(Exception):  # the clients may have failed to build: then there is nothing to close
@@ -314,7 +330,7 @@ async def run_voice_interview(ctx: JobContext) -> None:
         await ctx.connect(auto_subscribe=AutoSubscribe.AUDIO_ONLY)
         http, model = await clients
         client = SessionClient(http, agent_settings.secret, session_id, room=None if fake else ctx.room.name)
-        runner = InterviewRunner(client, data_dir=agent_settings.data_dir, model=model, llm_timeout=agent_settings.llm_timeout)
+        runner = InterviewRunner(client, data_dir=agent_settings.data_dir, model=model, llm_timeout=agent_settings.llm_timeout, language=settings.language)
         try:
             await runner.open()  # nothing is spoken for a session that is gone, over, or not joinable
         except Stopped as stop:
@@ -322,9 +338,13 @@ async def run_voice_interview(ctx: JobContext) -> None:
             ctx.shutdown(reason=f"not started: {stop.reason}")
             return
 
+        settings = dataclasses.replace(settings, language=runner.language)
+        timing.settings["language"] = runner.language
+        if runner.language not in TURN_DETECTOR_LANGUAGES:
+            timing.settings["turn_detector"] = None  # none was asked for: see build_session
         vad = ctx.proc.userdata.get("vad") or silero.VAD.load()
         session = build_session(settings, vad)
-        session, avatar_active = await start_avatar(session, ctx, settings, vad, timing)
+        session, avatar_active = await start_avatar(session, ctx, settings, vad, timing, runner.engine.state.limits.max_seconds)
         agent = InterviewerAgent(runner.names)
         closed = asyncio.Event()
         background: set[asyncio.Task] = set()
@@ -353,8 +373,8 @@ async def run_voice_interview(ctx: JobContext) -> None:
         agent.on_turn = lambda text: (timing.mark("turn_committed"), controller.submit(text))
         timing.note_detector(requested=TURN_DETECTOR_VERSION, at_start=turn_detection_label(session))
         log.info(
-            "voice session %s: stt=%s tts=%s detector=%s endpointing min=%.1fs max=%.1fs ai_mode=%s avatar=%s",
-            session_id, settings.stt_model, settings.tts_model, turn_detection_label(session), settings.endpoint_min, settings.endpoint_max, agent_settings.ai_mode, "anam" if avatar_active else "audio_only",
+            "voice session %s: language=%s stt=%s tts=%s detector=%s endpointing min=%.1fs max=%.1fs ai_mode=%s avatar=%s",
+            session_id, settings.language, settings.stt_model, settings.tts_model, turn_detection_label(session), settings.endpoint_min, settings.endpoint_max, agent_settings.ai_mode, "simli" if avatar_active else "audio_only",
         )
 
         def watch_detector(where: str) -> None:

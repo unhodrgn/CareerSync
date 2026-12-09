@@ -8,7 +8,7 @@ import yaml
 from .markdown import ROOT
 
 SHARED = ("INTERVIEW_AGENT_SECRET", "LIVEKIT_URL", "LIVEKIT_API_KEY", "LIVEKIT_API_SECRET")
-NO_DEFAULT_VALUES = (*SHARED, "JWT_SECRET_KEY", "TALENT_ID_SECRET", "GROQ_API_KEY", "ANAM_API_KEY", "ANAM_AVATAR_ID")  # keys and secrets: Compose may pass them on, the file never carries a value
+NO_DEFAULT_VALUES = (*SHARED, "JWT_SECRET_KEY", "TALENT_ID_SECRET", "GROQ_API_KEY", "SIMLI_API_KEY", "SIMLI_FACE_ID")  # keys and secrets: Compose may pass them on, the file never carries a value
 
 
 def compose() -> dict:
@@ -64,15 +64,15 @@ def test_agent_follows_its_own_mode_variable_and_the_backend_is_untouched_by_it(
 
 
 def test_each_service_gets_only_its_own_model_key():
-    # D91/D90: backend uses LLM_API_KEY (falling back to GROQ_API_KEY for Compose demo); agent uses GROQ_API_KEY and optional Anam only
+    # D91/D90/D120: backend uses LLM_API_KEY (falling back to GROQ_API_KEY for Compose demo); agent uses GROQ_API_KEY and the optional Simli avatar only
     assert "LLM_API_KEY" not in agent()["environment"]
-    for key in ("GROQ_API_KEY", "INTERVIEW_AGENT_AVATAR", "ANAM_API_KEY", "ANAM_AVATAR_ID"):
+    for key in ("GROQ_API_KEY", "INTERVIEW_AGENT_AVATAR", "SIMLI_API_KEY", "SIMLI_FACE_ID"):
         assert key not in backend_env()
     assert backend_env()["LLM_API_KEY"] == "${LLM_API_KEY:-${GROQ_API_KEY:-}}"
     assert agent()["environment"]["GROQ_API_KEY"] == "${GROQ_API_KEY:-}"
     assert agent()["environment"]["INTERVIEW_AGENT_AVATAR"] == "${INTERVIEW_AGENT_AVATAR:-auto}"
-    assert agent()["environment"]["ANAM_API_KEY"] == "${ANAM_API_KEY:-}"
-    assert agent()["environment"]["ANAM_AVATAR_ID"] == "${ANAM_AVATAR_ID:-}"
+    assert agent()["environment"]["SIMLI_API_KEY"] == "${SIMLI_API_KEY:-}"
+    assert agent()["environment"]["SIMLI_FACE_ID"] == "${SIMLI_FACE_ID:-}"
 
 
 def test_backend_image_keeps_the_local_ocr_packages():

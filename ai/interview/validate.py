@@ -30,6 +30,7 @@ from ai.interview import rules
 from ai.interview.cv_context import CleanCv, clean_cv
 from ai.interview.guards import screen_spoken
 from ai.interview.sensitive import is_sensitive
+from ai.lang import DEFAULT_LANGUAGE
 from ai.interview.types import (
     AI_GENERATED,
     IMPORTANCE_RANK,
@@ -63,8 +64,10 @@ class PlanReport:
 
 
 class _Checker:
-    def __init__(self, blocklists: Sequence[Blocklist], clean: CleanCv | None, skills: SkillDictionary | None) -> None:
-        self.blocklists, self.clean, self.skills = tuple(blocklists), clean, skills
+    def __init__(
+        self, blocklists: Sequence[Blocklist], clean: CleanCv | None, skills: SkillDictionary | None, language: str = DEFAULT_LANGUAGE
+    ) -> None:
+        self.blocklists, self.clean, self.skills, self.language = tuple(blocklists), clean, skills, language
         self.issues: list[str] = []
 
     def text_ok(self, text: object, limit: int) -> bool:
@@ -101,9 +104,10 @@ class _Checker:
         if MIN_RUBRIC_POINTS <= len(points) <= MAX_RUBRIC_POINTS:
             return tuple(points)
         self.issues.append(f"{tag}:rubric")
-        generic = rules.make_rubric(name or "this question", _CATEGORY_OF_KIND.get(item.kind, "experience"), "", self.skills)
+        this = rules.line("this_question", self.language)
+        generic = rules.make_rubric(name or this, _CATEGORY_OF_KIND.get(item.kind, "experience"), "", self.skills, self.language)
         if not all(self.text_ok(p.text, MAX_POINT_CHARS) for p in generic):  # the name itself is the problem
-            generic = rules.make_rubric("this question", "other", "", self.skills)
+            generic = rules.make_rubric(this, "other", "", self.skills, self.language)
         return generic
 
     def item(self, item: object) -> PlanItem | None:
@@ -136,7 +140,7 @@ class _Checker:
             if not grounded:
                 self.issues.append(f"{tag}:cv_quote")
             quote = quote.strip() if grounded else None
-        rephrase = item.rephrase if self.spoken_ok(item.rephrase) else rules.GENERIC_REPHRASE
+        rephrase = item.rephrase if self.spoken_ok(item.rephrase) else rules.line("generic_rephrase", self.language)
         if rephrase is not item.rephrase:
             self.issues.append(f"{tag}:rephrase")
         depth = item.depth
@@ -181,12 +185,14 @@ def validate_plan(
     blocklists: Sequence[Blocklist] = (),
     cv_text: str | None = None,
     skills: SkillDictionary | None = None,
+    language: str = DEFAULT_LANGUAGE,
 ) -> PlanReport:
     """The plan the engine may run: see the module doc. `cv_text`: the stored masked CV the plan was made from, if the caller
-    has it (the backend does, the realtime agent does not); it is cleaned here, and only a `cv_quote` found in it is kept."""
+    has it (the backend does, the realtime agent does not); it is cleaned here, and only a `cv_quote` found in it is kept.
+    `language`: the session's, for the fixed lines and generic rubric points that replace a refused part (D119)."""
     if not isinstance(plan, InterviewPlan):
         raise TypeError("validate_plan expects an InterviewPlan")
-    check = _Checker(blocklists, clean_cv(cv_text) if cv_text is not None else None, skills)
+    check = _Checker(blocklists, clean_cv(cv_text) if cv_text is not None else None, skills, language)
     items: list[PlanItem] = []
     dropped: list[tuple[int, str, str]] = []
     seen: set[str] = set()

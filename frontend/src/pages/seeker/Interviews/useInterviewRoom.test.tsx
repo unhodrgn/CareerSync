@@ -14,7 +14,7 @@ describe('useInterviewRoom', () => {
     vi.spyOn(api, 'createInterviewSession').mockRejectedValue(new ApiError(429, 'INTERVIEW_DAILY_LIMIT', 'limit'));
     const { result } = renderHook(() => useInterviewRoom({ reloadHistory: () => undefined, onFinished: () => undefined }));
 
-    await act(() => result.current.start({ jobId: 1, consentVersion: 'v1', depth: 2 }));
+    await act(() => result.current.start({ jobId: 1, consentVersion: 'v1', depth: 2, language: 'vi' }));
 
     expect(result.current.roomState).toBe('idle');
     expect(result.current.roomError).toBeTruthy();

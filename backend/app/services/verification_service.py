@@ -35,7 +35,7 @@ def generate(db: Session, user: User, application_id: int) -> VerificationOut:
         llm, limited = None, True
     questions, method = generate_questions(
         job.title, job.description, criteria, application.cv_profile.document.masked_text,
-        career_service.interview_blocklists(), llm,
+        career_service.interview_blocklists(), llm, job.language,
     )
     return VerificationOut(
         application_id=application.id,

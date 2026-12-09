@@ -5,7 +5,7 @@ import { cx } from './Page';
 import ui from './ui.module.css';
 
 // The AI markers (DESIGN.md AI markers). Blue means AI and nothing else: use these only where the content comes from
-// an AI feature (a response that carries AI_NOTICE, CLAUDE.md AI rule 6), never as decoration. The marker is one
+// an AI feature (a response that carries AI_NOTICE, AI rule 6), never as decoration. The marker is one
 // small blue "AI" pill, placed as its own element right before the feature's name, so labels stay translatable and
 // screen readers read it naturally ("AI Recommended jobs").
 
@@ -16,20 +16,6 @@ export function AiMark({ size = 'md' }: { size?: 'sm' | 'md' }) {
       {t('common.ai')}
     </span>
   );
-}
-
-/** The "AI" badge on a rail icon: the section has AI features. Screen readers get `AiSectionLabel` instead. */
-export function AiRailBadge() {
-  return (
-    <span className={cx(ui.aiPill, ui.aiRailBadge)} data-size="sm" aria-hidden="true">
-      {t('common.ai')}
-    </span>
-  );
-}
-
-/** What the rail badge means, for screen readers only; placed after the item's label (", menu with AI features"). */
-export function AiSectionLabel() {
-  return <span className={ui.visuallyHidden}>{t('ai.section')}</span>;
 }
 
 /** "AI analysis" (the AI read or scored something) or "AI generated" (the AI wrote something), in the pill style. */

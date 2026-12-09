@@ -19,6 +19,19 @@ from app.models import Company, JobPosting, User
 
 from .db_safety import make_test_engine, verify_identity
 
+# The modules that check the language of a model's answer (ai/lang.py `written_in`, D119)
+LANGUAGE_CHECKED = ("ai.career.cv_review", "ai.career.interview", "ai.career.roadmap", "ai.career.verification", "ai.jd.draft")
+
+
+@pytest.fixture(autouse=True)
+def _any_answer_language(monkeypatch):
+    """The fake models of these API tests answer in Korean whatever the user's locale. The language check has its own tests in
+    ai/tests (test_lang.py and each feature's tests), so here it lets every answer through."""
+    import importlib
+
+    for name in LANGUAGE_CHECKED:
+        monkeypatch.setattr(importlib.import_module(name), "written_in", lambda *_: True)
+
 
 @pytest.fixture
 def db():

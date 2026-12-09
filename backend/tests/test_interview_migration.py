@@ -16,7 +16,7 @@ import pytest
 from alembic.autogenerate import compare_metadata
 from alembic.migration import MigrationContext
 from alembic.operations import Operations
-from sqlalchemy import create_engine, event, inspect, select, text
+from sqlalchemy import Column, String, create_engine, event, inspect, select, text
 from sqlalchemy.dialects import postgresql
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import sessionmaker
@@ -35,6 +35,9 @@ pytestmark = pytest.mark.filterwarnings("ignore:Skipped unsupported reflection",
 VERSIONS = Path(__file__).resolve().parents[1] / "migrations" / "versions"
 FILE = VERSIONS / "0012_practice_interviews.py"
 NEW = ("interview_sessions", "interview_turns", "interview_quota")
+# What later migrations added to these tables: the models have it, 0012 does not (0021: the session language, D119)
+LATER_COLUMNS = {"interview_sessions": {"language"}}
+LATER_CHECKS = {"interview_sessions": {"ck_interview_sessions_language"}}
 
 
 def load():
@@ -129,6 +132,8 @@ def test_the_migrated_tables_equal_the_models(before, model_side):
     run(before, "upgrade")
     migrated, modelled = snapshot(before, NEW), snapshot(model_side, NEW)
     for name in NEW:
+        modelled[name]["columns"] = [c for c in modelled[name]["columns"] if c[0] not in LATER_COLUMNS.get(name, ())]
+        modelled[name]["checks"] = [c for c in modelled[name]["checks"] if c[0] not in LATER_CHECKS.get(name, ())]
         for part in ("columns", "primary_key", "foreign_keys", "unique", "indexes", "checks"):
             assert migrated[name][part] == modelled[name][part], f"{name}.{part}"
 
@@ -143,7 +148,10 @@ def test_alembic_finds_no_drift_in_the_new_tables(before):
         for item in items:
             yield from flat(item) if isinstance(item, list) else [item]
 
-    ours = [d for d in flat(diffs) if any(name in repr(d) for name in NEW)]
+    def later(d) -> bool:
+        return d[0] == "add_column" and d[3].name in LATER_COLUMNS.get(d[2], ())
+
+    ours = [d for d in flat(diffs) if any(name in repr(d) for name in NEW) and not later(d)]
     assert ours == []
 
 
@@ -184,6 +192,9 @@ def test_downgrade_removes_the_quota_day_index_with_its_table(before):
 @pytest.fixture
 def migrated_db(before):
     run(before, "upgrade")
+    with before.begin() as connection, Operations.context(MigrationContext.configure(connection)) as op:
+        # The ORM writes every column of the models: add what 0021 added (SQLite cannot add its check, LATER_CHECKS)
+        op.add_column("interview_sessions", Column("language", String(2), nullable=False, server_default="en"))
     session = sessionmaker(bind=before, autoflush=False, expire_on_commit=False)()
     yield session
     session.close()
@@ -290,7 +301,8 @@ def test_the_postgresql_ddl_of_the_migration_equals_the_ddl_of_the_models():
     for name in NEW:
         table = Base.metadata.tables[name]
         key, items = normalize_create_table(" ".join(str(CreateTable(table).compile(dialect=dialect)).split()))
-        model_tables[key] = items
+        later = tuple(f"{c} " for c in LATER_COLUMNS.get(name, ())) + tuple(f"CONSTRAINT {c} " for c in LATER_CHECKS.get(name, ()))
+        model_tables[key] = [item for item in items if not item.startswith(later)] if later else items
         for index in table.indexes:
             model_indexes.add(" ".join(str(CreateIndex(index).compile(dialect=dialect)).split()).rstrip(";"))
     assert mig_tables == model_tables

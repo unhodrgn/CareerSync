@@ -155,7 +155,7 @@ def test_apply_evaluates_and_ranks(client, db, world, job):
     assert skill["entries"]
     assert ev["items"][-1]["direct_skill_basis"] is None
     assert ev["summary"] and "for reference only" in ev["notice"]
-    assert ev["embedding_model"] == "hashing-ngram-v1" and ev["prompt_version"] == "v2"
+    assert ev["embedding_model"] == "hashing-ngram-v1" and ev["prompt_version"] == "v3"
 
 
 def test_weight_change_reranks_without_rescoring(client, db, world, job, monkeypatch):
@@ -297,13 +297,13 @@ def test_failed_evaluation_can_be_retried(client, db, world, job, monkeypatch):
     kim = ready_seeker(client, db, "kim@seeker.test", "김지원")
 
     def broken(*a, **k):
-        raise RuntimeError("model down")
+        raise RuntimeError("model down at db-host:5432")
 
     monkeypatch.setattr("app.services.evaluation_service.score_candidate", broken)
     app_id = client.post(f"/api/jobs/{job}/applications", headers=kim).json()["id"]
     h = world["recruiter"]
     ev = client.get(f"/api/applications/{app_id}/evaluation", headers=h).json()
-    assert ev["status"] == "failed" and "model down" in ev["error"] and ev["fit"] is None
+    assert ev["status"] == "failed" and ev["error"] == "RuntimeError" and ev["fit"] is None  # the type only: no internal detail (issue 35)
     row = client.get(f"/api/jobs/{job}/applications", headers=h).json()["items"][0]
     assert row["rank"] is None and row["evaluation_status"] == "failed"
 

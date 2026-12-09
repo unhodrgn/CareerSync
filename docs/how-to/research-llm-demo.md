@@ -1,6 +1,6 @@
 # Local LLM research case (IT01, v16)
 
-This is an opt-in research-only panel in the company Applicants page. It is not the existing job's applicants/evaluation, not a production scorer, and does not connect to the LiveKit/Anam session. It never changes application status or writes scores to the DB. No private JD/CV or experiment output is stored in Git.
+This is an opt-in research-only panel in the company Applicants page. It is not the existing job's applicants/evaluation, not a production scorer, and does not connect to the LiveKit/Simli session. It never changes application status or writes scores to the DB. No private JD/CV or experiment output is stored in Git.
 
 ## Zero-cost demo
 
@@ -13,7 +13,7 @@ This is an opt-in research-only panel in the company Applicants page. It is not 
    - `$env:CAREERSYNC_RESEARCH_LIVE="0"`
    - From backend/: `python -m uvicorn app.main:app --host 127.0.0.1 --port 8000`
 4. In frontend/: `$env:VITE_CAREERSYNC_RESEARCH_UI="1"`; `npm run dev -- --host 127.0.0.1`. The research panel is dev-only, and hidden by default.
-5. Open http://localhost:3000, log in as a company, open its own published job's applicants page. Click "Load research results (free)". No need to create five accounts or reupload CVs. The panel explicitly identifies the fixed IT01 study, not the current job. Show ranking, top two comparison, candidate detail, criterion evidence and linked questions. The recorded results are reproduced from the original successful calls; not new API executions. The panel uses English UI and translated criterion labels; original Korean JD/CV text and recorded model responses remain unchanged.
+5. Open http://localhost:3000, log in as a company, open its own published job's applicants page. Click "Load research results (free)". No need to create five accounts or reupload CVs. The panel explicitly identifies the fixed IT01 study, not the current job. Show ranking, top two comparison, candidate detail, criterion evidence and linked questions. The recorded results are reproduced from the original successful calls; not new API executions. The panel follows the interface language (English, Korean or Vietnamese, D124), criterion labels included; original Korean JD/CV text and recorded model responses remain unchanged.
 6. Capture ranking, B/A comparison, A's gate, C's explicit non-use, E's unknown experience, and one B/C question with verification target. Preserve mode/model/ID. Avoid publishing the private JD text until permission is confirmed.
 
 ## Optional paid live run

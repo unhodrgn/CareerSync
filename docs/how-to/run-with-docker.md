@@ -46,7 +46,7 @@ LLM_MODEL, EMBEDDING_MODEL, the browser session variables (APP_ORIGINS, CORS_ALL
 COOKIE_SECURE), GOOGLE_CLIENT_ID, the voice interview variables (INTERVIEW_AGENT_SECRET,
 LIVEKIT_URL, LIVEKIT_API_KEY, LIVEKIT_API_SECRET, and for the optional `agent`
 service GROQ_API_KEY, INTERVIEW_AGENT_AI_MODE, INTERVIEW_AGENT_LLM_TIMEOUT_SECONDS,
-INTERVIEW_AGENT_AVATAR, ANAM_API_KEY, ANAM_AVATAR_ID;
+INTERVIEW_AGENT_AVATAR, SIMLI_API_KEY, SIMLI_FACE_ID;
 see "Voice interview with Docker Compose" in run-locally.md), and the COMPOSE_*
 ports below. Anything else in .env,
 such as LLM_EFFORT, JWT_EXPIRE_MINUTES, DATABASE_URL or the *_PATH overrides, has
