@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react';
 import { Link } from 'react-router';
 import type { ApiState } from '@/api/useApi';
-import { Band, bandLabel, isMatchLevel } from '@/components/common/Labels';
 import { AiMark } from '@/components/common/Ai';
 import { localizeAiNotice } from '@/components/common/AiNotice';
 import { ChevronDownIcon } from '@/components/common/icons';
@@ -102,21 +101,6 @@ export function ScoreRing({ score, size = 56, tone = 'light' }: { score: unknown
 }
 
 /**
- * The dark match panel (D42), on job detail only: the match score (Final rounded down) as a large ring, the band
- * under it. Below 40, or with a band the frontend does not know, the number stands alone. Renders nothing without a
- * valid score. The panel stays mint; the [AI] Match heading beside it says the score is AI-made (DESIGN.md AI markers).
- */
-export function MatchPanel({ score, level, compact = false }: { score: unknown; level: unknown; compact?: boolean }) {
-  if (!isScore(score)) return null;
-  return (
-    <div className={m.panel} data-compact={compact || undefined}>
-      <ScoreRing score={score} size={compact ? 84 : 92} tone="dark" />
-      {isMatchLevel(level) && <p className={m.panelBand}>{bandLabel(level)}</p>}
-    </div>
-  );
-}
-
-/**
  * The score per criterion category and the preference score, as a row of small rings (D42). Parts without valid
  * data are left out; with nothing left the breakdown is not shown at all.
  */
@@ -175,88 +159,6 @@ export function PreferenceUnsetNote() {
         {t('reco.prefs.set')}
       </Link>
     </p>
-  );
-}
-
-/**
- * The match score on a list (job cards, job rows): the number on white with the band pill beside or under it, no
- * ring and no dark panel (those stay on job detail). Below 40, or with a band the frontend does not know, the number
- * stands alone (D42). Renders nothing without a valid score. AI is marked once per list, by the notice above it.
- */
-export function MatchSummary({ score, level, size = 'lg' }: { score: unknown; level: unknown; size?: 'lg' | 'sm' }) {
-  if (!isScore(score)) return null;
-  return (
-    <span className={m.summary} data-size={size}>
-      {/* "87 pts" on screen, "Match score 87 points" for screen readers — a score, not a percentage */}
-      <span className={m.summaryNumber} aria-hidden="true">
-        {Math.floor(score)}
-        <span className={m.summaryUnit}>{t('match.points')}</span>
-      </span>
-      <span className={ui.visuallyHidden}>{t('match.srScore', { n: Math.floor(score) })}</span>
-      {isMatchLevel(level) && <Band level={level} />}
-    </span>
-  );
-}
-
-/**
- * What a recommended job's score is made of, as one line (D42): the job's criteria by category (the plain mean the
- * API sends, no weights), led by how many criteria the company set, then — past a hairline — the seeker's own
- * preferences. Each part has a thin meter; parts without valid data are left out, and with nothing left the line is
- * not shown. Never per-criterion scores, weights, reasons or evidence.
- */
-export function MatchReasons({
-  categories,
-  preference,
-  prefs,
-  criteriaCount,
-}: {
-  categories: unknown;
-  preference: unknown;
-  prefs: PreferenceStatus;
-  /** From the job list; left out when it is not known. */
-  criteriaCount?: number;
-}) {
-  const items = validCategories(categories);
-  const showNumber = prefs === 'set' && isScore(preference);
-  const hasPreference = isScore(preference);
-  if (items.length === 0 && !hasPreference) return null;
-  return (
-    <ul className={m.reasons} aria-label={t('match.breakdown')}>
-      {items.length > 0 && (
-        <li className={m.reasonsLead}>
-          {typeof criteriaCount === 'number' && criteriaCount > 0 ? t('common.criteriaCount', { n: criteriaCount }) : t('match.criteria')}
-        </li>
-      )}
-      {items.map((c) => (
-        <li key={c.category} className={m.reason}>
-          <span className={m.reasonLabel}>{t(`category.${c.category}`)}</span>
-          <Meter score={c.score} />
-          <span className={m.reasonValue}>{Math.floor(c.score)}</span>
-        </li>
-      ))}
-      {hasPreference && (
-        <li className={m.reason} data-own={items.length > 0 || undefined}>
-          <span className={m.reasonLabel}>{t('match.preference')}</span>
-          {showNumber && isScore(preference) ? (
-            <>
-              <Meter score={preference} />
-              <span className={m.reasonValue}>{Math.floor(preference)}</span>
-            </>
-          ) : (
-            prefs !== 'set' && <PreferenceState status={prefs} />
-          )}
-        </li>
-      )}
-    </ul>
-  );
-}
-
-/** A thin bar for a 0–100 score; the number beside it is the text, so the bar is hidden from assistive tech. */
-function Meter({ score }: { score: number }) {
-  return (
-    <span className={m.meter} aria-hidden="true">
-      <span className={m.meterFill} style={{ width: `${Math.max(0, Math.min(100, score))}%` }} />
-    </span>
   );
 }
 

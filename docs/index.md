@@ -38,7 +38,6 @@ There are no tutorials yet; a guided first-demo walkthrough is planned.
 | [CONTRIBUTING.md](../CONTRIBUTING.md) | Reference | How to run the tests and doc guards, the doc rules, commit style |
 | [DESIGN.md](../DESIGN.md) | Reference | Design system of the frontend |
 | [PRODUCT.md](../PRODUCT.md) | Reference | Product context for design work (not a source of decisions) |
-| [PROJECT_PROGRESS.md](../PROJECT_PROGRESS.md) | Reference | Progress tracker: milestones, test runs and their results (not a source of decisions, D72) |
 
 ## Source material
 

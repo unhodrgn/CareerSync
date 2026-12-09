@@ -185,6 +185,12 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
+# AI assistant tooling: installed agent skills, Codex and MCP config, skill installer lock (local only)
+.agents/
+.codex/
+.mcp.json
+skills-lock.json
+
 # impeccable: local tooling and ephemeral output
 .agent/
 .gemini/

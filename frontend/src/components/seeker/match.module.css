@@ -1,4 +1,4 @@
-/* Match scores (DESIGN.md Match panel): rings, the dark gradient panel, the breakdown row. */
+/* Match scores (DESIGN.md ScoreRing): rings, the breakdown row, the score note and guide. */
 
 /* ── Ring ── */
 
@@ -66,34 +66,6 @@
   margin-left: 1px;
   font-size: 0.5em;
   font-weight: var(--ds-weight-bold);
-}
-
-/* ── Dark match panel ── */
-
-.panel {
-  min-width: 0;
-  padding: var(--ds-space-4) var(--ds-space-3);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: var(--ds-space-2);
-  border-radius: var(--ds-radius-match);
-  background: var(--ds-forest-gradient, linear-gradient(180deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%));
-  color: var(--ds-on-match);
-  text-align: center;
-  animation: appPaneEnter 260ms var(--motion-ease, var(--ease-out)) both;
-}
-
-.panel[data-compact] {
-  padding: var(--ds-space-3);
-}
-
-.panelBand {
-  margin: 0;
-  font-size: 16px;
-  font-weight: var(--ds-weight-bold);
-  letter-spacing: 0.02em;
 }
 
 /* ── Breakdown row ── */
@@ -286,120 +258,8 @@
   border-radius: 50%;
 }
 
-/* ── On lists (job cards, job rows): the score on white, and what it is made of ── */
-
-/* The number with the band pill: stacked on a card, side by side in a row */
-.summary {
-  display: inline-flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--ds-space-2);
-}
-
-.summary[data-size='sm'] {
-  flex-direction: row;
-  gap: var(--ds-space-3);
-}
-
-.summaryNumber {
-  display: inline-flex;
-  align-items: baseline;
-  font-size: 34px;
-  font-weight: var(--ds-weight-medium);
-  line-height: 1;
-  letter-spacing: -0.03em;
-  font-variant-numeric: tabular-nums;
-  color: var(--ds-ink);
-}
-
-.summary[data-size='sm'] .summaryNumber {
-  min-width: 52px;
-  justify-content: flex-end;
-  font-size: 20px;
-  font-weight: var(--ds-weight-bold);
-  letter-spacing: -0.02em;
-}
-
-.summaryUnit {
-  margin-left: 2px;
-  font-size: 0.5em;
-  font-weight: var(--ds-weight-bold);
-}
-
-/* In a job row half of 20 px would be 10 px: the unit has more strokes than a digit, so 12 px */
-.summary[data-size='sm'] .summaryUnit {
-  font-size: 12px;
-}
-
-/* One line: Criteria: N, the categories, a hairline, Preferences. No boxes and no fills behind it */
-.reasons {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 20px;
-}
-
-.reasonsLead {
-  font-size: var(--ds-text-tiny);
-  font-weight: var(--ds-weight-bold);
-  color: var(--ds-muted);
-  white-space: nowrap;
-}
-
-.reason {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  white-space: nowrap;
-}
-
-/* The seeker's own part, set off from the company's criteria */
-.reason[data-own] {
-  padding-left: 20px;
-  border-left: 1px solid var(--ds-line-strong);
-}
-
-.reasonLabel {
-  font-size: var(--ds-text-caption);
-  font-weight: var(--ds-weight-medium);
-  color: var(--ds-ink-2);
-}
-
-.reasonValue {
-  min-width: 2.4ch;
-  font-size: var(--ds-text-caption);
-  font-weight: var(--ds-weight-bold);
-  font-variant-numeric: tabular-nums;
-  color: var(--ds-ink);
-}
-
-/* Ring mint on the ring track, like the score rings it replaces on lists */
-.meter {
-  position: relative;
-  width: 40px;
-  height: 4px;
-  overflow: hidden;
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-line);
-}
-
-.meterFill {
-  position: absolute;
-  inset: 0 auto 0 0;
-  border-radius: inherit;
-  background: var(--ds-ring);
-  transform-origin: left center;
-  animation: appBarGrow 460ms var(--motion-ease, var(--ease-out)) both;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ringArc,
-  .panel,
-  .meterFill {
+  .ringArc {
     animation: none;
     transition: none;
   }

@@ -58,7 +58,7 @@ Demo accounts (password `demo1234` for all):
 A typical demo:
 
 1. Log in as `seeker@demo.test`, open 내 이력서 (My CV), upload `data/demo/demo_cv.pdf` and confirm the extracted profile.
-2. Open 추천 공고 (Recommended jobs). The first visit only starts scoring ("Analyzing"); press Refresh after a few seconds to see the jobs with their match score and band. Open the NextCode Backend Developer job and press Apply.
+2. Open 추천 공고 (Recommended jobs). The first visit starts scoring ("Analyzing"); the page checks again every 5 seconds until the jobs show their match score and band. Open the NextCode Backend Developer job and press Apply.
 3. Log in as `hr@nextcode.test`, open the job in 공고 관리 (Job management) and its 지원자 순위 (Applicant ranking) tab: the applicant is ranked by Fit with a score, evidence and comment per criterion.
 4. In the job's Edit job tab, move weight from one criterion to another (the total must stay 100) and save: the Fit is recomputed without new AI calls. To see the guardrail, open the draft Frontend Developer (React) job instead, add a criterion such as `"Minimum height 175cm"` (or Korean `"키 175cm 이상"`) and leave the field: it is blocked with the law that forbids it. A published job's criteria are fixed, so this only works on a draft.
 5. Open the backend job's 인재 추천 (Talent recommendation) tab; after Refresh, `seeker2@demo.test` appears as an anonymous seeker. Send an offer, then log in as that seeker and accept it in 받은 제안 (Received offers).
@@ -80,22 +80,21 @@ To run the backend and frontend on your machine instead, see [Run locally](docs/
 | Applicant evaluation | Done | Apply → background scoring → recruiter sees applicants ranked by Fit with per-criterion score, evidence and comment, with quick filters. Weight edits re-rank without new AI calls |
 | Recruiter workflow | Done | Status changes (검토 전 submitted, 서류 검토 reviewing, 면접 예정 interview, 보류 on hold, 합격 passed, 불합격 rejected) happen only when the recruiter clicks |
 | Preferences and talent-pool opt-in | Done | Seeker sets desired locations, employment types and role keywords (희망 조건, preferences) and can opt in to the talent pool (D15) |
-| Job recommendation | Partial | 추천 공고 (Recommended jobs): jobs that match the seeker's preferences and the job's criteria, shown with a match score and band (Strong match / Good match / Possible match), category scores and the preference score; the job list and job detail show scores that already exist. Gap: no prompt yet asking a seeker with empty preferences to fill them in |
+| Job recommendation | Done | 추천 공고 (Recommended jobs): jobs that match the seeker's preferences and the job's criteria, shown with a match score and band (Strong match / Good match / Possible match), category scores and the preference score; the job list and job detail show scores that already exist. A seeker with no preferences is told how that counts in the score, with a link to set them (D46) |
 | Job preparation | Done | 취업 준비 (Job preparation): skills the job asks for that the CV lacks, with a learning plan, and interview practice questions |
 | Talent recommendation | Done | Companies see anonymous opted-in seekers per published job and send offers; contact details only after the seeker accepts |
 | Practice interview (voice & avatar) | Done | Live voice & Simli AI avatar mock interviews via LiveKit, masked transcripts, and rubric-backed feedback |
-| `docker compose up` | Done | Starts the database, migrations + demo seed, backend and frontend (plus optional `agent` in the `voice` profile) |
+| `docker compose up` | Done | Starts the database, migrations + demo seed, backend, scoring `worker`, interview `retention` job and frontend (plus optional `agent` in the `voice` profile) |
 
 ## Known limitations
 
-- **Scoring runs inside the backend process** (`BackgroundTasks`): a restart leaves evaluations `pending` until a recruiter clicks 다시 분석 (Re-analyze) or a recommendation call re-queues them. Counted as mitigated for the demo (D18); a separate worker comes later (issue 6).
-- **No rate limit** on the endpoints that can call the LLM (issue 22).
+- **Scoring runs inside the backend process outside Compose**: Compose scores in its `worker` service (`EVALUATION_QUEUE_MODE=worker`), but the code default `inline` (a backend started by hand) still uses `BackgroundTasks`, where a restart leaves evaluations `pending` until they are re-queued (D18, issue 6).
+- **Rate limits are partial**: daily limits and per-route rate limits cover the costly routes (D103), but there is no general rate limit on every route that can call the LLM (issue 22).
 - **Name masking is best effort**: the seeker's own name and its spellings, labeled name lines and the name at the top of the CV are masked; other people's unlabeled names are not (D39, issue 33).
 - **Public dev secrets**: the built-in dev secrets are in the repository and the backend only warns when one is in use (D105); change `JWT_SECRET_KEY` and `TALENT_ID_SECRET` before sharing a deployment (issue 34).
-- **Access token in `sessionStorage`**, readable by any script on the page if there is an XSS bug (issue 12).
 - **The consent text is a draft** and still says so on the consent screen.
 - **Not deployed**: the demo runs locally with Docker Compose only (D7).
-- **LLM mode quality is not measured yet**: the AI quality evaluation plan in [PROJECT_DOCUMENTATION.md §6](PROJECT_DOCUMENTATION.md#6-ai--ml) has not been run.
+- **LLM mode quality is measured offline only**, on the 12 synthetic cases of `data/eval/scoring_cases.json` (`scripts/run_eval.py`, reports in `data/eval/baselines/`), not on real CVs.
 
 Every known issue with its status: [PROJECT_DOCUMENTATION.md §11](PROJECT_DOCUMENTATION.md#11-known-issues-and-risks).
 
@@ -108,11 +107,11 @@ Rule-based scorers grade each company-defined criterion on the PII-masked CV tex
 | Layer | Technologies |
 | --- | --- |
 | Frontend | React 19 · TypeScript · Vite · React Router · Motion (UI in English, Korean and Vietnamese with a language switch, D99; desktop-first) |
-| Backend | Python 3.11+ · FastAPI · SQLAlchemy 2 · Alembic · Pydantic 2 |
+| Backend | Python 3.12 · FastAPI · SQLAlchemy 2 · Alembic · Pydantic 2 |
 | AI | Groq (`openai/gpt-oss-120b`, demo default) or Anthropic API behind `LLMClient` (`LLM_PROVIDER`, D91) · sentence-transformers (multilingual-e5-base) · PyMuPDF · Tesseract (local poster OCR) |
 | Database | PostgreSQL 16 with `pgvector` (tests use in-memory SQLite) |
 | Auth | JWT (PyJWT) · Argon2id |
-| Infrastructure | Docker Compose (full demo: database, backend, frontend, optional `agent` voice service) · Docker (PostgreSQL only, for the manual setup) · GitHub Actions (CI) |
+| Infrastructure | Docker Compose (full demo: database, backend, scoring worker, interview retention job, frontend, optional `agent` voice service) · Docker (PostgreSQL only, for the manual setup) · GitHub Actions (CI) |
 
 ## Documentation
 
@@ -155,7 +154,7 @@ What is required for the demo, what is in product scope and what is out of scope
 
 ## Development
 
-Run `pytest` from the repository root (no database, network or API key needed); it includes the doc-drift guards in `backend/tests/docs/`, which also run in CI. For frontend changes, also run `npm run build` in `frontend/`. Doc rules and commit style: [CONTRIBUTING.md](CONTRIBUTING.md); details: [Run locally §9](docs/how-to/run-locally.md#9-run-the-tests).
+Run `pytest` from the repository root (no database, network or API key needed); it includes the doc-drift guards in `backend/tests/docs/`, which also run in CI. For frontend changes, also run `npm run lint`, `npm run format:check`, `npm test` and `npm run build` in `frontend/`. Doc rules and commit style: [CONTRIBUTING.md](CONTRIBUTING.md); details: [Run locally §9](docs/how-to/run-locally.md#9-run-the-tests).
 
 ## Acknowledgements
 

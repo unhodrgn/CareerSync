@@ -5,3 +5,5 @@ test-results/
 playwright-report/
 # Nginx include, not a format Prettier knows (it would fold the directives into one comment)
 *.inc
+# Local design-tool state (git-ignored)
+.impeccable/

@@ -7,7 +7,7 @@ seekers with a pending or accepted offer from the company, seekers who rejected 
 Then Pref ≥ RECO_MIN_PREF → required criteria gate (D50), FAIL left out before any evaluation is queued
 (`gate_allows`, shared with the offer check) → evaluation for (job, CV version): `done` gives Fit ≥ RECO_MIN_FIT;
 missing, failed or stale ones are queued within the caps. Everything shown to the company is read from
-the masked CV text (CLAUDE.md AI rule 14), never the seeker-edited profile alone.
+the masked CV text (AI rule 14), never the seeker-edited profile alone.
 """
 import hashlib
 import hmac

@@ -57,7 +57,6 @@ export default {
   'common.method.llm': 'AI 모델 분석',
   'common.method.seeker': '직접 수정',
   'common.ai': 'AI',
-  'common.criteriaCount': '평가 기준 {n}개',
   'common.limited': '오늘 쓸 수 있는 AI 생성 횟수를 다 써서 기본 안내를 보여 드립니다.',
 
   'employment.full_time': '정규직',
@@ -76,7 +75,6 @@ export default {
   'ai.label.generated': 'AI 생성',
   'ai.notice': 'AI 분석 결과는 참고용이며, 최종 채용 결정은 기업이 내립니다.',
   // Read after a rail item's label (채용, AI 기능이 있는 메뉴); the comma keeps the two apart for screen readers
-  'ai.section': ', AI 기능이 있는 메뉴',
   'ai.working.roadmap': '부족한 기술과 학습 로드맵을 정리하고 있습니다',
   'ai.working.questions': '면접 예상 질문을 만들고 있습니다',
   'ai.working.review': '이력서를 점검하고 있습니다',
@@ -89,7 +87,6 @@ export default {
   'match.srScore': '적합도 {n}점',
   'match.breakdown': '적합도 구성',
   'match.preference': '희망 조건',
-  'match.criteria': '평가 기준',
   // The preference score when it is not a number (D46): no preference set, or the preferences could not be read
   'match.prefUnset': '미설정',
   'match.prefUnknown': '확인 불가',
@@ -1921,7 +1918,8 @@ export default {
   'research.liveDisabled': '새 API 실행이 꺼져 있습니다. JD 사용 허가를 확인하고 별도의 서버 설정을 켜세요.',
   'research.candidate': '가상 지원자',
   'research.attempted': ' (시도함)',
-  'research.callsNote': '지원자마다 논리적 호출 3번: 구조화, 평가, 질문 생성. 실패해도 대체 경로가 없습니다. 서버 프로세스마다 지원자당 한 번만 시도합니다.',
+  'research.callsNote':
+    '지원자마다 논리적 호출 3번: 구조화, 평가, 질문 생성. 실패해도 대체 경로가 없습니다. 서버 프로세스마다 지원자당 한 번만 시도합니다.',
   'research.confirm': '지원자 데이터가 가상임을 확인하며 추가 API 요금에 동의합니다.',
   'research.run': 'LLM 호출 3번 실행',
   'research.rankingNote': '새 평가 5개가 모두 끝난 뒤에만 전체 순위가 표시됩니다. 기록된 점수와 새 점수는 섞이지 않습니다.',
@@ -1970,10 +1968,13 @@ export default {
   'cv.delete.submit': 'CV 삭제',
   'cv.delete.deleting': '삭제하는 중…',
   // The practice-interview transcript consent, item by item (GET /api/interview-consent, D123)
-  'interview.consent.processing': '모의 면접에서 말한 내용은 개인정보를 가린 텍스트로만 변환되어 저장됩니다. 가리기가 완벽하지 않아 일부 개인정보가 남을 수 있습니다. 음성과 영상은 저장하지 않습니다.',
-  'interview.consent.processors': '면접을 진행하기 위해 다음 서비스가 데이터를 받습니다. LiveKit은 음성을 실시간으로 중계하고, 음성 서비스를 통해 음성을 텍스트로 변환하며(Deepgram), 답변이 끝난 시점을 감지하고, 면접관의 말을 음성으로 만듭니다(Cartesia). Simli는 아바타를 움직이기 위해 면접관의 음성을 받습니다. Groq는 다음 질문을 정하기 위해 개인정보를 가린 답변 텍스트를 받습니다. 음성 자체는 가릴 수 없습니다.',
+  'interview.consent.processing':
+    '모의 면접에서 말한 내용은 개인정보를 가린 텍스트로만 변환되어 저장됩니다. 가리기가 완벽하지 않아 일부 개인정보가 남을 수 있습니다. 음성과 영상은 저장하지 않습니다.',
+  'interview.consent.processors':
+    '면접을 진행하기 위해 다음 서비스가 데이터를 받습니다. LiveKit은 음성을 실시간으로 중계하고, 음성 서비스를 통해 음성을 텍스트로 변환하며(Deepgram), 답변이 끝난 시점을 감지하고, 면접관의 말을 음성으로 만듭니다(Cartesia). Simli는 아바타를 움직이기 위해 면접관의 음성을 받습니다. Groq는 다음 질문을 정하기 위해 개인정보를 가린 답변 텍스트를 받습니다. 음성 자체는 가릴 수 없습니다.',
   'interview.consent.purpose': '대화 기록은 면접 후 피드백 보고서를 만들고 나중에 다시 볼 수 있도록 저장됩니다.',
-  'interview.consent.retention': '대화 기록은 모의 면접을 만든 날부터 {days}일 동안 보관됩니다. {days}일이 지나면 볼 수 없으며 삭제 대상이 됩니다.',
+  'interview.consent.retention':
+    '대화 기록은 모의 면접을 만든 날부터 {days}일 동안 보관됩니다. {days}일이 지나면 볼 수 없으며 삭제 대상이 됩니다.',
   'interview.consent.access': '본인만 볼 수 있습니다. 기업은 면접 내용과 피드백을 볼 수 없습니다.',
   'interview.consent.deletion': '언제든 직접 삭제할 수 있습니다.',
   'interview.consent.separate': '이 동의는 AI 분석 동의와 별개이며, 면접을 시작할 때마다 받습니다.',

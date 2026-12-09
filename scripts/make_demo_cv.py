@@ -3,7 +3,7 @@
 The person, companies, school and contact details are made up. The CV fits the seed jobs: strong for the
 NextCode backend job, no AWS/Airflow/Spark for the CloudLab data job (roadmap gaps), and one project without
 technologies or numbers (CV self-check findings). The seeker accounts in scripts/seed.py use CV_NAME as their
-display name, so the name in the CV is masked before any LLM call (CLAUDE.md AI rule 3).
+display name, so the name in the CV is masked before any LLM call (AI rule 3).
 
 The text uses PyMuPDF's built-in `helv` (Helvetica) font, which is not embedded. Text past the right page edge
 is lost on extraction, so every line is checked against the page width, and the PDF is written only after

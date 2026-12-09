@@ -57,7 +57,6 @@ export default {
   'common.method.llm': 'AI model analysis',
   'common.method.seeker': 'Edited by you',
   'common.ai': 'AI',
-  'common.criteriaCount': 'Criteria: {n}',
   'common.limited': 'Today’s AI generation limit has been reached, so the standard guidance is shown.',
 
   'employment.full_time': 'Full-time',
@@ -74,7 +73,6 @@ export default {
   'ai.label.analysis': 'AI analysis',
   'ai.label.generated': 'AI generated',
   'ai.notice': 'AI analysis is for reference only. The company makes the final hiring decision.',
-  'ai.section': ', menu with AI features',
   'ai.working.roadmap': 'Listing missing skills and a learning roadmap',
   'ai.working.questions': 'Writing likely interview questions',
   'ai.working.review': 'Reviewing your CV',
@@ -86,7 +84,6 @@ export default {
   'match.srScore': 'Match score {n} points',
   'match.breakdown': 'Match breakdown',
   'match.preference': 'Preferences',
-  'match.criteria': 'Criteria',
   'match.prefUnset': 'Not set',
   'match.prefUnknown': 'Unavailable',
   'match.prefUnsetNote':
@@ -554,7 +551,8 @@ export default {
   'editor.salary': 'Salary information',
   'editor.salaryHint': 'Entered by you. The AI draft never writes salary.',
   'editor.language': 'AI text language',
-  'editor.languageHint': 'Evaluation reasons, the JD analysis and the AI draft for this job are written in this language. It cannot change after publishing.',
+  'editor.languageHint':
+    'Evaluation reasons, the JD analysis and the AI draft for this job are written in this language. It cannot change after publishing.',
   'editor.deadline': 'Deadline',
   'editor.deadlineHint': 'Leave empty for open until filled.',
   'editor.jd': 'Job description',
@@ -1888,8 +1886,10 @@ export default {
   'research.reload': 'Reload records',
   'research.load': 'Load research results (free)',
   'research.disabled': 'Local research mode is disabled by default. Development settings and a hash-verified private bundle are required.',
-  'research.banner': 'IT01 · Full-stack web developer (NestJS, Next.js) · Reference date {date} · JD usage permission {permission} · Human review pending',
-  'research.bannerScope': 'Required-condition status covers only criteria marked required in this eight-criterion study, not overall hiring eligibility.',
+  'research.banner':
+    'IT01 · Full-stack web developer (NestJS, Next.js) · Reference date {date} · JD usage permission {permission} · Human review pending',
+  'research.bannerScope':
+    'Required-condition status covers only criteria marked required in this eight-criterion study, not overall hiring eligibility.',
   'research.jdSummary': 'Original job description and weights (private, local only)',
   'research.originalTitle': 'Original title: {title}',
   'research.col.criterion': 'Criterion',
@@ -1911,10 +1911,12 @@ export default {
   'research.liveDisabled': 'New API runs are disabled. Confirm JD usage permission and enable the separate server settings.',
   'research.candidate': 'Fictional candidate',
   'research.attempted': ' (attempted)',
-  'research.callsNote': 'Three logical calls per candidate: structuring, assessment and question generation. No fallback on failure. One attempt per candidate per server process.',
+  'research.callsNote':
+    'Three logical calls per candidate: structuring, assessment and question generation. No fallback on failure. One attempt per candidate per server process.',
   'research.confirm': 'I confirm that the candidate data is fictional and agree to additional API charges.',
   'research.run': 'Run 3 LLM calls',
-  'research.rankingNote': 'The full ranking appears only after all five new assessments are complete. Recorded and new scores are never mixed.',
+  'research.rankingNote':
+    'The full ranking appears only after all five new assessments are complete. Recorded and new scores are never mixed.',
   'research.tableTitle': 'Candidate Fit and required conditions · {tag}',
   'research.conditions': 'Required conditions',
   'research.pairTitle': 'Top two candidates · {a} vs {b}',
@@ -1933,7 +1935,8 @@ export default {
   'research.warnings': 'Review warnings: {list}',
   'research.literalNote': 'A literal source match does not establish factual truth or semantic validity.',
   'research.questionsTitle': '{id} · Assessment-informed interview questions',
-  'research.questionsNote': 'v14 Method C: job description + CV + preceding assessment. Questions are displayed in their original language and are separate from the existing live voice interview engine.',
+  'research.questionsNote':
+    'v14 Method C: job description + CV + preceding assessment. Questions are displayed in their original language and are separate from the existing live voice interview engine.',
   'research.target': 'Verification target: {target}',
   'research.assessmentFollowUp': 'Assessment follow-up: {list}',
   'research.none': 'None',
@@ -1949,7 +1952,8 @@ export default {
   'error.deleteConfirmMismatch': 'The email does not match this account.',
   'account.delete.title': 'Delete account',
   'account.delete.seekerSub': 'Deletes your account with your CVs, applications, offers, practice interviews and preferences.',
-  'account.delete.companySub': 'Deletes your account. If you are the last member, the company goes with it: its jobs, applicants, evaluations, offers and projects.',
+  'account.delete.companySub':
+    'Deletes your account. If you are the last member, the company goes with it: its jobs, applicants, evaluations, offers and projects.',
   'account.delete.open': 'Delete account',
   'account.delete.confirmLabel': 'Type {email} to confirm',
   'account.delete.irreversible': 'This cannot be undone.',
@@ -1960,10 +1964,13 @@ export default {
   'cv.delete.submit': 'Delete CV',
   'cv.delete.deleting': 'Deleting…',
   // The practice-interview transcript consent, item by item (GET /api/interview-consent, D123)
-  'interview.consent.processing': 'What you say in a practice interview is transcribed and stored only as text with personal data masked. Masking is not perfect, so some personal data may remain. Audio and video are not stored.',
-  'interview.consent.processors': 'To run the interview, these services receive data: LiveKit relays your voice in real time and, through its speech services, turns it into text (Deepgram), detects the end of your turn and turns the interviewer\'s lines into speech (Cartesia); Simli receives the interviewer\'s audio to animate the avatar; Groq receives your answers as text with personal data masked, to choose the next question. Your voice itself cannot be masked.',
+  'interview.consent.processing':
+    'What you say in a practice interview is transcribed and stored only as text with personal data masked. Masking is not perfect, so some personal data may remain. Audio and video are not stored.',
+  'interview.consent.processors':
+    "To run the interview, these services receive data: LiveKit relays your voice in real time and, through its speech services, turns it into text (Deepgram), detects the end of your turn and turns the interviewer's lines into speech (Cartesia); Simli receives the interviewer's audio to animate the avatar; Groq receives your answers as text with personal data masked, to choose the next question. Your voice itself cannot be masked.",
   'interview.consent.purpose': 'The transcript is stored to create a feedback report after the interview and to let you review it later.',
-  'interview.consent.retention': 'Transcripts are kept for {days} days from the day the practice interview is created. After {days} days a record can no longer be viewed and becomes subject to deletion.',
+  'interview.consent.retention':
+    'Transcripts are kept for {days} days from the day the practice interview is created. After {days} days a record can no longer be viewed and becomes subject to deletion.',
   'interview.consent.access': 'Only you can see it. Companies cannot see your interview or its feedback.',
   'interview.consent.deletion': 'You can delete it yourself at any time.',
   'interview.consent.separate': 'This consent is separate from AI analysis consent and is asked each time you start an interview.',

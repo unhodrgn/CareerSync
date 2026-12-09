@@ -73,7 +73,7 @@ Company: applicants ranked by Fit → per-criterion score + evidence → change 
 | Part        | Technology                                                                                                                                | Location                                  |
 | ----------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------- |
 | Frontend    | React 19, TypeScript, Vite, React Router; `motion` for landing and inner-app navigation transitions (D97, D98). UI in English (default), Korean and Vietnamese with a runtime switch (D99, D119), desktop-first | `frontend/`                               |
-| Backend     | Python 3.11+, FastAPI, SQLAlchemy 2, Alembic, Pydantic 2                                                                                  | `backend/app/`                            |
+| Backend     | Python 3.12, FastAPI,  SQLAlchemy 2, Alembic, Pydantic 2                                                                                  | `backend/app/`                            |
 | Database | PostgreSQL 16 with `pgvector` (tests: in-memory SQLite, or a disposable local PostgreSQL via `TEST_DATABASE_URL`) | `backend/migrations/` |
 | AI          | Groq (`openai/gpt-oss-120b`, demo default) or Anthropic Claude via `LLMClient` (`LLM_PROVIDER`, D91), sentence-transformers `intfloat/multilingual-e5-base` (fallback `hashing-ngram-v1`), PyMuPDF, Tesseract (local poster OCR) | `ai/`                                     |
 | Auth        | JWT HS256 (PyJWT), Argon2id passwords; HttpOnly session cookies with rotating refresh tokens (browser, D109) or Bearer token (API clients) | `backend/app/core/security.py`, `deps.py`, `cookies.py`, `services/session_service.py` |
@@ -598,7 +598,7 @@ The clarification budgets are independent (D59): at most one interviewer-initiat
 
 The first group lives as constants in `ai/interview/types.py` (`InterviewLimits`); M4 adds backend settings that start from these defaults (see [§9](#9-environment-and-configuration)).
 
-**Exception to AI rule 2 (D52).** `ai/llm/client.py` stays the only LLM gateway of the app. The one exception is the Interview Agent's per-turn analysis, which may call Groq with text the engine has masked; planning and feedback use the gateway. `CLAUDE.md` rule 2 names this exception and says that it covers LLM text-generation calls only, not the speech services of the agent (D83; those are D80 and Q35).
+**Exception to AI rule 2 (D52).** `ai/llm/client.py` stays the only LLM gateway of the app. The one exception is the Interview Agent's per-turn analysis, which may call Groq with text the engine has masked; planning and feedback use the gateway. [AI rule 2](#ai-rules) names this exception and says that it covers LLM text-generation calls only, not the speech services of the agent (D83; those are D80 and Q35).
 
 **Known limits.** The rules judge cue words, not correctness: they tell the seeker what they found, nothing more. Spoken masking is best effort. The audio turn detector supports English and Korean, not Vietnamese: a Vietnamese session ends a turn on voice activity and the fixed endpointing delays only (`TURN_DETECTOR_LANGUAGES`). The interviewer has one synthesized voice for all three languages. The age, gender and military-service cut is a vocabulary plus the CV structure, not understanding, and it is not a guarantee. Known to pass: a disclosure that uses none of the terms (a euphemism, an indirect description of service or age, a pronoun such as "she" or "his" in English text, family words that are not in the list); what is left of a mixed sentence after the cut ("for the country for two years" without the word for service); a line about these topics under a normal heading, or in a block whose heading is not recognized as personal (an unrecognized non-personal heading such as "Volunteer Work" keeps its body); a value that is not on a short line next to its label; and a paraphrase of a removed CV line (the removed-line check needs a verbatim match of 10 characters or more). Over-blocking is accepted: a company line shaped like a personal heading (a short line alone that starts like 가족 (family)) drops the rest of its section. The stored CV still carries these topics; every feature that sends CV text to a model (CV structuring, scoring, CV review, the D21 job-page questions, the recruiter verification questions) sends the `clean_cv` version (D115), so these limits are theirs too. A plan keeps a `cv_quote`, and gets the removed-line check, only when the CV text is passed to the engine (the realtime agent's engine has none). `state.to_dict()` is raw and is not a model-input interface; reading an interview only through `transcript_view` and `plan_view`, M4 planning with `make_bank` and the agent sending only `ModelInput.system` and `ModelInput.user` are requirements for future code, not yet enforced. The architecture tests are a review gate: they do not see a model call built from strings, a stored-CV reader under another parameter name, or code outside `ai/` and `backend/app/`. The backend (M4) and the agent (M5) are not built; each will add model call sites, which the tests force to be listed. The feedback generator's own limits are in its paragraph above. The model's judgement quality is unmeasured, and `gpt-oss-120b` returning this JSON reliably is unverified.
 
@@ -645,9 +645,7 @@ CareerSync/
 ├── CONTRIBUTING.md              # Tests, doc guards, doc rules and commit style
 ├── DESIGN.md                    # Design system of the frontend
 ├── PRODUCT.md                   # Product context for design work (not a source of decisions)
-├── PRODUCTION_GRADE.md          # Production-grade roadmap and stage completion tracker
 ├── PROJECT_DOCUMENTATION.md     # Technical reference (this file)
-├── PROJECT_PROGRESS.md          # Progress tracker (not a source of decisions)
 ├── README.md                    # Overview, status and entry points
 ├── conftest.py                  # Test-wide settings: no network, no .env, hashing embedder
 ├── pyproject.toml               # pytest config (run pytest from the repo root)
@@ -725,12 +723,12 @@ CareerSync/
     ├── playwright.config.ts     # Playwright: e2e/, the installed Chrome, E2E_BASE_URL (default http://localhost:3000)
     ├── eslint.config.js, .prettierrc.json, .prettierignore
     ├── e2e/                     # Browser flows (Playwright) against the Compose stack in rules mode
-    ├── public/                  # Static favicons and app icons
+    ├── public/                  # Static favicons and the Apple touch icon (linked from index.html)
     ├── tests/                   # Unit tests run with Node's built-in runner (node --test; via backend/tests/test_frontend_node_unit.py)
     └── src/
         ├── App.tsx, main.tsx
         ├── api/                 # Fetch client, error texts, useApi (abort, in-memory cache), usePolling
-        ├── assets/brand/        # CareerSync brand SVGs, icons and reference image
+        ├── assets/brand/        # CareerSync logo SVGs (brand source files; the app draws the logo in components/common/BrandLogo.tsx)
         ├── assets/fonts/        # Pretendard (with its license)
         ├── assets/landing/      # Landing screenshots of the running app (synthetic seed data, WebP)
         ├── auth/                # Login state and role guard
@@ -868,7 +866,7 @@ The Interview Agent's own settings (the fallback language `INTERVIEW_AGENT_LANGU
 3. *Run.* `python -m pytest <files>` from the repo root, one process at a time: the fixture wipes the one shared database, so never run two at once (no xdist). A run shows that the gated tests executed only when its summary has no skipped test and its passed count equals the collected count from `--collect-only -q`; on a URL that is not PostgreSQL the same tests skip.
 4. *Restore.* The fixture leaves no application table and never touches `alembic_version`, so rebuild the schema: set `DATABASE_URL` to exactly `TEST_DATABASE_URL`, run `python backend/tests/db_safety.py --app` (it also requires that equality and `CAREERSYNC_DOTENV` to be `0`), then from `backend/` run `python -m alembic stamp --purge base`, `python -m alembic upgrade head` and `python -m alembic check`. At head `alembic check` exits 0 with "No new upgrade operations detected": the `include_object` filter in `backend/migrations/env.py` hides the index `uq_job_criteria_job_name`, whose expression PostgreSQL rewrites (D76). Do not run `alembic downgrade base`, and do not start the whole Compose project for this: its `init` service runs the upgrade and the seed script.
 
-**Runtime.** Python 3.11+ (Docker image 3.12, CPU torch); Node 20.19+ or 22.12+; dependencies in `backend/requirements.txt` and `frontend/package.json`. In `backend/requirements.txt` only FastAPI (0.142.4), Starlette (1.7.0) and Pydantic (2.14.4) are pinned (D82; the middleware guard of D67 (4) is the review point for an upgrade), and the Interview Agent has its own pinned requirements and lock (`interview_agent/`, D79). Secrets: `.env` is git-ignored; no real secret is committed. Compose and `backend/Dockerfile` start `uvicorn` as one process (no `--workers`). Daily quotas and rate limits are stored in the database; the LLM circuit breaker is per process. PostgreSQL needs the `pgvector` extension from migration `0016` on (Compose uses `pgvector/pgvector:pg16`).
+**Runtime.** Python 3.12 (as in CI and the Docker image, CPU torch); Node 20.19+ or 22.12+; dependencies in `backend/requirements.txt` and `frontend/package.json`. In `backend/requirements.txt` only FastAPI (0.142.4), Starlette (1.7.0) and Pydantic (2.14.4) are pinned (D82; the middleware guard of D67 (4) is the review point for an upgrade), and the Interview Agent has its own pinned requirements and lock (`interview_agent/`, D79). Secrets: `.env` is git-ignored; no real secret is committed. Compose and `backend/Dockerfile` start `uvicorn` as one process (no `--workers`). Daily quotas and rate limits are stored in the database; the LLM circuit breaker is per process. PostgreSQL needs the `pgvector` extension from migration `0016` on (Compose uses `pgvector/pgvector:pg16`).
 
 ---
 
@@ -882,6 +880,27 @@ The Interview Agent's own settings (the fallback language `INTERVIEW_AGENT_LANGU
 6. Every feature must work in `AI_MODE=rules`.
 7. Run `alembic` and `uvicorn` from `backend/`, `pytest` from the root.
 8. English for code and backend error messages; AI-written text in the language D119 gives (`en`, `ko`, `vi`); frontend UI text through `t()` in English, Korean and Vietnamese (D99); AI results include `AI_NOTICE`.
+
+### AI rules
+
+Every AI feature keeps these rules; code comments cite them as "AI rule N".
+
+| # | Rule |
+| --- | --- |
+| 1 | Every feature works in `AI_MODE=rules`, with a rules or retrieval fallback for anything new. |
+| 2 | The LLM is called only through `ai/llm/client.py` (`get_llm_client()`, `ai_runtime.llm()`). The one exception (D52, D80, D121) is the Interview Agent's per-turn analysis in `interview_agent/turn_model.py`, which sends only the masked model input `ai.interview` built and falls back to the engine's rules on any failure (D54). Speech services (recognition, synthesis, turn detection) are not LLM calls and are covered by D80. |
+| 3 | The LLM sees only PII-masked text (`cv_documents.masked_text`), never the PDF, the display name, the email or the raw text. |
+| 4 | LLM quotes are verified against the masked CV (`ai/guardrails/evidence.py`); a failure gets one retry, then retrieval. |
+| 5 | The AI never accepts or rejects anyone: `applications.status` changes only by a recruiter action. |
+| 6 | Responses that carry AI results include `AI_NOTICE`. |
+| 7 | Scoring reads criteria only through `criteria_service.load_for_scoring()`. |
+| 8 | `ai/` never imports `app.*`; services reach the AI only through `backend/app/services/ai_runtime.py`. |
+| 9 | Weights are never stored in `criterion_scores` and never shown to seekers; seekers see importance labels and match scores only as D42 and D43 allow. |
+| 10 | Criteria pass the legal guardrail (`data/blocklist.yaml`) on save. |
+| 11 | Prompts live in `ai/prompts/vN/`; changing a prompt's meaning bumps `PROMPT_VERSION`. Evaluations record the model, embedding, prompt and skills versions. |
+| 12 | Pretrained models only; nothing is trained. |
+| 13 | Evaluations are obtained through `evaluation_service.ensure()` (get-or-create on job × CV version). |
+| 14 | Rule scorers give points only for what is in the masked CV text; the seeker-edited profile only says what to look for. Numbers shown to companies (experience) use the same check. |
 
 ### Keeping this document current
 

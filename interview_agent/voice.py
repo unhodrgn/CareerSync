@@ -17,7 +17,7 @@ is spoken; the controller says who may talk when. This module only connects them
 Rules kept here (and tested offline in interview_agent/tests):
 
 - **The session has no LLM.** `AgentSession` is built without `llm`: with none, the SDK still runs `on_user_turn_completed` and then skips
-  the reply. So no transcript can reach a model except through `turn_model` (D52, rule 2 of CLAUDE.md, D83). LiveKit's speech services
+  the reply. So no transcript can reach a model except through `turn_model` (D52, AI rule 2, D83). LiveKit's speech services
   (recognition, synthesis, turn detection, voice activity detection) are not LLMs and are governed by D80 and Q35.
 - **No recording.** `session.start(record=False)`: nothing is uploaded to LiveKit Cloud (audio, transcript, traces, logs). Only the microphone
   is subscribed (`AutoSubscribe.AUDIO_ONLY`, no video input), and the token of the page allows a microphone track only.

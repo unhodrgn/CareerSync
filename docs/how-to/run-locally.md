@@ -11,7 +11,7 @@ You need **two terminals** in the end: the backend runs in terminal 1 and the fr
 | Tool | Version | Check |
 | --- | --- | --- |
 | Git | any | `git --version` |
-| Python | **3.11 or newer** | `python --version` (Windows: `py -3.11 --version`) |
+| Python | **3.12** (CI and the Docker images use 3.12; other versions are not tested) | `python --version` (Windows: `py -3.12 --version`) |
 | Node.js | **20.19+ (20.x) or 22.12+** (Vite 8 needs it; npm comes with it) | `node --version` |
 | Docker Desktop | running | `docker ps` must not print an error |
 
@@ -115,7 +115,7 @@ pip install -r backend/requirements.txt
 ```
 
 ```powershell
-py -3.11 -m venv .venv
+py -3.12 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r backend/requirements.txt

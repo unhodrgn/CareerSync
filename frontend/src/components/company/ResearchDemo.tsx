@@ -287,8 +287,7 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
                 <h3>{t('research.detailTitle', { id: current.id, tag })}</h3>
                 <p>
                   {t('research.fit')} <strong>{number(current.fit)}</strong> / 100 · {t('research.conditions')}{' '}
-                  <strong>{gate(current.qualification)}</strong> ·{' '}
-                  {current.model} · {current.effort}
+                  <strong>{gate(current.qualification)}</strong> · {current.model} · {current.effort}
                 </p>
                 <details>
                   <summary>{t('research.cvSummary')}</summary>
@@ -360,7 +359,9 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
                     </article>
                   );
                 })}
-                {current.warnings.length > 0 && <p role="status">{t('research.warnings', { list: current.warnings.map(reviewLabel).join(' · ') })}</p>}
+                {current.warnings.length > 0 && (
+                  <p role="status">{t('research.warnings', { list: current.warnings.map(reviewLabel).join(' · ') })}</p>
+                )}
                 <small>{t('research.literalNote')}</small>
               </div>
               <div style={section}>

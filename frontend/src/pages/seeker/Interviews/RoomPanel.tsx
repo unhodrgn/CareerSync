@@ -62,7 +62,7 @@ export function OpenSessionBanner({
             {t('m6.sInt.rejoin')}
           </button>
         )}
-        <button type="button" className={w.btnSecondary} disabled={busy} onClick={onEnd}>
+        <button type="button" className={w.btnOutline} disabled={busy} onClick={onEnd}>
           {t('m6.sInt.endBtn')}
         </button>
       </div>
