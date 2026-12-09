@@ -10,6 +10,7 @@ from ai.jd.draft import (
     REASON_CONTACT,
     REASON_LENGTH,
     REASON_MONEY,
+    TEXTS,
     DraftInput,
     JdDraft,
     ProjectInfo,
@@ -18,6 +19,7 @@ from ai.jd.draft import (
     make_draft,
     screen,
 )
+from ai.lang import say
 from ai.llm.client import LLMError
 from ai.parsing.extract import analyze_jd_rules
 from ai.tests.helpers import FakeLLM
@@ -128,14 +130,14 @@ def test_description_lists_sections_in_order_for_analyze_jd():
 
 def test_llm_draft_is_screened():
     llm = FakeLLM(LLM_DRAFT)
-    d, method = make_draft(INPUT, SKILLS, BLOCKLIST, llm)
+    d, method = make_draft(INPUT, SKILLS, BLOCKLIST, llm, language="ko")
     assert method == "llm:fake-llm"
     assert d.responsibilities == ["결제 API 설계 및 개발", "Kafka 기반 이벤트 처리"]  # bullet stripped, duplicate dropped
     assert d.requirements == ["Java/Spring 실무 경력 3년 이상"]
     assert d.preferred == ["MSA 전환 경험"]
     reasons = {x.text: x.reason for x in d.dropped}
-    assert reasons["연봉 5,000만 원 이상 협의 가능"] == REASON_MONEY
-    assert reasons["문의: hr@acme.example"] == REASON_CONTACT
+    assert reasons["연봉 5,000만 원 이상 협의 가능"] == say(TEXTS["reason_money"], "ko")  # the draft's language (D119)
+    assert reasons["문의: hr@acme.example"] == say(TEXTS["reason_contact"], "ko")
     assert "남성 지원자 우대" in reasons
     # The LLM saw company data only, with tags
     system, user = llm.calls[0]
@@ -178,7 +180,7 @@ def test_good_notes_stay_after_the_intro_sentence():
 
 def test_llm_intro_is_screened_per_sentence():
     llm = FakeLLM({**LLM_DRAFT, "intro": "Acme 결제팀이 함께할 동료를 찾습니다. 30세 이하 지원자를 환영합니다."})
-    d, method = make_draft(INPUT, SKILLS, BLOCKLIST, llm)
+    d, method = make_draft(INPUT, SKILLS, BLOCKLIST, llm, language="ko")
     assert method == "llm:fake-llm" and d.intro == "Acme 결제팀이 함께할 동료를 찾습니다."
     assert "30세 이하 지원자를 환영합니다." in {x.text for x in d.dropped}
 

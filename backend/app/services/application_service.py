@@ -1,6 +1,6 @@
 """Applications: apply, the recruiter's ranked list, per-criterion evaluation, status changes.
 
-Status changes are recruiter actions only; the AI never accepts or rejects anyone (CLAUDE.md AI rule 5).
+Status changes are recruiter actions only; the AI never accepts or rejects anyone (AI rule 5).
 """
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta
@@ -165,7 +165,7 @@ def ranked(
         ev = evs.get(a.cv_profile_id)
         fit, strong = evaluation_service.fit_of(ev, weights)
         profile = cv_service.to_profile_data(a.cv_profile)
-        gate = gate_service.compute(a.cv_profile, job.min_experience_years, profile, today)
+        gate = gate_service.compute(a.cv_profile, job.min_experience_years, profile, today, job.language)
         rows[a.id] = ApplicantRow(
             application_id=a.id,
             rank=None,
@@ -220,6 +220,7 @@ def evaluation(db: Session, user: User, application_id: int) -> EvaluationOut:
     app = get_owned(db, user, application_id)
     loaded = criteria_service.load_for_scoring(db, app.job_id)
     weights = {c.id: c.effective_weight for c in loaded.items}
+    language = db.get(JobPosting, app.job_id).language  # the reasons and the summary are in the job's language (D119)
     ev = _evaluation(db, app)
     fit, _ = evaluation_service.fit_of(ev, weights)
     total_weight = sum(weights.values())
@@ -237,6 +238,7 @@ def evaluation(db: Session, user: User, application_id: int) -> EvaluationOut:
                 app.cv_profile.document.masked_text,
                 skills,
                 CriterionResult(c.id, s.score, s.level, s.reason, tuple(s.evidence or ()), s.method),
+                language,
             )
         items.append(
             CriterionEvaluation(
@@ -255,7 +257,7 @@ def evaluation(db: Session, user: User, application_id: int) -> EvaluationOut:
             )
         )
     summary = (
-        summary_comment({c.id: c.name for c in loaded.items}, {i.criterion_id: i.score for i in items}, weights)
+        summary_comment({c.id: c.name for c in loaded.items}, {i.criterion_id: i.score for i in items}, weights, language)
         if fit is not None
         else ""
     )
@@ -273,7 +275,9 @@ def evaluation(db: Session, user: User, application_id: int) -> EvaluationOut:
         embedding_model=ev.embedding_model if ev else "",
         prompt_version=ev.prompt_version if ev else "",
         finished_at=ev.finished_at if ev else None,
-        required_gate=gate_service.to_out(gate_service.compute(app.cv_profile, db.get(JobPosting, app.job_id).min_experience_years)),
+        required_gate=gate_service.to_out(
+            gate_service.compute(app.cv_profile, db.get(JobPosting, app.job_id).min_experience_years, language=language)
+        ),
     )
 
 

@@ -8,7 +8,7 @@ from app.core.deps import CurrentUser, DbSession
 from app.core.errors import AppError
 from app.core.params import Int32Path
 from app.schemas.cv import CvOut, CvReviewOut, CvUpdate
-from app.services import cv_review_service, cv_service
+from app.services import account_service, cv_review_service, cv_service
 
 router = APIRouter(prefix="/cv", tags=["cv"])
 
@@ -29,6 +29,14 @@ def my_cv(db: DbSession, user: CurrentUser):
 @router.get("/{profile_id}", response_model=CvOut, summary="One CV profile version (own only)")
 def get_cv(profile_id: Int32Path, db: DbSession, user: CurrentUser):
     return cv_service.to_out(cv_service.get_own(db, user, profile_id))
+
+
+@router.delete(
+    "/{profile_id}", status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete the CV this version belongs to, every version included (D122); refused while an application uses it",
+)
+def delete_cv(profile_id: Int32Path, db: DbSession, user: CurrentUser):
+    account_service.delete_cv(db, user, profile_id)
 
 
 @router.put("/{profile_id}", response_model=CvOut, summary="Save edits as a new version; confirm=true makes it usable to apply")

@@ -3,8 +3,8 @@
 The realtime interviewer of the seeker practice interview (`docs/DECISIONS.md` D51–D58, D80, D81, D90; numbers DECISIONS.md does not list are technical decisions kept in `docs/decisions-log.md`). It is a separate runtime with its own
 virtual environment (D56). It runs the engine of `ai/interview/` in-process and reaches the backend only through the internal agent API. It never
 touches the database and never imports the backend. Stages S0 to S5 exist: the agent core, a text driver, the consent-withdrawal rule, the
-LiveKit voice worker with optional Anam Avatar presentation (`D90`, falling back gracefully to audio-only) and a developer test page (`devclient/`),
-and the Compose `agent` service (reproducible via `requirements.linux.lock.txt`). Live runs across sessions 3, 6, and 8–11 closed the M5 voice checklist C1–C8; results are in `PROJECT_PROGRESS.md` §5.9.
+LiveKit voice worker with optional Simli avatar presentation (`D90`, `D120`, falling back gracefully to audio-only) and a developer test page (`devclient/`),
+and the Compose `agent` service (reproducible via `requirements.linux.lock.txt`). Live runs across sessions 3, 6, and 8–11 closed the M5 voice checklist C1–C8.
 
 ## What it does, and the rules it keeps
 
@@ -32,7 +32,7 @@ and the Compose `agent` service (reproducible via `requirements.linux.lock.txt`)
   reply, so no transcript can reach a model except through `turn_model`. LiveKit's speech services are not LLMs (D80, Q35).
 - **Personal data.** Every transcript, interim and final, is masked in the speech-recognition node before anything else sees it, and again in the hook
   and by the engine, with the seeker's display name from the context (held in memory only). Logs carry codes and timings, never a text, a name, the
-  secret or a key. `session.start(record=False)`: nothing is uploaded to LiveKit Cloud. Only the microphone is subscribed (`AutoSubscribe.AUDIO_ONLY`), and when Anam Avatar is enabled (`D90`), `show_ai_avatar_disclosure=True` is set and `devclient/` uses `setTrackSubscriptionPermissions` so only the interviewer agent (never the avatar worker) receives the candidate's microphone track.
+  secret or a key. `session.start(record=False)`: nothing is uploaded to LiveKit Cloud. Only the microphone is subscribed (`AutoSubscribe.AUDIO_ONLY`), and when the Simli avatar is enabled (`D90`, `D120`), `devclient/` uses `setTrackSubscriptionPermissions` so only the interviewer agent (never the avatar worker) receives the candidate's microphone track.
 - **Not interruptible.** The interviewer's lines are spoken with `allow_interruptions=False`; an answer spoken over the interviewer is not heard
   (the SDK does not deliver a turn that ends during uninterruptible speech, and the controller drops one that arrives while it is busy).
 
@@ -43,13 +43,13 @@ installed: everything goes through LiveKit Inference, whose gateway routes by th
 
 | Part | Model id (default) | Where it runs | Language support |
 |---|---|---|---|
-| Speech recognition | `deepgram/nova-3` (`inference.STT`, `provider == "livekit"`) | LiveKit Inference gateway | Defaults to English (`INTERVIEW_AGENT_LANGUAGE=en`); `ko` / `ko-KR` also supported |
+| Speech recognition | `deepgram/nova-3` (`inference.STT`, `provider == "livekit"`) | LiveKit Inference gateway | In the session's language (`en`, `ko`, `vi`, from the context, D119); `INTERVIEW_AGENT_LANGUAGE` (default `en`) only when the context has none |
 | Speech synthesis | `cartesia/sonic-3` (`inference.TTS`, `provider == "livekit"`) with the voice `INTERVIEW_AGENT_TTS_VOICE` | LiveKit Inference gateway | Defaults to `en` with a Cartesia sample voice; change voice/language via env vars |
-| Turn detection | `turn-detector-v1` (`inference.TurnDetector(version="v1", local_fallback=True)`) | LiveKit Inference gateway; falls back to the local `v1-mini` | English & Korean supported by the detector |
+| Turn detection | `turn-detector-v1` (`inference.TurnDetector(version="v1", local_fallback=True)`) | LiveKit Inference gateway; falls back to the local `v1-mini` | English and Korean only: a Vietnamese session runs without it (voice activity and the fixed endpointing delays end a turn) |
 | Voice activity | Silero VAD (`livekit-plugins-silero`) | local, in the worker | language independent |
-| Per-turn analysis | `openai/gpt-oss-120b` (`livekit-plugins-groq`) | Groq, `AI_MODE=llm` only | English & Korean supported |
+| Per-turn analysis | `openai/gpt-oss-120b` (`livekit-plugins-groq`) | Groq, `AI_MODE=llm` only | Answers in the session's language (the turn prompt names it) |
 | Session LLM | none (`session.llm is None`, a test checks it) | | |
-| Avatar (optional) | Anam (`livekit-plugins-anam`, `D90`) | Anam Cloud (`avatar.start`); falls back cleanly to audio-only when unconfigured or failing | watermark (`show_ai_avatar_disclosure=True`) + spoken greeting |
+| Avatar (optional) | Simli (`livekit-plugins-simli`, `D90`, `D120`) | Simli (`avatar.start`); its idle and session limits are set to the session's time budget plus 60 s; falls back cleanly to audio-only when unconfigured or failing | spoken greeting and AI disclosure (Simli has no on-video AI label) |
 
 The names Deepgram and Cartesia come from the model ids. Whether LiveKit forwards the audio to those companies or runs the models itself is for
 LiveKit's Inference data-processing terms to say (Q35); the consent drafts carry a 【확인 필요】 for it.
@@ -86,12 +86,12 @@ in the terminal that starts it.
 | `INTERVIEW_AGENT_NAME` | `careersync-interviewer` | `careersync-interviewer` | Leave both unset; a test checks that the defaults agree |
 | `INTERVIEW_AGENT_STT_MODEL`, `INTERVIEW_AGENT_TTS_MODEL` | | `deepgram/nova-3`, `cartesia/sonic-3` | Change the model without code |
 | `INTERVIEW_AGENT_TTS_VOICE` | | a Cartesia sample voice | The voice id |
-| `INTERVIEW_AGENT_LANGUAGE` | | `en` | Language passed to STT and TTS (`en`, `ko`, …) |
+| `INTERVIEW_AGENT_LANGUAGE` | | `en` | Fallback language (`en`, `ko`, `vi`) when the session context has none; a session runs in its own language (D119) |
 | `INTERVIEW_AGENT_ENDPOINT_MIN_SECONDS`, `..._MAX_SECONDS` | | `3.0`, `6.0` | End-of-turn waits (the PoC's values) |
 | `INTERVIEW_AGENT_STATUS_POLL_SECONDS` | | `5` | How often the worker asks the backend whether the session is still active |
 | `INTERVIEW_AGENT_CONSOLE_SESSION_ID` | | | `console` mode only |
-| `INTERVIEW_AGENT_AVATAR` | | `auto` | `auto` (use Anam when `ANAM_API_KEY` and `ANAM_AVATAR_ID` are set), `on` (attempt Anam with audio-only fallback), or `off` (force audio-only, D90) |
-| `ANAM_API_KEY`, `ANAM_AVATAR_ID` | | | Optional Anam API key and avatar id (missing or failed avatar falls back cleanly to audio-only) |
+| `INTERVIEW_AGENT_AVATAR` | | `auto` | `auto` (use Simli when `SIMLI_API_KEY` and `SIMLI_FACE_ID` are set), `on` (attempt Simli with audio-only fallback), or `off` (force audio-only, D90) |
+| `SIMLI_API_KEY`, `SIMLI_FACE_ID` | | | Optional Simli API key and face id (missing or failed avatar falls back cleanly to audio-only) |
 | `INTERVIEW_AGENT_AVATAR_JOIN_TIMEOUT_SECONDS` | | `30` | Seconds (`5` to `60`) to wait for the avatar worker to join before rebuilding a clean audio-only session |
 | `INTERVIEW_AGENT_DATA_DIR` | | the repository's `data/` | The two blocklists |
 | `INTERVIEW_DEMO_PASSWORD` | | | `text_cli --job-id` only: the synthetic seeker's password (otherwise it is asked) |
@@ -105,7 +105,7 @@ plain `docker compose up` leaves it out and needs no LiveKit key). The step-by-s
 [`docs/how-to/run-locally.md`](../docs/how-to/run-locally.md#voice-interview-with-docker-compose). What matters here:
 
 - **Variables.** The container reads no `.env`. Compose takes `INTERVIEW_AGENT_SECRET`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`,
-  `GROQ_API_KEY`, `INTERVIEW_AGENT_LLM_TIMEOUT_SECONDS`, `INTERVIEW_AGENT_AVATAR`, `ANAM_API_KEY`, and `ANAM_AVATAR_ID` from the repository `.env` or the shell and hands them to the agent (the backend gets
+  `GROQ_API_KEY`, `INTERVIEW_AGENT_LLM_TIMEOUT_SECONDS`, `INTERVIEW_AGENT_AVATAR`, `SIMLI_API_KEY`, and `SIMLI_FACE_ID` from the repository `.env` or the shell and hands them to the agent (the backend gets
   the secret and the three `LIVEKIT_*` names), and sets `INTERVIEW_AGENT_BACKEND_URL=http://backend:8000` itself. Every other variable of the
   table above keeps its default under Compose.
 - **The agent's mode.** `INTERVIEW_AGENT_AI_MODE` (`rules` or `llm`) is read by Compose only: the container's `AI_MODE` is that value when it is
@@ -157,7 +157,7 @@ interview_agent\.venv\Scripts\python.exe -m interview_agent.devclient.serve     
 ```
 
 The worker log must show, for each session, `voice session <id>: stt=deepgram/nova-3 tts=cartesia/sonic-3 detector=turn-detector-v1 endpointing
-min=3.0s max=6.0s ai_mode=llm avatar=anam` (or `avatar=audio_only`). If it says `turn-detector-v1-mini`, the session is not running the cloud detector.
+min=3.0s max=6.0s ai_mode=llm avatar=simli` (or `avatar=audio_only`). If it says `turn-detector-v1-mini`, the session is not running the cloud detector. A Vietnamese session says `detector=none`.
 
 **Console mode** (no browser, no LiveKit room: your microphone and speakers; speech services still go through LiveKit Inference): create a session
 that nobody has joined, then run the worker in `console` within the join time (5 minutes):
@@ -180,7 +180,7 @@ Do not run the worker with `--log-level debug`: the SDK then prints transcript l
 **Plan the sessions** (3 per account per day): the checks that are still open fit into four sessions on the Compose stack, set out step by step
 under the table ("The remaining checks in four sessions"). The first session of 22/11/2026 (manual run, `seeker2@demo.test`) passed C1, C3 and C4.
 
-**Status** (recorded with numbers in `PROJECT_PROGRESS.md` §5.9, "S4 live run", "Live run on the Compose stack", and "Phase 1 Compose close-out run"): session 3 on 22/11/2026 (`seeker2`) passed C1, C3 and C4; session 6 on 23/11/2026 (Compose, `seeker3`) ran C2 (a variant result), C5, C6a (functional) and C7 with live Korean speech; sessions 8 to 11 on 25/11/2026 (Compose, driven by a headless `livekit.rtc` participant joining real rooms and interrupting active agent TTS audio) closed C6a timing, C6b, C6c, C6d and C8.
+**Status:** session 3 on 22/11/2026 (`seeker2`) passed C1, C3 and C4; session 6 on 23/11/2026 (Compose, `seeker3`) ran C2 (a variant result), C5, C6a (functional) and C7 with live Korean speech; sessions 8 to 11 on 25/11/2026 (Compose, driven by a headless `livekit.rtc` participant joining real rooms and interrupting active agent TTS audio) closed C6a timing, C6b, C6c, C6d and C8.
 
 | # | Check | Do | Expect | Record | Status |
 |---|---|---|---|---|---|
@@ -341,7 +341,7 @@ live checklist above: dispatch into a real room, the real recognizer and synthes
 |---|---|
 | `runner.py` | The interview loop over the engine; store then speak; stop rules; the per-turn model call |
 | `controller.py` | The conversation rules around the runner (opening, one answer at a time, silence, status poll, ending), independent of LiveKit |
-| `voice.py` | The LiveKit worker: optional Anam Avatar with audio-only rebuild fallback, session without an LLM, masking STT node, hook, room options, dispatch by name, shutdown |
+| `voice.py` | The LiveKit worker: optional Simli avatar with audio-only rebuild fallback, session without an LLM, masking STT node, hook, room options, dispatch by name, shutdown |
 | `timing.py` | The numbers-only timing report of a voice session |
 | `backend_client.py` | The internal API for one session: secret and room headers, retries with the same payload, answers sorted into what to do |
 | `turn_model.py` | The Groq client with the `LLMClient` shape that `ask` uses; the one module that talks to a model |

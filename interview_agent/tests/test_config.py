@@ -59,12 +59,12 @@ def test_avatar_voice_settings_defaults_validation_and_secret_hiding():
     assert default.avatar_mode == "auto" and default.avatar_requested and not default.avatar_enabled
     assert default.avatar_join_timeout == 30.0
 
-    secret_val = "anam_super_secret_token"
-    with_keys = load_voice_settings({**base, "ANAM_API_KEY": secret_val, "ANAM_AVATAR_ID": "av_123", "INTERVIEW_AGENT_AVATAR": "ON"})
+    secret_val = "simli_super_secret_token"
+    with_keys = load_voice_settings({**base, "SIMLI_API_KEY": secret_val, "SIMLI_FACE_ID": "face_123", "INTERVIEW_AGENT_AVATAR": "ON"})
     assert with_keys.avatar_mode == "on" and with_keys.avatar_enabled
     assert secret_val not in repr(with_keys)
 
-    disabled = load_voice_settings({**base, "ANAM_API_KEY": secret_val, "ANAM_AVATAR_ID": "av_123", "INTERVIEW_AGENT_AVATAR": "off"})
+    disabled = load_voice_settings({**base, "SIMLI_API_KEY": secret_val, "SIMLI_FACE_ID": "face_123", "INTERVIEW_AGENT_AVATAR": "off"})
     assert not disabled.avatar_requested and not disabled.avatar_enabled
 
     for bad in ({"INTERVIEW_AGENT_AVATAR": "invalid"}, {"INTERVIEW_AGENT_AVATAR_JOIN_TIMEOUT_SECONDS": "2"}, {"INTERVIEW_AGENT_AVATAR_JOIN_TIMEOUT_SECONDS": "90"}):

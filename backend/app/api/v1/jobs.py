@@ -31,6 +31,7 @@ def _out(job: JobPosting, applicant_count: int = 0) -> JobOut:
         min_experience_years=job.min_experience_years,
         location=job.location,
         salary_note=job.salary_note,
+        language=job.language,
         deadline=job.deadline,
         expired=_expired(job),
         status=job.status,
@@ -94,7 +95,7 @@ def list_my_jobs(db: DbSession, user: CompanyUser):
 
 @router.post("/criteria-preview", response_model=CriteriaPreviewOut, summary="Suggest criteria from unsaved job or project text (not persisted)")
 def preview_criteria(body: CriteriaPreviewIn, db: DbSession, user: CompanyUser):
-    return jd_service.preview(db, body, user.company_id)
+    return jd_service.preview(db, body, user.company_id, user.locale)
 
 
 @router.post("/poster-text", response_model=PosterTextOut, summary="Extract editable Korean/English text from a hiring poster")

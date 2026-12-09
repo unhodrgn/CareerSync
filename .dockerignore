@@ -12,3 +12,13 @@ venv
 # The agent's own virtual environment and timing reports (interview_agent/ is copied into its image whole)
 **/.venv
 interview_agent/.runs
+# Local-only folders no image copies: the git-ignored test data, tool output and AI assistant tooling
+test_data
+graphify-out
+.agent
+.agents
+.claude
+.codex
+**/.impeccable
+frontend/test-results
+frontend/playwright-report

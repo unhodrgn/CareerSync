@@ -3,10 +3,10 @@ from fastapi import APIRouter, Request, Response, status
 
 from app.core.deps import CurrentUser, DbSession
 from app.core.params import Int32Path
-from app.schemas.auth import AccountUpdateIn, ConsentIn, PasswordChangeIn, SavedJobsOut, UserOut
+from app.schemas.auth import AccountDeleteIn, AccountUpdateIn, ConsentIn, PasswordChangeIn, SavedJobsOut, UserOut
 from app.core.config import settings
-from app.core.cookies import ACCESS_COOKIE, set_session_cookies
-from app.services import auth_service, consent_service, rate_limit_service, saved_job_service, session_service
+from app.core.cookies import ACCESS_COOKIE, clear_session_cookies, set_session_cookies
+from app.services import account_service, auth_service, consent_service, rate_limit_service, saved_job_service, session_service
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -16,7 +16,7 @@ def me(user: CurrentUser):
     return user
 
 
-@router.patch("/me", response_model=UserOut, summary="Update current user's display name or avatar")
+@router.patch("/me", response_model=UserOut, summary="Update current user's display name, avatar or UI language")
 def update_me(body: AccountUpdateIn, db: DbSession, user: CurrentUser):
     return auth_service.update_account(db, user, body)
 
@@ -33,6 +33,15 @@ def change_password(body: PasswordChangeIn, db: DbSession, user: CurrentUser, re
     session_service.revoke_all(db, user)
     if ACCESS_COOKIE in request.cookies:  # this browser stays signed in with a new session; its old one ended with the rest
         set_session_cookies(response, *session_service.issue(db, user))
+
+
+@router.delete(
+    "/me", status_code=status.HTTP_204_NO_CONTENT,
+    summary="Delete the current account and its data; the last member of a company takes the company with it (D122)",
+)
+def delete_account(body: AccountDeleteIn, db: DbSession, user: CurrentUser, response: Response):
+    account_service.delete_account(db, user, body.confirm_email)
+    clear_session_cookies(response)
 
 
 @router.post("/me/consent", response_model=UserOut, summary="Consent (again) to the current consent text version")

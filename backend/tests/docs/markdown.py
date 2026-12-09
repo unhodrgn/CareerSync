@@ -19,9 +19,6 @@ ALLOWLIST = Path(__file__).with_name("allowlist.yaml")
 EXCLUDED = ("ai/prompts/", "docs/decisions-log.md")
 # Design docs: checked for links only
 LINK_ONLY = ("DESIGN.md", "PRODUCT.md")
-# Working tracker, not a source of decisions (D72): only the guards on language, test counts and referenced IDs pass
-# it as `skip` to guarded_docs; every other guard still reads it
-TRACKER = ("PROJECT_PROGRESS.md",)
 
 INLINE_CODE = re.compile(r"`[^`\n]*`")
 CODE_SPAN = re.compile(r"`([^`\n]+)`")

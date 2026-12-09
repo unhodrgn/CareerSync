@@ -188,7 +188,7 @@ def test_a_bank_with_a_surrogate_is_refused_by_the_creation_of_the_session_and_n
 
     monkeypatch.setattr(plan_service, "make_bank", tainted)
     with pytest.raises(AppError) as error:
-        svc.create_session(db, world.user, world.job_id, consent_transcript=True, consent_version="2026-11-26", clock=clock)
+        svc.create_session(db, world.user, world.job_id, consent_transcript=True, consent_version="2026-12-09", clock=clock)
     assert (error.value.status_code, error.value.code) == (422, "INTERVIEW_NOT_AVAILABLE")
     db.rollback()
     session = db.query(InterviewSession).filter_by(seeker_id=world.user.id).one()

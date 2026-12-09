@@ -51,15 +51,6 @@
   max-width: 100%;
 }
 
-.pageToolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  min-width: 0;
-}
-
 /* ── Pill Buttons ── */
 .btnInk {
   display: inline-flex;
@@ -193,16 +184,6 @@
 }
 
 /* ── Dashboard Search Bar ── */
-.filterBar {
-  display: grid;
-  grid-template-columns: 1.4fr 1fr 1fr 1fr auto;
-  gap: 12px;
-  align-items: end;
-  background: var(--ds-surface);
-  border: 1px solid var(--ds-line);
-  border-radius: 20px;
-  padding: 16px 20px;
-}
 
 .filterField {
   display: grid;
@@ -586,14 +567,6 @@
 
 .roleDetailsBtn:hover {
   background: var(--ds-ink-btn-hover);
-}
-
-.roleCardDark {
-  composes: cardDark;
-  padding: 18px;
-  display: grid;
-  gap: 12px;
-  align-content: space-between;
 }
 
 .dashBottom {
@@ -1250,13 +1223,6 @@
   padding-top: 4px;
 }
 
-.weightOverview {
-  composes: card;
-  padding: 16px 20px;
-  display: grid;
-  gap: 10px;
-}
-
 .weightTrackBar {
   display: flex;
   gap: 3px;
@@ -1271,21 +1237,10 @@
   accent-color: var(--ds-emerald);
 }
 
-.autoGrid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
-}
-
 .autoGridLg {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 18px;
-}
-
-.applicantsFilterBar {
-  composes: filterBar;
-  grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr)) auto;
 }
 
 .filterCard {
@@ -1322,25 +1277,9 @@
   grid-template-columns: 1.3fr repeat(3, minmax(0, 1fr)) auto;
 }
 
-.talentFilterBar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
 .talentJobSelect {
   composes: jobSelect;
   max-width: min(100%, 460px);
-}
-
-.filterCardFoot {
-  padding-top: 10px;
-  border-top: 1px solid var(--ds-line-soft);
-  font-size: 12.5px;
-  line-height: 1.45;
-  color: var(--ds-muted);
 }
 
 .applicantsSplit {
@@ -1749,41 +1688,6 @@
 }
 
 /* ── Settings Split Layout ── */
-.settingsLayout {
-  display: grid;
-  grid-template-columns: 200px minmax(0, 1fr);
-  gap: 24px;
-  align-items: start;
-}
-
-.settingsNav {
-  display: grid;
-  gap: 4px;
-}
-
-.settingsTab {
-  width: 100%;
-  padding: 10px 14px;
-  border: 0;
-  border-radius: 12px;
-  background: transparent;
-  text-align: left;
-  font-size: 13.5px;
-  font-weight: 500;
-  color: var(--ds-ink-2);
-  cursor: pointer;
-}
-
-.settingsTab:hover {
-  background: rgb(255 255 255 / 0.6);
-}
-
-.settingsTab[data-active='true'] {
-  background: var(--ds-surface);
-  color: var(--ds-ink);
-  font-weight: 600;
-  box-shadow: var(--ds-shadow-card);
-}
 
 .settingRow {
   padding: 18px 0;
@@ -1810,8 +1714,6 @@
 }
 
 @media (max-width: 1240px) {
-  .filterBar,
-  .applicantsFilterBar,
   .applicantsFilterGrid {
     grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
   }
@@ -1819,7 +1721,6 @@
   .dashBody,
   .twoCol,
   .dashBottom,
-  .settingsLayout,
   .onboardSteps {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -1840,10 +1741,7 @@
 }
 
 @media (max-width: 720px) {
-  .filterBar,
-  .applicantsFilterBar,
   .applicantsFilterGrid,
-  .talentFilterBar,
   .kpiGrid,
   .roleGrid,
   .twoPartCard,
@@ -1855,8 +1753,7 @@
   .btnEmerald,
   .btnOutline,
   .btnDanger,
-  .filterPill,
-  .settingsTab {
+  .filterPill {
     min-height: 42px;
   }
 

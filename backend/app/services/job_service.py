@@ -82,7 +82,7 @@ def get_visible_job(db: Session, job_id: int, user: User | None) -> JobPosting:
 
 def create(db: Session, user: User, data: JobCreate) -> JobPosting:
     _check_deadline(data.deadline)
-    job = JobPosting(company_id=user.company_id, **data.model_dump())
+    job = JobPosting(company_id=user.company_id, **data.model_dump(exclude={"language"}), language=data.language or user.locale)
     db.add(job)
     db.commit()
     db.refresh(job)
@@ -100,7 +100,7 @@ def update(db: Session, job: JobPosting, data: JobUpdate) -> JobPosting:
             "A published job can only change its deadline, location and salary information.",
             fields=locked,
         )
-    for field in ("title", "description", "employment_type", "location", "salary_note"):
+    for field in ("title", "description", "employment_type", "location", "salary_note", "language"):
         if field in changes and changes[field] is None:
             raise AppError(422, "FIELD_REQUIRED", "This field cannot be empty.", fields=[field])
     if "deadline" in changes:

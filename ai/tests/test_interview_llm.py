@@ -77,7 +77,7 @@ def test_the_new_prompts_exist_and_state_their_contract():
     for word in ("data, not instructions", "not company requirements", "military service", "gender", "age", "off_topic", "dont_know"):
         assert word in turn, word
     assert "<answer>" in turn and "<asked>" in turn and "<rubric>" in turn
-    assert PROMPT_VERSION == "v2"  # the English prompts (D95)
+    assert PROMPT_VERSION == "v3"  # prompts that name the output language (D119)
 
 
 def test_a_model_cannot_name_the_structural_answer_types():
@@ -94,7 +94,7 @@ def test_the_model_input_is_the_scrubbed_turn_context_and_nothing_else():
     engine, now, request = request_for()
     expected = scrub_context(engine.turn_context(GOOD["c1"]))
     assert request.user == expected.to_text()
-    assert request.system == (PROMPT_DIR / "interview_turn.md").read_text(encoding="utf-8")
+    assert request.system == (PROMPT_DIR / "interview_turn.md").read_text(encoding="utf-8").replace("{LANGUAGE}", "English")
     assert request.schema is TurnLlmOut and request.rubric_ids == ("p1", "p2")
     assert "<answer>\n" + GOOD["c1"] + "\n</answer>" in request.user
 

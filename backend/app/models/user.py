@@ -4,6 +4,7 @@ from datetime import datetime
 from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, String, Text, UniqueConstraint, func, text
 from sqlalchemy.orm import Mapped, mapped_column
 
+from ai.lang import DEFAULT_LANGUAGE, language_check
 from app.db.session import Base
 
 
@@ -30,6 +31,7 @@ class User(Base):
         CheckConstraint("role <> 'company' OR company_id IS NOT NULL", name="ck_users_company_has_company"),
         Index("uq_users_email_lower", text("lower(email)"), unique=True),
         UniqueConstraint("google_sub", name="uq_users_google_sub"),
+        CheckConstraint(language_check("locale"), name="ck_users_locale"),
     )
 
     id: Mapped[int] = mapped_column(primary_key=True)
@@ -43,6 +45,8 @@ class User(Base):
     # Optional user profile avatar (resized data URL); never sent to the LLM
     avatar_data_url: Mapped[str | None] = mapped_column(Text, nullable=True)
     role: Mapped[str] = mapped_column(String(10))
+    # The language the user last chose in the UI; AI text for a seeker follows it (D119)
+    locale: Mapped[str] = mapped_column(String(2), default=DEFAULT_LANGUAGE, server_default=DEFAULT_LANGUAGE)
     company_id: Mapped[int | None] = mapped_column(ForeignKey("companies.id", ondelete="CASCADE"))
     # Consent to personal data processing and to advisory AI analysis (개인정보 보호법 제37조의2, Personal Information Protection Act, Art. 37-2)
     consent_privacy_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

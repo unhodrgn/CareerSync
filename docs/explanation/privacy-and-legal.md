@@ -27,7 +27,7 @@ Every screen marks AI in one AI colour (the deep emerald `--ds-ai*` tokens) that
 - every AI result shows the AI notice ("AI analysis is for reference only. The company makes the final hiring decision.", translated in the Korean and Vietnamese UI, D99) with the AI pill;
 - AI-made content (the analysed CV, the CV self-check, skill gaps, roadmap, interview questions, match scores, an applicant's evaluation, the JD draft, criteria suggestions) sits in a box labelled "AI analysis" or "AI generated" (`AiBox`), apart from what people typed;
 - work in progress (for example "Analyzing") shows the AI pill with a progress notice (`AiBusy`);
-- the AI never changes an application's status: only a recruiter does (CLAUDE.md AI rule 5).
+- the AI never changes an application's status: only a recruiter does ([AI rule 5](../../PROJECT_DOCUMENTATION.md#ai-rules)).
 
 ## Discriminatory criteria (guardrail)
 

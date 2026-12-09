@@ -19,8 +19,11 @@ from ai.guardrails.evidence import verify_quotes
 from ai.interview.sensitive import is_sensitive, strip_sensitive  # noqa: F401  (strip_sensitive stays importable from here)
 from ai.interview.types import DUPLICATE_RATIO, LEVEL_RANK, PlanItem, TurnAnalysis
 
-# Words the interviewer never says: no verdict, no score, nothing about hiring (Korean list + English regex)
-VERDICT_WORDS = ("합격", "불합격", "탈락", "점수", "채용", "선발", "뽑")
+# Words the interviewer never says: no verdict, no score, nothing about hiring (Korean and Vietnamese lists + English regex)
+VERDICT_WORDS = (
+    "합격", "불합격", "탈락", "점수", "채용", "선발", "뽑",
+    "trúng tuyển", "đỗ phỏng vấn", "đậu phỏng vấn", "trượt phỏng vấn", "không đạt", "bị loại", "chấm điểm", "xếp hạng", "tuyển dụng",
+)
 _EN_VERDICT = re.compile(
     r"\b(?:hired|hiring|reject(?:ed|ion)?|eliminat(?:ed|ing)|scor(?:e|ed|es|ing)|rank(?:ed|ing)?|percentile|verdict|rating|graded|grading)\b"
     r"|\b(?:pass(?:ed)?|fail(?:ed)?)\b(?=\s+(?:this|the)\s+(?:interview|round|stage|test|assessment))"

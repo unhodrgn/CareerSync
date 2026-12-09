@@ -64,6 +64,7 @@ export function useApi<T>(load: () => Promise<T>, deps: DependencyList, options:
       controller.abort();
     };
     // `load` is a new closure every render; `deps` says when it changes meaning
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [...deps, round]);
 
   const reload = useCallback(() => setRound((r) => r + 1), []);

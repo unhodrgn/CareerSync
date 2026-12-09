@@ -39,6 +39,7 @@ def _q(question, criterion_id=None, kind="technical", cv_quote=None, intent="확
 
 
 def _make(llm, **kwargs):
+    kwargs.setdefault("language", "ko")  # the fake model answers in Korean, and its output must be in the asked language
     return make_questions("백엔드 개발자", "Java, Spring 기반 API 개발", CRITERIA, MASKED, EMBEDDER, BLOCKLISTS, llm, **kwargs)
 
 
@@ -154,7 +155,7 @@ def test_a_protected_topic_in_the_tips_drops_the_question():
 def test_fewer_than_three_usable_questions_fall_back_to_the_template(response):
     llm = FakeLLM(*([response] if response else []))
     questions, method = _make(llm)
-    assert method == "rules" and questions == interview_rules(CRITERIA, BLOCKLISTS)
+    assert method == "rules" and questions == interview_rules(CRITERIA, BLOCKLISTS, language="ko")
 
 
 class _ErrorLLM:
@@ -180,7 +181,7 @@ def test_a_failed_llm_call_logs_the_error_type_only_and_the_fallback_is_unchange
     error.__cause__ = ValueError(secret)  # a traceback would print this too
     caplog.set_level(logging.DEBUG)
     questions, method = _make(_ErrorLLM(error))
-    assert method == "rules" and questions == interview_rules(CRITERIA, BLOCKLISTS)  # the fallback is what it was
+    assert method == "rules" and questions == interview_rules(CRITERIA, BLOCKLISTS, language="ko")  # the fallback is what it was
     (record,) = [r for r in caplog.records if "using the template" in r.getMessage()]
     assert (record.levelno, record.args, record.exc_info) == (logging.WARNING, ("LLMError",), None)
     assert secret not in caplog.text and "input_value" not in caplog.text
@@ -236,7 +237,7 @@ def test_when_dropped_questions_leave_too_few_the_template_is_used_and_no_text_i
         _q(f"{DROPPED_MARKER} 나이가 어떻게 되시나요?", 11), _q(f"{DROPPED_MARKER} 결혼은 하셨나요?", 12), _q("Java를 써 봤나요?", 11),
     ]})
     questions, method = _make(llm)
-    assert method == "rules" and questions == interview_rules(CRITERIA, BLOCKLISTS)  # the fallback is what it was
+    assert method == "rules" and questions == interview_rules(CRITERIA, BLOCKLISTS, language="ko")  # the fallback is what it was
     assert len(_dropped_logs(caplog)) == 2
     assert [r.getMessage() for r in caplog.records if "using the template" in r.getMessage()] == ["interview questions by LLM failed, using the template: LLMError"]
     assert DROPPED_MARKER not in caplog.text and "나이가" not in caplog.text and "결혼은" not in caplog.text
@@ -346,6 +347,7 @@ def test_make_questions_cleans_cv_and_escapes_prompt_tags():
         BLOCKLISTS,
         llm,
         fill_missing=False,
+        language="ko",
     )
     assert method == "llm:fake-llm"
     sent = llm.calls[0][1]

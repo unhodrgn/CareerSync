@@ -57,11 +57,13 @@ def authenticate(db: Session, email: str, password: str) -> User:
 
 
 def update_account(db: Session, user: User, data: AccountUpdateIn) -> User:
-    """Update the current user's display name and/or avatar."""
+    """Update the current user's display name, avatar and/or UI language."""
     if "display_name" in data.model_fields_set and data.display_name is not None:
         user.display_name = data.display_name
     if "avatar_data_url" in data.model_fields_set:
         user.avatar_data_url = data.avatar_data_url
+    if data.locale is not None:
+        user.locale = data.locale
     db.add(user)
     db.commit()
     db.refresh(user)

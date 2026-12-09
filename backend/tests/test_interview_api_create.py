@@ -29,7 +29,7 @@ SECRET = "SECRET-MARKER-답변-내용"
 VERSION = settings.INTERVIEW_CONSENT_VERSION
 VALID = {"consent_transcript": True, "consent_version": VERSION}
 SESSION_KEYS = {
-    "id", "job_id", "job_title", "status", "end_reason", "plan_method", "depth", "max_seconds", "created_at", "started_at", "ended_at", "active_until",
+    "id", "job_id", "job_title", "status", "end_reason", "plan_method", "depth", "language", "max_seconds", "created_at", "started_at", "ended_at", "active_until",
     "expires_at", "joinable", "accepting_turns", "end_grace_open", "feedback_status", "topics", "turns", "notice",
 }
 NUL = "\x00"
@@ -114,6 +114,20 @@ def test_a_seeker_creates_a_session_and_gets_201_with_the_session_and_limited(ap
     assert session["topics"] and all(set(t) == {"topic_id", "kind", "criterion_name", "importance", "depth", "status"} for t in session["topics"])
     assert {t["status"] for t in session["topics"]} == {"not_asked"} and {t["importance"] for t in session["topics"]} <= {"core", "important", "general", None}
     assert all((t["depth"] is None if t["topic_id"] in ("warmup", "behavioral") else t["depth"] == 2) for t in session["topics"])
+
+
+def test_the_session_language_is_the_seekers_unless_the_request_picks_one(api, db, clock):
+    """D119: the seeker's UI language by default; the lobby can pick another one, stored with the session."""
+    world = build_world(db)
+    world.user.locale = "ko"
+    db.commit()
+    first = create(api, world).json()["session"]
+    assert first["language"] == "ko"
+    assert api.post(f"/api/interview-sessions/{first['id']}/end", headers=auth(world.user)).status_code == 200
+    second = create(api, world, body={**VALID, "language": "vi"}).json()["session"]
+    assert second["language"] == "vi"
+    assert db.get(InterviewSession, second["id"]).language == "vi"
+    assert create(api, world, body={**VALID, "language": "fr"}).status_code == 422
 
 
 def test_the_deadlines_come_from_the_clock_the_dependency_gave(api, db, clock):

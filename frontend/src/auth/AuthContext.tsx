@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { clearApiCache } from '@/api/cache';
 import { api, SESSION_EXPIRED_EVENT } from '@/api/client';
+import { useLocale } from '@/i18n';
 import { paths } from '@/routes/paths';
 import type { GoogleRegisterIn, UserOut } from '@/types/auth';
 import type { Role } from '@/types/common';
@@ -20,6 +21,8 @@ interface AuthValue {
   logout: () => void;
   /** Ends every session of this account, this one included (D109). */
   logoutAll: () => Promise<void>;
+  /** Deletes this account after the user typed its email (D122), then signs out. */
+  deleteAccount: (confirmEmail: string) => Promise<void>;
   /** Replace the current user, e.g. with the response of POST /api/users/me/consent. */
   setUser: (user: UserOut) => void;
 }
@@ -31,6 +34,22 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUserState] = useState<UserOut | null>(null);
   const [status, setStatus] = useState<AuthStatus>(() => (hasSession() ? 'loading' : 'guest'));
   const [sessionExpired, setSessionExpired] = useState(false);
+  const { locale } = useLocale();
+
+  // The account keeps the language chosen in the UI, so AI text made for the user follows it (D119)
+  useEffect(() => {
+    if (!user || user.locale === locale) return;
+    let cancelled = false;
+    api
+      .updateMe({ locale })
+      .then((next) => {
+        if (!cancelled) setUserState(next);
+      })
+      .catch(() => undefined); // the next change or sign-in tries again
+    return () => {
+      cancelled = true;
+    };
+  }, [user, locale]);
 
   // A session from an earlier visit (any tab of this browser): load its user, or stay a guest if it has ended
   useEffect(() => {
@@ -113,11 +132,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signedOut();
   }, [signedOut]);
 
+  const deleteAccount = useCallback(
+    async (confirmEmail: string) => {
+      await api.deleteAccount(confirmEmail);
+      signedOut();
+    },
+    [signedOut],
+  );
+
   const setUser = useCallback((next: UserOut) => setUserState(next), []);
 
   const value = useMemo(
-    () => ({ status, user, sessionExpired, login, loginWithGoogle, registerWithGoogle, logout, logoutAll, setUser }),
-    [status, user, sessionExpired, login, loginWithGoogle, registerWithGoogle, logout, logoutAll, setUser],
+    () => ({ status, user, sessionExpired, login, loginWithGoogle, registerWithGoogle, logout, logoutAll, deleteAccount, setUser }),
+    [status, user, sessionExpired, login, loginWithGoogle, registerWithGoogle, logout, logoutAll, deleteAccount, setUser],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

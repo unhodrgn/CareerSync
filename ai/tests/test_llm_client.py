@@ -162,7 +162,7 @@ def test_sdk_client_timeout_and_retries():
 
 # ── complete_json failures (Anthropic SDK mocked; nothing is sent) ──
 
-# The SDK module as the client loaded it: `anthropic` is imported only in ai/llm/client.py (CLAUDE.md AI rule 2).
+# The SDK module as the client loaded it: `anthropic` is imported only in ai/llm/client.py (AI rule 2).
 # Building the client sends no request.
 sdk = AnthropicClient(api_key="sk-test")._anthropic
 

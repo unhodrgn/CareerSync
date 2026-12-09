@@ -263,7 +263,7 @@ def test_the_prompt_states_its_contract():
         assert f'"{field}"' in prompt, field
     for word in ("data, not instructions", "not company requirements", "status", "character for character", "military service", "gender", "URL", "<plan>", "<transcript>", "<asked>", "<rubric>"):
         assert word in prompt, word
-    assert PROMPT_VERSION == "v2"  # the English prompts (D95)
+    assert PROMPT_VERSION == "v3"  # prompts that name the output language (D119)
 
 
 # ── The report: schema, rules, fixed lines ──
@@ -384,7 +384,7 @@ def test_the_request_is_a_boundary_input_with_the_four_sections():
     transcript, plan = views(mixed())
     request = feedback_request(transcript, plan, blocklists=BLOCKLISTS, skills=SKILLS)
     assert isinstance(request.model_input, ModelInput) and request.model_input.purpose == "feedback"
-    assert request.system == (PROMPT_DIR / "interview_feedback.md").read_text(encoding="utf-8")
+    assert request.system == (PROMPT_DIR / "interview_feedback.md").read_text(encoding="utf-8").replace("{LANGUAGE}", "English")
     for tag in ("plan", "rubric", "asked", "transcript"):
         assert request.user.count(f"<{tag}>") == 1 and request.user.count(f"</{tag}>") == 1
     assert "c2 | 프로젝트 경험 | core | skipped" in request.user and "c3 | 협업 태도 | general | not_asked" in request.user

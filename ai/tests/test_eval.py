@@ -39,7 +39,7 @@ def test_the_report_names_what_it_measured(report, cases):
         "mode": "rules",
         "model": None,
         "embedding": EMBEDDER.name,
-        "prompt": "v2",
+        "prompt": "v3",
         "skills": SKILLS.version,
         "cases": cases[2],
     }
@@ -93,3 +93,18 @@ def test_the_script_writes_a_rules_report(monkeypatch, tmp_path, capsys):
     assert _script().main(["--out", str(out)]) == 0
     assert '"mode": "rules"' in out.read_text(encoding="utf-8")
     assert "skill:" in capsys.readouterr().out
+
+
+def test_min_interval_spaces_llm_calls_and_keeps_the_model_name():
+    import time
+
+    from pydantic import BaseModel
+
+    class Out(BaseModel):
+        ok: bool
+
+    paced = _script()._Paced(FakeLLM({"ok": True}, {"ok": True}), 0.2)
+    start = time.monotonic()
+    assert paced.complete_json("s", "u", Out).ok and paced.complete_json("s", "u", Out).ok
+    assert time.monotonic() - start >= 0.15  # below 0.2: Windows clock ticks are ~15 ms
+    assert paced.model == "fake-llm"

@@ -24,17 +24,6 @@ export function bandLabel(level: MatchLevel): string {
   return isMatchLevel(level) ? t(BAND[level].key) : '';
 }
 
-/** The seeker's match band as a pill (D16). Score displays use the match panel in components/seeker/Match. */
-export function Band({ level, size }: { level: MatchLevel; size?: 'lg' }) {
-  return (
-    <span className={ui.band} data-band={BAND[level].data} data-size={size}>
-      {bandLabel(level)}
-    </span>
-  );
-}
-
-export const BAND_ORDER: MatchLevel[] = ['very_good', 'good', 'reference'];
-
 const IMPORTANCE: Record<Importance, { key: MessageKey; data: string }> = {
   core: { key: 'importance.core', data: 'core' },
   important: { key: 'importance.important', data: 'important' },

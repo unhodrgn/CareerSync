@@ -1,49 +1,52 @@
 import { useState } from 'react';
 import { api } from '@/api/client';
 import type { ResearchCondition, ResearchResult, ResearchState } from '@/types/research';
+import { t, type MessageKey } from '@/i18n';
 import w from '@/styles/workspace.module.css';
 
-const gate: Record<ResearchCondition, string> = {
-  met: 'Met',
-  not_met: 'Not met',
-  unknown: 'Needs verification',
-  no_required: 'No required criteria',
+const gateKeys: Record<ResearchCondition, MessageKey> = {
+  met: 'research.gate.met',
+  not_met: 'research.gate.notMet',
+  unknown: 'research.gate.unknown',
+  no_required: 'research.gate.noRequired',
 };
+const gate = (c: ResearchCondition) => t(gateKeys[c]);
 // Presentation-only labels; never change recorded criterion IDs or LLM inputs.
-const criterionLabels: Record<string, string> = {
-  'NestJS 활용 능력': 'NestJS proficiency',
-  'PostgreSQL 활용 능력': 'PostgreSQL proficiency',
-  'Next.js 활용 능력': 'Next.js proficiency',
-  '실무 경력 1년 이상': 'At least 1 year of professional experience',
-  '커머스 서비스 및 결제 연동': 'Commerce and payment integration',
-  '컴퓨터 비전 및 측정 AI 연동': 'Computer vision and measurement AI integration',
-  'AI 코딩 에이전트 활용': 'AI coding agent proficiency',
-  '외부 개발 파트너 연동 조율': 'External development partner coordination',
+const criterionLabels: Record<string, MessageKey> = {
+  'NestJS 활용 능력': 'research.criterion.nestjs',
+  'PostgreSQL 활용 능력': 'research.criterion.postgresql',
+  'Next.js 활용 능력': 'research.criterion.nextjs',
+  '실무 경력 1년 이상': 'research.criterion.experience',
+  '커머스 서비스 및 결제 연동': 'research.criterion.commerce',
+  '컴퓨터 비전 및 측정 AI 연동': 'research.criterion.vision',
+  'AI 코딩 에이전트 활용': 'research.criterion.codingAgent',
+  '외부 개발 파트너 연동 조율': 'research.criterion.partner',
 };
-const criterionName = (name: string) => criterionLabels[name] ?? name;
-const reviewLabels: Record<string, string> = {
-  '원문에 없는 인용': 'Quotation not found in the source',
-  '충족 판단의 원문 근거 부족': 'Insufficient source evidence for a met judgment',
-  '정성적 주장: 확인 필요': 'Qualitative claim: verification needed',
-  '미기재와 미충족의 구분 검토 필요': 'Review missing information versus unmet condition',
-  '난이도 2/2/2 배분 미충족': 'Required 2/2/2 difficulty distribution not met',
-  '중복 질문 검토 필요': 'Review duplicate questions',
-  '중간 인용 불일치 제거': 'Non-matching intermediate quotations removed',
+const label = (keys: Record<string, MessageKey>, text: string) => (keys[text] ? t(keys[text]) : text);
+const criterionName = (name: string) => label(criterionLabels, name);
+const reviewLabels: Record<string, MessageKey> = {
+  '원문에 없는 인용': 'research.review.quoteMissing',
+  '충족 판단의 원문 근거 부족': 'research.review.weakEvidence',
+  '정성적 주장: 확인 필요': 'research.review.qualitative',
+  '미기재와 미충족의 구분 검토 필요': 'research.review.missingVsUnmet',
+  '난이도 2/2/2 배분 미충족': 'research.review.difficulty',
+  '중복 질문 검토 필요': 'research.review.duplicates',
+  '중간 인용 불일치 제거': 'research.review.removedQuotes',
 };
-const reviewLabel = (label: string) => {
-  const separator = label.indexOf(': ');
-  const prefix = separator >= 0 ? label.slice(0, separator) : '';
+const reviewLabel = (text: string) => {
+  const separator = text.indexOf(': ');
+  const prefix = separator >= 0 ? text.slice(0, separator) : '';
   if (/^C\d+$/.test(prefix)) {
-    const detail = label.slice(separator + 2);
-    return prefix + ': ' + (reviewLabels[detail] ?? detail);
+    const detail = text.slice(separator + 2);
+    return prefix + ': ' + label(reviewLabels, detail);
   }
-  return reviewLabels[label] ?? label;
+  return label(reviewLabels, text);
 };
 const section = { background: 'var(--ds-surface, #fff)', border: '1px solid #d5dce3', borderRadius: 12, padding: 18, marginBottom: 16 };
 const cell = { padding: '9px 10px', borderBottom: '1px solid #d5dce3', verticalAlign: 'top' as const };
 const table = { width: '100%', borderCollapse: 'collapse' as const, fontSize: 14 };
 const number = (x: number) => x.toFixed(2);
-const depth = { 1: 'Introductory', 2: 'Applied', 3: 'Deep-dive' };
+const depthKeys: Record<1 | 2 | 3, MessageKey> = { 1: 'research.depth.intro', 2: 'research.depth.applied', 3: 'research.depth.deep' };
 const rank = (all: ResearchResult[], r: ResearchResult) => 1 + all.filter((x) => x.fit > r.fit).length;
 
 function Score({ value }: { value: number }) {
@@ -72,7 +75,7 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
     try {
       setData(await api.researchLlm(jobId));
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Could not load research data');
+      setError(e instanceof Error ? e.message : t('research.loadError'));
     } finally {
       setBusy(false);
     }
@@ -87,7 +90,7 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
       setMode('live');
       setSelected(liveId);
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'LLM run failed');
+      setError(e instanceof Error ? e.message : t('research.runError'));
     } finally {
       try {
         setData(await api.researchLlm(jobId));
@@ -101,18 +104,16 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
   const results = data ? [...data[mode]].sort((a, b) => b.fit - a.fit || a.id.localeCompare(b.id)) : [];
   const current = results.find((r) => r.id === selected) ?? results[0];
   const pair = results.length === 5 ? results.slice(0, 2) : [];
-  const tag = mode === 'recorded' ? 'Recorded v14 LLM results · No new API calls' : 'New LLM run · Separate from v14 results';
+  const tag = mode === 'recorded' ? t('research.tagRecorded') : t('research.tagLive');
   return (
-    <section aria-label="Research LLM assessment" style={section}>
+    <section aria-label={t('research.aria')} style={section}>
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
         <div>
-          <h2 style={{ margin: '0 0 6px', fontSize: 23 }}>CareerSync · LLM Research Case</h2>
-          <p style={{ margin: 0 }}>
-            IT01: five fixed fictional candidates. These are not assessments of the current job or its applicants.
-          </p>
+          <h2 style={{ margin: '0 0 6px', fontSize: 23 }}>{t('research.title')}</h2>
+          <p style={{ margin: 0 }}>{t('research.lead')}</p>
         </div>
         <button type="button" className={w.btnOutline} onClick={() => void load()} disabled={busy}>
-          {busy ? 'Loading…' : data ? 'Reload records' : 'Load research results (free)'}
+          {busy ? t('research.loading') : data ? t('research.reload') : t('research.load')}
         </button>
       </div>
       {error && (
@@ -120,28 +121,27 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
           {error}
         </p>
       )}
-      {!data && <p>Local research mode is disabled by default. Development settings and a hash-verified private bundle are required.</p>}
+      {!data && <p>{t('research.disabled')}</p>}
       {data && (
         <>
           <div style={{ padding: 12, margin: '16px 0', background: '#edf6f4', color: '#164d45', borderRadius: 8 }}>
             <strong>{tag}</strong>
             <br />
-            IT01 · Full-stack web developer (NestJS, Next.js) · Reference date {data.reference_date} · JD usage permission {data.permission}{' '}
-            · Human review pending
+            {t('research.banner', { date: data.reference_date, permission: data.permission })}
             <br />
-            Required-condition status covers only criteria marked required in this eight-criterion study, not overall hiring eligibility.
+            {t('research.bannerScope')}
           </div>
           <details style={{ marginBottom: 12 }}>
-            <summary>Original job description and weights (private, local only)</summary>
-            <p>Original title: {data.title}</p>
+            <summary>{t('research.jdSummary')}</summary>
+            <p>{t('research.originalTitle', { title: data.title })}</p>
             <pre style={{ whiteSpace: 'pre-wrap', maxHeight: 350, overflow: 'auto' }}>{data.jd}</pre>
             <table style={table}>
               <thead>
                 <tr>
-                  <th style={cell}>Criterion</th>
-                  <th style={cell}>Weight</th>
-                  <th style={cell}>Required</th>
-                  <th style={cell}>Original description</th>
+                  <th style={cell}>{t('research.col.criterion')}</th>
+                  <th style={cell}>{t('research.col.weight')}</th>
+                  <th style={cell}>{t('research.col.required')}</th>
+                  <th style={cell}>{t('research.col.description')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -149,7 +149,7 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
                   <tr key={c.id}>
                     <td style={cell}>{criterionName(c.name)}</td>
                     <td style={cell}>{c.weight}%</td>
-                    <td style={cell}>{c.required ? 'Yes' : 'No'}</td>
+                    <td style={cell}>{c.required ? t('research.yes') : t('research.no')}</td>
                     <td style={cell}>{c.description}</td>
                   </tr>
                 ))}
@@ -163,7 +163,7 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
               className={mode === 'recorded' ? w.btnInk : w.btnOutline}
               onClick={() => setMode('recorded')}
             >
-              Recorded v14 results (5 candidates)
+              {t('research.recordedTab')}
             </button>
             <button
               type="button"
@@ -171,17 +171,17 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
               className={mode === 'live' ? w.btnInk : w.btnOutline}
               onClick={() => setMode('live')}
             >
-              New run ({data.live.length}/5 candidates)
+              {t('research.liveTab', { n: data.live.length })}
             </button>
           </div>
           {mode === 'live' && (
             <div style={{ ...section, marginTop: 12 }}>
               {!data.live_allowed ? (
-                <p>New API runs are disabled. Confirm JD usage permission and enable the separate server settings.</p>
+                <p>{t('research.liveDisabled')}</p>
               ) : (
                 <>
                   <label>
-                    Fictional candidate{' '}
+                    {t('research.candidate')}{' '}
                     <select
                       value={liveId}
                       disabled={busy}
@@ -193,18 +193,15 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
                       {data.recorded.map((r) => (
                         <option key={r.id} value={r.id}>
                           {r.id}
-                          {data.attempted.includes(r.id) ? ' (attempted)' : ''}
+                          {data.attempted.includes(r.id) ? t('research.attempted') : ''}
                         </option>
                       ))}
                     </select>
                   </label>
-                  <p>
-                    Three logical calls per candidate: structuring, assessment and question generation. No fallback on failure. One attempt
-                    per candidate per server process.
-                  </p>
+                  <p>{t('research.callsNote')}</p>
                   <label>
-                    <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} disabled={busy} /> I confirm
-                    that the candidate data is fictional and agree to additional API charges.
+                    <input type="checkbox" checked={confirm} onChange={(e) => setConfirm(e.target.checked)} disabled={busy} />{' '}
+                    {t('research.confirm')}
                   </label>
                   <button
                     type="button"
@@ -213,23 +210,23 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
                     onClick={() => void live()}
                     style={{ marginLeft: 12 }}
                   >
-                    Run 3 LLM calls
+                    {t('research.run')}
                   </button>
                 </>
               )}
-              <p>The full ranking appears only after all five new assessments are complete. Recorded and new scores are never mixed.</p>
+              <p>{t('research.rankingNote')}</p>
             </div>
           )}
-          <h3>Candidate Fit and required conditions · {tag}</h3>
+          <h3>{t('research.tableTitle', { tag })}</h3>
           <div style={{ overflowX: 'auto' }}>
             <table style={table}>
               <thead>
                 <tr>
-                  <th style={cell}>Rank</th>
-                  <th style={cell}>Fictional candidate</th>
-                  <th style={cell}>Fit / 100</th>
-                  <th style={cell}>Required conditions</th>
-                  <th style={cell}>Model</th>
+                  <th style={cell}>{t('research.col.rank')}</th>
+                  <th style={cell}>{t('research.candidate')}</th>
+                  <th style={cell}>{t('research.col.fit')}</th>
+                  <th style={cell}>{t('research.conditions')}</th>
+                  <th style={cell}>{t('research.col.model')}</th>
                 </tr>
               </thead>
               <tbody>
@@ -244,7 +241,7 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
                     <td style={cell}>
                       <Score value={r.fit} />
                     </td>
-                    <td style={cell}>{gate[r.qualification]}</td>
+                    <td style={cell}>{gate(r.qualification)}</td>
                     <td style={cell}>{r.model}</td>
                   </tr>
                 ))}
@@ -253,20 +250,16 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
           </div>
           {pair.length === 2 && (
             <div style={{ ...section, marginTop: 16 }}>
-              <h3>
-                Top two candidates · {pair[0].id} vs {pair[1].id}
-              </h3>
-              <p>
-                Fit difference: {number(pair[0].fit - pair[1].fit)} points. Each contribution equals the criterion score × weight ÷ 100.
-              </p>
+              <h3>{t('research.pairTitle', { a: pair[0].id, b: pair[1].id })}</h3>
+              <p>{t('research.pairNote', { diff: number(pair[0].fit - pair[1].fit) })}</p>
               <div style={{ overflowX: 'auto' }}>
                 <table style={table}>
                   <thead>
                     <tr>
-                      <th style={cell}>Criterion</th>
-                      <th style={cell}>{pair[0].id} Contribution</th>
-                      <th style={cell}>{pair[1].id} Contribution</th>
-                      <th style={cell}>Difference</th>
+                      <th style={cell}>{t('research.col.criterion')}</th>
+                      <th style={cell}>{t('research.col.contributionOf', { id: pair[0].id })}</th>
+                      <th style={cell}>{t('research.col.contributionOf', { id: pair[1].id })}</th>
+                      <th style={cell}>{t('research.col.difference')}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -291,26 +284,24 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
           {current && (
             <>
               <div style={{ ...section, marginTop: 16 }}>
-                <h3>
-                  {current.id} · Detailed assessment ({tag})
-                </h3>
+                <h3>{t('research.detailTitle', { id: current.id, tag })}</h3>
                 <p>
-                  Fit <strong>{number(current.fit)}</strong> / 100 · Required conditions <strong>{gate[current.qualification]}</strong> ·{' '}
-                  {current.model} · {current.effort}
+                  {t('research.fit')} <strong>{number(current.fit)}</strong> / 100 · {t('research.conditions')}{' '}
+                  <strong>{gate(current.qualification)}</strong> · {current.model} · {current.effort}
                 </p>
                 <details>
-                  <summary>Original CV (fictional candidate)</summary>
+                  <summary>{t('research.cvSummary')}</summary>
                   <pre style={{ whiteSpace: 'pre-wrap' }}>{current.cv}</pre>
                 </details>
                 <div style={{ overflowX: 'auto' }}>
                   <table style={table}>
                     <thead>
                       <tr>
-                        <th style={cell}>Criterion</th>
-                        <th style={cell}>Weight</th>
-                        <th style={cell}>Score</th>
-                        <th style={cell}>Contribution</th>
-                        <th style={cell}>Status</th>
+                        <th style={cell}>{t('research.col.criterion')}</th>
+                        <th style={cell}>{t('research.col.weight')}</th>
+                        <th style={cell}>{t('research.col.score')}</th>
+                        <th style={cell}>{t('research.col.contribution')}</th>
+                        <th style={cell}>{t('research.col.status')}</th>
                       </tr>
                     </thead>
                     <tbody>
@@ -318,41 +309,41 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
                         <tr key={r.criterion_id}>
                           <td style={cell}>
                             {criterionName(r.name)}
-                            {r.required ? ' (required)' : ''}
+                            {r.required ? t('research.requiredSuffix') : ''}
                           </td>
                           <td style={cell}>{r.weight}%</td>
                           <td style={cell}>{r.score}</td>
                           <td style={cell}>{number(r.contribution)}</td>
-                          <td style={cell}>{gate[r.condition]}</td>
+                          <td style={cell}>{gate(r.condition)}</td>
                         </tr>
                       ))}
                     </tbody>
                   </table>
                 </div>
-                <h4>Evidence links and verification targets (original responses)</h4>
+                <h4>{t('research.evidenceTitle')}</h4>
                 {current.assessment.map((r) => {
                   const s = current.structure.find((x) => x.criterion_id === r.criterion_id);
                   return (
                     <article key={r.criterion_id} style={{ borderTop: '1px solid #d5dce3', padding: '12px 0' }}>
                       <strong>
-                        {criterionName(r.name)} · {r.score} points · Contribution {number(r.contribution)}
+                        {t('research.evidenceLine', { name: criterionName(r.name), score: r.score, contribution: number(r.contribution) })}
                       </strong>
                       <p>{r.reason}</p>
-                      {r.related_months !== null && <p>Relevant experience: {r.related_months} months (LLM assessment)</p>}
+                      {r.related_months !== null && <p>{t('research.months', { n: r.related_months })}</p>}
                       {r.quotes.map((q, i) => (
                         <blockquote key={i} style={{ margin: '6px 0', padding: '8px 12px', borderLeft: '3px solid #176d60' }}>
-                          {q.text} <small>({q.exact ? 'Exact source match' : 'Mismatch: review needed'})</small>
+                          {q.text} <small>({q.exact ? t('research.exact') : t('research.mismatch')})</small>
                         </blockquote>
                       ))}
                       {r.verify.length > 0 && (
                         <p>
-                          <strong>Interview follow-up:</strong> {r.verify.join(' · ')}
+                          <strong>{t('research.followUp')}</strong> {r.verify.join(' · ')}
                         </p>
                       )}
                       {r.flags.length > 0 && <p style={{ color: '#a33' }}>{r.flags.map(reviewLabel).join(' · ')}</p>}
                       {s && (
                         <details>
-                          <summary>Job requirements and structured evidence</summary>
+                          <summary>{t('research.requirementSummary')}</summary>
                           <p>{s.requirement}</p>
                           {s.jd_quotes.map((q, i) => (
                             <blockquote key={i}>{q}</blockquote>
@@ -368,46 +359,45 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
                     </article>
                   );
                 })}
-                {current.warnings.length > 0 && <p role="status">Review warnings: {current.warnings.map(reviewLabel).join(' · ')}</p>}
-                <small>A literal source match does not establish factual truth or semantic validity.</small>
+                {current.warnings.length > 0 && (
+                  <p role="status">{t('research.warnings', { list: current.warnings.map(reviewLabel).join(' · ') })}</p>
+                )}
+                <small>{t('research.literalNote')}</small>
               </div>
               <div style={section}>
-                <h3>{current.id} · Assessment-informed interview questions</h3>
-                <p>
-                  v14 Method C: job description + CV + preceding assessment. Questions are displayed in their original language and are
-                  separate from the existing live voice interview engine.
-                </p>
+                <h3>{t('research.questionsTitle', { id: current.id })}</h3>
+                <p>{t('research.questionsNote')}</p>
                 {current.questions.map((q, i) => (
                   <article key={i} style={{ borderTop: '1px solid #d5dce3', padding: '12px 0' }}>
                     <strong>
-                      {i + 1}. {depth[q.depth]} · {criterionName(q.criterion_name)}
+                      {i + 1}. {t(depthKeys[q.depth])} · {criterionName(q.criterion_name)}
                     </strong>
                     <p>{q.question}</p>
-                    <p>Verification target: {q.target}</p>
-                    <p>Assessment follow-up: {q.assessment_verify.join(' · ') || 'None'}</p>
+                    <p>{t('research.target', { target: q.target })}</p>
+                    <p>{t('research.assessmentFollowUp', { list: q.assessment_verify.join(' · ') || t('research.none') })}</p>
                     {q.cv_quote && (
                       <blockquote>
-                        {q.cv_quote} ({q.quote_exact ? 'Exact source match' : 'Mismatch: review needed'})
+                        {q.cv_quote} ({q.quote_exact ? t('research.exact') : t('research.mismatch')})
                       </blockquote>
                     )}
                   </article>
                 ))}
                 <details>
-                  <summary>Experiment provenance</summary>
+                  <summary>{t('research.provenance')}</summary>
                   <p>
-                    Mode: {current.mode} · {current.method} · {current.model} · {current.effort}
+                    {t('research.modeLabel')} {current.mode} · {current.method} · {current.model} · {current.effort}
                   </p>
                   <p>
-                    Input SHA-256: <code style={{ overflowWrap: 'anywhere' }}>{current.input_sha256}</code>
+                    {t('research.inputSha')} <code style={{ overflowWrap: 'anywhere' }}>{current.input_sha256}</code>
                   </p>
                   <p>
-                    Assessment SHA-256: <code style={{ overflowWrap: 'anywhere' }}>{current.assessment_sha256}</code>
+                    {t('research.assessmentSha')} <code style={{ overflowWrap: 'anywhere' }}>{current.assessment_sha256}</code>
                   </p>
                   <p>
-                    Source run: {data.source_run} · {data.source_archive_sha256}
+                    {t('research.sourceRun')} {data.source_run} · {data.source_archive_sha256}
                   </p>
-                  <p>Protocol: {data.protocol_sha256}</p>
-                  <p>Processing time: {number(current.elapsed_seconds)} s (structuring + assessment + questions)</p>
+                  <p>{t('research.protocol', { sha: data.protocol_sha256 })}</p>
+                  <p>{t('research.elapsed', { s: number(current.elapsed_seconds) })}</p>
                   {current.fingerprints.map((f) => (
                     <p key={f} style={{ overflowWrap: 'anywhere' }}>
                       {f}

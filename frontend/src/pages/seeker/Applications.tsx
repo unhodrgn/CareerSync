@@ -29,7 +29,7 @@ export default function Applications() {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('');
 
-  const items = state.status === 'ok' ? state.data : [];
+  const items = useMemo(() => (state.status === 'ok' ? state.data : []), [state]);
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
     return items.filter((a) => {

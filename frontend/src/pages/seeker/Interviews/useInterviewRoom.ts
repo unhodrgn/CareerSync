@@ -2,11 +2,12 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ParticipantKind, Room, RoomEvent, type RemoteParticipant, type RemoteTrack } from 'livekit-client';
 import { api } from '@/api/client';
 import { errorText } from '@/api/errors';
+import type { Locale } from '@/components/common/locale';
 import { t } from '@/i18n';
 import type { SessionOut } from '@/types/interview';
 
 const READY_ATTRIBUTE = 'cs_ready';
-const AVATAR_IDENTITY = 'anam-avatar-agent';
+const AVATAR_IDENTITY = 'simli-avatar-agent';
 const PUBLISH_ON_BEHALF = 'lk.publish_on_behalf';
 const POLL_MS = 2000;
 const AGENT_JOIN_TIMEOUT_MS = 20000;
@@ -17,7 +18,7 @@ function isAvatarWorker(participant: RemoteParticipant): boolean {
 
 export type RoomState = 'idle' | 'connecting' | 'live' | 'ended';
 /** A new session for a job, or rejoining one that is still open. */
-export type StartWith = { rejoinId: number } | { jobId: number; consentVersion: string; depth: 1 | 2 | 3 };
+export type StartWith = { rejoinId: number } | { jobId: number; consentVersion: string; depth: 1 | 2 | 3; language: Locale };
 export type InterviewRoom = ReturnType<typeof useInterviewRoom>;
 
 /**
@@ -257,6 +258,7 @@ export function useInterviewRoom({ reloadHistory, onFinished }: { reloadHistory:
           consent_transcript: true,
           consent_version: what.consentVersion,
           depth: what.depth,
+          language: what.language,
         });
         createdOrRejoined = true;
         setSession(created.session);

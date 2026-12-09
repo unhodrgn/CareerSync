@@ -19,7 +19,7 @@ export function localizeAiNotice(notice: string): string {
 }
 
 /**
- * Shown wherever AI output appears (CLAUDE.md AI rule 6), in the AI style (the blue AI pill, DESIGN.md AI markers).
+ * Shown wherever AI output appears (AI rule 6), in the AI style (the blue AI pill, DESIGN.md AI markers).
  */
 export function AiNotice({ notice, method, inBox = false }: { notice: string; method?: string; inBox?: boolean }) {
   const label = methodLabel(method);

@@ -1,13 +1,13 @@
 import { useState } from 'react';
 import { api } from '@/api/client';
-import { errorCode } from '@/api/errors';
+import { errorCode, errorText } from '@/api/errors';
 import { useApi } from '@/api/useApi';
 import { useAuth } from '@/auth/AuthContext';
 import { InitialsAvatar, StatusPill } from '@/components/common/DesignBlocks';
 import { formatDate, monthsLabel } from '@/components/common/format';
-import { DocumentIcon, UploadIcon } from '@/components/common/icons';
+import { DocumentIcon, TrashIcon, UploadIcon } from '@/components/common/icons';
 import { cx } from '@/components/common/Page';
-import { ErrorPanel, Loading } from '@/components/common/States';
+import { ErrorPanel, InlineError, Loading } from '@/components/common/States';
 import { t } from '@/i18n';
 import w from '@/styles/workspace.module.css';
 import type { CvOut } from '@/types/cv';
@@ -40,12 +40,29 @@ export default function Cv() {
   const [tab, setTab] = useState<CvTab>('evaluation');
   const [originalOpen, setOriginalOpen] = useState(false);
   const [savedId, setSavedId] = useState<number | null>(null);
+  const [deleteAsk, setDeleteAsk] = useState(false);
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
   const { fileRef, pick, onFile, onDropFiles, uploading, uploadError } = useCvUpload((next) => {
     setData(next);
     setTab('cv');
   });
 
   const cv = state.status === 'ok' ? state.data : null;
+
+  const deleteCv = async (profileId: number) => {
+    setDeleteBusy(true);
+    setDeleteError(null);
+    try {
+      await api.deleteCv(profileId);
+      setDeleteAsk(false);
+      reload(); // the next newest CV, or the upload screen
+    } catch (err) {
+      setDeleteError(errorText(err));
+    } finally {
+      setDeleteBusy(false);
+    }
+  };
   const openToWork = prefs.state.status === 'ok' && prefs.state.data.profile_public;
   const recoList = recos.state.status === 'ok' && recos.state.data ? recos.state.data.items : [];
 
@@ -90,8 +107,29 @@ export default function Cv() {
                 <UploadIcon width={15} height={15} />
                 {t('m6.cv.uploadNew')}
               </button>
+              {!deleteAsk && (
+                <button type="button" className={w.btnOutline} onClick={() => (setDeleteAsk(true), setDeleteError(null))}>
+                  <TrashIcon width={15} height={15} />
+                  {t('cv.delete.open')}
+                </button>
+              )}
             </div>
           </section>
+
+          {deleteAsk && (
+            <section className={w.card} role="alert" style={{ padding: '16px 22px', display: 'grid', gap: 10 }}>
+              <p style={{ margin: 0 }}>{t('cv.delete.confirm', { file: cv.file_name })}</p>
+              {deleteError && <InlineError>{deleteError}</InlineError>}
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+                <button type="button" className={w.btnInk} disabled={deleteBusy} onClick={() => void deleteCv(cv.id)}>
+                  {deleteBusy ? t('cv.delete.deleting') : t('cv.delete.submit')}
+                </button>
+                <button type="button" className={w.btnOutline} disabled={deleteBusy} onClick={() => setDeleteAsk(false)}>
+                  {t('common.cancel')}
+                </button>
+              </div>
+            </section>
+          )}
 
           {uploadError != null && <UploadError error={uploadError} />}
 

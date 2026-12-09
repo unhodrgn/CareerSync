@@ -14,7 +14,8 @@ from ai.career.resources import Resource, Resources
 from ai.guardrails.cv_clean import escape_tags
 from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
-from ai.parsing.extract import PROMPT_DIR
+from ai.lang import DEFAULT_LANGUAGE, say, written_in
+from ai.parsing.extract import prompt
 
 log = logging.getLogger(__name__)
 
@@ -43,27 +44,64 @@ class RoadmapLlmOut(BaseModel):
     steps: list[_LlmStep] = Field(max_length=MAX_STEPS)
 
 
+# The template steps, in the seeker's language (D119)
+TEXTS = {
+    "certificate_goal": {"en": "Earn {name}", "ko": "{name} 취득", "vi": "Đạt chứng chỉ {name}"},
+    "certificate_schedule": {
+        "en": "Check the exam schedule and syllabus",
+        "ko": "시험 일정과 출제 범위 확인",
+        "vi": "Xem lịch thi và nội dung thi",
+    },
+    "certificate_practice": {
+        "en": "Practice with past and sample questions",
+        "ko": "기출 및 예상 문제로 연습",
+        "vi": "Luyện tập với đề thi cũ và đề mẫu",
+    },
+    "certificate_cv": {
+        "en": "Add the credential to your CV once earned",
+        "ko": "취득 후 CV에 자격증 추가",
+        "vi": "Bổ sung chứng chỉ vào CV sau khi đạt được",
+    },
+    "skill_goal": {
+        "en": "Build foundational hands-on skills in {name}",
+        "ko": "{name} 기초 실무 역량 쌓기",
+        "vi": "Xây dựng kỹ năng thực hành nền tảng về {name}",
+    },
+    "skill_docs": {
+        "en": "Learn the core concepts and usage from the official {name} documentation",
+        "ko": "{name} 공식 문서로 핵심 개념과 사용법 익히기",
+        "vi": "Học các khái niệm cốt lõi và cách dùng {name} từ tài liệu chính thức",
+    },
+    "skill_project": {
+        "en": "Build a small project using {name}",
+        "ko": "{name}을(를) 활용한 작은 프로젝트 만들기",
+        "vi": "Làm một dự án nhỏ sử dụng {name}",
+    },
+    "skill_cv": {
+        "en": "Summarize the outcomes in your CV and portfolio",
+        "ko": "결과를 CV와 포트폴리오에 정리하기",
+        "vi": "Tóm tắt kết quả vào CV và portfolio",
+    },
+}
+
+
 def _clean(text: str, limit: int) -> str:
     return " ".join(_URL.sub("", text).split())[:limit]
 
 
-def _rules_text(gap: Gap) -> tuple[str, tuple[str, ...]]:
+def _rules_text(gap: Gap, language: str = DEFAULT_LANGUAGE) -> tuple[str, tuple[str, ...]]:
+    def text(key: str) -> str:
+        return say(TEXTS[key], language, name=gap.name)
+
     if gap.kind == "certificate":
-        return f"Earn {gap.name}", ("Check the exam schedule and syllabus", "Practice with past and sample questions", "Add the credential to your CV once earned")
-    return (
-        f"Build foundational hands-on skills in {gap.name}",
-        (
-            f"Learn the core concepts and usage from the official {gap.name} documentation",
-            f"Build a small project using {gap.name}",
-            "Summarize the outcomes in your CV and portfolio",
-        ),
-    )
+        return text("certificate_goal"), (text("certificate_schedule"), text("certificate_practice"), text("certificate_cv"))
+    return text("skill_goal"), (text("skill_docs"), text("skill_project"), text("skill_cv"))
 
 
-def roadmap_rules(gaps: list[Gap], resources: Resources) -> list[Step]:
+def roadmap_rules(gaps: list[Gap], resources: Resources, language: str = DEFAULT_LANGUAGE) -> list[Step]:
     steps = []
     for i, gap in enumerate(gaps[:MAX_STEPS], start=1):
-        goal, activities = _rules_text(gap)
+        goal, activities = _rules_text(gap, language)
         steps.append(Step(i, gap.name, gap.kind, goal, activities, tuple(resources.for_gap(gap.name, gap.kind))))
     return steps
 
@@ -76,7 +114,7 @@ def _llm_input(job_title: str, job_text: str, criteria: list[str], gaps: list[Ga
     return "\n".join(parts)
 
 
-def _finalize_roadmap(gaps: list[Gap], out: RoadmapLlmOut, resources: Resources) -> list[Step]:
+def _finalize_roadmap(gaps: list[Gap], out: RoadmapLlmOut, resources: Resources, language: str = DEFAULT_LANGUAGE) -> list[Step]:
     by_name = {g.name.casefold(): g for g in gaps[:MAX_STEPS]}
     written: dict[str, tuple[str, tuple[str, ...]]] = {}
     for s in out.steps:
@@ -92,18 +130,27 @@ def _finalize_roadmap(gaps: list[Gap], out: RoadmapLlmOut, resources: Resources)
     steps = []
     for i, gap in enumerate(gaps[:MAX_STEPS], start=1):
         # Gaps the model skipped keep the template, so every gap gets a step
-        goal, activities = written.get(gap.name) or _rules_text(gap)
+        goal, activities = written.get(gap.name) or _rules_text(gap, language)
         steps.append(Step(i, gap.name, gap.kind, goal, activities, tuple(resources.for_gap(gap.name, gap.kind))))
     return steps
 
 
 def roadmap_llm(
-    gaps: list[Gap], job_title: str, job_text: str, criteria: list[str], have: list[str], resources: Resources, llm: LLMClient
+    gaps: list[Gap],
+    job_title: str,
+    job_text: str,
+    criteria: list[str],
+    have: list[str],
+    resources: Resources,
+    llm: LLMClient,
+    language: str = DEFAULT_LANGUAGE,
 ) -> list[Step]:
     """LLM steps, validated. Raises LLMError when nothing usable comes back."""
-    prompt = (PROMPT_DIR / "roadmap.md").read_text(encoding="utf-8")
-    out = llm.complete_json(prompt, _llm_input(job_title, job_text, criteria, gaps, have), RoadmapLlmOut, max_tokens=2000)
-    return _finalize_roadmap(gaps, out, resources)
+    system = prompt("roadmap.md", language)
+    out = llm.complete_json(system, _llm_input(job_title, job_text, criteria, gaps, have), RoadmapLlmOut, max_tokens=2000)
+    if not written_in([" ".join([s.goal, *s.activities]) for s in out.steps], language):  # skill names stay as they are
+        raise LLMError("wrong_language")
+    return _finalize_roadmap(gaps, out, resources, language)
 
 
 def make_roadmap(
@@ -114,14 +161,15 @@ def make_roadmap(
     have: list[str],
     resources: Resources,
     llm: LLMClient | None,
+    language: str = DEFAULT_LANGUAGE,
 ) -> tuple[list[Step], str]:
-    """(steps, method); method is "llm:<model>" or "rules". LLM failures fall back to the template."""
+    """(steps, method); method is "llm:<model>" or "rules". LLM failures fall back to the template. Text in `language`."""
     if llm is not None and gaps:
         try:
-            return roadmap_llm(gaps, job_title, job_text, criteria, have, resources, llm), f"llm:{llm.model}"
+            return roadmap_llm(gaps, job_title, job_text, criteria, have, resources, llm, language), f"llm:{llm.model}"
         except LLMError as e:
             log.warning("roadmap by LLM failed, using the template: %s", type(e).__name__)
             telemetry.fallback("roadmap", "llm_error")
-    return roadmap_rules(gaps, resources), "rules"
+    return roadmap_rules(gaps, resources, language), "rules"
 
 

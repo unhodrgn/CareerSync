@@ -9,6 +9,9 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from app.schemas.application import AI_NOTICE
 
+# The product languages, as `ai.lang.Language` (D119): written out because these schemas import nothing from `ai`
+Language = Literal["en", "ko", "vi"]
+
 
 class ConsentItemOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -51,6 +54,7 @@ class InterviewCreateIn(BaseModel):
     consent_transcript: object = Field(default=None, description="Must be exactly `true`: consent to store the masked transcript (D65)")
     consent_version: object = Field(default=None, description="The `version` of `GET /api/interview-consent` that the seeker was shown")
     depth: Literal[1, 2, 3] = Field(default=2, description="Question depth chosen by the seeker: 1 introductory, 2 applied, 3 advanced (D93)")
+    language: Language | None = Field(default=None, description="Language of the interview and its feedback (D119); default: the seeker's UI language")
 
     @field_validator("depth", mode="before")
     @classmethod
@@ -95,6 +99,7 @@ class SessionOut(BaseModel):
     end_reason: str | None
     plan_method: str | None
     depth: int | None
+    language: Language
     max_seconds: int | None
     created_at: datetime
     started_at: datetime | None

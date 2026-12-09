@@ -67,7 +67,7 @@ class Evaluation(Base):
     cv_profile_id: Mapped[int] = mapped_column(ForeignKey("cv_profiles.id", ondelete="CASCADE"), index=True)
     status: Mapped[str] = mapped_column(String(10), default=EvaluationStatus.PENDING, server_default="pending")
     error: Mapped[str] = mapped_column(Text, default="", server_default="")
-    # What produced the scores, stored with every result (CLAUDE.md AI rule 11)
+    # What produced the scores, stored with every result (AI rule 11)
     llm_model: Mapped[str] = mapped_column(String(60), default="", server_default="")
     embedding_model: Mapped[str] = mapped_column(String(100), default="", server_default="")
     prompt_version: Mapped[str] = mapped_column(String(20), default="", server_default="")

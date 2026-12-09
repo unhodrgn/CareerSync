@@ -232,7 +232,7 @@ def test_the_create_route_contract():
     assert post["responses"]["201"]["content"]["application/json"]["schema"] == {"$ref": "#/components/schemas/CreatedSessionOut"}
     schemas = spec["components"]["schemas"]
     body = schemas["InterviewCreateIn"]
-    assert set(body["properties"]) == {"consent_transcript", "consent_version", "depth"} and body["additionalProperties"] is False
+    assert set(body["properties"]) == {"consent_transcript", "consent_version", "depth", "language"} and body["additionalProperties"] is False
     assert "required" not in body  # all optional: a missing consent is the service's 409, depth defaults to 2
     for consent_field in ("consent_transcript", "consent_version"):
         prop = body["properties"][consent_field]
@@ -249,7 +249,7 @@ def test_the_create_route_contract():
     assert created["properties"]["session"] == {"$ref": "#/components/schemas/SessionOut"}
     session = schemas["SessionOut"]
     assert set(session["properties"]) == {
-        "id", "job_id", "job_title", "status", "end_reason", "plan_method", "depth", "max_seconds", "created_at", "started_at", "ended_at", "active_until",
+        "id", "job_id", "job_title", "status", "end_reason", "plan_method", "depth", "language", "max_seconds", "created_at", "started_at", "ended_at", "active_until",
         "expires_at", "joinable", "accepting_turns", "end_grace_open", "feedback_status", "topics", "turns", "notice",
     }
     assert set(session["required"]) == set(session["properties"]) - {"notice"}

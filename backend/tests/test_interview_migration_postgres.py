@@ -52,6 +52,15 @@ def run(engine, step: str) -> None:
             getattr(module, step)()
 
 
+def later(engine) -> None:
+    """What later migrations added to these tables, as they added it, so the migrated tables reach the models (0021: the session
+    language, D119)."""
+    with engine.begin() as connection:
+        with Operations.context(MigrationContext.configure(connection)) as op:
+            op.add_column("interview_sessions", sa.Column("language", sa.String(2), nullable=False, server_default="en"))
+            op.create_check_constraint("ck_interview_sessions_language", "interview_sessions", "language IN ('en', 'ko', 'vi')")
+
+
 def earlier_tables() -> list[str]:
     return [t.name for t in Base.metadata.sorted_tables if t.name not in NEW]
 
@@ -111,6 +120,7 @@ def test_postgres_the_migration_goes_down_to_the_previous_schema_and_up_again_to
         assert application_tables(engine) == set(earlier_tables()), f"{cycle}: after the downgrade only the earlier tables are left"
         assert snapshot(engine, earlier_tables()) == earlier, f"{cycle}: the downgrade touched an earlier table"
         run(engine, "upgrade")
+        later(engine)
         assert application_tables(engine) == set(earlier_tables()) | set(NEW), cycle
         assert snapshot(engine, earlier_tables()) == earlier, f"{cycle}: the upgrade touched an earlier table"
         same_schema(snapshot(engine, NEW), models, cycle)
@@ -121,6 +131,7 @@ def test_postgres_alembic_finds_no_drift_between_the_migrated_tables_and_the_mod
     engine = db.get_bind()
     run(engine, "downgrade")
     run(engine, "upgrade")
+    later(engine)
     with engine.connect() as connection:
         # Types are compared here; the defaults are compared exactly by the snapshot of the test above
         diffs = compare_metadata(MigrationContext.configure(connection, opts={"compare_type": True}), Base.metadata)
@@ -143,6 +154,7 @@ def built(db, request):
     if request.param == "migration":
         run(engine, "downgrade")
         run(engine, "upgrade")
+        later(engine)
     return engine
 
 
@@ -235,15 +247,20 @@ def test_postgres_there_are_five_foreign_keys_each_one_cascades_and_the_quota_ha
 
 
 EXPECTED_CHECKS = {
-    "interview_sessions": {"ck_interview_sessions_status", "ck_interview_sessions_feedback_attempts", "ck_interview_sessions_feedback_method"},
+    "interview_sessions": {
+        "ck_interview_sessions_status",
+        "ck_interview_sessions_feedback_attempts",
+        "ck_interview_sessions_feedback_method",
+        "ck_interview_sessions_language",
+    },
     "interview_turns": {"ck_interview_turns_seq", "ck_interview_turns_role", "ck_interview_turns_item_index", "ck_interview_turns_text_len"},
     "interview_quota": {"ck_interview_quota_kind", "ck_interview_quota_limit", "ck_interview_quota_used"},
 }
 
 
 @PG
-def test_postgres_the_ten_check_constraints_exist_by_name(built):
+def test_postgres_the_eleven_check_constraints_exist_by_name(built):
     inspector = inspect(built)
     found = {table: {c["name"] for c in inspector.get_check_constraints(table)} for table in NEW}
     assert found == EXPECTED_CHECKS
-    assert sum(len(names) for names in found.values()) == 10
+    assert sum(len(names) for names in found.values()) == 11

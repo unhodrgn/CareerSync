@@ -13,14 +13,26 @@ import {
   VideoIcon,
 } from '@/components/common/icons';
 import { cx } from '@/components/common/Page';
+import { LOCALE_META, SUPPORTED_LOCALES, type Locale } from '@/components/common/locale';
 import { InlineError, Loading } from '@/components/common/States';
-import { t } from '@/i18n';
+import { t, type MessageKey } from '@/i18n';
 import w from '@/styles/workspace.module.css';
 import type { ConsentTextOut, SessionSummaryOut } from '@/types/interview';
 import type { JobListItem } from '@/types/job';
 import css from './Interviews.module.css';
 import { DEPTH_OPTIONS, formatElapsed, isActiveSessionStatus, sessionStatusLabel, TOPIC_TONE, topicLabel } from './labels';
 import type { InterviewRoom } from './useInterviewRoom';
+
+// The transcript consent in the interface language: one key per item of GET /api/interview-consent (same version in every language)
+const CONSENT_ITEMS: Record<string, MessageKey> = {
+  processing: 'interview.consent.processing',
+  processors: 'interview.consent.processors',
+  purpose: 'interview.consent.purpose',
+  retention: 'interview.consent.retention',
+  access: 'interview.consent.access',
+  deletion: 'interview.consent.deletion',
+  separate: 'interview.consent.separate',
+};
 
 export type Depth = 1 | 2 | 3;
 
@@ -50,7 +62,7 @@ export function OpenSessionBanner({
             {t('m6.sInt.rejoin')}
           </button>
         )}
-        <button type="button" className={w.btnSecondary} disabled={busy} onClick={onEnd}>
+        <button type="button" className={w.btnOutline} disabled={busy} onClick={onEnd}>
           {t('m6.sInt.endBtn')}
         </button>
       </div>
@@ -78,7 +90,7 @@ export function EndedBanner({ statusMsg, onViewFeedback }: { statusMsg: string; 
   );
 }
 
-/** Before a session (or after one ended): the camera/mic preview stage and the role, depth and consent choices. */
+/** Before a session (or after one ended): the camera/mic preview stage and the role, depth, language and consent choices. */
 export function Lobby({
   room,
   jobs,
@@ -88,6 +100,8 @@ export function Lobby({
   onJob,
   depth,
   onDepth,
+  language,
+  onLanguage,
   consent,
   agreed,
   onAgreed,
@@ -101,6 +115,8 @@ export function Lobby({
   onJob: (id: number) => void;
   depth: Depth;
   onDepth: (depth: Depth) => void;
+  language: Locale;
+  onLanguage: (language: Locale) => void;
   consent: ApiState<ConsentTextOut>;
   agreed: boolean;
   onAgreed: (agreed: boolean) => void;
@@ -202,6 +218,25 @@ export function Lobby({
             </div>
           </div>
 
+          {/* Interview language (D119): defaults to the UI language */}
+          <div className={w.filterField}>
+            <label htmlFor="interview-language-select" className={w.filterLabel}>
+              {t('m6.sInt.languageLabel')}
+            </label>
+            <select
+              id="interview-language-select"
+              className={cx(w.jobSelect, css.roleSelect)}
+              value={language}
+              onChange={(e) => onLanguage(e.target.value as Locale)}
+            >
+              {SUPPORTED_LOCALES.map((x) => (
+                <option key={x} value={x} lang={x}>
+                  {LOCALE_META[x].nativeLabel}
+                </option>
+              ))}
+            </select>
+          </div>
+
           {/* Compact Collapsible Consent */}
           {consent.status === 'ok' && (
             <div className={css.consentBox}>
@@ -218,7 +253,9 @@ export function Lobby({
               {termsOpen && (
                 <ul className={css.termsList}>
                   {consent.data.items.map((it) => (
-                    <li key={it.key}>{it.text}</li>
+                    <li key={it.key}>
+                      {CONSENT_ITEMS[it.key] ? t(CONSENT_ITEMS[it.key], { days: consent.data.retention_days }) : it.text}
+                    </li>
                   ))}
                 </ul>
               )}

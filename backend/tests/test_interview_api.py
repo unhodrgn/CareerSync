@@ -72,7 +72,7 @@ def test_consent_a_seeker_gets_the_text_and_version_the_service_has(client, worl
     }
     body = response.json()
     assert body["version"] == settings.INTERVIEW_CONSENT_VERSION and body["retention_days"] == settings.INTERVIEW_RETENTION_DAYS
-    assert [item["key"] for item in body["items"]] == ["processing", "purpose", "retention", "access", "deletion", "separate"]
+    assert [item["key"] for item in body["items"]] == ["processing", "processors", "purpose", "retention", "access", "deletion", "separate"]
     assert "notice" not in body  # static text, no AI result
 
 
