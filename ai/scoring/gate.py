@@ -5,7 +5,7 @@ text explicitly shows one is not met, REVIEW when the information is missing, co
 requirement in the MVP is `job_postings.min_experience_years` (NULL or 0 = no requirement); criteria, their scores and
 preferred items are never read, so a criterion scored 0 cannot cause FAIL.
 
-Experience comes from the masked CV text only, never from the editable profile (CLAUDE.md AI rule 14): employment
+Experience comes from the masked CV text only, never from the editable profile (AI rule 14): employment
 periods first (`verified_experience`), the stated total (`stated_experience_candidates`, D48) only when the text has no
 period. Ambiguity can block PASS but never produces FAIL. Pure, rules only: no LLM, no database.
 

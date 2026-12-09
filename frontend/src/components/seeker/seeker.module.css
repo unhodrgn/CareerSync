@@ -2,128 +2,7 @@
    one mint accent and the dark gradient for match scores. Amber still means a skill the CV
    lacks, and nothing else. Job cards and the match panel have their own modules (jobCard, match). */
 
-/* ── Job list ── */
-
-.search {
-  position: relative;
-}
-
-.search svg {
-  position: absolute;
-  top: 13px;
-  left: 16px;
-  color: var(--ds-ink-2);
-  pointer-events: none;
-}
-
-.search input {
-  padding-left: 44px;
-  border-radius: var(--ds-radius-pill);
-}
-
-/* A job row in a list: the job icon tile, then the title and company */
-.jobCell {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-3);
-}
-
-/* A job's title as a link (applications, offers) */
-.jobMain {
-  min-width: 0;
-  display: grid;
-  gap: 6px;
-}
-
-.jobTitle {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  color: var(--ds-ink);
-  text-decoration: none;
-  font-size: var(--ds-text-heading);
-  font-weight: var(--ds-weight-bold);
-  line-height: 1.35;
-  letter-spacing: -0.02em;
-}
-
-a.jobTitle:hover {
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 4px;
-}
-
 /* ── Job detail ── */
-
-.detail {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  align-items: start;
-  gap: var(--ds-space-6);
-}
-
-.aside {
-  position: sticky;
-  /* Below anything sticky the shell keeps at the top (--shell-top is 0 in this design) */
-  top: calc(var(--shell-top, 0px) + var(--ds-space-6));
-  display: grid;
-  gap: var(--ds-space-4);
-}
-
-.detailMain {
-  min-width: 0;
-}
-
-.jobHead {
-  margin-bottom: var(--ds-space-5);
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-4);
-}
-
-.jobHeadText {
-  min-width: 0;
-  display: grid;
-  gap: var(--ds-space-2);
-}
-
-/* The job is the page's subject: the largest title on the page */
-.jobHeadTitle {
-  margin: 0;
-  font-size: 26px;
-  font-weight: var(--ds-weight-bold);
-  line-height: 1.25;
-  letter-spacing: -0.03em;
-  color: var(--ds-ink);
-}
-
-.facts {
-  margin: 0;
-  padding-bottom: var(--ds-space-5);
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--ds-space-2) var(--ds-space-8);
-  border-bottom: 1px solid var(--ds-line);
-  font-size: var(--ds-text-body);
-}
-
-.facts div {
-  display: flex;
-  align-items: baseline;
-  gap: 10px;
-}
-
-.facts dt {
-  font-size: var(--ds-text-meta);
-  color: var(--ds-muted);
-}
-
-.facts dd {
-  margin: 0;
-  font-weight: var(--ds-weight-medium);
-  color: var(--ds-ink);
-}
 
 .jd {
   margin-top: var(--ds-space-6);
@@ -236,13 +115,6 @@ a.jobTitle:hover {
   color: var(--ds-ink);
 }
 
-/* The heading of an AI box: the AI pill before the title */
-.aiTitle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
 .asideBlock {
   display: grid;
   gap: var(--ds-space-4);
@@ -254,36 +126,6 @@ a.jobTitle:hover {
   border-top: 1px solid var(--ds-line);
 }
 
-.prepLink {
-  padding-top: var(--ds-space-3);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  border-top: 1px solid var(--ds-line);
-  color: var(--ds-accent-text);
-  font-size: var(--ds-text-meta);
-  font-weight: var(--ds-weight-bold);
-  text-decoration: none;
-}
-
-.prepLink:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.fullWidth {
-  width: 100%;
-}
-
-.appliedLine {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: var(--ds-text-caption);
-  color: var(--ds-muted);
-  font-variant-numeric: tabular-nums;
-}
-
 /* ── Recommendations ── */
 
 /* The AI notice and the score note above a list of scored jobs */
@@ -293,129 +135,6 @@ a.jobTitle:hover {
   gap: var(--ds-space-1);
 }
 
-/* A section heading inside a page (e.g. open / past offers) */
-.groupHead {
-  margin: 0 0 var(--ds-space-3);
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  font-size: var(--ds-text-heading);
-  font-weight: var(--ds-weight-bold);
-  letter-spacing: -0.02em;
-  color: var(--ds-ink);
-}
-
-/* One line under the Recommended jobs lead while the talent opt-in is off */
-.talentHint {
-  margin: var(--ds-space-3) 0 0;
-  font-size: var(--ds-text-meta);
-  line-height: 1.55;
-  color: var(--ds-ink-2);
-}
-
-.pendingLine {
-  margin: 0 0 var(--ds-space-4);
-  padding: var(--ds-space-2) var(--ds-space-2) var(--ds-space-2) var(--ds-space-4);
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-surface);
-  box-shadow: var(--ds-shadow-card);
-  font-size: var(--ds-text-meta);
-  color: var(--ds-ink-2);
-}
-
-.pendingLine svg {
-  color: var(--ds-accent-text);
-}
-
-.pendingLine button {
-  margin-left: auto;
-}
-
-/* ── Recommended jobs: the seeker's preferences as chips above the result (DESIGN.md Preference chips) ── */
-
-.prefBar {
-  margin-bottom: var(--ds-space-4);
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-3);
-}
-
-.prefLabel {
-  flex: none;
-  font-size: var(--ds-text-meta);
-  font-weight: var(--ds-weight-bold);
-  color: var(--ds-ink-2);
-}
-
-.prefChips {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px 18px;
-}
-
-/* What the list was matched against, written as facts (the job card's facts row), not as filter buttons:
-   no fill, no height, nothing to press */
-.prefChip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--ds-ink);
-  font-size: var(--ds-text-meta);
-  font-weight: var(--ds-weight-medium);
-  white-space: nowrap;
-}
-
-.prefChip svg {
-  flex: none;
-  color: var(--ds-muted);
-}
-
-/* "+N" and the pencil are real controls: white tool chips */
-.prefTool {
-  flex: none;
-  min-height: 36px;
-  min-width: 36px;
-  padding: 0 10px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  border: 0;
-  border-radius: var(--ds-radius-chip);
-  background: var(--ds-surface);
-  box-shadow: var(--ds-shadow-card);
-  color: var(--ds-ink);
-  font: inherit;
-  font-size: var(--ds-text-meta);
-  font-weight: var(--ds-weight-medium);
-  text-decoration: none;
-  cursor: pointer;
-  transition:
-    background-color 150ms var(--ease-out),
-    transform 150ms var(--ease-out);
-}
-
-.prefTool:hover {
-  background: var(--ds-chip-hover);
-}
-
-.prefTool:active {
-  transform: scale(0.95);
-}
-
-.prefNone {
-  font-size: var(--ds-text-meta);
-  color: var(--ds-muted);
-}
-
 /* ── CV ── */
 
 /* The CV page uses the same content width as every other page */
@@ -423,20 +142,6 @@ a.jobTitle:hover {
   display: grid;
   gap: var(--ds-space-4);
   align-content: start;
-}
-
-.cvHead {
-  padding: var(--ds-space-5) var(--ds-space-6);
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-4);
-}
-
-.cvHeadText {
-  min-width: 0;
-  flex: 1;
-  display: grid;
-  gap: 4px;
 }
 
 /* Bottom bar while editing: the save action stays in reach on a long form */
@@ -506,26 +211,6 @@ a.jobTitle:hover {
   border-radius: 50%;
   background: var(--ds-accent-wash);
   color: var(--ds-accent-text);
-}
-
-.fileIcon {
-  flex: none;
-  width: 48px;
-  height: 48px;
-  display: grid;
-  place-items: center;
-  border-radius: var(--ds-radius-card);
-  background: var(--ds-accent-wash);
-  color: var(--ds-accent-text);
-}
-
-.fileName {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  font-size: var(--ds-text-heading);
-  font-weight: var(--ds-weight-bold);
-  color: var(--ds-ink);
 }
 
 .section + .section {
@@ -873,143 +558,6 @@ a.jobTitle:hover {
   color: var(--ds-ink);
 }
 
-/* ── Offers ── */
-
-.offer {
-  padding: var(--ds-space-6);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: var(--ds-space-4) var(--ds-space-6);
-  border-radius: calc(var(--ds-radius-card) + 4px);
-  background: var(--ds-surface);
-  box-shadow: var(--ds-shadow-card);
-}
-
-.offer + .offer {
-  margin-top: var(--ds-space-3);
-}
-
-/* Past offers: compact rows in one card */
-.pastSection {
-  margin-top: var(--ds-space-7);
-}
-
-.pastList {
-  padding: 0 var(--ds-space-6);
-  border-radius: calc(var(--ds-radius-card) + 4px);
-  background: var(--ds-surface);
-  box-shadow: var(--ds-shadow-card);
-}
-
-.offerPast {
-  padding: var(--ds-space-4) 0;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: start;
-  gap: var(--ds-space-4);
-}
-
-.offerPast + .offerPast {
-  border-top: 1px solid var(--ds-line);
-}
-
-.offerPast .offerMain {
-  gap: 4px;
-}
-
-.offerPastTitle {
-  font-size: var(--ds-text-body);
-  font-weight: var(--ds-weight-bold);
-}
-
-.offerPastTitle .jobTitle {
-  font-size: inherit;
-}
-
-.offersNotice {
-  margin-bottom: var(--ds-space-4);
-}
-
-.offersNotice:focus {
-  outline: none;
-}
-
-.offerMain {
-  min-width: 0;
-  display: grid;
-  gap: var(--ds-space-2);
-}
-
-.offerCompany {
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  font-size: var(--ds-text-caption);
-  color: var(--ds-muted);
-}
-
-.offerCompany strong {
-  font-size: var(--ds-text-meta);
-  font-weight: var(--ds-weight-bold);
-  color: var(--ds-ink);
-}
-
-.offerTitle {
-  margin: 0;
-  font-size: var(--ds-text-card-title);
-  font-weight: var(--ds-weight-bold);
-  letter-spacing: -0.02em;
-  color: var(--ds-ink);
-}
-
-.offerMessage {
-  margin: 4px 0 0;
-  max-width: 48em;
-  font-size: var(--ds-text-body);
-  line-height: 1.7;
-  color: var(--ds-ink-2);
-}
-
-.offerSide {
-  display: grid;
-  justify-items: end;
-  align-content: start;
-  gap: var(--ds-space-2);
-  font-size: 12.5px;
-  color: var(--ds-muted);
-  text-align: right;
-  font-variant-numeric: tabular-nums;
-}
-
-.offerActions {
-  grid-column: 1 / -1;
-  padding-top: var(--ds-space-4);
-  display: flex;
-  justify-content: flex-end;
-  gap: var(--ds-space-2);
-  border-top: 1px solid var(--ds-line);
-}
-
-.offerConfirm {
-  grid-column: 1 / -1;
-}
-
-.publicLine {
-  margin: var(--ds-space-3) 0 0;
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  font-size: var(--ds-text-meta);
-  color: var(--ds-ink-2);
-}
-
-.publicDot {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: var(--ds-accent);
-}
-
 /* ── Preferences and account ── */
 
 .twoCol {
@@ -1026,38 +574,9 @@ a.jobTitle:hover {
   gap: var(--ds-space-4);
 }
 
-/* What companies see and do not see: two rows under a hairline, no boxes */
-.visibility {
-  margin: var(--ds-space-4) 0 0;
-  padding-top: var(--ds-space-4);
-  display: grid;
-  gap: var(--ds-space-3);
-  border-top: 1px solid var(--ds-line);
-}
-
-.visibility dt {
-  margin-bottom: 2px;
-  font-size: var(--ds-text-caption);
-  font-weight: var(--ds-weight-bold);
-  color: var(--ds-ink);
-}
-
-.visibility dd {
-  margin: 0;
-  font-size: var(--ds-text-caption);
-  line-height: 1.6;
-  color: var(--ds-ink-2);
-}
-
 /* Turning the opt-in on: the confirm carries the shown/hidden lists, so they are read at the moment of choice */
 .publicConfirm {
   margin-top: var(--ds-space-4);
-}
-
-.visibilityInConfirm {
-  margin: 0;
-  padding: 0;
-  border-top: 0;
 }
 
 .publicResult {
@@ -1068,34 +587,6 @@ a.jobTitle:hover {
 .publicResult:empty {
   min-height: 0;
   margin-top: 0;
-}
-
-.dl {
-  margin: 0;
-  display: grid;
-  grid-template-columns: 140px minmax(0, 1fr);
-  gap: var(--ds-space-3) var(--ds-space-4);
-  font-size: var(--ds-text-body);
-}
-
-.dl dt {
-  color: var(--ds-muted);
-}
-
-.dl dd {
-  margin: 0;
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-2);
-  font-weight: var(--ds-weight-bold);
-  color: var(--ds-ink);
-}
-
-.saveRow {
-  margin-top: var(--ds-space-5);
-  display: flex;
-  align-items: center;
-  gap: var(--ds-space-3);
 }
 
 /* ── Motion (DESIGN.md Motion) ── */
@@ -1120,22 +611,12 @@ a.jobTitle:hover {
 }
 
 @media (max-width: 880px) {
-  .detail,
   .prepGrid,
   .stepCols {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .aside {
-    position: static;
-  }
-
-  .prefBar {
-    flex-wrap: wrap;
-  }
 }
 
-.accountGrid,
 .companyOverview {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1154,54 +635,17 @@ a.jobTitle:hover {
 }
 
 @media (max-width: 660px) {
-  .accountGrid,
   .companyOverview,
   .projectList,
   .entry,
   .editGrid,
-  .reviewCols,
-  .offer,
-  .offerPast,
-  .dl {
+  .reviewCols {
     grid-template-columns: minmax(0, 1fr);
   }
-
-  .offerSide {
-    justify-items: start;
-    text-align: left;
-  }
-  .offerActions,
   .saveBar,
-  .saveRow,
-  .cvHead,
-  .toggleRow,
-  .facts div {
+  .toggleRow {
     flex-wrap: wrap;
   }
-  .dl {
-    gap: 4px;
-  }
-  .dl dd {
-    margin-bottom: 10px;
-    overflow-wrap: anywhere;
-  }
-}
-
-.applicationList {
-  display: grid;
-  gap: 12px;
-}
-
-.applicationList > li {
-  border: 1px solid var(--ds-line);
-}
-
-.applicationMeta {
-  display: flex;
-  gap: 8px 16px;
-  align-items: center;
-  flex-wrap: wrap;
-  justify-content: space-between;
 }
 
 /* ── Original CV drawer & edit split-view ── */

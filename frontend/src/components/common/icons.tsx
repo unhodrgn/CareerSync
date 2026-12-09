@@ -39,14 +39,6 @@ export function ArrowLeftIcon(props: IconProps) {
   );
 }
 
-export function CornerDownIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M6 4v7a3 3 0 0 0 3 3h10M15 10l4 4-4 4" />
-    </Icon>
-  );
-}
-
 export function DocumentIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -71,14 +63,6 @@ export function AlertIcon(props: IconProps) {
     <Icon {...props}>
       <circle cx="12" cy="12" r="9" />
       <path d="M12 7.5v5M12 16.2v.3" />
-    </Icon>
-  );
-}
-
-export function CornerDownLeftIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M18 4v7a3 3 0 0 1-3 3H5M9 10l-4 4 4 4" />
     </Icon>
   );
 }
@@ -246,16 +230,6 @@ export function TrashIcon(props: IconProps) {
 
 // Navigation rail icons
 
-export function TargetIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <circle cx="12" cy="12" r="5" />
-      <path d="M12 12h.01" />
-    </Icon>
-  );
-}
-
 export function BriefcaseIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -288,15 +262,6 @@ export function SendIcon(props: IconProps) {
     <Icon {...props}>
       <path d="M20.5 3.5 10 14" />
       <path d="m20.5 3.5-6.5 17-4-6.5-6.5-4z" />
-    </Icon>
-  );
-}
-
-export function BuildingIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <rect x="4" y="3" width="16" height="18" rx="2" />
-      <path d="M9 7.5h1.5M13.5 7.5H15M9 11.5h1.5M13.5 11.5H15M10 21v-4h4v4" />
     </Icon>
   );
 }
@@ -345,26 +310,6 @@ export function SparkleIcon(props: IconProps) {
   );
 }
 
-// ── Job-type icons (illustrative; components/common/jobIcon.ts picks one from the job title) ──
-
-export function ShieldIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z" />
-    </Icon>
-  );
-}
-
-export function ChipIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <rect x="6" y="6" width="12" height="12" rx="2" />
-      <rect x="9.5" y="9.5" width="5" height="5" rx="1" />
-      <path d="M9.5 3v3M14.5 3v3M9.5 18v3M14.5 18v3M3 9.5h3M3 14.5h3M18 9.5h3M18 14.5h3" />
-    </Icon>
-  );
-}
-
 export function ChartIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -374,58 +319,11 @@ export function ChartIcon(props: IconProps) {
   );
 }
 
-export function CloudIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M7.5 19h9.5a4 4 0 0 0 .6-7.96A6 6 0 0 0 6.2 9.3 4.85 4.85 0 0 0 7.5 19z" />
-    </Icon>
-  );
-}
-
-export function PhoneIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <rect x="7" y="3" width="10" height="18" rx="2.5" />
-      <path d="M11 17.5h2" />
-    </Icon>
-  );
-}
-
 export function CheckCircleIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <circle cx="12" cy="12" r="9" />
       <path d="M8.5 12.5l2.5 2.5 4.5-5" />
-    </Icon>
-  );
-}
-
-export function MonitorCodeIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <rect x="3" y="4" width="18" height="12" rx="2" />
-      <path d="M8 20h8M12 16v4" />
-      <path d="M10 8.5 8 10l2 1.5M14 8.5l2 1.5-2 1.5" />
-    </Icon>
-  );
-}
-
-/** Two stacked server units: backend (server / database). */
-export function ServerIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <rect x="4" y="4" width="16" height="7" rx="2" />
-      <rect x="4" y="13" width="16" height="7" rx="2" />
-      <path d="M8 7.5h.01M8 16.5h.01M12 7.5h4M12 16.5h4" />
-    </Icon>
-  );
-}
-
-export function PaletteIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M12 3a9 9 0 1 0 0 18c1.1 0 1.7-.9 1.4-1.9l-.3-.9c-.4-1.2.5-2.2 1.7-2.2H17a4 4 0 0 0 4-4c0-5-4-9-9-9z" />
-      <path d="M7.5 11.5h.01M10 7.5h.01M15 7.5h.01" />
     </Icon>
   );
 }
@@ -474,16 +372,6 @@ export function SettingsIcon(props: IconProps) {
   );
 }
 
-export function HelpCircleIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M9.5 9.5a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7" />
-      <path d="M12 17.5h.01" />
-    </Icon>
-  );
-}
-
 export function VideoIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -510,14 +398,6 @@ export function MicOffIcon(props: IconProps) {
   );
 }
 
-export function FilterIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M4 6h16M7 12h10M10 18h4" />
-    </Icon>
-  );
-}
-
 export function UsersIcon(props: IconProps) {
   return (
     <Icon {...props}>
@@ -533,41 +413,6 @@ export function ChevronLeftIcon(props: IconProps) {
   return (
     <Icon {...props}>
       <path d="m15 6-6 6 6 6" />
-    </Icon>
-  );
-}
-
-export function DownloadIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M12 4v11M7 11l5 5 5-5M5 19h14" />
-    </Icon>
-  );
-}
-
-export function BanIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M5.6 5.6 18.4 18.4" />
-    </Icon>
-  );
-}
-
-export function ArrowUpIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <path d="M12 19V5M6 11l6-6 6 6" />
-    </Icon>
-  );
-}
-
-export function MoreHorizontalIcon(props: IconProps) {
-  return (
-    <Icon {...props}>
-      <circle cx="6" cy="12" r="1.2" fill="currentColor" stroke="none" />
-      <circle cx="12" cy="12" r="1.2" fill="currentColor" stroke="none" />
-      <circle cx="18" cy="12" r="1.2" fill="currentColor" stroke="none" />
     </Icon>
   );
 }

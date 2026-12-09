@@ -1,4 +1,4 @@
-"""Mask personal data in transcribed speech before any model sees it (CLAUDE.md AI rule 3; docs/DECISIONS.md D39, D53).
+"""Mask personal data in transcribed speech before any model sees it (AI rule 3; docs/DECISIONS.md D39, D53).
 
 Speech is not a CV, so `ai.parsing.pii.mask_pii` is not called as a whole: it masks everything after the word 주소 on a
 line and looks for a name at the top of the "document", which would damage a spoken technical answer. This module

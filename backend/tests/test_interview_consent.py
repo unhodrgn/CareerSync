@@ -109,9 +109,11 @@ def test_the_interface_shows_the_same_items_in_its_three_languages():
     text = consent.current()
     for language in ("en", "ko", "vi"):
         source = (i18n / f"{language}.ts").read_text(encoding="utf-8")
-        found = dict(re.findall(r"'interview\.consent\.(\w+)':\s*'((?:[^'\\]|\\.)*)'", source))
+        # Prettier may wrap a value onto the next line and pick either quote
+        pairs = re.findall(r"""'interview\.consent\.(\w+)':\s*(?:'((?:[^'\\]|\\.)*)'|"((?:[^"\\]|\\.)*)")""", source)
+        found = {key: single or double for key, single, double in pairs}
         assert set(found) == {i.key for i in text.items}, language
         if language == "en":
             for item in text.items:
-                shown = found[item.key].replace("\\'", "'").replace("{days}", str(text.retention_days))
+                shown = re.sub(r"\\(.)", r"\1", found[item.key]).replace("{days}", str(text.retention_days))
                 assert shown == item.text, item.key

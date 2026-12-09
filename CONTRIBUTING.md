@@ -4,8 +4,9 @@
 
 - `pytest` from the repository root: the whole suite, with no database, network or API key needed (in-memory SQLite, hashing embedder, a fake LLM). It must pass before every commit.
 - `pytest backend/tests/docs -q`: only the doc-drift guards (links and anchors, D/Q/issue IDs, API and env tables, constants and claims, demo accounts, the folder tree, English-only docs).
-- `npm run build` in `frontend/` after a frontend change: type check and build.
-- CI (`.github/workflows/ci.yml`) runs `pytest` and the frontend build on every push to `main` and on every pull request.
+- After a frontend change, in `frontend/`: `npm run lint`, `npm run format:check` (`npm run format` fixes it), `npm test` (Vitest) and `npm run build` (type check and build).
+- `pytest interview_agent/tests -q` after a change to the Interview Agent, in an environment with its own dependencies (`interview_agent/requirements.linux.lock.txt` and `requirements-dev.txt`).
+- CI (`.github/workflows/ci.yml`) runs on every push to `main` and on every pull request: `pytest`, the four frontend checks above, the agent tests, the Playwright flows (`npm run e2e`) against the Compose stack in rules mode, dependency audits (`pip-audit`, `npm audit`) and a build of the three Docker images.
 
 Setup and the full command list: [Run locally](docs/how-to/run-locally.md).
 

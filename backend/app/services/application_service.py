@@ -1,6 +1,6 @@
 """Applications: apply, the recruiter's ranked list, per-criterion evaluation, status changes.
 
-Status changes are recruiter actions only; the AI never accepts or rejects anyone (CLAUDE.md AI rule 5).
+Status changes are recruiter actions only; the AI never accepts or rejects anyone (AI rule 5).
 """
 from dataclasses import asdict
 from datetime import UTC, datetime, timedelta

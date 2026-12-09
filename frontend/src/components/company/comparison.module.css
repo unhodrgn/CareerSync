@@ -69,10 +69,6 @@
 .summary p {
   margin: 5px 0;
 }
-.highlight {
-  color: var(--ds-accent-text);
-  font-weight: 700;
-}
 .cv {
   margin-top: 8px;
 }

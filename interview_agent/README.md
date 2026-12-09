@@ -4,7 +4,7 @@ The realtime interviewer of the seeker practice interview (`docs/DECISIONS.md` D
 virtual environment (D56). It runs the engine of `ai/interview/` in-process and reaches the backend only through the internal agent API. It never
 touches the database and never imports the backend. Stages S0 to S5 exist: the agent core, a text driver, the consent-withdrawal rule, the
 LiveKit voice worker with optional Simli avatar presentation (`D90`, `D120`, falling back gracefully to audio-only) and a developer test page (`devclient/`),
-and the Compose `agent` service (reproducible via `requirements.linux.lock.txt`). Live runs across sessions 3, 6, and 8–11 closed the M5 voice checklist C1–C8; results are in `PROJECT_PROGRESS.md` §5.9.
+and the Compose `agent` service (reproducible via `requirements.linux.lock.txt`). Live runs across sessions 3, 6, and 8–11 closed the M5 voice checklist C1–C8.
 
 ## What it does, and the rules it keeps
 
@@ -180,7 +180,7 @@ Do not run the worker with `--log-level debug`: the SDK then prints transcript l
 **Plan the sessions** (3 per account per day): the checks that are still open fit into four sessions on the Compose stack, set out step by step
 under the table ("The remaining checks in four sessions"). The first session of 22/11/2026 (manual run, `seeker2@demo.test`) passed C1, C3 and C4.
 
-**Status** (recorded with numbers in `PROJECT_PROGRESS.md` §5.9, "S4 live run", "Live run on the Compose stack", and "Phase 1 Compose close-out run"): session 3 on 22/11/2026 (`seeker2`) passed C1, C3 and C4; session 6 on 23/11/2026 (Compose, `seeker3`) ran C2 (a variant result), C5, C6a (functional) and C7 with live Korean speech; sessions 8 to 11 on 25/11/2026 (Compose, driven by a headless `livekit.rtc` participant joining real rooms and interrupting active agent TTS audio) closed C6a timing, C6b, C6c, C6d and C8.
+**Status:** session 3 on 22/11/2026 (`seeker2`) passed C1, C3 and C4; session 6 on 23/11/2026 (Compose, `seeker3`) ran C2 (a variant result), C5, C6a (functional) and C7 with live Korean speech; sessions 8 to 11 on 25/11/2026 (Compose, driven by a headless `livekit.rtc` participant joining real rooms and interrupting active agent TTS audio) closed C6a timing, C6b, C6c, C6d and C8.
 
 | # | Check | Do | Expect | Record | Status |
 |---|---|---|---|---|---|

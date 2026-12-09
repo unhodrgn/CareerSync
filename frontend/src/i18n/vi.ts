@@ -57,7 +57,6 @@ export default {
   'common.method.llm': 'Phân tích bằng AI',
   'common.method.seeker': 'Bạn đã chỉnh sửa',
   'common.ai': 'AI',
-  'common.criteriaCount': '{n} tiêu chí',
   'common.limited': 'Hôm nay đã hết lượt tạo bằng AI nên hệ thống sẽ hiển thị hướng dẫn tiêu chuẩn.',
 
   'employment.full_time': 'Toàn thời gian',
@@ -74,7 +73,6 @@ export default {
   'ai.label.analysis': 'Phân tích AI',
   'ai.label.generated': 'Do AI tạo',
   'ai.notice': 'Kết quả phân tích AI chỉ mang tính tham khảo. Doanh nghiệp là bên đưa ra quyết định tuyển dụng cuối cùng.',
-  'ai.section': ', mục có tính năng AI',
   'ai.working.roadmap': 'Đang tổng hợp kỹ năng cần bổ sung và lộ trình học',
   'ai.working.questions': 'Đang tạo câu hỏi phỏng vấn dự kiến',
   'ai.working.review': 'Đang kiểm tra CV của bạn',
@@ -86,7 +84,6 @@ export default {
   'match.srScore': 'Độ phù hợp {n} điểm',
   'match.breakdown': 'Chi tiết độ phù hợp',
   'match.preference': 'Mong muốn',
-  'match.criteria': 'Tiêu chí',
   'match.prefUnset': 'Chưa thiết lập',
   'match.prefUnknown': 'Không khả dụng',
   'match.prefUnsetNote':
@@ -564,7 +561,8 @@ export default {
   'editor.salary': 'Mức lương',
   'editor.salaryHint': 'Do bạn tự nhập. Bản nháp AI sẽ không bao giờ tự điền mức lương.',
   'editor.language': 'Ngôn ngữ văn bản AI',
-  'editor.languageHint': 'Lý do đánh giá, phân tích JD và bản nháp AI của công việc này được viết bằng ngôn ngữ này. Không thể đổi sau khi đăng.',
+  'editor.languageHint':
+    'Lý do đánh giá, phân tích JD và bản nháp AI của công việc này được viết bằng ngôn ngữ này. Không thể đổi sau khi đăng.',
   'editor.deadline': 'Hạn nộp hồ sơ',
   'editor.deadlineHint': 'Để trống nếu tuyển đến khi đủ người.',
   'editor.jd': 'Mô tả công việc',
@@ -1898,8 +1896,10 @@ export default {
   'research.reload': 'Tải lại kết quả đã ghi',
   'research.load': 'Tải kết quả nghiên cứu (miễn phí)',
   'research.disabled': 'Chế độ nghiên cứu cục bộ mặc định bị tắt. Cần cấu hình phát triển và một gói riêng đã kiểm tra hash.',
-  'research.banner': 'IT01 · Lập trình viên web full-stack (NestJS, Next.js) · Ngày tham chiếu {date} · Quyền dùng JD {permission} · Đang chờ người duyệt',
-  'research.bannerScope': 'Trạng thái điều kiện bắt buộc chỉ xét các tiêu chí được đánh dấu bắt buộc trong nghiên cứu tám tiêu chí này, không phải tư cách tuyển dụng tổng thể.',
+  'research.banner':
+    'IT01 · Lập trình viên web full-stack (NestJS, Next.js) · Ngày tham chiếu {date} · Quyền dùng JD {permission} · Đang chờ người duyệt',
+  'research.bannerScope':
+    'Trạng thái điều kiện bắt buộc chỉ xét các tiêu chí được đánh dấu bắt buộc trong nghiên cứu tám tiêu chí này, không phải tư cách tuyển dụng tổng thể.',
   'research.jdSummary': 'Mô tả công việc gốc và trọng số (riêng tư, chỉ cục bộ)',
   'research.originalTitle': 'Tiêu đề gốc: {title}',
   'research.col.criterion': 'Tiêu chí',
@@ -1921,10 +1921,12 @@ export default {
   'research.liveDisabled': 'Chạy API mới đang bị tắt. Hãy xác nhận quyền dùng JD và bật cấu hình máy chủ riêng.',
   'research.candidate': 'Ứng viên hư cấu',
   'research.attempted': ' (đã thử)',
-  'research.callsNote': 'Mỗi ứng viên ba lần gọi logic: cấu trúc hóa, đánh giá và tạo câu hỏi. Lỗi thì không có phương án dự phòng. Mỗi tiến trình máy chủ chỉ thử một lần cho mỗi ứng viên.',
+  'research.callsNote':
+    'Mỗi ứng viên ba lần gọi logic: cấu trúc hóa, đánh giá và tạo câu hỏi. Lỗi thì không có phương án dự phòng. Mỗi tiến trình máy chủ chỉ thử một lần cho mỗi ứng viên.',
   'research.confirm': 'Tôi xác nhận dữ liệu ứng viên là hư cấu và đồng ý với chi phí API phát sinh.',
   'research.run': 'Chạy 3 lần gọi LLM',
-  'research.rankingNote': 'Bảng xếp hạng đầy đủ chỉ hiện khi cả năm lần đánh giá mới hoàn tất. Điểm đã ghi và điểm mới không bao giờ bị trộn.',
+  'research.rankingNote':
+    'Bảng xếp hạng đầy đủ chỉ hiện khi cả năm lần đánh giá mới hoàn tất. Điểm đã ghi và điểm mới không bao giờ bị trộn.',
   'research.tableTitle': 'Fit của ứng viên và điều kiện bắt buộc · {tag}',
   'research.conditions': 'Điều kiện bắt buộc',
   'research.pairTitle': 'Hai ứng viên dẫn đầu · {a} và {b}',
@@ -1943,7 +1945,8 @@ export default {
   'research.warnings': 'Cảnh báo cần xem lại: {list}',
   'research.literalNote': 'Khớp nguyên văn với bản gốc không chứng minh nội dung là thật hay đúng nghĩa.',
   'research.questionsTitle': '{id} · Câu hỏi phỏng vấn dựa trên đánh giá',
-  'research.questionsNote': 'v14 Phương pháp C: mô tả công việc + CV + đánh giá trước đó. Câu hỏi hiển thị bằng ngôn ngữ gốc và tách biệt với công cụ phỏng vấn giọng nói trực tiếp hiện có.',
+  'research.questionsNote':
+    'v14 Phương pháp C: mô tả công việc + CV + đánh giá trước đó. Câu hỏi hiển thị bằng ngôn ngữ gốc và tách biệt với công cụ phỏng vấn giọng nói trực tiếp hiện có.',
   'research.target': 'Điểm cần xác minh: {target}',
   'research.assessmentFollowUp': 'Điểm cần hỏi thêm từ đánh giá: {list}',
   'research.none': 'Không có',
@@ -1959,7 +1962,8 @@ export default {
   'error.deleteConfirmMismatch': 'Email không khớp với tài khoản này.',
   'account.delete.title': 'Xóa tài khoản',
   'account.delete.seekerSub': 'Xóa tài khoản cùng CV, hồ sơ ứng tuyển, lời mời, buổi phỏng vấn thử và tiêu chí của bạn.',
-  'account.delete.companySub': 'Xóa tài khoản của bạn. Nếu bạn là thành viên cuối cùng, công ty cũng bị xóa cùng tin tuyển dụng, ứng viên, đánh giá, lời mời và dự án.',
+  'account.delete.companySub':
+    'Xóa tài khoản của bạn. Nếu bạn là thành viên cuối cùng, công ty cũng bị xóa cùng tin tuyển dụng, ứng viên, đánh giá, lời mời và dự án.',
   'account.delete.open': 'Xóa tài khoản',
   'account.delete.confirmLabel': 'Nhập {email} để xác nhận',
   'account.delete.irreversible': 'Thao tác này không thể hoàn tác.',
@@ -1970,10 +1974,13 @@ export default {
   'cv.delete.submit': 'Xóa CV',
   'cv.delete.deleting': 'Đang xóa…',
   // The practice-interview transcript consent, item by item (GET /api/interview-consent, D123)
-  'interview.consent.processing': 'Những gì bạn nói trong buổi phỏng vấn thử được chuyển thành văn bản và chỉ lưu dưới dạng văn bản đã ẩn thông tin cá nhân. Việc ẩn thông tin không hoàn hảo nên một phần thông tin cá nhân có thể còn sót. Âm thanh và video không được lưu.',
-  'interview.consent.processors': 'Để chạy buổi phỏng vấn, các dịch vụ sau nhận dữ liệu: LiveKit chuyển tiếp giọng nói của bạn theo thời gian thực và, qua các dịch vụ giọng nói của mình, chuyển giọng nói thành văn bản (Deepgram), nhận biết khi bạn nói xong và chuyển lời người phỏng vấn thành giọng nói (Cartesia); Simli nhận âm thanh của người phỏng vấn để tạo chuyển động cho avatar; Groq nhận câu trả lời của bạn dưới dạng văn bản đã ẩn thông tin cá nhân để chọn câu hỏi tiếp theo. Bản thân giọng nói của bạn không thể ẩn thông tin.',
+  'interview.consent.processing':
+    'Những gì bạn nói trong buổi phỏng vấn thử được chuyển thành văn bản và chỉ lưu dưới dạng văn bản đã ẩn thông tin cá nhân. Việc ẩn thông tin không hoàn hảo nên một phần thông tin cá nhân có thể còn sót. Âm thanh và video không được lưu.',
+  'interview.consent.processors':
+    'Để chạy buổi phỏng vấn, các dịch vụ sau nhận dữ liệu: LiveKit chuyển tiếp giọng nói của bạn theo thời gian thực và, qua các dịch vụ giọng nói của mình, chuyển giọng nói thành văn bản (Deepgram), nhận biết khi bạn nói xong và chuyển lời người phỏng vấn thành giọng nói (Cartesia); Simli nhận âm thanh của người phỏng vấn để tạo chuyển động cho avatar; Groq nhận câu trả lời của bạn dưới dạng văn bản đã ẩn thông tin cá nhân để chọn câu hỏi tiếp theo. Bản thân giọng nói của bạn không thể ẩn thông tin.',
   'interview.consent.purpose': 'Bản ghi hội thoại được lưu để tạo báo cáo nhận xét sau buổi phỏng vấn và để bạn xem lại sau.',
-  'interview.consent.retention': 'Bản ghi được giữ {days} ngày kể từ ngày tạo buổi phỏng vấn thử. Sau {days} ngày, bản ghi không thể xem được nữa và thuộc diện bị xóa.',
+  'interview.consent.retention':
+    'Bản ghi được giữ {days} ngày kể từ ngày tạo buổi phỏng vấn thử. Sau {days} ngày, bản ghi không thể xem được nữa và thuộc diện bị xóa.',
   'interview.consent.access': 'Chỉ bạn xem được. Doanh nghiệp không xem được buổi phỏng vấn hay nhận xét của bạn.',
   'interview.consent.deletion': 'Bạn có thể tự xóa bất cứ lúc nào.',
   'interview.consent.separate': 'Sự đồng ý này tách biệt với đồng ý phân tích bằng AI và được hỏi mỗi lần bạn bắt đầu phỏng vấn.',
