@@ -22,7 +22,7 @@ from ai.guardrails.cv_clean import clean_cv, escape_tags, unescape_quote
 from ai.guardrails.evidence import verify_quotes
 from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
-from ai.lang import DEFAULT_LANGUAGE
+from ai.lang import DEFAULT_LANGUAGE, written_in
 from ai.parsing.extract import prompt
 from ai.scoring.retrieval import cv_chunks, retrieve
 
@@ -415,6 +415,8 @@ def interview_llm(
     """Validated LLM questions in `language`. Raises LLMError when fewer than MIN_QUESTIONS survive the checks."""
     system = prompt("interview_questions.md", language)
     out = llm.complete_json(system, _llm_input(job_title, job_text, criteria, excerpts), InterviewLlmOut, max_tokens=8000)
+    if not written_in([" ".join([q.question, q.intent, *q.answer_tips]) for q in out.questions], language):
+        raise LLMError("wrong_language")
     return _finalize_interview(
         out,
         criteria,

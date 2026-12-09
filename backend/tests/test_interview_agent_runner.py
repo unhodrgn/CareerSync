@@ -129,7 +129,7 @@ def test_a_vietnamese_session_plans_speaks_and_reports_in_vietnamese(api_seeker,
     from app.services import interview_service
 
     created = interview_service.create_session(
-        db, world.user, world.job_id, consent_transcript=True, consent_version="2026-11-26", language="vi", clock=clock
+        db, world.user, world.job_id, consent_transcript=True, consent_version="2026-12-09", language="vi", clock=clock
     )
     sid = created.view.id
 

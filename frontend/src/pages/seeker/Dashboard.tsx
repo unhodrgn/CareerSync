@@ -75,6 +75,7 @@ export default function Dashboard() {
       buckets.set(label, (buckets.get(label) ?? 0) + 1);
     }
     return Array.from(buckets.entries()).slice(-7);
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `locale` re-formats the date labels when the language changes
   }, [data?.applications, locale]);
 
   if (state.status === 'loading') {

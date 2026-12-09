@@ -490,6 +490,7 @@ export function useJobEditor(initial: { job: JobOut; criteria: CriteriaSetOut } 
     if (handoff.criteriaError) showError(handoff.criteriaError);
     else if (handoff.then === 'analyze') void onAnalyze();
     else if (handoff.then === 'publish') void onPublish();
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- runs once on arrival, by design (the ref guards it too)
   }, []);
 
   const importanceByName = new Map<string, Importance>((savedCriteria?.items ?? []).map((c) => [`${c.name}|${c.weight}`, c.importance]));

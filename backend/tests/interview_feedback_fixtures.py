@@ -151,7 +151,7 @@ def hand_session(
         prompt_version="v2",
         limits=dict(LIMITS),
         coverage=coverage,
-        consent_version="2026-11-26",
+        consent_version="2026-12-09",
         consent_at=now,
         created_at=now,
         ended_at=now,

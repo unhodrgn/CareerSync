@@ -125,7 +125,9 @@ def build_session(settings: VoiceSettings, vad) -> AgentSession:
         # allowance moves the session to v1-mini for the rest of it instead of ending turns on the delay alone; the report shows it.
         {"turn_detection": inference.TurnDetector(version=TURN_DETECTOR_VERSION, local_fallback=True)}
         if settings.language in TURN_DETECTOR_LANGUAGES
-        else {}  # Vietnamese: voice activity and the fixed delays below end a turn
+        # Vietnamese: no detector, so voice activity and the fixed delays below end a turn. Leaving the key out is not the same: the SDK then
+        # adds the local v1-mini, which has no Vietnamese and only skips each turn ("does not support language")
+        else {"turn_detection": None}
     )
     return AgentSession(
         stt=inference.STT(settings.stt_model, language=settings.language),
@@ -230,10 +232,10 @@ async def restore_direct_audio_output(session: AgentSession, room: rtc.Room) -> 
 
 
 def turn_detection_label(session: AgentSession) -> str:
-    """The end-of-turn detector this session runs right now: `turn-detector-v1` (cloud) or `turn-detector-v1-mini` (local). The detector's
-    public `model` follows a fallback: the SDK swaps it in place."""
+    """The end-of-turn detector this session runs right now: `turn-detector-v1` (cloud), `turn-detector-v1-mini` (local) or `none`
+    (Vietnamese). The detector's public `model` follows a fallback: the SDK swaps it in place."""
     detector = session.turn_detection
-    return str(getattr(detector, "model", detector))
+    return "none" if detector is None else str(getattr(detector, "model", detector))
 
 
 async def wait_candidate_ready(room: rtc.Room, timeout: float = READY_TIMEOUT_SECONDS) -> bool:
@@ -304,8 +306,10 @@ async def run_voice_interview(ctx: JobContext) -> None:
             timing.note_llm(runner.timings)
         if session is not None:
             timing.note_detector(requested=TURN_DETECTOR_VERSION, now=turn_detection_label(session))
-        path = timing.write()
-        log.info("timing report written to %s", path)
+        try:
+            log.info("timing report written to %s", timing.write())
+        except OSError as error:  # a report that cannot be written (e.g. a read-only directory) must not skip the cleanup below
+            log.warning("timing report not written: %s", type(error).__name__)
         log.info("session summary: %s", json.dumps(timing.summary(), ensure_ascii=False))  # numbers and codes only
         http, model = None, None
         with contextlib.suppress(Exception):  # the clients may have failed to build: then there is nothing to close

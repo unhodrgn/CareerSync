@@ -55,12 +55,12 @@ export default function RecommendedJobs() {
 
   const prefs = prefsState.status === 'ok' ? prefsState.data : null;
   const prefsStatus = preferenceStatus(prefsState);
-  const allJobs: JobListItem[] = jobsState.status === 'ok' ? jobsState.data.items : [];
-  const apps: ApplicationOut[] = appsState.status === 'ok' ? appsState.data : [];
+  const allJobs = useMemo<JobListItem[]>(() => (jobsState.status === 'ok' ? jobsState.data.items : []), [jobsState]);
+  const apps = useMemo<ApplicationOut[]>(() => (appsState.status === 'ok' ? appsState.data : []), [appsState]);
   const appliedByJobId = useMemo(() => new Map(apps.map((a) => [a.job_id, a])), [apps]);
   const jobById = useMemo(() => new Map(allJobs.map((j) => [j.id, j])), [allJobs]);
 
-  const recos: RecommendedJob[] = recoState.status === 'ok' ? recoState.data.items : [];
+  const recos = useMemo<RecommendedJob[]>(() => (recoState.status === 'ok' ? recoState.data.items : []), [recoState]);
   const recoById = useMemo(() => new Map(recos.map((r) => [r.job_id, r])), [recos]);
 
   const changeTab = (next: Tab) => {

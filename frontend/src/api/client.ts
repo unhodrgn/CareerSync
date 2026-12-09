@@ -190,6 +190,8 @@ export const api = {
   withdrawAiConsent: () => request<UserOut>('DELETE', '/users/me/consent/ai'),
   updateMe: (body: AccountUpdateIn) => request<UserOut>('PATCH', '/users/me', body),
   changePassword: (body: PasswordChangeIn) => request<void>('POST', '/users/me/password', body),
+  /** Deletes the account and its data (D122); the session cookies end with the response. */
+  deleteAccount: (confirmEmail: string) => request<void>('DELETE', '/users/me', { confirm_email: confirmEmail }),
 
   // Jobs (public; the session is used when there is one)
   jobs: (
@@ -212,6 +214,8 @@ export const api = {
 
   // Seeker: CV
   myCv: () => request<CvOut>('GET', '/cv/me'),
+  /** Deletes the CV this version belongs to, every version included; `CV_IN_USE` while an application uses it (D122). */
+  deleteCv: (profileId: number) => request<void>('DELETE', `/cv/${profileId}`),
   uploadCv: (file: File) => {
     const form = new FormData();
     form.append('file', file);

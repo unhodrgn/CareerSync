@@ -21,6 +21,8 @@ const CODE_TEXT: Partial<Record<string, MessageKey>> = {
   AI_CONSENT_REQUIRED: 'error.aiConsentRequired',
   CV_NOT_CONFIRMED: 'error.cvNotConfirmed',
   CV_NOT_FOUND: 'error.cvNotFound',
+  CV_IN_USE: 'error.cvInUse',
+  DELETE_CONFIRM_MISMATCH: 'error.deleteConfirmMismatch',
   CV_TOO_LARGE: 'error.cvTooLarge',
   CV_NOT_PDF: 'error.cvNotPdf',
   CV_UNREADABLE: 'error.cvUnreadable',

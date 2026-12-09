@@ -9,7 +9,7 @@ import pytest
 from ai.career import cv_review, interview, verification
 from ai.career.interview import CriterionInfo, interview_rules
 from ai.guardrails.blocklist import load_blocklist
-from ai.lang import LANGUAGES, duration, say
+from ai.lang import LANGUAGES, duration, say, written_in
 from ai.parsing.extract import PROMPT_DIR, prompt
 from ai.parsing.profile import CvProfile
 from ai.tests.helpers import SAMPLE_CV
@@ -111,3 +111,25 @@ class _NoSkills:
 
     def find_certificates(self, *_):
         return []
+
+
+# ── Output language check (written_in) ──
+KO = "Kubernetes 클러스터를 운영하면서 장애를 어떻게 해결했는지 설명해 주세요."
+VI = "Hãy mô tả cách bạn vận hành cụm Kubernetes và xử lý sự cố."
+EN = "Describe how you ran the Kubernetes cluster and handled incidents."
+
+
+@pytest.mark.parametrize(("text", "language"), [(KO, "ko"), (VI, "vi"), (EN, "en")])
+def test_written_in_accepts_text_in_its_language(text, language):
+    assert written_in(text, language)
+
+
+@pytest.mark.parametrize(("text", "language"), [(EN, "ko"), (VI, "ko"), (KO, "vi"), (EN, "vi"), (KO, "en"), (VI, "en")])
+def test_written_in_refuses_text_in_another_language(text, language):
+    assert not written_in(text, language)
+
+
+def test_written_in_lets_names_and_terms_in_another_script_pass_and_skips_text_too_short_to_judge():
+    assert written_in("Tell me about the payment service you built at 네이버 with NestJS and PostgreSQL.", "en")
+    assert written_in("NestJS, PostgreSQL", "ko") and written_in("Docker", "vi")  # too short to judge
+    assert written_in([KO, "AWS ECS Fargate Terraform"], "ko")  # judged on the whole answer, not on each part

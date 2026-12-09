@@ -132,7 +132,7 @@ CV = "경력\n- Java, Spring Boot 기반 주문 API 개발\n- 육군 복무 중 
 def test_make_bank_sends_the_job_text_and_the_criteria_cut():
     criteria = [CriterionInfo(1, "백엔드 개발 경험", "experience", "Java Spring API 개발. 병역필 우대"), CriterionInfo(2, "남성 우대", "other", "")]
     llm = FakeLLM(BANK)
-    questions, method = make_bank("백엔드 개발자 (20대 선호)", "Java 개발자를 찾습니다.\n남성 지원자 우대.\nSpring 경험 필수.", criteria, CV, EMBEDDER, BLOCKLISTS, llm)
+    questions, method = make_bank("백엔드 개발자 (20대 선호)", "Java 개발자를 찾습니다.\n남성 지원자 우대.\nSpring 경험 필수.", criteria, CV, EMBEDDER, BLOCKLISTS, llm, language="ko")
     sent = llm.calls[0][1]
     assert method.startswith("llm:") and questions
     assert not is_sensitive(sent) and "남성" not in sent and "병역필" not in sent and "20대" not in sent and "육군" not in sent

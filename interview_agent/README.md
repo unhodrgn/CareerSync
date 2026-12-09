@@ -157,7 +157,7 @@ interview_agent\.venv\Scripts\python.exe -m interview_agent.devclient.serve     
 ```
 
 The worker log must show, for each session, `voice session <id>: stt=deepgram/nova-3 tts=cartesia/sonic-3 detector=turn-detector-v1 endpointing
-min=3.0s max=6.0s ai_mode=llm avatar=simli` (or `avatar=audio_only`). If it says `turn-detector-v1-mini`, the session is not running the cloud detector.
+min=3.0s max=6.0s ai_mode=llm avatar=simli` (or `avatar=audio_only`). If it says `turn-detector-v1-mini`, the session is not running the cloud detector. A Vietnamese session says `detector=none`.
 
 **Console mode** (no browser, no LiveKit room: your microphone and speakers; speech services still go through LiveKit Inference): create a session
 that nobody has joined, then run the worker in `console` within the join time (5 minutes):

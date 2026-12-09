@@ -82,8 +82,10 @@ def test_the_speech_services_are_livekit_inference_with_the_models_of_the_decisi
 def test_speech_follows_the_session_language_and_vietnamese_has_no_turn_detector(monkeypatch, language):
     session = built(monkeypatch, INTERVIEW_AGENT_LANGUAGE=language)
     assert session.tts._opts.language == language and session.stt._opts.language == language
-    has_detector = voice.turn_detection_label(session) == "turn-detector-v1"
-    assert has_detector == (language in TURN_DETECTOR_LANGUAGES)  # Vietnamese: voice activity and the fixed delays end a turn
+    if language in TURN_DETECTOR_LANGUAGES:
+        assert voice.turn_detection_label(session) == "turn-detector-v1"
+    else:  # Vietnamese: voice activity and the fixed delays end a turn; the SDK default would be the local v1-mini, which has no Vietnamese
+        assert session.turn_detection is None and voice.turn_detection_label(session) == "none"
 
 
 def test_the_models_and_the_voice_can_be_changed_by_the_environment_without_code(monkeypatch):
@@ -219,10 +221,17 @@ class FakeJobContext:
         self.deleted += 1
 
 
-def run_job(monkeypatch, env=None):
+def run_job(monkeypatch, env=None, write_error=None):
     reports = []
+
+    def write(self):
+        reports.append(self.outcome)
+        if write_error:
+            raise write_error
+        return Path("report.json")
+
     monkeypatch.setattr(voice, "load_voice_settings", lambda: settings(**(env or {})))
-    monkeypatch.setattr(voice.SessionTiming, "write", lambda self: reports.append(self.outcome) or Path("report.json"))
+    monkeypatch.setattr(voice.SessionTiming, "write", write)
     ctx = FakeJobContext()
 
     async def main():
@@ -283,7 +292,9 @@ def test_a_session_that_fails_to_start_closes_the_client_leaves_through_the_runn
     assert ctx.reasons == ["setup_failed: ConnectionError"] and left == ["agent_error"] and http.closed and ctx.deleted == 1
 
 
-def test_shutdown_closes_both_http_and_model_clients_and_logs_only_error_type(monkeypatch, caplog):
+@pytest.mark.parametrize("write_error", [None, PermissionError(13, "Permission denied", "/app/interview_agent/.runs")])
+def test_shutdown_closes_both_http_and_model_clients_and_logs_only_error_type(monkeypatch, caplog, write_error):
+    """A timing report that cannot be written (the live PermissionError on a read-only .runs) still closes both clients."""
     import logging
 
     closed = []
@@ -322,7 +333,7 @@ def test_shutdown_closes_both_http_and_model_clients_and_logs_only_error_type(mo
     monkeypatch.setattr(voice, "InterviewRunner", FakeRunner)
     monkeypatch.setattr(voice, "build_session", lambda *_: BrokenSession())
     with caplog.at_level(logging.ERROR, logger="interview_agent.voice"):
-        ctx, _reports = run_job(monkeypatch)
+        ctx, _reports = run_job(monkeypatch, write_error=write_error)
     assert ctx.reasons == ["setup_failed: RuntimeError"]
     assert closed == ["http", "model"]
     assert "RuntimeError" in caplog.text and "secret-token-should-not-appear-in-logs" not in caplog.text

@@ -15,13 +15,24 @@ import {
 import { cx } from '@/components/common/Page';
 import { LOCALE_META, SUPPORTED_LOCALES, type Locale } from '@/components/common/locale';
 import { InlineError, Loading } from '@/components/common/States';
-import { t } from '@/i18n';
+import { t, type MessageKey } from '@/i18n';
 import w from '@/styles/workspace.module.css';
 import type { ConsentTextOut, SessionSummaryOut } from '@/types/interview';
 import type { JobListItem } from '@/types/job';
 import css from './Interviews.module.css';
 import { DEPTH_OPTIONS, formatElapsed, isActiveSessionStatus, sessionStatusLabel, TOPIC_TONE, topicLabel } from './labels';
 import type { InterviewRoom } from './useInterviewRoom';
+
+// The transcript consent in the interface language: one key per item of GET /api/interview-consent (same version in every language)
+const CONSENT_ITEMS: Record<string, MessageKey> = {
+  processing: 'interview.consent.processing',
+  processors: 'interview.consent.processors',
+  purpose: 'interview.consent.purpose',
+  retention: 'interview.consent.retention',
+  access: 'interview.consent.access',
+  deletion: 'interview.consent.deletion',
+  separate: 'interview.consent.separate',
+};
 
 export type Depth = 1 | 2 | 3;
 
@@ -242,7 +253,9 @@ export function Lobby({
               {termsOpen && (
                 <ul className={css.termsList}>
                   {consent.data.items.map((it) => (
-                    <li key={it.key}>{it.text}</li>
+                    <li key={it.key}>
+                      {CONSENT_ITEMS[it.key] ? t(CONSENT_ITEMS[it.key], { days: consent.data.retention_days }) : it.text}
+                    </li>
                   ))}
                 </ul>
               )}

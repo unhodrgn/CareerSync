@@ -12,7 +12,9 @@ COPY interview_agent/requirements.linux.lock.txt /app/interview_agent/requiremen
 RUN python -m pip install --no-deps -r /app/interview_agent/requirements.linux.lock.txt \
     && python -m pip check
 # Everything after this runs as a non-root user, the model check included, so any cache it fills is that user's.
-RUN useradd --create-home --uid 10001 app
+# .runs holds the per-session timing reports (interview_agent/timing.py): the one place under /app the worker writes to
+RUN useradd --create-home --uid 10001 app \
+    && mkdir -p /app/interview_agent/.runs && chown app:app /app/interview_agent/.runs
 USER app
 # Local model files, at build time so the container needs no manual step. In livekit-agents 1.8.12 no installed plugin has anything to
 # download (Silero VAD ships inside its wheel; the v1-mini turn-detector fallback is inside livekit-local-inference), so the first
