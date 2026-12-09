@@ -17,7 +17,7 @@ from ai.guardrails.evidence import verify_quotes
 from ai.guardrails.sensitive import is_sensitive
 from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
-from ai.lang import DEFAULT_LANGUAGE, say
+from ai.lang import DEFAULT_LANGUAGE, say, written_in
 from ai.parsing.extract import prompt
 
 log = logging.getLogger(__name__)
@@ -243,6 +243,8 @@ def generate_questions(
         system, user_prompt = _prepare_prompt(job_title, job_description, criteria, candidates, language)
         try:
             output = llm.complete_json(system, user_prompt, _LlmResult, max_tokens=1500)
+            if not written_in([" ".join([q.question, q.reason, *q.check_points]) for q in output.questions], language):
+                raise LLMError("wrong_language")
             valid = _validate_questions(output, masked_cv, criteria, candidates, blocklists)
             if valid:
                 return valid[:MAX_QUESTIONS], f"llm:{llm.model}"

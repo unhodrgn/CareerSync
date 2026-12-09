@@ -20,7 +20,7 @@ from app.services.interview_time import as_utc
 
 from .interview_fixtures import KEPT_LINES, REMOVED_LINES, SAMPLE_CV, Clock, PlanLLM, build_world
 
-VERSION = "2026-11-26"
+VERSION = "2026-12-09"
 
 
 @pytest.fixture

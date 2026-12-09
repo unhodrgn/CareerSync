@@ -14,7 +14,7 @@ from ai.career.resources import Resource, Resources
 from ai.guardrails.cv_clean import escape_tags
 from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
-from ai.lang import DEFAULT_LANGUAGE, say
+from ai.lang import DEFAULT_LANGUAGE, say, written_in
 from ai.parsing.extract import prompt
 
 log = logging.getLogger(__name__)
@@ -148,6 +148,8 @@ def roadmap_llm(
     """LLM steps, validated. Raises LLMError when nothing usable comes back."""
     system = prompt("roadmap.md", language)
     out = llm.complete_json(system, _llm_input(job_title, job_text, criteria, gaps, have), RoadmapLlmOut, max_tokens=2000)
+    if not written_in([" ".join([s.goal, *s.activities]) for s in out.steps], language):  # skill names stay as they are
+        raise LLMError("wrong_language")
     return _finalize_roadmap(gaps, out, resources, language)
 
 

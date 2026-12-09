@@ -23,7 +23,7 @@ from ai.guardrails.cv_clean import CleanCv, clean_cv, unescape_quote
 from ai.guardrails.evidence import verify_quotes
 from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
-from ai.lang import DEFAULT_LANGUAGE, duration, say
+from ai.lang import DEFAULT_LANGUAGE, duration, say, written_in
 from ai.parsing.extract import _RANGE, line_in_text, prompt, verified_experience
 from ai.parsing.profile import CvProfile
 from ai.parsing.sections import split_sections
@@ -330,6 +330,8 @@ def review_llm(text: str, blocklists: Sequence[Blocklist], llm: LLMClient, langu
     out = llm.complete_json(
         prompt("cv_review.md", language), f"<cv>\n{cleaned.text}\n</cv>", CvReviewLlmOut, max_tokens=3000
     )
+    if not written_in([f"{i.title} {i.detail}" for i in [*out.strengths, *out.improvements]], language):
+        raise LLMError("wrong_language")
     return _validate_review(out, text, blocklists, cleaned)
 
 

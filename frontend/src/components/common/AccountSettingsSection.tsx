@@ -63,7 +63,7 @@ export default function AccountSettingsSection({
   emailHint: string;
   headerActions?: ReactNode;
 }) {
-  const { user, setUser, logoutAll } = useAuth();
+  const { user, setUser, logoutAll, deleteAccount } = useAuth();
   const [allBusy, setAllBusy] = useState(false);
   const [allError, setAllError] = useState<string | null>(null);
 
@@ -88,6 +88,12 @@ export default function AccountSettingsSection({
   const [pwBusy, setPwBusy] = useState(false);
   const [pwSaved, setPwSaved] = useState(false);
   const [pwError, setPwError] = useState<string | null>(null);
+
+  // Account deletion state (D122)
+  const [deleteOpen, setDeleteOpen] = useState(false);
+  const [deleteEmail, setDeleteEmail] = useState('');
+  const [deleteBusy, setDeleteBusy] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
 
   if (!user) return null;
   const withdrawn = aiConsentWithdrawn(user);
@@ -197,6 +203,18 @@ export default function AccountSettingsSection({
     } catch (err) {
       setAllError(errorText(err));
       setAllBusy(false);
+    }
+  };
+
+  const submitDelete = async (e: FormEvent) => {
+    e.preventDefault();
+    setDeleteBusy(true);
+    setDeleteError(null);
+    try {
+      await deleteAccount(deleteEmail); // signed out: the route guard takes the user away from this page
+    } catch (err) {
+      setDeleteError(errorText(err));
+      setDeleteBusy(false);
     }
   };
 
@@ -448,6 +466,61 @@ export default function AccountSettingsSection({
           </button>
         </div>
         {allError && <InlineError>{allError}</InlineError>}
+      </section>
+
+      {/* Delete account card (D122) */}
+      <section className={w.card} style={{ padding: '22px 26px', display: 'grid', gap: 14 }}>
+        <div className={w.rowBetween} style={{ gap: 12 }}>
+          <div>
+            <h2 style={{ margin: 0, fontSize: 17.5, fontWeight: 700 }}>{t('account.delete.title')}</h2>
+            <p style={{ margin: '3px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>
+              {user.role === 'seeker' ? t('account.delete.seekerSub') : t('account.delete.companySub')}
+            </p>
+          </div>
+          {!deleteOpen && (
+            <button type="button" className={`${w.btnOutline} ${w.btnSm}`} onClick={() => (setDeleteOpen(true), setDeleteError(null))}>
+              <TrashIcon width={13} height={13} />
+              {t('account.delete.open')}
+            </button>
+          )}
+        </div>
+        {deleteOpen && (
+          <form
+            onSubmit={(e) => void submitDelete(e)}
+            style={{ display: 'grid', gap: 12, paddingTop: 14, borderTop: '1px solid var(--ds-line-soft)', maxWidth: 460 }}
+          >
+            <label className={ui.field}>
+              <span className={ui.label}>{t('account.delete.confirmLabel', { email: user.email })}</span>
+              <input
+                type="email"
+                autoComplete="off"
+                className={ui.input}
+                value={deleteEmail}
+                required
+                onChange={(e) => (setDeleteEmail(e.target.value), setDeleteError(null))}
+              />
+              <span className={ui.hint}>{t('account.delete.irreversible')}</span>
+            </label>
+            {deleteError && <InlineError>{deleteError}</InlineError>}
+            <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
+              <button
+                type="submit"
+                className={w.btnInk}
+                disabled={deleteBusy || deleteEmail.trim().toLowerCase() !== user.email.toLowerCase()}
+              >
+                {deleteBusy ? t('account.delete.deleting') : t('account.delete.submit')}
+              </button>
+              <button
+                type="button"
+                className={w.btnOutline}
+                disabled={deleteBusy}
+                onClick={() => (setDeleteOpen(false), setDeleteEmail(''), setDeleteError(null))}
+              >
+                {t('common.cancel')}
+              </button>
+            </div>
+          </form>
+        )}
       </section>
     </div>
   );

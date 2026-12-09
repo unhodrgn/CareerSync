@@ -21,6 +21,8 @@ interface AuthValue {
   logout: () => void;
   /** Ends every session of this account, this one included (D109). */
   logoutAll: () => Promise<void>;
+  /** Deletes this account after the user typed its email (D122), then signs out. */
+  deleteAccount: (confirmEmail: string) => Promise<void>;
   /** Replace the current user, e.g. with the response of POST /api/users/me/consent. */
   setUser: (user: UserOut) => void;
 }
@@ -130,11 +132,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     signedOut();
   }, [signedOut]);
 
+  const deleteAccount = useCallback(
+    async (confirmEmail: string) => {
+      await api.deleteAccount(confirmEmail);
+      signedOut();
+    },
+    [signedOut],
+  );
+
   const setUser = useCallback((next: UserOut) => setUserState(next), []);
 
   const value = useMemo(
-    () => ({ status, user, sessionExpired, login, loginWithGoogle, registerWithGoogle, logout, logoutAll, setUser }),
-    [status, user, sessionExpired, login, loginWithGoogle, registerWithGoogle, logout, logoutAll, setUser],
+    () => ({ status, user, sessionExpired, login, loginWithGoogle, registerWithGoogle, logout, logoutAll, deleteAccount, setUser }),
+    [status, user, sessionExpired, login, loginWithGoogle, registerWithGoogle, logout, logoutAll, deleteAccount, setUser],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }

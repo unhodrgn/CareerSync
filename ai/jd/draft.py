@@ -18,7 +18,7 @@ from ai.guardrails.criteria import check_criterion
 from ai.guardrails.cv_clean import escape_tags
 from ai.llm import telemetry
 from ai.llm.client import LLMClient, LLMError
-from ai.lang import DEFAULT_LANGUAGE, say
+from ai.lang import DEFAULT_LANGUAGE, say, written_in
 from ai.parsing.extract import prompt
 
 log = logging.getLogger(__name__)
@@ -300,6 +300,8 @@ def _to_draft(out: JdDraftLlmOut, language: str = DEFAULT_LANGUAGE) -> JdDraft:
 
 def draft_llm(inp: DraftInput, llm: LLMClient, language: str = DEFAULT_LANGUAGE) -> JdDraft:
     out = llm.complete_json(prompt("jd_draft.md", language), _llm_input(inp), JdDraftLlmOut, max_tokens=3000)
+    if not written_in([out.intro, *out.responsibilities, *out.requirements, *out.preferred], language):
+        raise LLMError("wrong_language")
     return _to_draft(out, language)
 
 
