@@ -17,10 +17,11 @@ DEPTH = 2  # folders down to this many levels below the repo root must be listed
 # Local, generated or secret, so never listed; hidden folders are tool folders (.claude, .impeccable, …) except these.
 # test_data is the git-ignored local AI matching dataset, graphify-out the git-ignored output of the graphify tool,
 # ui-design the git-ignored local UI reference screenshots, test-results and playwright-report the git-ignored output of a
-# Playwright run: present locally, absent in a clean checkout.
+# Playwright run, dataset the git-ignored local benchmark dataset (scripts/benchmark_zhilian.py): present locally, absent
+# in a clean checkout.
 SKIP_DIRS = {
     ".git", ".venv", "venv", "node_modules", "dist", "__pycache__", "test_data", "graphify-out", "ui-design", "test-results",
-    "playwright-report",
+    "playwright-report", "dataset",
 }
 HIDDEN_KEPT = {".github"}
 # Local secrets; the local AI assistant instructions (CLAUDE.md, AGENTS.md); untracked local tool config (MCP servers, installed agent skills): present
