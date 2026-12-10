@@ -230,6 +230,19 @@ def test_jd_rules_do_not_read_a_year_as_experience():
     assert both.profile.min_years == 3
 
 
+@pytest.mark.parametrize(
+    "jd, years",
+    [
+        ("Requirements: under 40 years old, bachelor's degree.", None),  # above the cap of 30: used to raise
+        ("Requirements: under 28 years old, 3 years of experience.", 3),
+        ("Requirements: aged 25 years of age or more; 2+ years in sales.", 2),
+        ("A company with 50 years of history. Requirements: 5 years of experience.", 5),
+    ],
+)
+def test_jd_rules_do_not_read_an_age_or_a_large_number_as_experience(jd, years):
+    assert analyze_jd("Accountant", jd, None, SKILLS, None)[0].profile.min_years == years
+
+
 
 # The smoke-test JD (from the jd-draft template): skills in 주요 업무 and 우대 must not crowd out 자격 요건
 HEADED_JD = """스모크테크에서 백엔드 개발자(정규직)을(를) 찾습니다. 결제팀 백엔드

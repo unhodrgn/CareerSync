@@ -411,8 +411,12 @@ def structure_cv(
     return normalize_profile(structure_cv_rules(masked_text, skills), skills), "rules"
 
 
-# "3년 이상", "3~5년" (lower bound), "5+ years", "3 năm"; not a year like "2020년"
-_YEARS = re.compile(r"(?<!\d)(\d{1,2})\s*(?:[~\-–]\s*\d{1,2}\s*)?\+?\s*(?:년|years?|năm)", re.IGNORECASE)
+# "3년 이상", "3~5년" (lower bound), "5+ years", "3 năm"; not a year like "2020년", not an age like "under 40 years old"
+_YEARS = re.compile(
+    r"(?<!\d)(\d{1,2})\s*(?:[~\-–]\s*\d{1,2}\s*)?\+?\s*(?:년|years?\b|năm)(?!\s*(?:old|of\s+age)\b)", re.IGNORECASE
+)
+# JdProfile.min_years' upper bound: a larger number ("50 years of history") is no minimum experience
+_MAX_MIN_YEARS = 30
 
 
 # JD section headings (a whole line, bullets/brackets/colons ignored), for analyze_jd_rules (D27)
@@ -457,8 +461,8 @@ def analyze_jd_rules(
         required_part, preferred_part = (text[: m.start()], text[m.start():]) if m else (text, "")
         required = skills.find_in_text(f"{title}\n{required_part}")
     preferred = [s for s in skills.find_in_text(preferred_part) if s not in required]
-    if min_years is None and (y := _YEARS.search(required_part)):
-        min_years = int(y.group(1))
+    if min_years is None:
+        min_years = next((int(y.group(1)) for y in _YEARS.finditer(required_part) if int(y.group(1)) <= _MAX_MIN_YEARS), None)
     certs = [name for name, _ in skills.find_certificates(text)]
     profile = JdProfile(
         required_skills=required, preferred_skills=preferred, min_years=min_years, certificates=certs, education=""
