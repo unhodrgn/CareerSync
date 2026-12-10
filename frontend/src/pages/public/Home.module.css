@@ -401,14 +401,26 @@
 
 .dots {
   display: inline-flex;
-  gap: 6px;
+  gap: 8px;
 }
 
+/* macOS window controls: close, minimize, zoom */
 .dots span {
-  width: 9px;
-  height: 9px;
+  width: 12px;
+  height: 12px;
   border-radius: 50%;
-  background: var(--mkt-muted);
+  background: #ff5f57;
+  box-shadow: inset 0 0 0 0.5px #e0443e;
+}
+
+.dots span:nth-child(2) {
+  background: #febc2e;
+  box-shadow: inset 0 0 0 0.5px #dea123;
+}
+
+.dots span:nth-child(3) {
+  background: #28c840;
+  box-shadow: inset 0 0 0 0.5px #1aab29;
 }
 
 .urlPill {
@@ -1163,7 +1175,7 @@
 }
 
 .bentoShot {
-  align-self: stretch;
+  align-self: center;
 }
 
 .bentoBreakdown {
