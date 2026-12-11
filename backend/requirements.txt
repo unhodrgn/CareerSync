@@ -19,7 +19,7 @@ livekit-api==1.2.3
 
 # AI layer (ai/)
 pymupdf>=1.24
-anthropic>=1.0
+anthropic>=2.18.0
 # Embeddings: intfloat/multilingual-e5-base (weights download on first use).
 # If the package or the weights are unavailable, a hashing embedder is used instead.
 sentence-transformers>=3.0
