@@ -1,7 +1,6 @@
 """Occupation-independent LLM extraction. Quote checks establish provenance, not semantic correctness."""
 import json
 import unicodedata
-from pathlib import Path
 
 from ai.lang import DEFAULT_LANGUAGE, say
 from ai.llm.client import LLMClient

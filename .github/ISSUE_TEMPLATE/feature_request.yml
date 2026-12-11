@@ -1,0 +1,42 @@
+name: Feature or improvement
+description: Propose a new feature, enhancement, or documentation improvement
+title: "[Feature]: "
+labels: ["enhancement"]
+body:
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - Backend / API
+        - AI / Scoring
+        - Frontend
+        - Interview Agent
+        - Docker / Infrastructure
+        - Documentation
+    validations:
+      required: true
+
+  - type: textarea
+    id: motivation
+    attributes:
+      label: Problem or motivation
+      description: What problem does this solve or what capability is missing?
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Describe the expected behavior or change.
+    validations:
+      required: true
+
+  - type: textarea
+    id: scope_notes
+    attributes:
+      label: Scope and decision notes
+      description: Note any relevant rules or open questions in docs/DECISIONS.md (optional).
+    validations:
+      required: false

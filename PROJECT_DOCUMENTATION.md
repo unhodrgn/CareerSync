@@ -636,17 +636,23 @@ The tree lists every top-level entry and every folder down to two levels below t
 ```
 CareerSync/
 ├── .github/
+│   ├── ISSUE_TEMPLATE/          # GitHub issue forms (bug report, feature request, config)
+│   ├── PULL_REQUEST_TEMPLATE.md # Pull request checklist aligned with CONTRIBUTING.md
+│   ├── dependabot.yml           # Weekly dependency update checks (GitHub Actions, npm, pip, Docker)
 │   └── workflows/ci.yml         # CI: pytest (doc-drift guards included), the frontend build, pip-audit and npm audit (blocking), Docker image builds
-├── .dockerignore                # Keeps .env, .venv, node_modules, dist and caches out of the images
+├── .dockerignore                # Keeps .env, .venv, node_modules, dist, local datasets and AI tool folders out of the images
+├── .editorconfig                # Shared editor formatting defaults (LF, UTF-8, indentation)
 ├── .env.example                 # Copy to .env in the repo root (never commit .env)
 ├── .git-blame-ignore-revs       # Translation-only commits that git blame skips
 ├── .gitattributes               # LF line endings for every text file; binaries marked
 ├── .gitignore
 ├── CONTRIBUTING.md              # Tests, doc guards, doc rules and commit style
 ├── DESIGN.md                    # Design system of the frontend
+├── LICENSE                      # MIT License
 ├── PRODUCT.md                   # Product context for design work (not a source of decisions)
 ├── PROJECT_DOCUMENTATION.md     # Technical reference (this file)
 ├── README.md                    # Overview, status and entry points
+├── SECURITY.md                  # Security policy, vulnerability reporting and privacy boundaries
 ├── conftest.py                  # Test-wide settings: no network, no .env, hashing embedder
 ├── pyproject.toml               # pytest config (run pytest from the repo root)
 ├── docker-compose.yml           # DB, init, backend and frontend; the optional `agent` (profile `voice`)
