@@ -92,7 +92,7 @@ To run the backend and frontend on your machine instead, see [Run locally](docs/
 | Feature | Status | What exists today |
 | --- | --- | --- |
 | Guest browsing | Done | Published jobs and job detail (criterion names only) without logging in (D4, D35); company pages need a login. |
-| Authentication and consent | Partial | Register as seeker or company with privacy and AI consent, login with HttpOnly session cookies (15 min access token renewed by a 7-day refresh token, log out of all devices; Argon2id passwords), re-consent screen, seeker can withdraw AI consent. Gap: the consent text is still marked as a draft |
+| Authentication and consent | Partial | Register as seeker or company with privacy and AI consent, login with HttpOnly session cookies (15 min access token renewed by a 7-day refresh token, log out of all devices; Argon2id passwords), re-consent screen, seeker can withdraw AI consent. Gap: the privacy consent's retention period is still "to be confirmed" |
 | Company profile | Done | Name, intro, 인재상 (talent profile), running projects (shown on the public company page and usable as context for AI JD drafts) |
 | Job postings | Done | Draft → published → closed; after publishing only the deadline, location and salary note can change. AI drafts a JD for a draft job and suggests criteria from the JD |
 | Criteria and weights | Done | Per-job criteria (max 10, integer weights summing to 100), live guardrail that blocks discriminatory criteria and names the law that forbids them |
@@ -111,8 +111,8 @@ To run the backend and frontend on your machine instead, see [Run locally](docs/
 - **Scoring runs inside the backend process outside Compose**: Compose scores in its `worker` service (`EVALUATION_QUEUE_MODE=worker`), but the code default `inline` (a backend started by hand) still uses `BackgroundTasks`, where a restart leaves evaluations `pending` until they are re-queued (D18, issue 6).
 - **Rate limits are partial**: daily limits and per-route rate limits cover the costly routes (D103), but there is no general rate limit on every route that can call the LLM (issue 22).
 - **Name masking is best effort**: the seeker's own name and its spellings, labeled name lines and the name at the top of the CV are masked; other people's unlabeled names are not (D39, issue 33).
-- **Public dev secrets**: the built-in dev secrets are in the repository and the backend only warns when one is in use (D105); change `JWT_SECRET_KEY` and `TALENT_ID_SECRET` before sharing a deployment (issue 34).
-- **The consent text is a draft** and still says so on the consent screen.
+- **Public dev secrets**: the built-in dev secrets are in the repository; with `APP_ENV=production` the backend refuses to start on one, otherwise it only warns (D126). Change `JWT_SECRET_KEY` and `TALENT_ID_SECRET` before sharing a deployment (issue 34).
+- **The privacy consent states no retention period yet**: it says "to be confirmed".
 - **Not deployed**: the demo runs locally with Docker Compose only (D7).
 - **LLM mode quality is measured offline only**, on the 12 synthetic cases of `data/eval/scoring_cases.json` (`scripts/run_eval.py`, reports in `data/eval/baselines/`), not on real CVs.
 

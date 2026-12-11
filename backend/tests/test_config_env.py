@@ -1,6 +1,6 @@
 """An empty or whitespace-only variable counts as unset (like Compose's `${VAR:-default}`), so `JWT_SECRET_KEY=` in
 .env no longer breaks login. A value that is set is used unchanged. While a built-in dev secret is in use the
-backend logs one warning at startup, with the names only.
+backend logs one warning at startup, with the names only; with APP_ENV=production it refuses to start instead (D126).
 
 Each case loads its own copy of app/core/config.py, so the app's `settings` stay untouched; the root conftest keeps
 .env out (CAREERSYNC_DOTENV=0)."""
@@ -35,6 +35,7 @@ ENV_NAMES = (
     "COOKIE_SECURE",
     "GOOGLE_CLIENT_ID",
     "TALENT_ID_SECRET",
+    "APP_ENV",
     "BLOCKLIST_PATH",
     "SKILLS_PATH",
     "INTERVIEW_BLOCKLIST_PATH",
@@ -64,6 +65,7 @@ def _url(s) -> str:
 SETTINGS = [
     ("JWT_SECRET_KEY", lambda s: s.JWT_SECRET_KEY, DEV_JWT_SECRET_KEY, " test jwt secret ", " test jwt secret "),
     ("TALENT_ID_SECRET", lambda s: s.TALENT_ID_SECRET, DEV_TALENT_ID_SECRET, "test-talent-secret", "test-talent-secret"),
+    ("APP_ENV", lambda s: s.APP_ENV, "", " Production ", "production"),
     ("JWT_EXPIRE_MINUTES", lambda s: s.JWT_EXPIRE_MINUTES, 15, "45", 45),
     (
         "APP_ORIGINS", lambda s: s.APP_ORIGINS, ("http://localhost:3000", "http://127.0.0.1:3000"),
@@ -182,9 +184,27 @@ def test_example_placeholders_trigger_dev_secret_warning(monkeypatch, caplog):
     assert "JWT_SECRET_KEY" in record.getMessage() and "TALENT_ID_SECRET" in record.getMessage()
 
 
-def test_weak_secrets_never_stop_the_start_even_in_production(monkeypatch, caplog):
-    """D105: the backend only warns (names, never values); it never refuses to start, whatever the environment says."""
-    monkeypatch.setenv("APP_ENV", "production")
-    monkeypatch.setattr(settings, "APP_ENV", "production", raising=False)
-    [record] = _secret_warnings(monkeypatch, caplog, DEV_JWT_SECRET_KEY, "short-secret")
-    assert "JWT_SECRET_KEY" in record.getMessage()
+@pytest.mark.parametrize(
+    "jwt_secret, talent_secret, refused",
+    [
+        (DEV_JWT_SECRET_KEY, "a-test-talent-secret", "JWT_SECRET_KEY"),
+        ("a-test-jwt-secret", "replace_with_another_secure_random_secret", "TALENT_ID_SECRET"),
+    ],
+    ids=["dev-jwt", "placeholder-talent"],
+)
+def test_production_refuses_to_start_on_a_dev_or_placeholder_secret(monkeypatch, jwt_secret, talent_secret, refused):
+    """D126: the error names the secret, never a value."""
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    monkeypatch.setattr(settings, "JWT_SECRET_KEY", jwt_secret)
+    monkeypatch.setattr(settings, "TALENT_ID_SECRET", talent_secret)
+    with pytest.raises(RuntimeError) as error, TestClient(app):
+        pass
+    message = str(error.value)
+    [accepted] = {"JWT_SECRET_KEY", "TALENT_ID_SECRET"} - {refused}
+    assert "APP_ENV=production" in message and refused in message and accepted not in message
+    assert jwt_secret not in message and talent_secret not in message
+
+
+def test_production_starts_without_warning_when_both_secrets_are_set(monkeypatch, caplog):
+    monkeypatch.setattr(settings, "APP_ENV", "production")
+    assert _secret_warnings(monkeypatch, caplog, "a-test-jwt-secret", "a-test-talent-secret") == []

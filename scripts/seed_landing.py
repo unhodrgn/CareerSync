@@ -298,8 +298,9 @@ def main() -> None:
         cloudlab, nextcode = seed.user(CLOUDLAB), seed.user(NEXTCODE)
         if cloudlab is None or nextcode is None:
             sys.exit("Run scripts/seed.py first (CloudLab and NextCode are missing).")
+        # Created in reverse so the dashboard's newest-first role list starts with the frontend job, then the platform job.
+        others = [seed.job(cloudlab, spec) for spec in reversed(OTHER_JOBS)][::-1]
         frontend = seed.job(cloudlab, FRONTEND)
-        others = [seed.job(cloudlab, spec) for spec in OTHER_JOBS]
         for i, (email, name, status, text) in enumerate(applicants()):
             user = seeker(seed, email, name, text)
             seed.apply(user, cloudlab, frontend, status)
