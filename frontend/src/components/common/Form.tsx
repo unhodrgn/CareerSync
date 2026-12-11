@@ -154,10 +154,6 @@ export function ConsentGroup({
                 </button>
               </div>
               <div id={bodyId} className={styles.consentBody} hidden={!open[c.key]}>
-                <p className={styles.draft}>
-                  <span className={styles.draftTag}>{t('auth.draft')}</span>
-                  {t('auth.consent.draftNote')}
-                </p>
                 <p className={styles.consentText}>{t(c.body)}</p>
               </div>
             </li>

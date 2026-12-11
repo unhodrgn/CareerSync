@@ -877,7 +877,6 @@ export default {
   'auth.home': 'CareerSync home',
   'auth.optional': 'Optional',
   'auth.required': 'Required',
-  'auth.draft': 'Draft',
 
   'auth.field.email': 'Email',
   'auth.field.password': 'Password',
@@ -959,7 +958,6 @@ export default {
   'auth.consent.all': 'Agree to all required items',
   'auth.consent.show': 'Show details',
   'auth.consent.hide': 'Hide details',
-  'auth.consent.draftNote': 'Draft text, not yet final.',
   'auth.consent.privacy': 'Consent to the collection and use of personal data',
   'auth.consent.privacyBody':
     'Data collected: email, password (stored encrypted), name, company name for company members, and information extracted from CVs uploaded by job seekers.\nPurpose: account management, job applications and their evaluation, personalized job recommendations.\nRetention period: to be confirmed.\nYou may refuse consent; if you refuse, you cannot sign up.',

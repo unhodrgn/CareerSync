@@ -23,6 +23,6 @@ def _node_can_strip_types() -> bool:
 def test_frontend_unit_tests_pass():
     files = sorted(str(p) for p in TESTS.glob("*.test.ts"))
     assert files, "no frontend unit test"
-    r = subprocess.run(["node", "--test", *files], capture_output=True, text=True, encoding="utf-8", cwd=ROOT, timeout=120)
+    r = subprocess.run(["node", "--test", "--test-reporter=spec", *files], capture_output=True, text=True, encoding="utf-8", cwd=ROOT, timeout=120)
     assert r.returncode == 0, r.stdout[-4000:] + r.stderr[-2000:]
     assert re.search(r"(?m)^ℹ fail 0$", r.stdout), r.stdout[-2000:]

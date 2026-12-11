@@ -882,12 +882,11 @@ export default {
   'cprof.projectNameRequired': '프로젝트 이름을 입력하세요.',
   'cprof.deleteConfirm': '이 프로젝트를 삭제할까요?',
 
-  // Login, register, consent. Consent texts are drafts (초안) until Long replaces them.
+  // Login, register, consent.
   'auth.tagline': '기업 맞춤형 AI 채용 매칭 플랫폼',
   'auth.home': 'CareerSync 홈',
   'auth.optional': '선택',
   'auth.required': '필수',
-  'auth.draft': '초안',
 
   'auth.field.email': '이메일',
   'auth.field.password': '비밀번호',
@@ -968,7 +967,6 @@ export default {
   'auth.consent.all': '필수 항목에 모두 동의',
   'auth.consent.show': '내용 보기',
   'auth.consent.hide': '내용 접기',
-  'auth.consent.draftNote': '확정 전 초안 문구입니다.',
   'auth.consent.privacy': '개인정보 수집·이용 동의',
   'auth.consent.privacyBody':
     '수집 항목: 이메일, 비밀번호(암호화하여 저장), 이름, 기업 회원의 회사명, 구직자가 올린 이력서에서 추출한 정보.\n이용 목적: 회원 관리, 채용 공고 지원과 평가, 맞춤 공고 추천.\n보관 기간: 확정 예정.\n동의를 거부할 수 있으며, 거부하면 회원가입을 할 수 없습니다.',

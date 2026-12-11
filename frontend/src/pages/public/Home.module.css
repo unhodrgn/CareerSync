@@ -1256,8 +1256,10 @@
 
 /* ── Two workspaces (sky band) ── */
 .skyBand {
+  position: relative;
+  overflow: hidden;
   margin-top: 112px;
-  padding: 104px 0;
+  padding: 140px 0;
   background:
     radial-gradient(ellipse 60% 50% at 50% 0%, rgb(255 255 255 / 0.8), transparent 70%),
     linear-gradient(180deg, var(--ds-surface) 0%, var(--mkt-sky-mid) 30%, var(--mkt-sky-top) 70%, var(--mkt-sky-low) 100%);
@@ -1424,14 +1426,32 @@
 
 /* ── Quote ── */
 .quoteBand {
-  max-width: 900px;
-  margin: 140px auto 0;
-  padding: 0 24px;
+  position: relative;
+  overflow: hidden;
+  margin-top: 140px;
+  padding: 160px 24px;
   text-align: center;
 }
 
+/* Soft white glow so the quote stays readable over the meadow photo. */
+.quoteBand::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background: radial-gradient(ellipse 46% 42% at 50% 50%, rgb(255 255 255 / 0.82), rgb(255 255 255 / 0.4) 60%, transparent 85%);
+  pointer-events: none;
+}
+
+.skyBand > .sectionInner,
 .quoteText {
-  margin: 0;
+  position: relative;
+  z-index: 1;
+}
+
+.quoteText {
+  max-width: 900px;
+  margin: 0 auto;
   font-size: clamp(26px, 3.2vw, 40px);
   font-weight: 600;
   line-height: 1.25;
@@ -1697,30 +1717,62 @@
   height: 100%;
 }
 
-.heroBlobA,
-.heroBlobB,
-.closingBlob {
+/* Photo backdrops (D117): our own generated images, faded into the white page at their edges. */
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 16%, #000 78%, transparent 100%);
+}
+
+.backdrop img {
+  position: absolute;
+  top: -6%;
+  left: 0;
+  width: 100%;
+  height: 112%;
+  object-fit: cover;
+}
+
+.backdropHero {
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 82%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 55%, transparent 82%);
+}
+
+.backdropMeadow {
+  top: auto;
+  height: 52%;
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 70%, transparent 100%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 38%, #000 70%, transparent 100%);
+}
+
+.backdropClosing {
+  -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+  mask-image: linear-gradient(180deg, transparent 0%, #000 22%);
+}
+
+.cloud {
   position: absolute;
   z-index: 0;
-  border-radius: 50%;
-  filter: blur(60px);
   pointer-events: none;
+  height: auto;
 }
 
-.heroBlobA {
-  top: 60px;
-  left: 6%;
-  width: 380px;
-  height: 260px;
-  background: rgb(255 255 255 / 0.75);
+.cloudA {
+  top: 96px;
+  left: -5%;
+  width: min(40vw, 560px);
+  opacity: 0.9;
 }
 
-.heroBlobB {
-  top: 220px;
-  right: 4%;
-  width: 420px;
-  height: 300px;
-  background: rgb(25 195 141 / 0.16);
+.cloudB {
+  top: 320px;
+  right: -7%;
+  width: min(32vw, 460px);
+  opacity: 0.7;
 }
 
 .hero,
@@ -1732,14 +1784,6 @@
 .closingStage {
   position: relative;
   overflow: hidden;
-}
-
-.closingBlob {
-  bottom: 18%;
-  left: 20%;
-  width: 60%;
-  height: 320px;
-  background: rgb(25 195 141 / 0.16);
 }
 
 .bottomCta,

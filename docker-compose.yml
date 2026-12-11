@@ -12,6 +12,8 @@ x-backend: &backend
     DB_NAME: ${DB_NAME:-careersync_db}
     JWT_SECRET_KEY: ${JWT_SECRET_KEY:-}
     TALENT_ID_SECRET: ${TALENT_ID_SECRET:-}
+    # D126: production refuses to start while a secret above is missing or a dev/placeholder value; empty only warns
+    APP_ENV: ${APP_ENV:-}
     # D109: cookie writes must come from the frontend's origin, which follows its host port
     APP_ORIGINS: ${APP_ORIGINS:-http://localhost:${COMPOSE_FRONTEND_PORT:-3000},http://127.0.0.1:${COMPOSE_FRONTEND_PORT:-3000}}
     CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-}
