@@ -1,7 +1,7 @@
 # Interview Agent image (M5 S5; docs/DECISIONS.md D56, D79, D80, D86). Build context is the repo root (docker-compose.yml):
 # the agent imports ai/ in-process and reads data/ (the two blocklists). Not used by the default `docker compose up`: the
 # service is in the `voice` profile.
-FROM python:3.12-slim
+FROM python:3.13-slim
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1 \
