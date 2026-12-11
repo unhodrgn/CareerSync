@@ -20,7 +20,7 @@ from ai.career.cv_review import CvReview, combine, make_llm_review, review_rules
 from ai.parsing.extract import PROMPT_VERSION
 from app.core.errors import AppError
 from app.core.time import kst_ym
-from app.models import CareerLlmLease, CvProfile, User
+from app.models import CareerLlmLease, User
 from app.models import CvReview as CvReviewRow
 from app.schemas.cv import CvReviewItem, CvReviewOut
 from app.services import ai_runtime, career_service, cv_service
