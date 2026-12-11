@@ -10,7 +10,7 @@ psycopg[binary]>=3.2
 pyjwt[crypto]>=2.8  # [crypto]: RS256, to verify Google ID tokens (D107)
 argon2-cffi>=23.1
 pyyaml>=6.0
-python-multipart>=0.0.9
+python-multipart>=0.0.34
 python-dotenv>=1.0
 
 # Voice interview (M5 S4, D56, D79): signs the join token of the Interview Agent's room. Pinned like the agent's own lock; it must stay below 2
