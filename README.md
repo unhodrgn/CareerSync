@@ -3,12 +3,22 @@
 **Criteria-based hiring and job matching.** Each company's own evaluation criteria score its applicants and recommend its jobs to seekers who have not applied yet.
 
 [![CI](https://github.com/unhodrgn/CareerSync/actions/workflows/ci.yml/badge.svg)](https://github.com/unhodrgn/CareerSync/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
+![React 19 · TypeScript](https://img.shields.io/badge/React_19-TypeScript-3178C6?logo=react&logoColor=white)
+![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
 A working prototype for a local demo, built as a Soongsil University Capstone project. [Status](#status) lists what works today and what is partial; [Known limitations](#known-limitations) lists what to keep in mind before showing it to anyone.
 
-<!-- Screenshot: seeker view — 추천 공고 (Recommended jobs) with match scores. Add docs/images/seeker-recommended.png, then replace this comment with the image. -->
-<!-- Screenshot: company view — 지원자 순위 (Applicant ranking) with per-criterion scores and evidence. Add docs/images/company-applicants.png. -->
-<!-- GIF: 30-second demo — upload a CV, apply, see the ranked applicant. Add docs/images/demo.gif. -->
+## Screenshots
+
+| Seeker workspace | Match detail |
+| --- | --- |
+| ![Seeker workspace with recommended jobs](frontend/src/assets/landing/seeker-workspace.webp) | ![Job detail match score breakdown](frontend/src/assets/landing/match-detail.webp) |
+
+| Applicant ranking | CV evidence |
+| --- | --- |
+| ![Company applicant ranking by Fit](frontend/src/assets/landing/applicant-ranking.webp) | ![Per-criterion score and quoted CV evidence](frontend/src/assets/landing/cv-evidence.webp) |
 
 ## 한국어 요약
 
@@ -37,8 +47,18 @@ Why: in a 잡코리아 (JobKorea) survey of 1,286 recruiters (February–March 2
 
 With [Docker Desktop](https://www.docker.com/products/docker-desktop/) running, from the repository root:
 
+**Windows (PowerShell):**
+
 ```powershell
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
+# Fill LLM_API_KEY (or GROQ_API_KEY) in .env, or set AI_MODE=rules to run without an API key:
+docker compose up --build -d
+```
+
+**macOS / Linux (Bash):**
+
+```bash
+cp -n .env.example .env 2>/dev/null || true
 # Fill LLM_API_KEY (or GROQ_API_KEY) in .env, or set AI_MODE=rules to run without an API key:
 docker compose up --build -d
 ```
@@ -128,6 +148,7 @@ Start at the [documentation map](docs/index.md). The main documents:
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Product rules, scope and open questions (source of truth) |
 | [docs/decisions-log.md](docs/decisions-log.md) | Original text of every decision (history) |
 | [DESIGN.md](DESIGN.md) · [PRODUCT.md](PRODUCT.md) | Design system and product context for the frontend |
+| [SECURITY.md](SECURITY.md) · [LICENSE](LICENSE) | Security vulnerability reporting, privacy boundaries and MIT license |
 
 API request and response schemas as implemented: Swagger at http://localhost:8000/docs while the backend runs.
 
@@ -142,7 +163,7 @@ API request and response schemas as implemented: Swagger at http://localhost:800
 | `data/` | Blocklists, skill dictionary, learning resources and the synthetic demo CV |
 | `scripts/` | Demo seed, demo CV builder, Compose init and an end-to-end smoke test |
 | `docs/` | How-to guides, explanations, decisions and source PDFs |
-| `.github/` | CI workflow |
+| `.github/` | CI workflow, issue/PR templates and Dependabot |
 
 The full tree, file by file: [PROJECT_DOCUMENTATION.md §8](PROJECT_DOCUMENTATION.md#8-files-and-folders).
 
@@ -160,4 +181,6 @@ Run `pytest` from the repository root (no database, network or API key needed); 
 
 Soongsil University Capstone.
 
-License: not chosen yet; all rights reserved until a license is added.
+## License
+
+Released under the [MIT License](LICENSE).

@@ -185,26 +185,31 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# AI assistant tooling: installed agent skills, Codex and MCP config, skill installer lock (local only)
-.agents/
-.codex/
-.mcp.json
-skills-lock.json
-
-# impeccable: local tooling and ephemeral output
+# AI assistant tooling & local skills (never committed)
 .agent/
-.gemini/
+.agents/
+.antigravity/
 .claude/
+.cline/
+.codex/
+.cursor/
+.gemini/
 .kombai/
-**/.impeccable/config.local.json
-**/.impeccable/hook.cache.json
-**/.impeccable/hook.pending.json
-**/.impeccable/*.png
-**/.impeccable/review/
-**/.impeccable/questions/
-**/.impeccable/live/server.json
-**/.impeccable/live/sessions/
-**/.impeccable/live/previews/
+.opencode/
+.roo/
+.skills/
+.trae/
+.windsurf/
+**/.impeccable/
+**/.mcp.json
+skills-lock.json
+.skill-lock.json
+CLAUDE.md
+CLAUDE.local.md
+AGENTS.md
+AGENTS.local.md
+GEMINI.md
+SKILL.md
 
 # Local AI matching test dataset (synthetic CVs, job summaries, human-only expected results); never committed
 /test_data/
@@ -212,9 +217,5 @@ skills-lock.json
 /dataset/
 # graphify: generated knowledge graph of the code (rebuilt by `graphify update .`); never committed
 /graphify-out/
-# Local AI coding assistant configuration
-/CLAUDE.md
-/AGENTS.md
-/.impeccable/
 # Local M6 UI design reference mockups
 /ui-design/

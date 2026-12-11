@@ -1,4 +1,4 @@
-// Shared API shapes. TODO: the AI notice field.
+// Shared API shapes.
 
 /** `users.role` (backend/app/schemas/auth.py UserOut). */
 export type Role = 'seeker' | 'company';
