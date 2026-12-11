@@ -60,6 +60,8 @@ class Settings:
     GOOGLE_CLIENT_ID: str = env_or_default("GOOGLE_CLIENT_ID", "").strip()
     # Key for the HMAC behind talent anonymous IDs; separate from JWT_SECRET_KEY so rotating one does not change the other
     TALENT_ID_SECRET: str = env_or_default("TALENT_ID_SECRET", DEV_TALENT_ID_SECRET)
+    # "production" makes a dev or placeholder secret stop the start (D126); any other value, unset included, only warns
+    APP_ENV: str = env_or_default("APP_ENV", "").strip().lower()
 
     # Version of the consent text shown at registration; stored with each user
     CONSENT_VERSION: str = "2026-12-09"  # the AI consent names Groq (Q35, D123)
@@ -190,3 +192,14 @@ def dev_secrets_in_use() -> list[str]:
         ("TALENT_ID_SECRET", settings.TALENT_ID_SECRET, PLACEHOLDER_TALENT_SECRETS),
     )
     return [name for name, value, placeholders in secrets if value in placeholders]
+
+
+def check_dev_secrets() -> list[str]:
+    """`dev_secrets_in_use()` for the startup warning; with APP_ENV=production any of them stops the start instead (D126)."""
+    names = dev_secrets_in_use()
+    if names and settings.APP_ENV == "production":
+        raise RuntimeError(
+            f"APP_ENV=production: {', '.join(names)} must be set to a long random value (missing, empty, built-in dev "
+            "and .env.example placeholder values are refused; see .env.example)"
+        )
+    return names

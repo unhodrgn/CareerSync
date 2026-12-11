@@ -191,6 +191,42 @@ export function Parallax({ children, className, distance = 48 }: { children: Rea
   );
 }
 
+/** Decorative full-width photo behind a section; it drifts a little slower than the page. */
+export function Backdrop({ src, className, eager = false }: { src: string; className?: string; eager?: boolean }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
+  const y = useTransform(scrollYProgress, [0, 1], ['-5%', '5%']);
+  return (
+    <div ref={ref} className={`${s.backdrop} ${className ?? ''}`} aria-hidden="true">
+      <m.img src={src} alt="" style={{ y }} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+    </div>
+  );
+}
+
+/** A cloud image drifting slowly sideways and back, forever; it stays put when reduced motion is on. */
+export function DriftingCloud({
+  src,
+  className,
+  distance = 90,
+  duration = 40,
+}: {
+  src: string;
+  className?: string;
+  distance?: number;
+  duration?: number;
+}) {
+  return (
+    <m.img
+      src={src}
+      alt=""
+      aria-hidden="true"
+      className={className}
+      animate={{ x: [0, distance, 0] }}
+      transition={{ duration, repeat: Infinity, ease: 'easeInOut' }}
+    />
+  );
+}
+
 /** Rises, straightens and grows the hero preview as the page scrolls toward it. */
 export function HeroRise({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);

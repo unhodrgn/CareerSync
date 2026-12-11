@@ -886,7 +886,6 @@ export default {
   'auth.home': 'Trang chủ CareerSync',
   'auth.optional': 'Không bắt buộc',
   'auth.required': 'Bắt buộc',
-  'auth.draft': 'Bản nháp',
 
   'auth.field.email': 'Email',
   'auth.field.password': 'Mật khẩu',
@@ -968,7 +967,6 @@ export default {
   'auth.consent.all': 'Đồng ý tất cả các mục bắt buộc',
   'auth.consent.show': 'Xem chi tiết',
   'auth.consent.hide': 'Ẩn chi tiết',
-  'auth.consent.draftNote': 'Bản dự thảo, chưa phải văn bản chính thức.',
   'auth.consent.privacy': 'Đồng ý thu thập và sử dụng dữ liệu cá nhân',
   'auth.consent.privacyBody':
     'Dữ liệu thu thập: email, mật khẩu (được mã hóa khi lưu trữ), họ tên, tên doanh nghiệp (với tài khoản doanh nghiệp) và thông tin trích xuất từ CV do ứng viên tải lên.\nMục đích sử dụng: quản lý tài khoản, xử lý và đánh giá hồ sơ ứng tuyển, đồng thời gợi ý việc làm phù hợp.\nThời gian lưu trữ: sẽ được công bố chính thức.\nBạn có quyền từ chối, tuy nhiên sẽ không thể hoàn tất đăng ký tài khoản nếu không đồng ý.',
