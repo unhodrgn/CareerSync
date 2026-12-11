@@ -40,7 +40,7 @@ the credentials already stored in PostgreSQL.
 
 The containers do not read .env themselves (CAREERSYNC_DOTENV=0). Compose takes
 only these variables from .env or the shell and passes them on: DB_USER,
-DB_PASSWORD, DB_NAME, JWT_SECRET_KEY, TALENT_ID_SECRET, AI_MODE, LLM_PROVIDER,
+DB_PASSWORD, DB_NAME, JWT_SECRET_KEY, TALENT_ID_SECRET, APP_ENV, AI_MODE, LLM_PROVIDER,
 LLM_API_KEY (falling back to GROQ_API_KEY under Compose, D91),
 LLM_MODEL, EMBEDDING_MODEL, the browser session variables (APP_ORIGINS, CORS_ALLOW_ORIGINS,
 COOKIE_SECURE), GOOGLE_CLIENT_ID, the voice interview variables (INTERVIEW_AGENT_SECRET,

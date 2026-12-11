@@ -5,8 +5,8 @@ time. It is separate from the global AI-analysis consent (`users.consent_*`, D17
 storing the masked transcript, not the use of AI. Nothing of the interview is read or processed before it passes
 (`interview_service.create_session` calls `require` before it touches the criteria, the CV or a model).
 
-The wording below is an implementation draft that Long approved as such. It is not a legal approval. The `processors` item names
-every party that receives interview data (Q35, D123). A change of the text needs a new `INTERVIEW_CONSENT_VERSION`; a test pins both.
+The wording below is final (D127); it is not a legal approval. The `processors` item names
+every party that receives interview data (Q35, D127). A change of the text needs a new `INTERVIEW_CONSENT_VERSION`; a test pins both.
 The retention sentence says the record "becomes subject to deletion": it does not promise a deletion that only a scheduled
 `scripts/purge_interviews.py` run (or the lazy purge) carries out.
 """

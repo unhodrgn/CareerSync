@@ -212,25 +212,6 @@
   border: 1px solid var(--ds-line);
 }
 
-.draft {
-  margin: 0 0 8px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: 12px;
-  color: var(--ds-muted);
-}
-
-.draftTag {
-  padding: 1px 7px;
-  border: 1px solid var(--ds-line-strong);
-  border-radius: var(--ds-radius-pill);
-  background: var(--ds-surface);
-  font-size: 11px;
-  font-weight: var(--ds-weight-bold);
-  color: var(--ds-ink-2);
-}
-
 .consentText {
   margin: 0;
   font-size: 13px;

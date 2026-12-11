@@ -94,7 +94,7 @@ The variables you are most likely to set are below. Every variable the code read
 | Variable | Required | Notes |
 | --- | --- | --- |
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` | yes | Must match the Docker container. Or set one `DATABASE_URL=postgresql+psycopg://postgres:postgres@127.0.0.1:5433/careersync_db` instead |
-| `JWT_SECRET_KEY` | for anything shared | Any long random string. A built-in dev value is used if it is missing or empty; while this or `TALENT_ID_SECRET` uses its dev value, the backend logs one warning at startup (names only, never values) |
+| `JWT_SECRET_KEY` | for anything shared | Any long random string. A built-in dev value is used if it is missing or empty; while this or `TALENT_ID_SECRET` uses its dev value, the backend logs one warning at startup (names only, never values), and with `APP_ENV=production` it refuses to start instead (D126). Generate one with `python -c "import secrets; print(secrets.token_urlsafe(48))"` |
 | `TALENT_ID_SECRET` | for anything shared | Another long random string: key for the anonymous IDs companies see in talent recommendation. Changing it changes those IDs. A dev default is used if missing or empty |
 | `AI_MODE` | no | `rules` (code default when unset/empty) or `llm` (`.env.example` sets `llm` for demo, D91). In `rules`, CV analysis uses rules, `project` criteria are scored from the CV's 프로젝트 entries and `other` criteria by keyword retrieval (D28); no LLM is called, even with a key. Any other value stops the backend at startup |
 | `LLM_PROVIDER` | no | `groq` (default) or `anthropic` (`DEFAULT_PROVIDER = "groq"`, D91) |

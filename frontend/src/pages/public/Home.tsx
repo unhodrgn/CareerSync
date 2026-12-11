@@ -24,11 +24,18 @@ import cvEvidenceShot from '@/assets/landing/cv-evidence.webp';
 import matchDetailShot from '@/assets/landing/match-detail.webp';
 import recruiterWorkspaceShot from '@/assets/landing/recruiter-workspace.webp';
 import seekerWorkspaceShot from '@/assets/landing/seeker-workspace.webp';
+import cloudsImg from '@/assets/landing/bg/clouds.webp';
+import duskImg from '@/assets/landing/bg/dusk.webp';
+import hillsImg from '@/assets/landing/bg/hills.webp';
+import meadowImg from '@/assets/landing/bg/meadow.webp';
+import skyImg from '@/assets/landing/bg/sky.webp';
 import LandingPreview from './LandingPreview';
 import { COMPARE_ITEMS, LANDING_FAQS, PRODUCT_RULES, WALKTHROUGH_METRICS } from './landingData';
 import {
   AnimatePresence,
+  Backdrop,
   CountUp,
+  DriftingCloud,
   EASE_OUT,
   HeroRise,
   LandingMotionProvider,
@@ -223,18 +230,10 @@ function HomeContent() {
       <main id="main-content" tabIndex={-1} className={s.mainContent}>
         {/* ── Hero ── */}
         <div className={s.heroStage}>
-          <m.span
-            className={s.heroBlobA}
-            aria-hidden="true"
-            animate={{ x: [0, 40, 0], y: [0, 24, 0] }}
-            transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
-          />
-          <m.span
-            className={s.heroBlobB}
-            aria-hidden="true"
-            animate={{ x: [0, -36, 0], y: [0, -18, 0] }}
-            transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
-          />
+          <Backdrop src={skyImg} className={s.backdropHero} eager />
+          <Backdrop src={meadowImg} className={s.backdropMeadow} />
+          <DriftingCloud src={cloudsImg} className={`${s.cloud} ${s.cloudA}`} />
+          <DriftingCloud src={cloudsImg} className={`${s.cloud} ${s.cloudB}`} distance={-70} duration={52} />
 
           <section className={s.hero}>
             <h1 className={s.heroTitle}>
@@ -460,6 +459,7 @@ function HomeContent() {
 
         {/* ── Two workspaces ── */}
         <section className={s.skyBand}>
+          <Backdrop src={hillsImg} />
           <div className={s.sectionInner}>
             <Reveal className={s.sectionHead}>
               <SectionLabel>{t('landingSaas.label.workspaces')}</SectionLabel>
@@ -630,6 +630,7 @@ function HomeContent() {
 
         {/* ── Quote ── */}
         <section className={s.quoteBand}>
+          <Backdrop src={meadowImg} />
           <p className={s.quoteText}>
             <WordReveal text={`“${t('landingSaas.quote')}”`} onView />
           </p>
@@ -690,12 +691,7 @@ function HomeContent() {
 
       {/* ── Closing CTA + footer on one sky stage ── */}
       <div className={s.closingStage}>
-        <m.span
-          className={s.closingBlob}
-          aria-hidden="true"
-          animate={{ x: [0, 60, 0], scale: [1, 1.08, 1] }}
-          transition={{ duration: 16, repeat: Infinity, ease: 'easeInOut' }}
-        />
+        <Backdrop src={duskImg} className={s.backdropClosing} />
         <section className={s.bottomCta}>
           <h2 className={s.bottomTitle}>
             <WordReveal text={t('landingSaas.bottom.title')} onView />

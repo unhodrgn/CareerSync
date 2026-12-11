@@ -52,7 +52,7 @@ installed: everything goes through LiveKit Inference, whose gateway routes by th
 | Avatar (optional) | Simli (`livekit-plugins-simli`, `D90`, `D120`) | Simli (`avatar.start`); its idle and session limits are set to the session's time budget plus 60 s; falls back cleanly to audio-only when unconfigured or failing | spoken greeting and AI disclosure (Simli has no on-video AI label) |
 
 The names Deepgram and Cartesia come from the model ids. Whether LiveKit forwards the audio to those companies or runs the models itself is for
-LiveKit's Inference data-processing terms to say (Q35); the consent drafts carry a 【확인 필요】 for it.
+LiveKit's Inference data-processing terms to say (Q35).
 
 ## Setup (once)
 
