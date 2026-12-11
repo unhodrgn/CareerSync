@@ -1,6 +1,6 @@
 # Local demo (docs/DECISIONS.md D7): builds the app, then Nginx serves it on :8080 and forwards /api to the backend.
 # Build context is the repo root (docker-compose.yml). For hot reload during development use `npm run dev` instead.
-FROM node:22-alpine AS build
+FROM node:25-alpine AS build
 WORKDIR /app/frontend
 COPY frontend/package.json frontend/package-lock.json ./
 RUN npm ci
