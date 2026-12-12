@@ -3,7 +3,6 @@
 **Criteria-based hiring and job matching.** Each company's own evaluation criteria score its applicants and recommend its jobs to seekers who have not applied yet.
 
 [![CI](https://github.com/unhodrgn/CareerSync/actions/workflows/ci.yml/badge.svg)](https://github.com/unhodrgn/CareerSync/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![React 19 · TypeScript](https://img.shields.io/badge/React_19-TypeScript-3178C6?logo=react&logoColor=white)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
@@ -148,7 +147,7 @@ Start at the [documentation map](docs/index.md). The main documents:
 | [docs/DECISIONS.md](docs/DECISIONS.md) | Product rules, scope and open questions (source of truth) |
 | [docs/decisions-log.md](docs/decisions-log.md) | Original text of every decision (history) |
 | [DESIGN.md](DESIGN.md) · [PRODUCT.md](PRODUCT.md) | Design system and product context for the frontend |
-| [SECURITY.md](SECURITY.md) · [LICENSE](LICENSE) | Security vulnerability reporting, privacy boundaries and MIT license |
+| [SECURITY.md](SECURITY.md) | Security vulnerability reporting and privacy boundaries |
 
 API request and response schemas as implemented: Swagger at http://localhost:8000/docs while the backend runs.
 
@@ -180,7 +179,3 @@ Run `pytest` from the repository root (no database, network or API key needed); 
 ## Acknowledgements
 
 Soongsil University Capstone.
-
-## License
-
-Released under the [MIT License](LICENSE).
