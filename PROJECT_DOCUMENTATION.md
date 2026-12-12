@@ -648,7 +648,6 @@ CareerSync/
 ├── .gitignore
 ├── CONTRIBUTING.md              # Tests, doc guards, doc rules and commit style
 ├── DESIGN.md                    # Design system of the frontend
-├── LICENSE                      # MIT License
 ├── PRODUCT.md                   # Product context for design work (not a source of decisions)
 ├── PROJECT_DOCUMENTATION.md     # Technical reference (this file)
 ├── README.md                    # Overview, status and entry points

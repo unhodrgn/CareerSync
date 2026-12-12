@@ -39,7 +39,6 @@ There are no tutorials yet; a guided first-demo walkthrough is planned.
 | [DESIGN.md](../DESIGN.md) | Reference | Design system of the frontend |
 | [PRODUCT.md](../PRODUCT.md) | Reference | Product context for design work (not a source of decisions) |
 | [SECURITY.md](../SECURITY.md) | Reference | Security policy, vulnerability reporting and privacy boundaries |
-| [LICENSE](../LICENSE) | Reference | MIT License |
 
 ## Source material
 
