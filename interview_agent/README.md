@@ -286,7 +286,7 @@ Send back: the seconds, the end reason, the last turns' roles, the log lines, th
 
 **Session 4: `seeker@demo.test`, C6d.** The account has no CV: this part costs no interview session.
 
-1. Browser, http://localhost:3000 (the Compose frontend): log in as `seeker@demo.test`, open My CV, upload `data/demo/demo_cv.pdf`, confirm it.
+1. Browser, http://localhost:3000 (the Compose frontend): log in as `seeker@demo.test`, open AI 이력서 (AI CV), upload `data/demo/demo_cv.pdf`, confirm it.
 2. Copy the reports and the logs of session 3. Then Window 1: `$env:INTERVIEW_AGENT_AI_MODE = "llm"; docker compose --profile voice up -d --no-deps agent`
    (the timeout variable was removed in session 3, so the default of 3 s applies). Wait until healthy. Window 3: `$h = Get-SeekerHeaders "seeker@demo.test"`.
 3. Test page: reload, log in as `seeker@demo.test`, tick the consent, **Start interview**. Answer the first question normally (its model call should be `ok`).

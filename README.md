@@ -76,11 +76,11 @@ Demo accounts (password `demo1234` for all):
 
 A typical demo:
 
-1. Log in as `seeker@demo.test`, open 내 이력서 (My CV), upload `data/demo/demo_cv.pdf` and confirm the extracted profile.
-2. Open 추천 공고 (Recommended jobs). The first visit starts scoring ("Analyzing"); the page checks again every 5 seconds until the jobs show their match score and band. Open the NextCode Backend Developer job and press Apply.
-3. Log in as `hr@nextcode.test`, open the job in 공고 관리 (Job management) and its 지원자 순위 (Applicant ranking) tab: the applicant is ranked by Fit with a score, evidence and comment per criterion.
-4. In the job's Edit job tab, move weight from one criterion to another (the total must stay 100) and save: the Fit is recomputed without new AI calls. To see the guardrail, open the draft Frontend Developer (React) job instead, add a criterion such as `"Minimum height 175cm"` (or Korean `"키 175cm 이상"`) and leave the field: it is blocked with the law that forbids it. A published job's criteria are fixed, so this only works on a draft.
-5. Open the backend job's 인재 추천 (Talent recommendation) tab; after Refresh, `seeker2@demo.test` appears as an anonymous seeker. Send an offer, then log in as that seeker and accept it in 받은 제안 (Received offers).
+1. Log in as `seeker@demo.test`, open AI 이력서 (AI CV), upload `data/demo/demo_cv.pdf` and confirm the extracted profile.
+2. Open AI 매칭 (AI Matches). The first visit starts scoring: the page says how many jobs are still being analyzed and checks again every 5 seconds until they show their match score and band. Open the NextCode Backend Developer job and press Apply.
+3. Log in as `hr@nextcode.test`, open 지원자 (Applicants) and pick the backend job: its 지원자 순위 (Applicant ranking) tab ranks the applicant by Fit with a score, evidence and comment per criterion.
+4. In the job's 공고 수정 (Edit job) tab, move weight from one criterion to another (the total must stay 100) and save: the Fit is recomputed without new AI calls. To see the guardrail, open the draft Frontend Developer (React) job in 공고 · 기준 (Jobs & Criteria) instead, add a criterion such as `"Minimum height 175cm"` (or Korean `"키 175cm 이상"`) and leave the field: it is blocked with the law that forbids it. A published job's criteria are fixed, so this only works on a draft.
+5. Open AI 인재 (AI Talent) and pick the backend job (or open the job's 인재 추천 (Talent recommendations) tab); after Refresh, `seeker2@demo.test` appears as an anonymous seeker. Send an offer, then log in as that seeker and accept it in 받은 제안 (Offers).
 
 To run the backend and frontend on your machine instead, see [Run locally](docs/how-to/run-locally.md); if something fails, see [Troubleshooting](docs/how-to/troubleshooting.md).
 
@@ -99,7 +99,7 @@ To run the backend and frontend on your machine instead, see [Run locally](docs/
 | Applicant evaluation | Done | Apply → background scoring → recruiter sees applicants ranked by Fit with per-criterion score, evidence and comment, with quick filters. Weight edits re-rank without new AI calls |
 | Recruiter workflow | Done | Status changes (검토 전 submitted, 서류 검토 reviewing, 면접 예정 interview, 보류 on hold, 합격 passed, 불합격 rejected) happen only when the recruiter clicks |
 | Preferences and talent-pool opt-in | Done | Seeker sets desired locations, employment types and role keywords (희망 조건, preferences) and can opt in to the talent pool (D15) |
-| Job recommendation | Done | 추천 공고 (Recommended jobs): jobs that match the seeker's preferences and the job's criteria, shown with a match score and band (Strong match / Good match / Possible match), category scores and the preference score; the job list and job detail show scores that already exist. A seeker with no preferences is told how that counts in the score, with a link to set them (D46) |
+| Job recommendation | Done | AI 매칭 (AI Matches): jobs that match the seeker's preferences and the job's criteria, shown with a match score and band (Strong match / Good match / Possible match), category scores and the preference score; the job list and job detail show scores that already exist. A seeker with no preferences is told how that counts in the score, with a link to set them (D46) |
 | Job preparation | Done | 취업 준비 (Job preparation): skills the job asks for that the CV lacks, with a learning plan, and interview practice questions |
 | Talent recommendation | Done | Companies see anonymous opted-in seekers per published job and send offers; contact details only after the seeker accepts |
 | Practice interview (voice & avatar) | Done | Live voice & Simli AI avatar mock interviews via LiveKit, masked transcripts, and rubric-backed feedback |

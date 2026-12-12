@@ -82,7 +82,7 @@ or Groq key. How to run it is in [run-locally.md](run-locally.md#voice-interview
 
 For demo verification: log in as seeker, upload and confirm a text PDF CV,
 apply to the Nextcode job, then log in as hr@nextcode.test and view applicants.
-Job recommendations are real (`GET /api/recommendations/jobs`): the seeker's 추천 공고 (Recommended jobs)
+Job recommendations are real (`GET /api/recommendations/jobs`): the seeker's AI 매칭 (AI Matches)
 page shows the match score and band (Strong match / Good match / Possible match; API `very_good` / `good` / `reference`), preference score, and unweighted category scores (never company weights). Jobs still being
 analyzed are counted as pending and appear on their own (the page checks every 5 seconds while any is pending; Refresh still works).
 

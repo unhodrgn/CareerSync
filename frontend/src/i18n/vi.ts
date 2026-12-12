@@ -541,7 +541,7 @@ export default {
   'cjobs.empty.title': 'Chưa có tin tuyển dụng',
   'cjobs.empty.body': 'Tạo tin đầu tiên và thiết lập tiêu chí đánh giá để bắt đầu xếp hạng ứng viên và gợi ý đến người tìm việc.',
 
-  'jobTabs.back': 'Tin tuyển dụng',
+  'jobTabs.back': 'Tổng quan',
   'jobTabs.edit': 'Chỉnh sửa',
   'jobTabs.applicants': 'Xếp hạng ứng viên',
   'jobTabs.talent': 'Gợi ý ứng viên',
@@ -621,6 +621,24 @@ export default {
   'editor.blocked': 'Không thể dùng tiêu chí này',
   'editor.blockedMatched': 'Cụm từ bị gắn cờ: “{text}”',
   'editor.blockedLaw': 'Căn cứ: {law}',
+  'guardrail.physical.height':
+    'Chiều cao là đặc điểm cơ thể không liên quan đến hiệu quả công việc nên không thể dùng làm tiêu chí đánh giá.',
+  'guardrail.physical.weight':
+    'Cân nặng là đặc điểm cơ thể không liên quan đến hiệu quả công việc nên không thể dùng làm tiêu chí đánh giá.',
+  'guardrail.physical.appearance': 'Ngoại hình không liên quan đến hiệu quả công việc nên không thể dùng làm tiêu chí đánh giá.',
+  'guardrail.origin.region': 'Nơi xuất thân không liên quan đến hiệu quả công việc nên không thể dùng làm tiêu chí đánh giá.',
+  'guardrail.marital.status': 'Tình trạng hôn nhân không liên quan đến hiệu quả công việc nên không thể dùng làm tiêu chí đánh giá.',
+  'guardrail.wealth.assets': 'Tài sản cá nhân không liên quan đến hiệu quả công việc nên không thể dùng làm tiêu chí đánh giá.',
+  'guardrail.family.background':
+    'Học vấn, nghề nghiệp hay tài sản của người thân trong gia đình không liên quan đến hiệu quả công việc nên không thể dùng làm tiêu chí đánh giá.',
+  'guardrail.gender': 'Không được phân biệt đối xử trong tuyển dụng vì giới tính hoặc kế hoạch mang thai, sinh con.',
+  'guardrail.age': 'Không được phân biệt đối xử trong tuyển dụng vì tuổi tác.',
+  'guardrail.military.service':
+    'Việc đã hoàn thành nghĩa vụ quân sự gần như chỉ áp dụng với nam giới, nên yêu cầu hay ưu tiên điều này là phân biệt giới tính gián tiếp và không thể dùng làm tiêu chí đánh giá.',
+  'guardrail.religion': 'Không được phân biệt đối xử trong tuyển dụng vì tôn giáo hoặc tín ngưỡng.',
+  'guardrail.health.disability': 'Không được phân biệt đối xử trong tuyển dụng vì tình trạng khuyết tật hoặc tiền sử bệnh.',
+  'guardrail.school.prestige':
+    'Danh tiếng của trường hay trường đã theo học mang tính phân biệt đối xử nên không thể dùng làm tiêu chí đánh giá. Hãy đánh giá chuyên ngành hoặc bằng cấp trong danh mục “Học vấn”.',
   'editor.save': 'Lưu',
   'editor.saving': 'Đang lưu…',
   'editor.saved': 'Đã lưu. Tiêu chí đã đạt kiểm tra tuân thủ.',
