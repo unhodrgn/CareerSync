@@ -238,9 +238,7 @@ export default function ApplicantDetail({
       {/* Shortlist navigation banner */}
       <div className={w.shortlistBar} role="group" aria-label={t('apl.nav.label')}>
         <div className={w.flexRow}>
-          <span className={w.shortlistLabel}>
-            Shortlist {position} of {total}
-          </span>
+          <span className={w.shortlistLabel}>{t('apl.nav.position', { n: position, total })}</span>
           {headingAway && (
             <span style={{ fontSize: 13.5, fontWeight: 600 }} aria-hidden="true">
               · {row.name}

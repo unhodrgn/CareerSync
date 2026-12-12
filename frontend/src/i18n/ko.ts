@@ -548,7 +548,7 @@ export default {
   'cjobs.empty.body': '공고를 만들고 평가 기준을 정하면 지원자 순위와 구직자 추천에 함께 쓰입니다.',
 
   // Company: a job's header and tabs
-  'jobTabs.back': '공고 관리',
+  'jobTabs.back': '대시보드',
   'jobTabs.edit': '공고 수정',
   'jobTabs.applicants': '지원자 순위',
   'jobTabs.talent': '인재 추천',
@@ -627,6 +627,21 @@ export default {
   'editor.blocked': '이 기준은 사용할 수 없습니다',
   'editor.blockedMatched': '문제가 된 표현: “{text}”',
   'editor.blockedLaw': '근거: {law}',
+  'guardrail.physical.height': '키는 직무 수행과 관계없는 신체 조건이므로 평가 기준으로 사용할 수 없습니다.',
+  'guardrail.physical.weight': '체중은 직무 수행과 관계없는 신체 조건이므로 평가 기준으로 사용할 수 없습니다.',
+  'guardrail.physical.appearance': '용모는 직무 수행과 관계없으므로 평가 기준으로 사용할 수 없습니다.',
+  'guardrail.origin.region': '출신 지역은 직무 수행과 관계없으므로 평가 기준으로 사용할 수 없습니다.',
+  'guardrail.marital.status': '혼인 여부는 직무 수행과 관계없으므로 평가 기준으로 사용할 수 없습니다.',
+  'guardrail.wealth.assets': '본인의 재산은 직무 수행과 관계없으므로 평가 기준으로 사용할 수 없습니다.',
+  'guardrail.family.background': '가족의 학력, 직업, 재산은 직무 수행과 관계없으므로 평가 기준으로 사용할 수 없습니다.',
+  'guardrail.gender': '성별이나 임신·출산 계획을 이유로 채용에서 차별할 수 없습니다.',
+  'guardrail.age': '나이를 이유로 채용에서 차별할 수 없습니다.',
+  'guardrail.military.service':
+    '병역 이행(군필)은 거의 남성에게만 해당하므로, 이를 요구하거나 우대하는 것은 간접적인 성차별이며 평가 기준으로 사용할 수 없습니다.',
+  'guardrail.religion': '종교나 신념을 이유로 채용에서 차별할 수 없습니다.',
+  'guardrail.health.disability': '장애 여부나 병력을 이유로 채용에서 차별할 수 없습니다.',
+  'guardrail.school.prestige':
+    '학교 서열이나 출신 학교는 차별적인 기준이므로 평가 기준으로 사용할 수 없습니다. 전공이나 학위는 ‘학력(전공·학위)’ 분류로 평가하세요.',
   'editor.save': '저장',
   'editor.saving': '저장하는 중…',
   'editor.saved': '저장했습니다. 가드레일 검사를 통과했습니다.',

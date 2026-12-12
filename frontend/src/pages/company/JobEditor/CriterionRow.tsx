@@ -4,11 +4,33 @@ import { cx } from '@/components/common/Page';
 import { InlineError } from '@/components/common/States';
 import ui from '@/components/common/ui.module.css';
 import s from '@/components/company/company.module.css';
-import { t } from '@/i18n';
+import { t, type MessageKey } from '@/i18n';
 import w from '@/styles/workspace.module.css';
 import { CATEGORIES, type Category, type GuardrailHit } from '@/types/criteria';
 import css from './JobEditor.module.css';
 import type { Row } from './model';
+
+// Each data/blocklist.yaml rule's reason in the UI language (D99); a rule missing here shows the backend's English reason
+const RULE_TEXT: Partial<Record<string, MessageKey>> = {
+  'physical.height': 'guardrail.physical.height',
+  'physical.weight': 'guardrail.physical.weight',
+  'physical.appearance': 'guardrail.physical.appearance',
+  'origin.region': 'guardrail.origin.region',
+  'marital.status': 'guardrail.marital.status',
+  'wealth.assets': 'guardrail.wealth.assets',
+  'family.background': 'guardrail.family.background',
+  gender: 'guardrail.gender',
+  age: 'guardrail.age',
+  'military.service': 'guardrail.military.service',
+  religion: 'guardrail.religion',
+  'health.disability': 'guardrail.health.disability',
+  'school.prestige': 'guardrail.school.prestige',
+};
+
+const ruleReason = (hit: GuardrailHit) => {
+  const key = RULE_TEXT[hit.rule_id];
+  return key ? t(key) : hit.reason;
+};
 
 export function CriterionRow({
   index,
@@ -156,7 +178,7 @@ export function CriterionRow({
           </strong>
           {hits.map((h, i) => (
             <span key={i}>
-              {h.reason} {t('editor.blockedMatched', { text: h.matched })}
+              {ruleReason(h)} {t('editor.blockedMatched', { text: h.matched })}
               {h.law_ref && <span className={ui.blockedLaw}> · {t('editor.blockedLaw', { law: h.law_ref })}</span>}
             </span>
           ))}

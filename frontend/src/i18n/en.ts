@@ -531,7 +531,7 @@ export default {
   'cjobs.empty.title': 'No jobs yet',
   'cjobs.empty.body': 'Create a job and set its criteria; they rank applicants and recommend the job to job seekers.',
 
-  'jobTabs.back': 'Jobs',
+  'jobTabs.back': 'Dashboard',
   'jobTabs.edit': 'Edit job',
   'jobTabs.applicants': 'Applicant ranking',
   'jobTabs.talent': 'Talent recommendations',
@@ -610,6 +610,23 @@ export default {
   'editor.blocked': 'This criterion cannot be used',
   'editor.blockedMatched': 'Flagged wording: “{text}”',
   'editor.blockedLaw': 'Basis: {law}',
+  'guardrail.physical.height': 'Height is a physical trait unrelated to job performance and cannot be used as an evaluation criterion.',
+  'guardrail.physical.weight':
+    'Body weight is a physical trait unrelated to job performance and cannot be used as an evaluation criterion.',
+  'guardrail.physical.appearance': 'Physical appearance is unrelated to job performance and cannot be used as an evaluation criterion.',
+  'guardrail.origin.region': 'Region of origin is unrelated to job performance and cannot be used as an evaluation criterion.',
+  'guardrail.marital.status': 'Marital status is unrelated to job performance and cannot be used as an evaluation criterion.',
+  'guardrail.wealth.assets': 'Personal wealth or assets are unrelated to job performance and cannot be used as an evaluation criterion.',
+  'guardrail.family.background':
+    'Family members’ education, occupation, or assets are unrelated to job performance and cannot be used as evaluation criteria.',
+  'guardrail.gender': 'Gender, pregnancy, or childbirth plans cannot be used as a basis for discrimination in hiring.',
+  'guardrail.age': 'Age cannot be used as a basis for discrimination in hiring.',
+  'guardrail.military.service':
+    'Completed military service applies almost only to men, so requiring or preferring it is indirect gender discrimination and cannot be used as an evaluation criterion.',
+  'guardrail.religion': 'Religion or beliefs cannot be used as a basis for discrimination in hiring.',
+  'guardrail.health.disability': 'Disability status and medical history cannot be used as a basis for discrimination in hiring.',
+  'guardrail.school.prestige':
+    'School prestige or alma mater is discriminatory and cannot be used as an evaluation criterion. Evaluate major or degree under ‘education’ instead.',
   'editor.save': 'Save',
   'editor.saving': 'Saving…',
   'editor.saved': 'Saved. The guardrail check passed.',

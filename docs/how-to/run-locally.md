@@ -257,13 +257,13 @@ All passwords are `demo1234`.
 | --- | --- | --- |
 | Company | `hr@nextcode.test` | NextCode: one published backend job with criteria, one draft frontend job. Edit criteria, try a blocked one (e.g. `"Minimum height 175cm"` or `"키 175cm 이상"`), see 지원자 순위 (Applicant ranking) and 인재 추천 (Talent recommendation) of a job |
 | Company | `hr@cloudlab.test` | CloudLab: one published data engineer job |
-| Seeker | `seeker@demo.test` | No CV yet. Upload the synthetic demo CV `data/demo/demo_cv.pdf` in 내 이력서 (My CV), confirm it, set 희망 조건 (Preferences), see 추천 공고 (Recommended jobs), apply to a job, check 지원 현황 (My applications) |
-| Seeker | `seeker2@demo.test` | Ready-made: the same demo CV uploaded and confirmed, Preferences Seoul · full_time, in the talent pool. Shows 추천 공고 (Recommended jobs), 취업 준비 (Job preparation) and the CV self-check at once, and appears in 인재 추천 for the companies |
+| Seeker | `seeker@demo.test` | No CV yet. Upload the synthetic demo CV `data/demo/demo_cv.pdf` in AI 이력서 (AI CV), confirm it, set 희망 조건 (Preferences), see AI 매칭 (AI Matches), apply to a job, check 지원 현황 (My applications) |
+| Seeker | `seeker2@demo.test` | Ready-made: the same demo CV uploaded and confirmed, Preferences Seoul · full_time, in the talent pool. Shows AI 매칭 (AI Matches), 취업 준비 (Job preparation) and the CV self-check at once, and appears in 인재 추천 for the companies |
 | Seeker | `seeker3@demo.test` | Demo CV uploaded and confirmed only (no preferences, not in talent pool): dedicated second seeker account for practice interview checks |
 
 The demo CV is made up (`scripts/make_demo_cv.py` builds it). The seeker accounts carry the CV's name (`Doyun Han`), so the name is masked before any text reaches the LLM.
 
-A typical demo: log in as the seeker, upload and confirm a CV, apply to the NextCode backend job; then log in as `hr@nextcode.test`, open the job in 공고 관리 (Job management) and its 지원자 순위 (Applicant ranking) tab to see the ranked applicant with per-criterion scores and evidence.
+A typical demo: log in as the seeker, upload and confirm a CV, apply to the NextCode backend job; then log in as `hr@nextcode.test`, open 지원자 (Applicants) and pick the job: its 지원자 순위 (Applicant ranking) tab shows the ranked applicant with per-criterion scores and evidence.
 
 ## 9. Run the tests
 
