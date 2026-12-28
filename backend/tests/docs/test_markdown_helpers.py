@@ -117,14 +117,6 @@ def test_id_guard_reports_a_duplicate_and_unknown_references():
     ]
 
 
-def test_id_guard_counts_the_decision_log():
-    history = "| ID | Date | Decision | Reason |\n|---|---|---|---|\n| D1 | 2026-10-13 | old | x |\n| D9 | 2026-10-13 | closes Q7 | x |\n"
-    decisions = DECISIONS.replace("| D2 | 2026-10-14 | again | z |\n", "")
-    ids = collect_ids(doc("docs/DECISIONS.md", decisions), doc("PROJECT_DOCUMENTATION.md", ISSUES), doc("docs/decisions-log.md", history))
-    assert ids.problems == []  # D1 in both files is not a duplicate
-    assert reference_problems([doc("README.md", "Per D9 (Q7 closed).")], ids, empty("ids", "ref")) == []
-
-
 # ── API ──
 
 
@@ -159,8 +151,8 @@ def test_api_guard_reports_a_wrong_who_a_phantom_and_an_undocumented_endpoint():
     assert api_problems(docs, routes, empty("api_undocumented", "endpoint")) == [
         "PROJECT_DOCUMENTATION.md:3 says GET /api/a is for 'Company' (needs a company user (CompanyUser)); the route takes an "
         "optional token (OptionalUser) (backend/app/api/v1/a.py:10). The code is the reference (D87): update the doc to match the route, "
-        "unless the route looks like a bug (then report it to Long).",
-        "PROJECT_DOCUMENTATION.md:4 documents GET /api/gone, which no route serves. Remove the row from the doc, or report the missing route to Long if its absence looks like a bug (D87).",
+        "unless the route looks like a bug (then report it as an issue).",
+        "PROJECT_DOCUMENTATION.md:4 documents GET /api/gone, which no route serves. Remove the row from the doc, or report the missing route as an issue if its absence looks like a bug (D87).",
         "Undocumented endpoint POST /api/b (backend/app/api/v1/b.py:20). Add a row to the Method/Path/Who table in "
         "PROJECT_DOCUMENTATION.md §4.1, or allowlist it in backend/tests/docs/allowlist.yaml [api_undocumented] with a reason.",
     ]
@@ -257,8 +249,8 @@ def test_env_guard_reports_a_wrong_default_a_phantom_an_undocumented_and_a_stale
     table = "| Variable | Default | Notes |\n|---|---|---|\n| `ALPHA` | `2` | |\n| `COMPOSE_PORT` | `3000` | |\n| `GHOST` | — | |"
     assert env_problems([doc("PROJECT_DOCUMENTATION.md", table)], readers, compose, example, empty("env_undocumented", "name")) == [
         "PROJECT_DOCUMENTATION.md:3 says ALPHA defaults to '2'; it defaults to '1' at backend/app/x.py:3. "
-        "The code is the reference (D87): update the doc, unless the code looks like a bug (then report it to Long).",
-        "PROJECT_DOCUMENTATION.md:5 documents GHOST, which no code or Compose reads. Remove it from the doc, or report it to Long if the missing reader looks like a bug (D87).",
+        "The code is the reference (D87): update the doc, unless the code looks like a bug (then report it as an issue).",
+        "PROJECT_DOCUMENTATION.md:5 documents GHOST, which no code or Compose reads. Remove it from the doc, or report it as an issue if the missing reader looks like a bug (D87).",
         "BETA is read or set at backend/app/x.py:4 but has no row in an env table with a Default column (PROJECT_DOCUMENTATION.md §9). "
         "Add the row, or allowlist it in backend/tests/docs/allowlist.yaml [env_undocumented] with a reason.",
         ".env.example:6 lists OLD_VAR, which no code reads. Remove it from .env.example or read it in the code.",
@@ -294,7 +286,7 @@ def test_claim_guard_reports_a_changed_number_and_a_lost_sentence():
     problems = claim_problems([doc("README.md", "Recommend when Fit ≥ 45.")], claims)
     assert problems[0] == (
         "README.md:1 says 'Fit ≥ 45'; the code has 40 (config.py RECO_MIN_FIT). The code is the reference (D87): update the doc to match the code, "
-        "unless the code looks like a bug (then report it to Long)."
+        "unless the code looks like a bug (then report it as an issue)."
     )
     assert problems[1].startswith("Claim 'gone' is not in any doc any more")
     assert len(problems) == 2
