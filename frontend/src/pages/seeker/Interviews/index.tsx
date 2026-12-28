@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { errorText } from '@/api/errors';
-import { useApi } from '@/api/useApi';
+import { useApi, useSettled } from '@/api/useApi';
 import { aiConsentWithdrawn, consentPath, useAuth } from '@/auth/AuthContext';
 import { designStyles, SegmentedTabPill } from '@/components/common/DesignBlocks';
 import { SparkleIcon } from '@/components/common/icons';
@@ -55,6 +55,8 @@ export default function SeekerInterviews() {
     }
   };
 
+  const settled = useSettled(consent.state, jobs.state, history.state);
+
   const [tab, setTab] = useState<InterviewTab>('room');
   const [jobId, setJobId] = useState<number | null>(initialJobId);
   const [depth, setDepth] = useState<Depth>(2);
@@ -88,6 +90,15 @@ export default function SeekerInterviews() {
           to={consentPath(paths.seeker.interviews)}
           action={t('m6.sInt.consentAction')}
         />
+      </div>
+    );
+  }
+
+  // The lobby centres its texts and the tabs show a count: drawn once, with everything in place
+  if (!settled) {
+    return (
+      <div className={w.page}>
+        <Loading rows={6} />
       </div>
     );
   }

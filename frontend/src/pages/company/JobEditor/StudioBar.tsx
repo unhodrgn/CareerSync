@@ -13,7 +13,7 @@ export function StudioBar({ ed, studioBar }: { ed: JobEditorState; studioBar?: S
   const { rows, step, setStep, total } = ed;
   return (
     <section className={w.filterCard} aria-label={t('editor.weights.title')}>
-      <div className={`${w.rowBetween} ${w.filterCardHead}`}>
+      <div className={`${w.rowBetween} ${w.filterCardHead} ${css.minW0}`}>
         {studioBar && studioBar.items.length > 0 && (
           <select
             className={w.jobSelect}
@@ -60,7 +60,7 @@ export function StudioBar({ ed, studioBar }: { ed: JobEditorState; studioBar?: S
         )}
       </div>
 
-      <div className={w.stackSm}>
+      <div className={`${w.stackSm} ${css.minW0}`}>
         <div className={w.rowBetween}>
           <div className={w.flexRow}>
             <strong className={w.sectionTitleSm}>{t('m6.editor.weightBarTitle')}</strong>
@@ -79,7 +79,6 @@ export function StudioBar({ ed, studioBar }: { ed: JobEditorState; studioBar?: S
                 <div
                   key={r.key}
                   title={`C${idx + 1} ${r.name || t('m6.editor.criterionFallback', { n: idx + 1 })}: ${pct}%`}
-                  className={css.segment}
                   style={{ width: `${pct}%`, background: SEGMENT_COLORS[idx % SEGMENT_COLORS.length] }}
                 />
               );

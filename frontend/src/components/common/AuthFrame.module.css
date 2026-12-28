@@ -15,7 +15,7 @@
     radial-gradient(ellipse 60% 40% at 18% 8%, rgb(255 255 255 / 0.8), transparent 70%),
     radial-gradient(ellipse 50% 36% at 85% 18%, rgb(255 255 255 / 0.65), transparent 70%),
     radial-gradient(ellipse 70% 40% at 50% 100%, rgb(25 195 141 / 0.12), transparent 70%),
-    linear-gradient(180deg, var(--mkt-sky-top) 0%, var(--mkt-sky-mid) 46%, var(--mkt-sky-low) 100%);
+    linear-gradient(in oklab 180deg, var(--mkt-sky-top) 0%, var(--mkt-sky-mid) 46%, var(--mkt-sky-low) 100%);
   color: var(--ds-ink);
 }
 
@@ -28,9 +28,10 @@
   position: sticky;
   top: 0;
   z-index: 10;
-  height: var(--auth-header);
+  min-height: var(--auth-header);
   padding: 0 32px;
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   background: var(--ds-glass);
@@ -70,7 +71,8 @@
 }
 
 .field {
-  --focus-color: var(--ds-emerald);
+  --ds-focus: var(--ds-focus-on-dark);
+  --focus-color: var(--ds-focus-on-dark);
   position: sticky;
   top: calc(var(--auth-header) + 20px);
   min-height: 440px;
@@ -79,7 +81,7 @@
   flex-direction: column;
   justify-content: center;
   border-radius: 22px;
-  background: var(--ds-forest-gradient, linear-gradient(165deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%));
+  background: var(--ds-forest-gradient, linear-gradient(in oklab 165deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%));
   color: var(--ds-on-match);
   box-shadow: var(--ds-shadow-pop);
   animation: appAuthIn 380ms var(--motion-ease, var(--ease-out)) both;
@@ -115,24 +117,9 @@
   border: 1px solid rgb(255 255 255 / 0.14);
   border-radius: 16px;
   background: rgb(255 255 255 / 0.06);
-  font-size: 14px;
+  font-size: var(--ds-text-body);
   line-height: 1.5;
   color: rgb(255 255 255 / 0.92);
-  animation: appStaggerItem 300ms var(--motion-ease, var(--ease-out)) both;
-}
-
-.point:nth-child(1),
-.hubRow:nth-child(1) {
-  animation-delay: 110ms;
-}
-
-.point:nth-child(2),
-.hubRow:nth-child(2) {
-  animation-delay: 160ms;
-}
-
-.point:nth-child(3) {
-  animation-delay: 210ms;
 }
 
 .pointIndex {
@@ -156,9 +143,8 @@
   border: 1px solid rgb(255 255 255 / 0.14);
   border-radius: 16px;
   background: rgb(255 255 255 / 0.06);
-  font-size: 14px;
+  font-size: var(--ds-text-body);
   color: rgb(255 255 255 / 0.92);
-  animation: appStaggerItem 300ms var(--motion-ease, var(--ease-out)) both;
 }
 
 .dotSeeker,
@@ -190,16 +176,21 @@
 
 @media (prefers-reduced-motion: reduce) {
   .field,
-  .main,
-  .point,
-  .hubRow {
+  .main {
     animation: none;
   }
 }
 
 @media (max-width: 820px) {
   .header {
-    padding-inline: 16px;
+    padding: 8px 16px;
+  }
+
+  .headerEnd {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px 10px;
+    margin-left: auto;
   }
 
   .tagline {

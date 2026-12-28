@@ -86,17 +86,17 @@ export default function Offers() {
                   width: 8,
                   height: 8,
                   borderRadius: '50%',
-                  marginTop: 6,
+                  marginTop: 9,
                   flexShrink: 0,
                   background: state.data.profilePublic ? 'var(--ds-emerald)' : 'var(--ds-neutral-dot)',
-                  boxShadow: state.data.profilePublic ? '0 0 0 3px rgb(16 185 129 / 0.16)' : undefined,
+                  boxShadow: state.data.profilePublic ? '0 0 0 3px rgb(25 195 141 / 0.16)' : undefined,
                 }}
               />
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13.5, fontWeight: 600, color: 'var(--ds-ink)' }}>
+                <div style={{ fontSize: 'var(--ds-text-heading)', fontWeight: 600, color: 'var(--ds-ink)' }}>
                   {state.data.profilePublic ? t('offers.publicOn') : t('offers.publicOff')}
                 </div>
-                <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--ds-muted)' }}>{t('offers.lead')}</p>
+                <p style={{ margin: '2px 0 0', fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>{t('offers.lead')}</p>
               </div>
             </div>
             <Link to={paths.seeker.preferences} className={`${w.btnOutline} ${w.btnSm}`}>
@@ -163,8 +163,10 @@ function OfferGroups({
           <InboxIcon width={22} height={22} />
         </span>
         <div style={{ display: 'grid', gap: 4, maxWidth: 440 }}>
-          <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--ds-ink)' }}>{t('offers.none.title')}</h2>
-          <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)', lineHeight: 1.55 }}>
+          <h2 style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700, color: 'var(--ds-ink)' }}>
+            {t('offers.none.title')}
+          </h2>
+          <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)', lineHeight: 1.55 }}>
             {profilePublic ? t('offers.publicOn') : t('offers.publicOff')}
           </p>
         </div>
@@ -190,13 +192,13 @@ function OfferGroups({
     <div style={{ display: 'grid', gap: 22 }}>
       <section aria-labelledby="offers-open" style={{ display: 'grid', gap: 12 }}>
         <div className={w.flexRowSm}>
-          <h2 id="offers-open" style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--ds-ink)' }}>
+          <h2 id="offers-open" style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700, color: 'var(--ds-ink)' }}>
             {t('offers.open')}
           </h2>
           <span className={w.pillMetaGray}>{open.length}</span>
         </div>
         {open.length === 0 ? (
-          <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>{t('offers.empty')}</p>
+          <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>{t('offers.empty')}</p>
         ) : (
           <div style={{ display: 'grid', gap: 12 }}>{open.map(card)}</div>
         )}
@@ -205,7 +207,7 @@ function OfferGroups({
       {past.length > 0 && (
         <section aria-labelledby="offers-past" style={{ display: 'grid', gap: 12 }}>
           <div className={w.flexRowSm}>
-            <h2 id="offers-past" style={{ margin: 0, fontSize: 16, fontWeight: 700, color: 'var(--ds-ink)' }}>
+            <h2 id="offers-past" style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700, color: 'var(--ds-ink)' }}>
               {t('offers.past')}
             </h2>
             <span className={w.pillMetaGray}>{past.length}</span>
@@ -334,7 +336,7 @@ function OfferCard({
           </span>
           <div style={{ minWidth: 0, display: 'grid', gap: 2 }}>
             <span style={{ fontSize: 13, fontWeight: 600, color: 'var(--ds-ink-2)' }}>{offer.company_name}</span>
-            <h3 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--ds-ink)', lineHeight: 1.25 }}>
+            <h3 style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700, color: 'var(--ds-ink)', lineHeight: 1.25 }}>
               {offer.job ? (
                 <Link
                   to={generatePath(paths.jobDetail, { jobId: String(offer.job.job_id) })}
@@ -368,7 +370,7 @@ function OfferCard({
           padding: '12px 14px',
           borderRadius: 12,
           background: 'var(--ds-sunken)',
-          fontSize: 13.5,
+          fontSize: 'var(--ds-text-body)',
           lineHeight: 1.55,
           color: offer.message ? 'var(--ds-ink-2)' : 'var(--ds-muted)',
         }}
@@ -415,10 +417,10 @@ function OfferCard({
             gap: 8,
           }}
         >
-          <strong style={{ fontSize: 14, color: 'var(--ds-ink)' }}>
+          <strong style={{ fontSize: 'var(--ds-text-heading)', color: 'var(--ds-ink)' }}>
             {confirm === 'accept' ? t('offers.acceptTitle') : t('offers.declineTitle')}
           </strong>
-          <span style={{ fontSize: 13, color: 'var(--ds-ink-2)', lineHeight: 1.5 }}>
+          <span style={{ fontSize: 'var(--ds-text-body)', color: 'var(--ds-ink-2)', lineHeight: 1.5 }}>
             {confirm === 'accept'
               ? t('offers.acceptBody', { company: offer.company_name, name: user.display_name, email: user.email })
               : t('offers.declineBody', { company: offer.company_name })}

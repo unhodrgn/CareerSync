@@ -178,7 +178,7 @@ function Roadmap({ data, compact }: { data: RoadmapOut; compact?: boolean }) {
 
   return (
     <div className={ui.stack}>
-      {data.limited && <p className={ui.caption}>{t('common.limited')}</p>}
+      {data.limited && <p className={ui.body}>{t('common.limited')}</p>}
       <div className={compact ? ui.stack : s.prepGrid}>
         {/* Skill gaps: what the AI pipeline found missing in the CV text */}
         <AiBox card>
@@ -200,7 +200,7 @@ function Roadmap({ data, compact }: { data: RoadmapOut; compact?: boolean }) {
               </li>
             ))}
           </ul>
-          <p className={ui.caption} style={{ marginTop: 14 }}>
+          <p className={ui.body} style={{ marginTop: 14 }}>
             {t('prep.gaps.lead')}
           </p>
         </AiBox>
@@ -211,7 +211,7 @@ function Roadmap({ data, compact }: { data: RoadmapOut; compact?: boolean }) {
             <h2 id="roadmap-title" className={ui.panelTitle}>
               {t('prep.roadmap.title')}
             </h2>
-            <p className={ui.caption} style={{ margin: '4px 0 14px' }}>
+            <p className={ui.body} style={{ margin: '4px 0 14px' }}>
               {t('prep.roadmap.lead')}
             </p>
             <ol className={cx(s.steps, ui.stagger)}>
@@ -275,13 +275,13 @@ function Interview({ jobId, onGate }: { jobId: number; onGate: (e: unknown) => v
 function Questions({ data }: { data: InterviewOut }) {
   return (
     <div className={ui.stack}>
-      {data.limited && <p className={ui.caption}>{t('common.limited')}</p>}
+      {data.limited && <p className={ui.body}>{t('common.limited')}</p>}
       <AiBox card kind="generated">
         <section aria-labelledby="questions-title">
           <h2 id="questions-title" className={ui.panelTitle}>
             {t('prep.q.title', { n: data.questions.length })}
           </h2>
-          <p className={ui.caption} style={{ margin: '4px 0 6px' }}>
+          <p className={ui.body} style={{ margin: '4px 0 6px' }}>
             {t('prep.q.lead')}
           </p>
           {/* One list: the eye moves question to question; answer tips open on demand */}
@@ -340,7 +340,7 @@ function Review({ onGate }: { onGate: (e: unknown) => void }) {
     <div className={ui.stack}>
       <div>
         <h2 className={ui.panelTitle}>{t('prep.review.title')}</h2>
-        <p className={ui.caption} style={{ margin: '4px 0 0' }}>
+        <p className={ui.body} style={{ margin: '4px 0 0' }}>
           {t('prep.review.lead')}
         </p>
       </div>

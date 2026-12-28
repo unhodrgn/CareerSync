@@ -132,6 +132,7 @@
   --ds-ring: #19c38d;
   --ds-accent-text: #0b6e4f;
   --ds-focus: #0f766e;
+  --ds-focus-on-dark: #a7f3d0;
   --ds-halo: 0 0 0 3px rgb(25 195 141 / 0.28);
 
   /* Disabled */
@@ -156,12 +157,13 @@
   --ds-weight-bold: 700;
   --ds-text-section: 22px;
   --ds-text-title: clamp(24px, 2.6vw, 32px);
-  --ds-text-card-title: 17px;
-  --ds-text-heading: 17px;
-  --ds-text-body: 14.5px;
+  --ds-text-card-title: 18px;
+  --ds-text-heading: 18px;
+  --ds-text-body: 16px;
+  --ds-text-control: 14.5px;
   --ds-text-meta: 13.5px;
   --ds-text-caption: 12.5px;
-  --ds-text-tiny: 11.5px;
+  --ds-text-tiny: 12px;
 
   /* Radii */
   --ds-radius-sm: 8px;
@@ -197,7 +199,11 @@
   --ds-ai-soft: #e6f9f1;
   --ds-ai-line: #b7ebd6;
   --ds-ai-on-dark: #a7f3d0;
-  --ds-ai-gradient: linear-gradient(135deg, #19c38d, #0d8a64);
+  --ds-ai-gradient: linear-gradient(in oklab 135deg, #19c38d, #0d8a64);
+
+  /* Dark stage of the interview rooms, and the scrim behind text over video */
+  --ds-stage-gradient: radial-gradient(circle at 50% 28% in oklab, var(--ds-match-to) 0%, var(--mkt-bg-deep) 74%);
+  --ds-scrim: rgb(7 9 8 / 0.56);
 
   /* Avatar & status accent tokens */
   --ds-amber-dot: #d97706;
