@@ -239,7 +239,9 @@ function RoleVerificationHub({
             <span className={w.pillMetaGray}>{t('m6.apl.criteriaCount', { n: data.criteria.length })}</span>
           </div>
           {filteredItems.length === 0 ? (
-            <p style={{ margin: '8px 2px', fontSize: 13, color: 'var(--ds-muted)' }}>{t('m6.cInt.noFilteredApplicants')}</p>
+            <p style={{ margin: '8px 2px', fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>
+              {t('m6.cInt.noFilteredApplicants')}
+            </p>
           ) : (
             <div className={w.stackSm}>
               {filteredItems.map((row) => {
@@ -267,7 +269,7 @@ function RoleVerificationHub({
                         >
                           {row.name}
                         </div>
-                        <div style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>
+                        <div style={{ fontSize: 12, color: 'var(--ds-muted)' }}>
                           {t(`appStatus.${row.status}`)} · #{row.rank ?? '—'}
                         </div>
                       </div>
@@ -336,7 +338,7 @@ function RoleVerificationHub({
               </div>
 
               <div className={w.forestPanel} style={{ padding: '14px 12px', gap: 8 }}>
-                <span style={{ fontSize: 11.5, color: 'var(--ds-ai-on-dark)', fontWeight: 600 }}>{t('m6.cInt.aiFitScore')}</span>
+                <span style={{ fontSize: 12, color: 'var(--ds-ai-on-dark)', fontWeight: 600 }}>{t('m6.cInt.aiFitScore')}</span>
                 {current.fit !== null ? (
                   <ScoreRing score={current.fit} size={64} stroke={5} unit="pts" colorMode="emerald" surface="dark" />
                 ) : (
@@ -353,8 +355,8 @@ function RoleVerificationHub({
                 <div style={{ display: 'flex', alignItems: 'center', gap: 9 }}>
                   <AiMark />
                   <div>
-                    <h3 style={{ margin: 0, fontSize: 16.5, fontWeight: 700 }}>{t('verify.title')}</h3>
-                    <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--ds-muted)' }}>{t('verify.lead')}</p>
+                    <h3 style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700 }}>{t('verify.title')}</h3>
+                    <p style={{ margin: '2px 0 0', fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>{t('verify.lead')}</p>
                   </div>
                 </div>
                 {verification && (
@@ -391,7 +393,7 @@ function RoleVerificationHub({
               {!verification && (
                 <div
                   style={{
-                    padding: '40px 24px',
+                    padding: '40px 16px',
                     borderRadius: 16,
                     background: 'var(--ds-sunken)',
                     display: 'grid',
@@ -415,8 +417,8 @@ function RoleVerificationHub({
                     <SparkleIcon width={20} height={20} />
                   </span>
                   <div style={{ display: 'grid', gap: 4, maxWidth: 460 }}>
-                    <strong style={{ fontSize: 15.5, color: 'var(--ds-ink)' }}>{t('m6.cInt.emptyTitle')}</strong>
-                    <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)', lineHeight: 1.55 }}>
+                    <strong style={{ fontSize: 'var(--ds-text-heading)', color: 'var(--ds-ink)' }}>{t('m6.cInt.emptyTitle')}</strong>
+                    <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)', lineHeight: 1.55 }}>
                       {current.evaluation_status === 'done' ? t('m6.cInt.emptyBody') : t('m6.cInt.waitEval')}
                     </p>
                   </div>
@@ -437,7 +439,7 @@ function RoleVerificationHub({
                 <div style={{ display: 'grid', gap: 12 }}>
                   {verification.limited && <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ds-muted)' }}>{t('common.limited')}</p>}
                   {verification.questions.length === 0 ? (
-                    <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>{t('verify.none')}</p>
+                    <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>{t('verify.none')}</p>
                   ) : (
                     verification.questions.map((item, idx) => (
                       <article
@@ -462,8 +464,8 @@ function RoleVerificationHub({
                                 padding: '0 8px',
                                 borderRadius: 999,
                                 background: 'var(--ds-ink)',
-                                color: '#fff',
-                                fontSize: 11,
+                                color: 'var(--ds-surface)',
+                                fontSize: 12,
                                 fontWeight: 700,
                                 flex: 'none',
                               }}
@@ -475,7 +477,7 @@ function RoleVerificationHub({
                           <StatusPill tone="amber">{t('m6.cInt.cvQuoteCheck')}</StatusPill>
                         </div>
 
-                        <p style={{ margin: 0, fontSize: 14.5, fontWeight: 600, color: 'var(--ds-ink)', lineHeight: 1.5 }}>
+                        <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', fontWeight: 600, color: 'var(--ds-ink)', lineHeight: 1.5 }}>
                           {item.question}
                         </p>
 
@@ -490,7 +492,7 @@ function RoleVerificationHub({
                               style={{
                                 margin: 0,
                                 paddingLeft: 18,
-                                fontSize: 13,
+                                fontSize: 'var(--ds-text-body)',
                                 color: 'var(--ds-ink-2)',
                                 display: 'grid',
                                 gap: 4,

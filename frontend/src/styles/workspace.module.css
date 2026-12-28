@@ -35,7 +35,7 @@
 
 .subtitle {
   margin: 6px 0 0;
-  font-size: 13.5px;
+  font-size: var(--ds-text-body);
   color: var(--ds-muted);
   overflow-wrap: break-word;
 }
@@ -373,7 +373,7 @@
 
 .roleGridBalanced {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
   gap: 14px;
 }
 
@@ -436,7 +436,7 @@
   border-radius: var(--ds-radius-pill);
   border: 1px solid var(--ds-line);
   background: var(--ds-surface);
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 500;
   color: var(--ds-ink-2);
   white-space: nowrap;
@@ -498,7 +498,7 @@
 
 .roleTitle {
   margin: 0;
-  font-size: 17px;
+  font-size: 18px;
   font-weight: 700;
   line-height: 1.25;
   letter-spacing: -0.02em;
@@ -557,7 +557,7 @@
   padding: 0 16px;
   border-radius: var(--ds-radius-pill);
   background: var(--ds-ink-btn);
-  color: #ffffff;
+  color: var(--ds-on-match);
   font-size: 12.5px;
   font-weight: 600;
   text-decoration: none;
@@ -673,6 +673,12 @@
   min-width: 0;
 }
 
+.forestPanel,
+.lobbyStage {
+  --ds-focus: var(--ds-focus-on-dark);
+  --focus-color: var(--ds-focus-on-dark);
+}
+
 .forestPanel {
   border-radius: 16px;
   background: var(--ds-forest-gradient, linear-gradient(165deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%));
@@ -691,7 +697,7 @@
   list-style: none;
   display: grid;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 12px;
   color: rgb(255 255 255 / 0.85);
   text-align: left;
   width: 100%;
@@ -726,6 +732,7 @@
     border-color 140ms var(--motion-ease, var(--ease-out)),
     color 140ms var(--motion-ease, var(--ease-out)),
     transform 120ms var(--motion-ease, var(--ease-out));
+  white-space: nowrap;
 }
 
 .filterPill:hover {
@@ -748,7 +755,7 @@
   align-items: center;
   padding: 3px 9px;
   border-radius: 999px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   background: var(--ds-emerald-soft);
   color: var(--ds-emerald-text);
@@ -782,7 +789,7 @@
   width: 100%;
   border-collapse: collapse;
   font-size: 13.5px;
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums slashed-zero;
 }
 
 .dataTable th {
@@ -817,6 +824,17 @@
 
 .dataTable tbody tr[data-selected='true'] td:first-child {
   box-shadow: inset 3px 0 0 var(--ds-emerald);
+}
+
+/* Stacked cards: the marker runs along the card, not through the first label */
+@media (max-width: 720px) {
+  .dataTable tbody tr[data-selected='true'] {
+    box-shadow: inset 3px 0 0 var(--ds-emerald);
+  }
+
+  .dataTable tbody tr[data-selected='true'] td:first-child {
+    box-shadow: none;
+  }
 }
 
 /* ── Responsive Split & Workspace Layouts (eliminates inline gridTemplateColumns overrides) ── */
@@ -866,7 +884,7 @@
 
 .sectionTitleSm {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 700;
   color: var(--ds-ink);
   overflow-wrap: break-word;
@@ -874,7 +892,7 @@
 
 .sectionTitleMd {
   margin: 0;
-  font-size: 16.5px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--ds-ink);
   overflow-wrap: break-word;
@@ -890,7 +908,7 @@
 
 .mutedText {
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--ds-text-body);
   color: var(--ds-muted);
   line-height: 1.5;
 }
@@ -940,6 +958,7 @@
   background: rgb(255 255 255 / 0.1);
   color: var(--ds-on-match);
   border-color: rgb(255 255 255 / 0.2);
+  white-space: nowrap;
 }
 
 .shortlistBtn:hover:not(:disabled) {
@@ -967,7 +986,7 @@
   min-height: 38px;
   padding: 6px 10px;
   text-align: center;
-  white-space: normal;
+  white-space: nowrap;
   line-height: 1.25;
 }
 
@@ -1008,7 +1027,7 @@
 .forestSummary {
   border-top: 1px solid rgb(255 255 255 / 0.14);
   padding-top: 12px;
-  font-size: 13px;
+  font-size: var(--ds-text-body);
   line-height: 1.55;
   color: var(--ds-on-match);
 }
@@ -1022,7 +1041,7 @@
 
 .studioHeroCard {
   composes: card;
-  background: linear-gradient(135deg, var(--ds-emerald-soft) 0%, var(--ds-surface) 100%);
+  background: linear-gradient(in oklab 135deg, var(--ds-emerald-soft) 0%, var(--ds-surface) 100%);
   border-color: var(--ds-ai-line);
   display: flex;
   flex-direction: column;
@@ -1201,6 +1220,7 @@
   transition:
     background-color 140ms var(--ease-out),
     color 140ms var(--ease-out);
+  white-space: nowrap;
 }
 
 .stepBtn:hover {
@@ -1239,7 +1259,7 @@
 
 .autoGridLg {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 18px;
 }
 
@@ -1314,7 +1334,7 @@
   min-height: 410px;
   border-radius: 20px;
   overflow: hidden;
-  background: radial-gradient(circle at 50% 28%, #163b30 0%, #0b1915 74%);
+  background: var(--ds-stage-gradient);
   color: var(--ds-on-match);
   border: 1px solid rgb(255 255 255 / 0.08);
   box-shadow: var(--ds-shadow-card);
@@ -1346,7 +1366,7 @@
   justify-content: space-between;
   gap: 10px;
   padding: 14px 16px;
-  background: linear-gradient(180deg, rgb(0 0 0 / 0.56) 0%, transparent 100%);
+  background: linear-gradient(180deg, var(--ds-scrim) 0%, transparent 100%);
 }
 
 .livePill {
@@ -1355,11 +1375,11 @@
   gap: 7px;
   padding: 4px 11px;
   border-radius: 999px;
-  background: rgb(0 0 0 / 0.45);
+  background: var(--ds-scrim);
   border: 1px solid rgb(255 255 255 / 0.14);
   backdrop-filter: blur(8px);
-  color: #fff;
-  font-size: 11.5px;
+  color: var(--ds-on-match);
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.04em;
   font-variant-numeric: tabular-nums;
@@ -1369,20 +1389,28 @@
   width: 7px;
   height: 7px;
   border-radius: 50%;
+  position: relative;
   background: var(--ds-emerald);
-  box-shadow: 0 0 0 0 rgb(25 195 141 / 0.65);
+}
+
+.liveDot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: inherit;
   animation: livePulse 1.8s infinite;
 }
 
 @keyframes livePulse {
-  0% {
-    box-shadow: 0 0 0 0 rgb(25 195 141 / 0.65);
+  from {
+    opacity: 0.65;
+    transform: scale(1);
   }
-  70% {
-    box-shadow: 0 0 0 7px rgb(25 195 141 / 0);
-  }
-  100% {
-    box-shadow: 0 0 0 0 rgb(25 195 141 / 0);
+  70%,
+  to {
+    opacity: 0;
+    transform: scale(3);
   }
 }
 
@@ -1394,15 +1422,16 @@
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid rgb(255 255 255 / 0.2);
-  background: rgb(0 0 0 / 0.35);
+  background: var(--ds-scrim);
   backdrop-filter: blur(8px);
-  color: #fff;
+  color: var(--ds-on-match);
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
   transition:
     background-color 140ms var(--ease-out),
     border-color 140ms var(--ease-out);
+  white-space: nowrap;
 }
 
 .studioGhostBtn:hover:not(:disabled) {
@@ -1451,7 +1480,7 @@
 }
 
 .depthCardSub {
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ds-muted);
 }
 
@@ -1484,7 +1513,8 @@
   height: 100%;
   border-radius: 999px;
   background: var(--ds-emerald);
-  transition: width 260ms var(--ease-out);
+  transform-origin: left;
+  transition: transform 260ms var(--ease-out);
 }
 
 .transcriptScroll {
@@ -1551,7 +1581,7 @@
 
 .onboardCard {
   composes: card;
-  background: linear-gradient(135deg, var(--ds-emerald-soft) 0%, var(--ds-surface) 100%);
+  background: linear-gradient(in oklab 135deg, var(--ds-emerald-soft) 0%, var(--ds-surface) 100%);
   border-color: var(--ds-ai-line);
   display: grid;
   gap: 14px;
@@ -1625,7 +1655,7 @@
 .transcriptItem {
   padding: 10px 12px;
   border-radius: 12px;
-  font-size: 13px;
+  font-size: var(--ds-text-body);
   line-height: 1.5;
   color: var(--ds-ink);
 }
@@ -1826,7 +1856,7 @@
   font-weight: 700;
 }
 
-/* ── Split-pane & bounded list stagger motion ── */
+/* ── Split-pane & list entrance: a group fades as one piece ── */
 .detailPaneEnter {
   animation: appPaneEnter 240ms var(--motion-ease, var(--ease-out)) both;
 }
@@ -1835,83 +1865,24 @@
   animation: appPaneEnter 180ms var(--motion-ease, var(--ease-out)) both;
 }
 
-.kpiGrid > *:nth-child(-n + 6),
-.roleGrid > *:nth-child(-n + 6),
-.roleGridBalanced > *:nth-child(-n + 6),
-.listSurface > .twoPartCard:nth-child(-n + 6) {
-  animation: appStaggerItem 260ms var(--motion-ease, var(--ease-out)) both;
-}
-
-.kpiGrid > *:nth-child(2),
-.roleGrid > *:nth-child(2),
-.roleGridBalanced > *:nth-child(2),
-.listSurface > .twoPartCard:nth-child(2) {
-  animation-delay: 25ms;
-}
-
-.kpiGrid > *:nth-child(3),
-.roleGrid > *:nth-child(3),
-.roleGridBalanced > *:nth-child(3),
-.listSurface > .twoPartCard:nth-child(3) {
-  animation-delay: 50ms;
-}
-
-.kpiGrid > *:nth-child(4),
-.roleGrid > *:nth-child(4),
-.roleGridBalanced > *:nth-child(4),
-.listSurface > .twoPartCard:nth-child(4) {
-  animation-delay: 75ms;
-}
-
-.kpiGrid > *:nth-child(5),
-.roleGrid > *:nth-child(5),
-.roleGridBalanced > *:nth-child(5),
-.listSurface > .twoPartCard:nth-child(5) {
-  animation-delay: 100ms;
-}
-
-.kpiGrid > *:nth-child(6),
-.roleGrid > *:nth-child(6),
-.roleGridBalanced > *:nth-child(6),
-.listSurface > .twoPartCard:nth-child(6) {
-  animation-delay: 125ms;
-}
-
-.dataTable tbody tr:nth-child(-n + 8) {
-  animation: appStaggerItem 220ms var(--motion-ease, var(--ease-out)) both;
-}
-
-.dataTable tbody tr:nth-child(2) {
-  animation-delay: 18ms;
-}
-.dataTable tbody tr:nth-child(3) {
-  animation-delay: 36ms;
-}
-.dataTable tbody tr:nth-child(4) {
-  animation-delay: 54ms;
-}
-.dataTable tbody tr:nth-child(5) {
-  animation-delay: 72ms;
-}
-.dataTable tbody tr:nth-child(6) {
-  animation-delay: 90ms;
-}
-.dataTable tbody tr:nth-child(7) {
-  animation-delay: 108ms;
-}
-.dataTable tbody tr:nth-child(8) {
-  animation-delay: 126ms;
+.kpiGrid,
+.roleGrid,
+.roleGridBalanced,
+.listSurface:has(> .twoPartCard),
+.dataTable tbody {
+  animation: appStaggerItem 260ms var(--motion-ease, var(--ease-out)) backwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
   .detailPaneEnter,
   .detailTabPane,
   .stageFill,
-  .kpiGrid > *,
-  .roleGrid > *,
-  .roleGridBalanced > *,
-  .listSurface > .twoPartCard,
-  .dataTable tbody tr {
+  .liveDot::after,
+  .kpiGrid,
+  .roleGrid,
+  .roleGridBalanced,
+  .listSurface:has(> .twoPartCard),
+  .dataTable tbody {
     animation: none;
   }
 

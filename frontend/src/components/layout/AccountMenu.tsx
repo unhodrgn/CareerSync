@@ -34,7 +34,11 @@ export function AccountMenu({
         aria-haspopup="menu"
         onClick={onToggle}
       >
-        {user.avatar_data_url ? <img src={user.avatar_data_url} alt="" className={s.avatarImg} /> : initialsOf(user.display_name)}
+        {user.avatar_data_url ? (
+          <img src={user.avatar_data_url} alt="" width={38} height={38} className={s.avatarImg} />
+        ) : (
+          initialsOf(user.display_name)
+        )}
       </button>
 
       {accountOpen && (

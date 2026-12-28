@@ -7,16 +7,16 @@ export const WEIGHT_TOTAL = 100;
 // After publish only these job fields may change (backend EDITABLE_AFTER_PUBLISH)
 export const EDITABLE_AFTER_PUBLISH: (keyof JobCreate)[] = ['deadline', 'location', 'salary_note'];
 export const SEGMENT_COLORS = [
-  '#19c38d',
-  '#093126',
-  '#2563eb',
-  '#d97706',
-  '#0ea5e9',
-  '#8b5cf6',
-  '#ec4899',
-  '#14b8a6',
-  '#f59e0b',
-  '#64748b',
+  'var(--ds-accent)',
+  'var(--ds-match-from)',
+  'var(--ds-neutral-dot)',
+  'var(--ds-avatar-lavender-fg)',
+  'var(--color-seeker-accent)',
+  'var(--ds-blue)',
+  'var(--ds-avatar-sand-fg)',
+  'var(--ds-line-strong)',
+  'var(--ds-avatar-rose-fg)',
+  'var(--ds-accent-text)',
 ];
 
 export interface Form {

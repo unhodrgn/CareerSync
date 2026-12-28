@@ -28,6 +28,7 @@ colors:
   ring: "#19c38d"
   accent-text: "#0b6e4f"
   focus: "#0f766e"
+  focus-on-dark: "#a7f3d0"
   halo: "0 0 0 3px rgb(25 195 141 / 0.28)"
   disabled: "#e7eaee"
   on-disabled: "#8b929b"
@@ -36,7 +37,8 @@ colors:
   ai-soft: "#e6f9f1"
   ai-line: "#b7ebd6"
   ai-on-dark: "#a7f3d0"
-  ai-gradient: "linear-gradient(135deg, #19c38d, #0d8a64)"
+  ai-gradient: "linear-gradient(in oklab 135deg, #19c38d, #0d8a64)"
+  scrim: "rgb(7 9 8 / 0.56)"
   match-from: "#093126"
   match-to: "#0d3e30"
   match-deep: "#070908"
@@ -58,12 +60,13 @@ typography:
   weights: [400, 500, 600, 700]
   section: { fontSize: "22px", fontWeight: 700 }
   title: { fontSize: "clamp(24px, 2.6vw, 32px)", fontWeight: 700 }
-  card-title: { fontSize: "17px", fontWeight: 700 }
-  heading: { fontSize: "17px", fontWeight: 700 }
-  body: { fontSize: "14.5px", fontWeight: 400 }
+  card-title: { fontSize: "18px", fontWeight: 700 }
+  heading: { fontSize: "18px", fontWeight: 700 }
+  body: { fontSize: "16px", fontWeight: 400 }
+  control: { fontSize: "14.5px", fontWeight: 500 }
   meta: { fontSize: "13.5px", fontWeight: 400 }
   caption: { fontSize: "12.5px", fontWeight: 400 }
-  tiny: { fontSize: "11.5px", fontWeight: 500 }
+  tiny: { fontSize: "12px", fontWeight: 500 }
 rounded:
   sm: "8px"
   chip: "10px"
@@ -95,9 +98,9 @@ Base tokens live in [`frontend/src/styles/tokens.css`](frontend/src/styles/token
 
 **Key characteristics:**
 - One palette for both roles. Seekers and companies share every color; the role shows in the navigation and wording only.
-- Responsive web: CSS `@media` rules (`1200px`, `1120px`, `960px`, `720px`, `640px`) collapse multi-column grids, switch data tables into stacked mobile cards, and provide mobile search + focus-trapped drawer navigation.
+- Responsive web: CSS `@media` rules (`1200px`, `1120px`, `960px`, `720px`, `640px`) collapse multi-column grids, switch data tables into stacked mobile cards, and provide focus-trapped drawer navigation.
 - UI copy is in English (default, `en.ts`), Korean (`ko.ts`, the source of the keys) and Vietnamese (`vi.ts`) with full key parity, switched at runtime by `LanguageSwitcher` (D94, D99).
-- Motion is feedback: landing-derived `cubic-bezier(0.22, 1, 0.36, 1)` transitions, subtle un-blur page/split-pane entrances, animated AI score rings and criterion bars, bounded list stagger, and lazy-loaded `domMax` shared-element sliding pills on tabs and sidebar navigation (`appMotion.tsx`); all animations honor `prefers-reduced-motion: reduce`.
+- Motion is feedback: landing-derived `cubic-bezier(0.22, 1, 0.36, 1)` transitions, short fade-and-rise page/split-pane entrances (`transform` and `opacity` only), animated AI score rings and criterion bars, lists that fade in as one piece, and lazy-loaded `domMax` shared-element sliding pills on tabs and sidebar navigation (`appMotion.tsx`); all animations honor `prefers-reduced-motion: reduce`.
 
 ## Colors
 
@@ -108,7 +111,7 @@ Base tokens live in [`frontend/src/styles/tokens.css`](frontend/src/styles/token
 - **Lines (`--ds-line`, `#dfe5ec`, strong `#c5d6e3`):** sky-cool hairlines inside cards and control borders.
 - **Emerald Accent (`--ds-accent`, `#19c38d`, bright `#24d69e`, hover `#14aa7a`, `--ds-on-accent`, `#06251c`):** luminous vertical-gradient primary CTAs, score rings, and checked toggles. Never pairs bright emerald with white text.
 - **Jet Black Ink Action (`--ds-ink-btn`, `#111315`, hover `#252a2e`):** primary workspace action pills and active navigation items with crisp dark pill elevation.
-- **Focus (`--ds-focus`, `#0f766e`) & Halo (`0 0 0 3px rgb(25 195 141 / 0.28)`):** keyboard-only `:focus-visible` outlines.
+- **Focus (`--ds-focus`, `#0f766e`) & Halo (`0 0 0 3px rgb(25 195 141 / 0.28)`):** keyboard-only `:focus-visible` outlines. Dark panels switch the outline to `--ds-focus-on-dark` (`#a7f3d0`), because the teal one is only 2.6:1 on Deep Forest.
 - **Deep Forest Match Gradient (`#0d3e30` → `#093126` → `#070908` with radial `rgb(25 195 141 / 0.22)` glow):** match score cards, AI fit summaries, and auth split panels. White text with `#a7f3d0` / `rgb(255 255 255 / 0.78)` secondary text.
 
 ### Named rules
@@ -122,11 +125,14 @@ Base tokens live in [`frontend/src/styles/tokens.css`](frontend/src/styles/token
 
 **The Points Not Percent Rule (D47).** Seeker match scores display `pts` (`Math.floor`), never `%`, so scores are never mistaken for hiring probabilities.
 
+**The Tinted Shadow Rule.** Shadows and scrims are tinted (navy on light surfaces, forest on dark), never pure black, and the light comes from above. Two-color gradients interpolate in OKLab.
+
 **The Logo Colors Stay In The Logo Rule.** `LogoMark` keeps its black/white/emerald mark intact.
 
 ## Typography
 
 `Pretendard Variable` (self-hosted woff2), weights **400 / 500 / 600 / 700**.
+Body text (paragraphs, descriptions, messages) and inputs are `16px`; buttons, tabs and chips `14.5px` (`--ds-text-control`); labels, metadata, tables and badges are smaller, never under `12px`. IDs, codes and data tables use `tabular-nums slashed-zero`.
 Prose paragraphs (`<p>`) inside `[data-theme='app']` use `text-wrap: pretty`. One `<h1>` per page with semantic `<h2>`/`<h3>` hierarchy.
 
 ## Layout
@@ -135,7 +141,7 @@ Prose paragraphs (`<p>`) inside `[data-theme='app']` use `text-wrap: pretty`. On
 - **Collapsible Left Sidebar (`248px` expanded / `72px` collapsed desktop / `272px` focus-trapped drawer `<=960px`):**
   - **Seekers:** Overview (`Dashboard`) · Jobs & tracking (`AI Jobs`, `Browse jobs`, `Saved jobs`, `Applications`, `Received offers`) · AI career tools (`AI CV Analysis`, `AI Interviews`) · Footer (`Settings`).
   - **Companies:** Overview (`Dashboard`) · Hiring pipeline (`Applicants` with split-pane evaluation, `Talent pool`, `Sent offers`, `AI Interviews`, `Criteria & jobs`) · Footer (`Company profile`).
-- **Top Utility Bar (`64px`):** mobile drawer toggle, global search (with `<=640px` toggle bar), quick primary CTA (`Upload CV` / `New job`), notifications link, and profile avatar.
+- **Top Utility Bar (`64px`):** mobile drawer toggle, global search (hidden at `<=640px`, where Explore and Applicants have their own), quick primary CTA (`Upload CV` / `New job`), notifications link, and profile avatar.
 - **Guest shell (`GuestShell`):** sticky `64px` light header over the centered workspace stage.
 - **Auth pages (`AuthFrame`):** sticky header over a `5fr / 7fr` Deep Forest split layout.
 

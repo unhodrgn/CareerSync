@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { generatePath, Link, useSearchParams } from 'react-router';
 import { api } from '@/api/client';
-import { useApi } from '@/api/useApi';
+import { useApi, useSettled } from '@/api/useApi';
 import { usePolling } from '@/api/usePolling';
 import { aiConsentWithdrawn, useAuth } from '@/auth/AuthContext';
 import { AiBusy } from '@/components/common/Ai';
@@ -62,6 +62,9 @@ export default function RecommendedJobs() {
 
   const recos = useMemo<RecommendedJob[]>(() => (recoState.status === 'ok' ? recoState.data.items : []), [recoState]);
   const recoById = useMemo(() => new Map(recos.map((r) => [r.job_id, r])), [recos]);
+
+  // The overview stands below the list on narrow screens, so it waits for the first answer instead of moving
+  const recoSettled = useSettled(recoState);
 
   const changeTab = (next: Tab) => {
     setTab(next);
@@ -427,7 +430,7 @@ export default function RecommendedJobs() {
                     </div>
                     <div className={w.forestPanel}>
                       <strong style={{ fontSize: 13.5 }}>{t(`appStatus.${a.status}`)}</strong>
-                      <span style={{ fontSize: 11.5, color: 'var(--ds-on-match-muted)' }}>{t('m6.jobs.recruiterStatusNote')}</span>
+                      <span style={{ fontSize: 12, color: 'var(--ds-on-match-muted)' }}>{t('m6.jobs.recruiterStatusNote')}</span>
                     </div>
                   </article>
                 ))
@@ -436,67 +439,71 @@ export default function RecommendedJobs() {
           )}
         </section>
 
-        <AiInsightsPanel
-          title={t('m6.jobs.overviewTitle')}
-          subtitle={t('m6.jobs.overviewSub')}
-          headerAction={
-            <Link to={paths.seeker.preferences} className={`${w.btnOutline} ${w.btnSm}`}>
-              {t('nav.seeker.preferences')}
-            </Link>
-          }
-        >
-          {user && aiConsentWithdrawn(user) ? (
-            <p className={designStyles.insightsNote}>{t('match.noConsent')}</p>
-          ) : (
-            <>
-              <div className={designStyles.insightsMetrics}>
-                <div className={designStyles.insightsMetric}>
-                  <span className={designStyles.insightsMetricLabel}>{t('m6.jobs.strongMatch')}</span>
-                  <strong className={designStyles.insightsMetricValEmerald}>{strongCount}</strong>
+        {recoSettled && (
+          <AiInsightsPanel
+            title={t('m6.jobs.overviewTitle')}
+            subtitle={t('m6.jobs.overviewSub')}
+            headerAction={
+              <Link to={paths.seeker.preferences} className={`${w.btnOutline} ${w.btnSm}`}>
+                {t('nav.seeker.preferences')}
+              </Link>
+            }
+          >
+            {user && aiConsentWithdrawn(user) ? (
+              <p className={designStyles.insightsNote}>{t('match.noConsent')}</p>
+            ) : (
+              <>
+                <div className={designStyles.insightsMetrics}>
+                  <div className={designStyles.insightsMetric}>
+                    <span className={designStyles.insightsMetricLabel}>{t('m6.jobs.strongMatch')}</span>
+                    <strong className={designStyles.insightsMetricValEmerald}>{strongCount}</strong>
+                  </div>
+                  <div className={designStyles.insightsMetric}>
+                    <span className={designStyles.insightsMetricLabel}>{t('m6.jobs.goodMatch')}</span>
+                    <strong className={designStyles.insightsMetricVal}>{goodCount}</strong>
+                  </div>
+                  <div className={designStyles.insightsMetric}>
+                    <span className={designStyles.insightsMetricLabel}>{t('m6.jobs.savedRoles')}</span>
+                    <strong className={designStyles.insightsMetricVal}>{savedJobsList.length}</strong>
+                  </div>
+                  <div className={designStyles.insightsMetric}>
+                    <span className={designStyles.insightsMetricLabel}>{t('m6.jobs.topMatch')}</span>
+                    <strong className={designStyles.insightsMetricVal}>
+                      {topScore !== null ? `${topScore}${t('match.points')}` : '—'}
+                    </strong>
+                  </div>
                 </div>
-                <div className={designStyles.insightsMetric}>
-                  <span className={designStyles.insightsMetricLabel}>{t('m6.jobs.goodMatch')}</span>
-                  <strong className={designStyles.insightsMetricVal}>{goodCount}</strong>
-                </div>
-                <div className={designStyles.insightsMetric}>
-                  <span className={designStyles.insightsMetricLabel}>{t('m6.jobs.savedRoles')}</span>
-                  <strong className={designStyles.insightsMetricVal}>{savedJobsList.length}</strong>
-                </div>
-                <div className={designStyles.insightsMetric}>
-                  <span className={designStyles.insightsMetricLabel}>{t('m6.jobs.topMatch')}</span>
-                  <strong className={designStyles.insightsMetricVal}>{topScore !== null ? `${topScore}${t('match.points')}` : '—'}</strong>
-                </div>
-              </div>
 
-              {(prefsStatus === 'unset' || prefs) && (
-                <div className={designStyles.insightsSection}>
-                  {prefsStatus === 'unset' && <PreferenceUnsetNote />}
-                  {prefs && (
-                    <p className={designStyles.insightsNote}>
-                      {t('m6.jobs.talentPoolLabel')} <strong>{prefs.profile_public ? t('m6.jobs.on') : t('m6.jobs.off')}</strong>.{' '}
-                      {!prefs.profile_public && <Link to={paths.seeker.preferences}>{t('m6.jobs.enableSettings')}</Link>}
-                    </p>
-                  )}
-                </div>
-              )}
-
-              <div className={designStyles.insightsActions}>
-                {recos.length === 0 ? (
-                  <Link to={paths.seeker.cv} className={w.btnEmerald}>
-                    {t('m6.jobs.uploadConfirmCv')}
-                  </Link>
-                ) : (
-                  <Link to={paths.seeker.preferences} className={w.btnInk}>
-                    {t('m6.jobs.adjustPrefs')}
-                  </Link>
+                {(prefsStatus === 'unset' || prefs) && (
+                  <div className={designStyles.insightsSection}>
+                    {prefsStatus === 'unset' && <PreferenceUnsetNote />}
+                    {prefs && (
+                      <p className={designStyles.insightsNote}>
+                        {t('m6.jobs.talentPoolLabel')} <strong>{prefs.profile_public ? t('m6.jobs.on') : t('m6.jobs.off')}</strong>.{' '}
+                        {!prefs.profile_public && <Link to={paths.seeker.preferences}>{t('m6.jobs.enableSettings')}</Link>}
+                      </p>
+                    )}
+                  </div>
                 )}
-                <Link to={paths.jobs} className={w.btnOutline}>
-                  {t('m6.jobs.browseAll')}
-                </Link>
-              </div>
-            </>
-          )}
-        </AiInsightsPanel>
+
+                <div className={designStyles.insightsActions}>
+                  {recos.length === 0 ? (
+                    <Link to={paths.seeker.cv} className={w.btnEmerald}>
+                      {t('m6.jobs.uploadConfirmCv')}
+                    </Link>
+                  ) : (
+                    <Link to={paths.seeker.preferences} className={w.btnInk}>
+                      {t('m6.jobs.adjustPrefs')}
+                    </Link>
+                  )}
+                  <Link to={paths.jobs} className={w.btnOutline}>
+                    {t('m6.jobs.browseAll')}
+                  </Link>
+                </div>
+              </>
+            )}
+          </AiInsightsPanel>
+        )}
       </div>
 
       {tab === 'recommended' && recoState.status === 'ok' && (

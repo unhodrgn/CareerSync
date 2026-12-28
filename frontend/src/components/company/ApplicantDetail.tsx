@@ -332,7 +332,7 @@ export default function ApplicantDetail({
                     <span style={{ fontSize: 13, color: 'var(--ds-ai-on-dark)' }}>{t('m6.aplDetail.pending')}</span>
                   )}
                   <div>
-                    <div style={{ fontSize: 11.5, color: 'var(--ds-ai-on-dark)', fontWeight: 600 }}>{t('m6.aplDetail.overallFit')}</div>
+                    <div style={{ fontSize: 12, color: 'var(--ds-ai-on-dark)', fontWeight: 600 }}>{t('m6.aplDetail.overallFit')}</div>
                     <div style={{ fontSize: 16, fontWeight: 700, marginTop: 2 }}>
                       {t('apl.detail.met', { total: criteriaCount, n: row.strong_count })}
                     </div>
@@ -399,7 +399,10 @@ export default function ApplicantDetail({
                   {retryNote != null && <InlineError>{errorText(retryNote)}</InlineError>}
                 </div>
               ) : evaluation.state.status === 'loading' ? (
-                <Loading rows={5} panel={false} />
+                /* A screen tall, like most results: the note under the pane does not move when they arrive */
+                <div style={{ minHeight: '100vh' }}>
+                  <Loading rows={5} panel={false} />
+                </div>
               ) : evaluation.state.status === 'error' ? (
                 <ErrorPanel error={evaluation.state.error} onRetry={evaluation.reload} panel={false} />
               ) : (
@@ -428,7 +431,9 @@ export default function ApplicantDetail({
                             <div style={{ display: 'flex', alignItems: 'flex-start', gap: 10, minWidth: 0, flex: '1 1 200px' }}>
                               <ScoreRing score={item.score} size={40} stroke={3.5} unit="" colorMode={needsReview ? 'auto' : 'emerald'} />
                               <div style={{ minWidth: 0 }}>
-                                <div style={{ fontSize: 14.5, fontWeight: 700, overflowWrap: 'break-word' }}>{item.name}</div>
+                                <div style={{ fontSize: 'var(--ds-text-body)', fontWeight: 700, overflowWrap: 'break-word' }}>
+                                  {item.name}
+                                </div>
                                 <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 2 }}>
                                   <CategoryTag category={asCategory(item.category)} quiet />
                                   <span className={ui.categoryText}>· {t('apl.detail.weight', { n: Math.round(item.weight) })}</span>
@@ -464,7 +469,7 @@ export default function ApplicantDetail({
 
         {tab === 'resume' && (
           <div style={{ display: 'grid', gap: 12 }}>
-            <h3 style={{ margin: 0, fontSize: 15.5, fontWeight: 700 }}>{t('m6.aplDetail.maskedCv')}</h3>
+            <h3 style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700 }}>{t('m6.aplDetail.maskedCv')}</h3>
             <CandidateCv
               applicationId={row.application_id}
               jobId={jobId}
@@ -493,8 +498,8 @@ export default function ApplicantDetail({
           <div style={{ display: 'grid', gap: 14 }}>
             <div className={w.rowBetween}>
               <div>
-                <h3 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('verify.title')}</h3>
-                <p style={{ margin: '2px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>{t('verify.lead')}</p>
+                <h3 style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700 }}>{t('verify.title')}</h3>
+                <p style={{ margin: '2px 0 0', fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>{t('verify.lead')}</p>
               </div>
               <button type="button" className={w.btnEmerald} disabled={verificationBusy} onClick={() => void requestVerification()}>
                 {verificationBusy ? t('verify.running') : verification ? t('m6.aplDetail.regenQuestions') : t('verify.run')}
@@ -516,10 +521,19 @@ export default function ApplicantDetail({
                         <strong style={{ fontSize: 14.5 }}>{t('verify.question', { n: index + 1, criterion: item.criterion_name })}</strong>
                         <StatusPill tone="amber">{t('m6.aplDetail.verifyQuoteBadge')}</StatusPill>
                       </div>
-                      <p style={{ margin: 0, fontSize: 14.5, fontWeight: 600, color: 'var(--ds-ink)' }}>{item.question}</p>
+                      <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', fontWeight: 600, color: 'var(--ds-ink)' }}>{item.question}</p>
                       <EvidenceQuote quote={item.cv_quote} source={item.reason} />
                       {item.check_points.length > 0 && (
-                        <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: 'var(--ds-ink-2)', display: 'grid', gap: 4 }}>
+                        <ul
+                          style={{
+                            margin: 0,
+                            paddingLeft: 18,
+                            fontSize: 'var(--ds-text-body)',
+                            color: 'var(--ds-ink-2)',
+                            display: 'grid',
+                            gap: 4,
+                          }}
+                        >
                           {item.check_points.map((point) => (
                             <li key={point}>{point}</li>
                           ))}
