@@ -1,4 +1,4 @@
-/* App Shell: Collapsible SaaS sidebar + frosted top bar using the landing sky-to-emerald palette. */
+/* App Shell: Collapsible SaaS sidebar + top bar using the landing sky-to-emerald palette. */
 
 .shell,
 .guestShell {
@@ -10,8 +10,10 @@
   --tone-lit: var(--ds-emerald-soft);
   --focus-color: var(--ds-focus);
   --sidebar-w: 248px;
+  /* Fixed, and repeated on the sticky bars: the bar and the see-through sidebar stay one surface while scrolling */
+  --shell-bg: linear-gradient(in oklab 180deg, var(--mkt-sky-mid) 0%, var(--mkt-sky-low) 220px, var(--mkt-sky-low) 100%);
   min-height: 100vh;
-  background: linear-gradient(in oklab 180deg, var(--mkt-sky-mid) 0%, var(--mkt-sky-low) 220px, var(--mkt-sky-low) 100%);
+  background: var(--shell-bg) fixed;
   color: var(--ds-ink);
 }
 
@@ -329,8 +331,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  background: rgb(230 242 250 / 0.86);
-  backdrop-filter: blur(12px);
+  background: var(--shell-bg);
 }
 
 .topLeft {
@@ -677,8 +678,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 20px;
-  background: rgb(230 242 250 / 0.86);
-  backdrop-filter: blur(12px);
+  background: var(--shell-bg);
 }
 
 .guestEnd {
@@ -792,7 +792,7 @@
     position: fixed;
     inset: 0 auto 0 0;
     width: 272px;
-    background: linear-gradient(in oklab 180deg, var(--mkt-sky-mid) 0%, var(--mkt-sky-low) 220px, var(--mkt-sky-low) 100%);
+    background: var(--shell-bg);
     transform: translateX(-100%);
     transition: transform 200ms var(--ease-out);
     z-index: 60;

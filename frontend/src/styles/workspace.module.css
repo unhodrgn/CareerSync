@@ -668,9 +668,57 @@
 
 .cardLeft {
   display: grid;
+  align-content: space-between;
   gap: 10px;
   padding: 4px 6px;
   min-width: 0;
+}
+
+/* Recommended job card: title and tags on one row, category scores in equal cells across the card */
+.recoHead {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px 12px;
+}
+
+.recoFacts {
+  grid-column: 2 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  font-size: 12.5px;
+  color: var(--ds-ink-2);
+}
+
+.recoFacts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.recoTags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.recoScores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+  gap: 8px;
+}
+
+.recoScore {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--ds-sunken);
+  font-size: 12.5px;
+  font-weight: 500;
 }
 
 .forestPanel,
@@ -689,6 +737,20 @@
   justify-items: center;
   align-content: center;
   text-align: center;
+}
+
+.forestPanel[data-compact] {
+  padding: 12px 14px;
+  gap: 6px;
+}
+
+.forestPanel[data-compact] li {
+  align-items: flex-start;
+}
+
+.forestPanel[data-compact] li > svg {
+  flex-shrink: 0;
+  margin-top: 3px;
 }
 
 .forestChecklist {
@@ -1767,6 +1829,34 @@
 @media (max-width: 860px) {
   .twoPartCard {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* The panel is a wide strip here: ring on the left, words beside it */
+  .forestPanel[data-compact='ring'] {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 16px;
+    justify-items: start;
+    text-align: left;
+  }
+
+  .forestPanel[data-compact='ring'] > :first-child {
+    grid-row: span 2;
+    align-self: center;
+  }
+
+  .forestPanel[data-compact='ring'] > :not(:first-child) {
+    grid-column: 2;
+  }
+
+  .forestPanel[data-compact='ring'] > strong {
+    align-self: end;
+  }
+}
+
+@media (max-width: 640px) {
+  .recoTags,
+  .recoFacts {
+    grid-column: 1 / -1;
   }
 }
 

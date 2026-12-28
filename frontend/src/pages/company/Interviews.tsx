@@ -286,35 +286,21 @@ function RoleVerificationHub({
         {current && (
           <div className={w.stackMd}>
             <section className={w.twoPartCard} style={{ padding: 18, gap: 16 }}>
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  justifyContent: 'space-between',
-                  gap: 14,
-                  minWidth: 0,
-                  padding: '2px 4px',
-                }}
-              >
-                <div style={{ display: 'grid', gap: 10 }}>
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0 }}>
-                    <InitialsAvatar name={current.name} size={46} />
-                    <div style={{ minWidth: 0 }}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                        <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700, letterSpacing: '-0.015em' }}>{current.name}</h2>
-                        <StatusPill tone={STATUS_TONE[current.status]}>{t(`appStatus.${current.status}`)}</StatusPill>
-                      </div>
-                      <p style={{ margin: '3px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>
-                        {current.email} · {t('apl.applied', { date: formatDate(current.applied_at) })}
-                      </p>
-                    </div>
+              <div className={w.cardLeft}>
+                <div className={w.recoHead}>
+                  <InitialsAvatar name={current.name} size={46} />
+                  <div className={w.minW0}>
+                    <h2 style={{ margin: 0, fontSize: 19, fontWeight: 700, letterSpacing: '-0.015em' }}>{current.name}</h2>
+                    <p style={{ margin: '3px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>
+                      {current.email} · {t('apl.applied', { date: formatDate(current.applied_at) })}
+                    </p>
                   </div>
-
-                  {current.evaluation_status === 'done' && (
-                    <div className={w.chipRow}>
+                  <div className={w.recoTags}>
+                    <StatusPill tone={STATUS_TONE[current.status]}>{t(`appStatus.${current.status}`)}</StatusPill>
+                    {current.evaluation_status === 'done' && (
                       <span className={w.pillMetaGray}>{applicantExperience(current.experience_months, current.required_gate)}</span>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
 
                 <div
@@ -323,8 +309,6 @@ function RoleVerificationHub({
                     flexWrap: 'wrap',
                     alignItems: 'center',
                     gap: 8,
-                    paddingTop: 12,
-                    borderTop: '1px solid var(--ds-line-soft)',
                   }}
                 >
                   <Link
@@ -337,13 +321,13 @@ function RoleVerificationHub({
                 </div>
               </div>
 
-              <div className={w.forestPanel} style={{ padding: '14px 12px', gap: 8 }}>
-                <span style={{ fontSize: 12, color: 'var(--ds-ai-on-dark)', fontWeight: 600 }}>{t('m6.cInt.aiFitScore')}</span>
+              <div className={w.forestPanel} data-compact={current.fit !== null ? 'ring' : ''}>
                 {current.fit !== null ? (
                   <ScoreRing score={current.fit} size={64} stroke={5} unit="pts" colorMode="emerald" surface="dark" />
                 ) : (
                   <span style={{ fontSize: 13, color: 'var(--ds-ai-on-dark)' }}>{t('m6.cInt.pendingEval')}</span>
                 )}
+                <strong style={{ fontSize: 12, color: 'var(--ds-ai-on-dark)', fontWeight: 600 }}>{t('m6.cInt.aiFitScore')}</strong>
                 <span style={{ fontSize: 12, color: 'var(--ds-on-match-muted)' }}>
                   {t('m6.cInt.criteriaStrong', { n: current.strong_count, total: data.criteria.length })}
                 </span>

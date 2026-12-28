@@ -1445,6 +1445,8 @@ export default {
   'm6.jobs.filterPlaceholder': 'Filter by title or company',
   'm6.jobs.categoryFit': 'Category fit',
   'm6.jobs.closesOn': 'Closes {date}',
+  'm6.jobs.closedOn': 'Closed {date}',
+  'm6.jobs.expired': 'Expired',
   'm6.jobs.viewAndApply': 'View and apply',
   'm6.jobs.prefPts': 'Pref {n} pts',
   'm6.jobs.prefUnset': 'Pref: Not set',

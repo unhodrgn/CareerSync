@@ -34,7 +34,7 @@ import { onTabListKey } from '@/components/common/tabKeys';
 import CompanyBlock from '@/components/seeker/CompanyBlock';
 import CriteriaPanel from '@/components/seeker/CriteriaPanel';
 import JdText from '@/components/seeker/JdText';
-import { isScore, preferenceStatus, ScoreBreakdown, ScoreNote } from '@/components/seeker/Match';
+import { CategoryCells, isScore, preferenceStatus, ScoreBreakdown, ScoreNote } from '@/components/seeker/Match';
 import s from '@/components/seeker/seeker.module.css';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
@@ -132,71 +132,51 @@ export default function JobDetail() {
         <div className={w.stackMd}>
           {/* Hero 2-part job card */}
           <section className={w.twoPartCard} style={{ padding: 20, gap: 16 }}>
-            <div
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                justifyContent: 'space-between',
-                gap: 14,
-                minWidth: 0,
-                padding: '2px 4px',
-              }}
-            >
-              <div style={{ display: 'grid', gap: 10 }}>
-                <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-                  <span className={w.roleAvatar}>
-                    <CompanyMonogram name={data.company_name} size={34} />
-                  </span>
-                  <span style={{ fontSize: 14.5, fontWeight: 600, color: 'var(--ds-ink)' }}>{data.company_name}</span>
+            <div className={w.cardLeft}>
+              <div className={w.recoHead}>
+                <CompanyMonogram name={data.company_name} size={46} />
+                <div className={w.minW0}>
+                  <h1
+                    style={{
+                      margin: 0,
+                      fontSize: 'clamp(22px, 2.2vw, 26px)',
+                      fontWeight: 700,
+                      letterSpacing: '-0.025em',
+                      lineHeight: 1.2,
+                      color: 'var(--ds-ink)',
+                    }}
+                  >
+                    {data.title}
+                  </h1>
+                  <div style={{ marginTop: 4, fontSize: 14.5, fontWeight: 600, color: 'var(--ds-ink)' }}>{data.company_name}</div>
+                </div>
+                <div className={w.recoTags}>
                   <span className={w.pillMetaTag}>{deadlineLabel(data)}</span>
                   <span className={w.pillMetaGray}>{experienceLabel(data.min_experience_years)}</span>
                   {matchData?.applied && <span className={w.pillMetaBlue}>{t('job.applied')}</span>}
                 </div>
-
-                <h1
-                  style={{
-                    margin: 0,
-                    fontSize: 'clamp(22px, 2.2vw, 26px)',
-                    fontWeight: 700,
-                    letterSpacing: '-0.025em',
-                    lineHeight: 1.2,
-                    color: 'var(--ds-ink)',
-                  }}
-                >
-                  {data.title}
-                </h1>
-
-                <div
-                  style={{
-                    display: 'flex',
-                    flexWrap: 'wrap',
-                    alignItems: 'center',
-                    gap: '8px 18px',
-                    fontSize: 13,
-                    color: 'var(--ds-ink-2)',
-                  }}
-                >
+                <div className={w.recoFacts}>
                   {data.location?.trim() && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                      <MapPinIcon width={14} height={14} style={{ color: 'var(--ds-muted)', flex: 'none' }} />
+                    <span>
+                      <MapPinIcon width={14} height={14} />
                       {data.location}
                     </span>
                   )}
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                    <ClockIcon width={14} height={14} style={{ color: 'var(--ds-muted)', flex: 'none' }} />
+                  <span>
+                    <ClockIcon width={14} height={14} />
                     {employmentLabel(data.employment_type)}
                   </span>
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5 }}>
-                    <DollarIcon width={14} height={14} style={{ color: 'var(--ds-muted)', flex: 'none' }} />
+                  <span>
+                    <DollarIcon width={14} height={14} />
                     {data.salary_note || t('job.salaryNone')}
                   </span>
                 </div>
               </div>
 
+              {seeker && view === 'score' && m && <CategoryCells categories={m.categories} />}
+
               <div
                 style={{
-                  borderTop: '1px solid var(--ds-line-soft)',
-                  paddingTop: 14,
                   display: 'flex',
                   flexWrap: 'wrap',
                   alignItems: 'center',
@@ -228,10 +208,8 @@ export default function JobDetail() {
             {/* Right Deep Forest Score Panel */}
             <div
               className={w.forestPanel}
+              data-compact={seeker && view === 'score' && done ? 'ring' : ''}
               style={{
-                padding: '14px 12px',
-                gap: 8,
-                minHeight: 112,
                 outlineOffset: -4,
                 cursor: seeker && tab === 'details' ? 'pointer' : undefined,
               }}

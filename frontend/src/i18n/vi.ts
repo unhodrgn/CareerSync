@@ -1451,6 +1451,8 @@ export default {
   'm6.jobs.filterPlaceholder': 'Lọc theo vị trí hoặc công ty',
   'm6.jobs.categoryFit': 'Điểm theo mục',
   'm6.jobs.closesOn': 'Hạn nộp {date}',
+  'm6.jobs.closedOn': 'Đã hết hạn {date}',
+  'm6.jobs.expired': 'Đã hết hạn',
   'm6.jobs.viewAndApply': 'Xem & ứng tuyển',
   'm6.jobs.prefPts': 'Mong muốn {n} điểm',
   'm6.jobs.prefUnset': 'Mong muốn: Chưa đặt',

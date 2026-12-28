@@ -1454,6 +1454,8 @@ export default {
   'm6.jobs.filterPlaceholder': '공고명 또는 기업명 검색',
   'm6.jobs.categoryFit': '영역별 적합도',
   'm6.jobs.closesOn': '{date} 마감',
+  'm6.jobs.closedOn': '{date} 마감됨',
+  'm6.jobs.expired': '마감',
   'm6.jobs.viewAndApply': '상세 보고 지원하기',
   'm6.jobs.prefPts': '희망 조건 {n}점',
   'm6.jobs.prefUnset': '희망 조건: 미설정',
