@@ -1,10 +1,10 @@
 # CareerSync — Decisions and scope (source of truth)
 
-> **The product rules Long has decided, in their current wording.** Every review checks the code against this file.
+> **The product rules of CareerSync, in their current wording.** Every review checks the code against this file.
 > If you find a contradiction or something unclear: record it in [§3 Open questions](#3-open-questions), **do not guess**.
-> Only what Long has decided goes into §2. Technical details (endpoints, limits inside the code, file layout, test
-> runs) are not decisions: the code is the reference, described in [PROJECT_DOCUMENTATION.md](../PROJECT_DOCUMENTATION.md) (D87, D100).
-> The full original text of D1–D99, with the reason of each, is in [decisions-log.md](decisions-log.md).
+> Only decided product rules go into §2. Technical details (endpoints, limits inside the code, file layout, test
+> runs) are not decisions: the code is the reference, described in [PROJECT_DOCUMENTATION.md](../PROJECT_DOCUMENTATION.md) (D87, D129).
+> Replaced and technical decision numbers are listed in [§2.9](#29-replaced-and-technical-decisions).
 > Created: 2026-10-13. Reduced to product rules: 2026-12-04 (D100).
 
 ---
@@ -44,7 +44,7 @@
 
 ## 2. Decisions
 
-Product rules only, each with its original number; gaps in the numbering are rules that were replaced or that were technical (see [decisions-log.md](decisions-log.md)). To add a rule: a new row with the next number and the real decision date. To change one: a new row that says "replaces D#", and the old row moves to the log.
+Product rules only, each with its original number; numbers of replaced or technical rules are listed in [§2.9](#29-replaced-and-technical-decisions). To add a rule: a new row with the next number and the real decision date. To change one: a new row that says "replaces D#", and the old number moves to §2.9 as one line.
 
 ### 2.1 How decisions and docs work
 
@@ -52,10 +52,10 @@ Product rules only, each with its original number; gaps in the numbering are rul
 |---|---|---|---|
 | D9 | 2026-10-13 | Decisions and scope live in this file; technical documentation (API, schema, how to run) lives in `PROJECT_DOCUMENTATION.md`. | One place to look for each kind of fact |
 | D10 | 2026-10-13 | "Decided" means written in this file. `[Recommended]` and `TBD` labels in `PROJECT_DOCUMENTATION.md` are suggestions only. | Suggestions must not be built as if decided |
-| D87 | 2026-11-23 | The code and the running stack are the reference for technical docs: when they differ, the doc is updated and the differences are listed for Long. Behaviour that looks like a bug, or that contradicts a rule in this file, is reported to Long, not documented as correct. The README, the 설계서 (design document), Swagger and code comments are not sources of decisions. | The docs kept drifting from the shipped code |
+| D87 | 2026-11-23 | The code and the running stack are the reference for technical docs: when they differ, the doc is updated and the differences are listed for the product owner. Behaviour that looks like a bug, or that contradicts a rule in this file, is reported to the product owner, not documented as correct. The README, the 설계서 (design document), Swagger and code comments are not sources of decisions. | The docs kept drifting from the shipped code |
 | D40 | 2026-10-25 | All Markdown docs are in English. Korean product/UI terms and law names stay Korean with an English gloss at first use. Exceptions: the Korean summary of the README; LLM prompts and data files are not docs. | One language for every reader and for the doc guards |
 | D125 | 2026-12-09 | **The progress trackers are removed before release** (replaces D72). `PROJECT_PROGRESS.md` and `PRODUCTION_GRADE.md` are deleted; git history keeps them. Every Markdown doc left passes every doc guard, with no tracker exception. | The repository published at release holds only the code and its reference docs |
-| D100 | 2026-12-04 | **This file holds only product rules, in their current wording, under their original numbers.** Technical and record rows (implementation details, QA outcomes, dependency pins, internal limits) are not decisions: they follow the code (D87). The original text of D1–D99 is kept, unchanged, in `docs/decisions-log.md`; a replaced rule moves there. Closes Q9 (queue and retry rules stay technical). | Long, 2026-12-04: the long list of mixed product and technical rows was hard to read |
+| D129 | 2026-12-28 | **This file holds only product rules, in their current wording, under their original numbers** (replaces D100). Technical and record rows (implementation details, QA outcomes, dependency pins, internal limits) are not decisions: they follow the code (D87). A replaced or technical number keeps one line in §2.9, so references in the docs and the code still resolve; its full text is not published. Closes Q9 (queue and retry rules stay technical). | The repository holds only the code and its reference docs |
 
 ### 2.2 Scope, pages and languages
 
@@ -71,15 +71,15 @@ Product rules only, each with its original number; gaps in the numbering are rul
 | D36 | 2026-10-17 | Later phase, not dropped: log in with Kakao / Naver; several recruiters for one company. (Google login, forgot password and email verification: D107.) | Needs a mail server or more design |
 | D88 | 2026-11-25 | The public `/jobs` page keeps its location, experience and employment-type filters. Seekers can save jobs as bookmarks (where they are kept: D108). The chatbot is removed from scope. | Keeps the redesigned UI that was already built |
 | D89 | 2026-11-25 | Company AI helpers: suggested criteria from a pasted job text or project specification and from a job poster image (OCR runs locally; nothing is published or stored), and up to 3 verification questions per applicant, each grounded in a quote of the applicant's CV and screened like interview questions. In `AI_MODE=llm` each has a daily limit per company (20). | Help recruiters check claims without inventing facts |
-| D101 | 2026-12-04 | **App pages are responsive** (replaces D44, which kept them desktop-only). Desktop-first; on smaller screens grids collapse to one column, tables become stacked cards and the sidebar becomes a drawer. | Long, 2026-12-04: keep the responsive M6 UI that is shipped |
-| D102 | 2026-12-04 | **Company dashboard.** A company sees one overview of all its jobs: job counts by status, applicants, the active pipeline, strong-fit applicants, evaluations still running, applicants per stage, a six-week trend and recent applications, with the AI notice. It only reads data and changes nothing. | Long, 2026-12-04: record the dashboard that is shipped (D33 had ruled out dashboard statistics; D88 replaced D33) |
-| D107 | 2026-12-05 | **Log in with Google** is built now (replaces D36 for Google). Forgot password and email verification wait until the service has a domain on the internet; Kakao / Naver login and several recruiters for one company stay a later phase (D36). | Long, 2026-12-05 |
-| D108 | 2026-12-05 | **Saved jobs of a signed-in seeker are kept in their account** (replaces the browser-only bookmarks of D88). Guests and company users keep them in their browser; when a seeker signs in, bookmarks kept in that browser move to the account. | Long, 2026-12-05 (2.9) |
-| D109 | 2026-12-05 | **The browser session lives in HttpOnly cookies** (SameSite=Strict, Secure), not in browser storage. The access token lasts 15 minutes and is renewed with a refresh token that lasts 7 days and is replaced on every use. Changing the password logs out every other session; "Log out of all devices" ends them all. Login still returns the access token, and the API still accepts it as a Bearer header, for API clients. | Long, 2026-12-05 (3.1) |
-| D110 | 2026-12-05 | **Google login links to an existing account with the same email**, when Google says the email is verified, so a user who signed up with a password can also log in with Google. A new Google account still signs up with a role and both consents, and has no password. | Long, 2026-12-05 (2.9 plan) |
-| D111 | 2026-12-05 | **The site's security policy allows inline styles** so Google's sign-in button displays correctly; scripts stay limited to the site itself and Google's sign-in script. Chosen over a redirect sign-in flow that would keep Google's script off the site. | Long, 2026-12-05 |
-| D119 | 2026-12-07 | **The product works in English, Korean and Vietnamese** (replaces D94). AI-written text, rules-mode text included, follows a language: text for a seeker follows the seeker's chosen language; text for a company (evaluation reasons, JD analysis and draft, CV verification questions) follows the job's language, which the company sets and which defaults to the recruiter's language when the job is created; the CV summary follows the seeker's language at upload. A practice interview runs in the seeker's language unless they pick another one before it starts; the choice holds for the whole session and its feedback. The consent texts exist in all three languages. API label values stay codes (importance `core` / `important` / `general`, band `very_good` / `good` / `reference`) and backend error messages stay English; the UI shows them in the chosen language (D99). Results already stored keep their language; a result asked for in another language is made again in that language. Korean and Vietnamese CVs and job texts are accepted as input in any language. | Long, 2026-12-07: the project ships in all three languages, AI included |
-| D99 | 2026-12-04 | **The UI is in English, Korean and Vietnamese.** English is the default; the first language is the stored choice, else the browser language, else English, and the user can switch at any time. Every UI text exists in all three languages; known backend error codes and the standard AI notice are shown in the chosen language. | Long, 2026-12-04: the project ships in all three languages |
+| D101 | 2026-12-04 | **App pages are responsive** (replaces D44, which kept them desktop-only). Desktop-first; on smaller screens grids collapse to one column, tables become stacked cards and the sidebar becomes a drawer. | Product owner, 2026-12-04: keep the responsive M6 UI that is shipped |
+| D102 | 2026-12-04 | **Company dashboard.** A company sees one overview of all its jobs: job counts by status, applicants, the active pipeline, strong-fit applicants, evaluations still running, applicants per stage, a six-week trend and recent applications, with the AI notice. It only reads data and changes nothing. | Product owner, 2026-12-04: record the dashboard that is shipped (D33 had ruled out dashboard statistics; D88 replaced D33) |
+| D107 | 2026-12-05 | **Log in with Google** is built now (replaces D36 for Google). Forgot password and email verification wait until the service has a domain on the internet; Kakao / Naver login and several recruiters for one company stay a later phase (D36). | Product owner, 2026-12-05 |
+| D108 | 2026-12-05 | **Saved jobs of a signed-in seeker are kept in their account** (replaces the browser-only bookmarks of D88). Guests and company users keep them in their browser; when a seeker signs in, bookmarks kept in that browser move to the account. | Product owner, 2026-12-05 (2.9) |
+| D109 | 2026-12-05 | **The browser session lives in HttpOnly cookies** (SameSite=Strict, Secure), not in browser storage. The access token lasts 15 minutes and is renewed with a refresh token that lasts 7 days and is replaced on every use. Changing the password logs out every other session; "Log out of all devices" ends them all. Login still returns the access token, and the API still accepts it as a Bearer header, for API clients. | Product owner, 2026-12-05 (3.1) |
+| D110 | 2026-12-05 | **Google login links to an existing account with the same email**, when Google says the email is verified, so a user who signed up with a password can also log in with Google. A new Google account still signs up with a role and both consents, and has no password. | Product owner, 2026-12-05 (2.9 plan) |
+| D111 | 2026-12-05 | **The site's security policy allows inline styles** so Google's sign-in button displays correctly; scripts stay limited to the site itself and Google's sign-in script. Chosen over a redirect sign-in flow that would keep Google's script off the site. | Product owner, 2026-12-05 |
+| D119 | 2026-12-07 | **The product works in English, Korean and Vietnamese** (replaces D94). AI-written text, rules-mode text included, follows a language: text for a seeker follows the seeker's chosen language; text for a company (evaluation reasons, JD analysis and draft, CV verification questions) follows the job's language, which the company sets and which defaults to the recruiter's language when the job is created; the CV summary follows the seeker's language at upload. A practice interview runs in the seeker's language unless they pick another one before it starts; the choice holds for the whole session and its feedback. The consent texts exist in all three languages. API label values stay codes (importance `core` / `important` / `general`, band `very_good` / `good` / `reference`) and backend error messages stay English; the UI shows them in the chosen language (D99). Results already stored keep their language; a result asked for in another language is made again in that language. Korean and Vietnamese CVs and job texts are accepted as input in any language. | Product owner, 2026-12-07: the project ships in all three languages, AI included |
+| D99 | 2026-12-04 | **The UI is in English, Korean and Vietnamese.** English is the default; the first language is the stored choice, else the browser language, else English, and the user can switch at any time. Every UI text exists in all three languages; known backend error codes and the standard AI notice are shown in the chosen language. | Product owner, 2026-12-04: the project ships in all three languages |
 | D124 | 2026-12-09 | The local research panel follows D99 like every other screen: its text goes through `t()` in English, Korean and Vietnamese (resolves Q44). | One rule for every string of the UI |
 
 ### 2.3 AI use
@@ -89,9 +89,9 @@ Product rules only, each with its original number; gaps in the numbering are rul
 | D39 | 2026-10-23 | Before anything is sent to the LLM, the CV is masked: email, phone, URLs, 주민번호 (resident registration number), birth date, address and, on a best-effort basis, names (the seeker's own name and its spellings, labeled name lines, the name at the top, labeled referee/contact names). Other people's unlabeled names are not masked. | 개인정보 보호법 (Personal Information Protection Act); deterministic rules, no extra model |
 | D103 | 2026-12-04 | Usage and abuse limits. Per KST day: 10 CV uploads per seeker; in `AI_MODE=llm`, 20 new JD analyses per company (a reused saved analysis does not count; over the limit the rules analysis is returned, marked as limited). Rate limits: login 20 per 5 minutes per IP and email; registration 10 per 10 minutes per IP; password change 10 per 15 minutes per account; poster OCR 15 per 10 minutes per company. | Limits API cost, OCR load and password guessing |
 | D104 | 2026-12-04 | Dates are Korean calendar dates (KST, UTC+9), whatever the server's time zone: a job accepts applications through the end of its deadline day in KST, and the backend's "today" (experience months, the company dashboard's weeks, daily limits) is the KST date. | The service is for the Korean market, while the Docker server runs in UTC |
-| D126 | 2026-12-11 | **With `APP_ENV=production` the backend refuses to start on a weak secret** (replaces D105). While `JWT_SECRET_KEY` or `TALENT_ID_SECRET` is missing, empty, on its built-in dev value or on an `.env.example` placeholder, startup stops with an error naming the secrets (never their values). Any other `APP_ENV`, unset included (local demo, CI), keeps the one startup warning. A secret's length is not checked. | Long, 2026-12-11: a production deployment must not run on secrets published in the repository (issue 34) |
-| D121 | 2026-12-09 | `AI_MODE` is `rules` or `llm`. The code defaults to `rules`, so tests and seeding need no key; the demo configuration runs `llm` with **Groq (`openai/gpt-oss-120b`)** for every LLM call, the Interview Agent's per-turn analysis included (as in D91), and Anthropic can be selected instead. Gemini is no longer used. The practice interview's optional talking avatar stays **Simli** (as decided in D120; D55, D106). **Every feature also works in `rules` mode.** Replaces D120. | Long, 2026-12-09: on the Gemini API free tier `gemini-4-hydrogen` allows 5 requests per minute and its daily quota ran out after a few dozen calls (HTTP 429, also 503 and timeouts), so most calls fell back to rules; the faster `gemini-3.5-flash-lite` wrote 5 of 94 text items in the wrong language (D119). Groq with prompt `v3`: scoring agreement 0.9667 on the offline evaluation (within the measured run-to-run noise), all 37 calls answered, 0 of 118 text items in the wrong language |
-| D112 | 2026-12-06 | **AI assistants may run `AI_MODE=llm` (real, paid model calls) whenever a task needs it**, without asking each time: for example the offline AI evaluation (`scripts/run_eval.py --mode llm`) or checking an LLM path on the Compose stack. `rules` stays the default otherwise, and pytest and CI never make real model calls (D121). | Long, 2026-12-06: the LLM paths must be checked with the real model, not only with fakes |
+| D126 | 2026-12-11 | **With `APP_ENV=production` the backend refuses to start on a weak secret** (replaces D105). While `JWT_SECRET_KEY` or `TALENT_ID_SECRET` is missing, empty, on its built-in dev value or on an `.env.example` placeholder, startup stops with an error naming the secrets (never their values). Any other `APP_ENV`, unset included (local demo, CI), keeps the one startup warning. A secret's length is not checked. | Product owner, 2026-12-11: a production deployment must not run on secrets published in the repository (issue 34) |
+| D121 | 2026-12-09 | `AI_MODE` is `rules` or `llm`. The code defaults to `rules`, so tests and seeding need no key; the demo configuration runs `llm` with **Groq (`openai/gpt-oss-120b`)** for every LLM call, the Interview Agent's per-turn analysis included (as in D91), and Anthropic can be selected instead. Gemini is no longer used. The practice interview's optional talking avatar stays **Simli** (as decided in D120; D55, D106). **Every feature also works in `rules` mode.** Replaces D120. | Product owner, 2026-12-09: on the Gemini API free tier `gemini-4-hydrogen` allows 5 requests per minute and its daily quota ran out after a few dozen calls (HTTP 429, also 503 and timeouts), so most calls fell back to rules; the faster `gemini-3.5-flash-lite` wrote 5 of 94 text items in the wrong language (D119). Groq with prompt `v3`: scoring agreement 0.9667 on the offline evaluation (within the measured run-to-run noise), all 37 calls answered, 0 of 118 text items in the wrong language |
+| D112 | 2026-12-06 | **AI assistants may run `AI_MODE=llm` (real, paid model calls) whenever a task needs it**, without asking each time: for example the offline AI evaluation (`scripts/run_eval.py --mode llm`) or checking an LLM path on the Compose stack. `rules` stays the default otherwise, and pytest and CI never make real model calls (D121). | Product owner, 2026-12-06: the LLM paths must be checked with the real model, not only with fakes |
 
 ### 2.4 Criteria and scoring
 
@@ -133,16 +133,16 @@ Product rules only, each with its original number; gaps in the numbering are rul
 | D3 | 2026-10-13 | Talent recommendation includes only seekers who opted in; the company sees an anonymous profile until the seeker accepts an offer. | Privacy; the seeker controls being contacted |
 | D18 | 2026-10-13 | Talent recommendation may run only because scoring evidence comes from the masked CV text, stuck evaluations are re-queued, and its cost is limited: at most 10 new evaluations per call and, in `AI_MODE=llm`, 30 per company per day. | Conditions that had to hold before turning it on |
 | D19 | 2026-10-13 | The talent list of a published job: opted-in seekers with the current AI consent and a confirmed CV, Pref ≥ 40 then Fit ≥ 40, sorted by Fit. Not shown: seekers who applied, who have a pending or accepted offer from the company, or who rejected its offer for this job. The company sees an anonymous ID, Fit, per-criterion scores and facts checked against the CV text; never name, contact, school, employer or project names, dates or CV text. | Useful to the company with low re-identification risk |
-| D20 | 2026-10-13 | Offers: one pending or accepted offer per company and seeker; after a rejection no new offer for the same job; at most 20 offers per company per day; a pending offer expires after 14 days. Accepting reveals only the seeker's name and email. | Prevents spam; anonymous until accepted |
+| D20 | 2026-10-13 | Offers: one pending or accepted offer per company and seeker; after a rejection no new offer for the same job; at most 20 offers per company per day; a pending offer expires after 14 days. Accepting reveals only the seeker's name and email. | Prevents spam; anonymous until accepted (closes Q10) |
 
 ### 2.7 Consent and privacy
 
 | ID | Date | Rule | Why |
 |---|---|---|---|
 | D17 | 2026-10-13 | Registration needs privacy and AI consent. A user who consented to an older text consents again. A seeker can withdraw AI consent at any time: every new AI use of their data stops (CV upload, apply, recommendation, a company's re-analyze) and they leave the talent pool; stored data stays. | 개인정보 보호법 allows withdrawing consent |
-| D81 | 2026-11-22 | Withdrawing AI consent also ends any practice interview in progress at once; nothing said after that is processed. | Withdrawal must take effect immediately |
+| D81 | 2026-11-22 | Withdrawing AI consent also ends any practice interview in progress at once; nothing said after that is processed (closes Q39). | Withdrawal must take effect immediately |
 | D115 | 2026-12-07 | **Gender, age and military-service lines of a CV never go to a model as they are** (resolves Q24). `mask_pii` stays as it is, so the stored masked text keeps these lines and the seeker sees their CV as uploaded. Every model input built from CV text uses `clean_cv` (`ai/guardrails/cv_clean.py`: personal and military blocks, personal labels and the age, gender and military vocabulary are removed; best effort, its limits are in `PROJECT_DOCUMENTATION.md`), tested end to end on every seeker path and on the recruiter verification path. `data/blocklist.yaml` also blocks criteria on military service (`military.service`: 군필 (service completed), 병역 필/미필/면제 (completed/not completed/exempt), 군 복무 (military service), "military service") as indirect gender discrimination; its `law_ref` needs the same legal check as the others (Q14). | One cut on every model path instead of a second, weaker masking of the stored text; a criterion asking for completed service excludes almost all women |
-| D127 | 2026-12-11 | **Every consent text names the parties that receive the user's data** (replaces D123). The AI-analysis consent names Groq, the provider of the AI model; the practice-interview consent names LiveKit (relay, speech recognition through Deepgram, speech synthesis through Cartesia, turn detection), Simli (the avatar) and Groq (the masked answers), and says the voice itself cannot be masked. A changed text gets a new version, so users consent again (D17). The wording is final and the screens show no draft label; it is not a legal approval. | A user must know who receives their data before agreeing; Long, 2026-12-11: the consent texts are no longer drafts |
+| D127 | 2026-12-11 | **Every consent text names the parties that receive the user's data** (replaces D123). The AI-analysis consent names Groq, the provider of the AI model; the practice-interview consent names LiveKit (relay, speech recognition through Deepgram, speech synthesis through Cartesia, turn detection), Simli (the avatar) and Groq (the masked answers), and says the voice itself cannot be masked. A changed text gets a new version, so users consent again (D17). The wording is final and the screens show no draft label; it is not a legal approval. | A user must know who receives their data before agreeing; Product owner, 2026-12-11: the consent texts are no longer drafts |
 
 ### 2.8 Practice interview
 
@@ -154,9 +154,73 @@ Product rules only, each with its original number; gaps in the numbering are rul
 | D57 | 2026-11-16 | Limits: at most 5 questions and 10 minutes per interview, 3 interviews per seeker per day. | Cost and a focused practice session |
 | D63 | 2026-11-16 | The feedback report lists topics covered, strengths with exact quotes of the seeker's answers, knowledge gaps, areas to improve and practice questions. No number, verdict or hiring advice. | Evidence-based, never a judgment |
 | D65 | 2026-11-17 | Storing a transcript needs the seeker's consent for each interview. A session can be deleted at any time and expires 30 days after it was created. | Consent and retention for spoken data |
-| D106 | 2026-12-05 | No overall cap on simultaneous avatar (Simli, D120) interviews. The limits are the per-seeker ones (one session at a time, D57's daily count and time budget; the agent closes the avatar when the session ends) and the Simli account's own limit; when Simli refuses or fails, the interview continues with audio only. | Long, 2026-12-05: the demo runs locally (D7); an overall cap would need a change to the agent's internal API |
+| D106 | 2026-12-05 | No overall cap on simultaneous avatar (Simli, D120) interviews. The limits are the per-seeker ones (one session at a time, D57's daily count and time budget; the agent closes the avatar when the session ends) and the Simli account's own limit; when Simli refuses or fails, the interview continues with audio only. | Product owner, 2026-12-05: the demo runs locally (D7); an overall cap would need a change to the agent's internal API |
 | D93 | 2026-11-26 | The seeker picks the question depth before starting: introductory, applied (default) or advanced. | Practice at the right level |
 | D116 | 2026-12-07 | **A practice interview whose agent fails before the first question is not refunded** (resolves Q43). The agent deletes the room on a setup failure, so the seeker joins the same session again within its join time (a new dispatch, no new quota). A session that still ends `not_joined` keeps its reservation: the quota ledger never gives one back (D57, `interview_quota_service`). | Rejoining already covers the failure; a refund would need a decrement in a ledger built without one, a same-day check and a failure event from the agent |
+
+### 2.9 Replaced and technical decisions
+
+Numbers that are no longer product rules. "now D#" names the current rule; a row without it is a technical decision that follows the code (D87).
+
+| ID | Date | Topic |
+|---|---|---|
+| D1 | 2026-10-13 | Seekers see only a match band, no scores (now D42, D43) |
+| D5 | 2026-10-13 | Rule-based scoring in development, LLM only by flag (now D121) |
+| D6 | 2026-10-13 | Format check of the business registration number (now D32) |
+| D11 | 2026-10-13 | Docs take priority over code (now D87) |
+| D12 | 2026-10-13 | `AI_MODE` values and key handling (now D121) |
+| D26 | 2026-10-14 | Demo embedding `intfloat/multilingual-e5-base`, tests `hashing-ngram-v1` |
+| D31 | 2026-10-17 | Bands only on recommended jobs (now D43) |
+| D33 | 2026-10-17 | No search filters, saved jobs or dashboard statistics (now D88, D102, D108) |
+| D34 | 2026-10-17 | CV and account deletion in a later phase (now D122) |
+| D37 | 2026-10-23 | Early backend progress file archived |
+| D38 | 2026-10-23 | Empty environment variables count as unset |
+| D41 | 2026-10-25 | Version of the course design document |
+| D44 | 2026-11-05 | App pages desktop-only (now D101) |
+| D45 | 2026-11-06 | Job card is one link to the job (now D88) |
+| D49 | 2026-11-08 | Combined Korean and Vietnamese CV section headings |
+| D52 | 2026-11-16 | LLM architecture of the practice interview |
+| D54 | 2026-11-16 | A failing model call degrades one interview turn, not the session |
+| D56 | 2026-11-16 | Interview Agent as a separate runtime with its own dependencies |
+| D58 | 2026-11-16 | API architecture of the practice interview |
+| D59 | 2026-11-16 | Turn analysis, clarification budgets and short answers |
+| D60 | 2026-11-16 | First CV boundary of the practice interview (now D62) |
+| D61 | 2026-11-16 | Interview data boundary: one plan validator, one model-input boundary |
+| D62 | 2026-11-16 | Current statement of the interview data boundary |
+| D64 | 2026-11-16 | Feedback service of the practice interview |
+| D66 | 2026-11-17 | U+0000 in model-written feedback; logging of dropped questions |
+| D67 | 2026-11-17 | Seeker API of the practice interview |
+| D68 | 2026-11-19 | Validation errors never repeat the submitted input |
+| D69 | 2026-11-19 | Staging of the interview history and detail routes |
+| D70 | 2026-11-21 | Outcome of the PostgreSQL migration QA |
+| D71 | 2026-11-21 | Scope of the PostgreSQL QA reset |
+| D72 | 2026-11-21 | Progress tracker exempt from doc guards (now D125) |
+| D73 | 2026-11-21 | Surrogate code points in model output refused like U+0000 |
+| D74 | 2026-11-21 | CV upload drops U+0000 from the file name and text |
+| D75 | 2026-11-22 | A quota claim retries its increment once after a race |
+| D76 | 2026-11-21 | One index filtered out of the Alembic comparison |
+| D77 | 2026-11-22 | Outcome of the PostgreSQL test tiers |
+| D78 | 2026-11-22 | FastAPI body-limit layer in front of the no-store middleware |
+| D79 | 2026-11-22 | Pinning of the Interview Agent dependencies |
+| D80 | 2026-11-22 | Architecture of the Interview Agent |
+| D82 | 2026-11-22 | Backend web framework pinned |
+| D83 | 2026-11-22 | The Interview Agent's one Groq call named in the assistant rules |
+| D84 | 2026-11-23 | Defaults of the voice stage |
+| D85 | 2026-11-23 | CV cleaner and sensitive vocabulary shared in `ai/guardrails/` |
+| D86 | 2026-11-23 | Compose runs the voice interview agent |
+| D90 | 2026-11-25 | Avatar with audio-only fallback (provider now per D121) |
+| D91 | 2026-11-25 | Groq as the demo LLM provider (now D121) |
+| D92 | 2026-11-25 | Log hygiene and early AI, data and backend fixes |
+| D94 | 2026-11-26 | English as the product language (now D99, D119) |
+| D95 | 2026-11-27 | English prompts, AI outputs and demo seed (now D119) |
+| D96 | 2026-11-27 | M6 frontend rebuild and design system |
+| D97 | 2026-11-28 | Landing page direction, animated with Motion |
+| D98 | 2026-11-30 | Collapsible workspace sidebar |
+| D100 | 2026-12-04 | This file holds only product rules; full history in a separate log (now D129) |
+| D105 | 2026-12-05 | Dev secrets only log a warning (now D126) |
+| D120 | 2026-12-07 | Gemini as the demo LLM (now D121) |
+| D123 | 2026-12-09 | Consent texts name the receiving parties; closes Q35 (now D127) |
+| D128 | 2026-12-11 | Landing backgrounds are our own generated images |
 
 ---
 
@@ -192,4 +256,4 @@ A rule here that the code contradicts goes into this table (D87).
 
 | # | Question | Source |
 |---|---|---|
-| Q17 | Should the 설계서 be updated to match this file, and when (p. 5, 12–13, 21, 26–27 — the key that turns on the LLM, fit scores for seekers)? | `docs/reference/CareerSync_설계서.pdf` |
+| Q17 | Should the 설계서 be updated to match this file, and when (p. 5, 12–13, 21, 26–27 — the key that turns on the LLM, fit scores for seekers)? | The course design document (not in the repository) |

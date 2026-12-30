@@ -87,3 +87,16 @@ export function useApi<T>(load: () => Promise<T>, deps: DependencyList, options:
   }, []);
   return { state, reload, refresh, setData };
 }
+
+/**
+ * True once every request has answered (or failed) for the first time, and from then on: a later reload does not reset it.
+ * A page waits for it before drawing parts that late data above them would push down.
+ */
+export function useSettled(...states: ApiState<unknown>[]): boolean {
+  const now = states.every((x) => x.status !== 'loading');
+  const [settled, setSettled] = useState(now);
+  useEffect(() => {
+    if (now) setSettled(true);
+  }, [now]);
+  return settled || now;
+}

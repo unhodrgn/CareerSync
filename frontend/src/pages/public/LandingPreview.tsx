@@ -120,7 +120,7 @@ export default function LandingPreview() {
                       <div key={criterion.id} className={s.lightBarRow}>
                         <span className={s.lightBarLabel}>{t(criterion.labelKey)}</span>
                         <div className={s.lightBarTrack}>
-                          <div className={s.lightBarFill} style={{ width: `${score}%` }} />
+                          <div className={s.lightBarFill} style={{ transform: `scaleX(${score / 100})` }} />
                         </div>
                         <span className={s.lightBarVal}>{score}</span>
                       </div>
@@ -172,7 +172,7 @@ export default function LandingPreview() {
                     <div key={category.id} className={s.lightBarRow}>
                       <span className={s.lightBarLabel}>{t(category.labelKey)}</span>
                       <div className={s.lightBarTrack}>
-                        <div className={s.lightBarFill} style={{ width: `${category.score}%` }} />
+                        <div className={s.lightBarFill} style={{ transform: `scaleX(${category.score / 100})` }} />
                       </div>
                       <span className={s.lightBarVal}>{category.score}</span>
                     </div>

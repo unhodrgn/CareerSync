@@ -18,6 +18,7 @@
   align-items: center;
   gap: 6px;
   border: 0;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -41,11 +42,11 @@
 }
 
 .bannerTitle {
-  font-size: 14.5px;
+  font-size: var(--ds-text-heading);
 }
 
 .bannerTitleDone {
-  font-size: 14.5px;
+  font-size: var(--ds-text-heading);
   color: var(--ds-match-from);
 }
 
@@ -57,7 +58,7 @@
 
 .bannerNote {
   margin: 2px 0 0;
-  font-size: 12.5px;
+  font-size: var(--ds-text-body);
   color: var(--ds-ink-2);
 }
 
@@ -78,10 +79,16 @@
   height: 32px;
   border-radius: 50%;
   background: var(--ds-emerald);
-  color: #fff;
+  color: var(--ds-on-accent);
   display: grid;
   place-items: center;
   flex: none;
+}
+
+/* Dark stages: the focus outline turns light */
+.onDark {
+  --ds-focus: var(--ds-focus-on-dark);
+  --focus-color: var(--ds-focus-on-dark);
 }
 
 /* Lobby */
@@ -127,7 +134,7 @@
 }
 
 .stageTitle {
-  font-size: 17px;
+  font-size: var(--ds-text-heading);
   font-weight: 700;
   letter-spacing: -0.01em;
 }
@@ -139,21 +146,25 @@
 
 .stageStatus {
   margin: 0;
-  font-size: 12.5px;
+  font-size: var(--ds-text-body);
   color: var(--ds-on-match-muted);
   line-height: 1.55;
 }
 
 .stageFooter {
-  background: linear-gradient(0deg, rgb(0 0 0 / 0.56) 0%, transparent 100%);
+  background: linear-gradient(0deg, var(--ds-scrim) 0%, transparent 100%);
   font-size: 12px;
-  color: rgb(255 255 255 / 0.78);
+  color: var(--ds-on-match-muted);
 }
 
 .inlineIcon {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+}
+
+.inlineIcon svg {
+  flex: none;
 }
 
 .configCard.configCard {
@@ -165,6 +176,7 @@
 
 .stack16 {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 16px;
 }
 
@@ -177,7 +189,7 @@
 
 .lobbyDesc {
   margin: 4px 0 0;
-  font-size: 13px;
+  font-size: var(--ds-text-body);
   color: var(--ds-muted);
   line-height: 1.5;
 }
@@ -199,7 +211,7 @@
   display: flex;
   align-items: flex-start;
   gap: 9px;
-  font-size: 13px;
+  font-size: var(--ds-text-body);
   font-weight: 600;
   line-height: 1.45;
   cursor: pointer;
@@ -209,8 +221,15 @@
   margin-top: 2px;
 }
 
+.termsRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  font-size: 12px;
+  color: var(--ds-muted);
+}
+
 .termsToggle {
-  justify-self: start;
   border: 0;
   background: transparent;
   padding: 0;
@@ -220,13 +239,14 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--ds-muted);
+  white-space: nowrap;
   cursor: pointer;
 }
 
 .termsList {
   margin: 0;
   padding-left: 18px;
-  font-size: 12px;
+  font-size: var(--ds-text-body);
   color: var(--ds-ink-2);
   display: grid;
   gap: 4px;
@@ -235,6 +255,7 @@
 
 .stack10 {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -265,7 +286,7 @@
 .avatarVideo {
   width: 100%;
   height: 100%;
-  max-height: 460px;
+  max-height: 456px;
   object-fit: cover;
   display: block;
 }
@@ -291,12 +312,12 @@
 }
 
 .studioIdleTitle {
-  font-size: 16px;
+  font-size: var(--ds-text-heading);
 }
 
 .studioStatus {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--ds-text-body);
   color: var(--ds-on-match-muted);
   line-height: 1.55;
 }
@@ -312,7 +333,7 @@
   border-radius: 14px;
   border: 1.5px solid rgb(255 255 255 / 0.28);
   background: var(--ds-dark-card-soft);
-  box-shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  box-shadow: 0 8px 24px rgb(7 9 8 / 0.35);
   display: block;
 }
 
@@ -357,7 +378,7 @@
 
 .topicsTitle {
   margin: 0;
-  font-size: 15.5px;
+  font-size: var(--ds-text-heading);
   font-weight: 700;
 }
 
@@ -382,14 +403,14 @@
 
 .mutedText {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--ds-text-body);
   color: var(--ds-muted);
   line-height: 1.55;
 }
 
 .speaker {
   display: block;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--ds-muted);
   margin-bottom: 3px;
 }
@@ -412,7 +433,7 @@
 }
 
 .deleteTitle {
-  font-size: 14px;
+  font-size: var(--ds-text-heading);
   color: var(--color-danger);
 }
 
@@ -450,7 +471,7 @@
   border-radius: 14px;
   background: var(--color-gap-soft);
   border: 1px solid var(--color-gap-line);
-  font-size: 13px;
+  font-size: var(--ds-text-body);
   color: var(--ds-ink-2);
   display: grid;
   gap: 4px;
@@ -549,13 +570,13 @@
 
 .cardTitle {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--ds-text-heading);
   font-weight: 700;
 }
 
 .mutedNote {
   margin: 0;
-  font-size: 13px;
+  font-size: var(--ds-text-body);
   color: var(--ds-muted);
 }
 
@@ -578,7 +599,7 @@
 
 .strengthText {
   margin: 0;
-  font-size: 13.5px;
+  font-size: var(--ds-text-body);
   font-weight: 600;
   line-height: 1.5;
 }
@@ -586,7 +607,7 @@
 .list {
   margin: 0;
   padding-left: 18px;
-  font-size: 13.5px;
+  font-size: var(--ds-text-body);
   display: grid;
   gap: 8px;
   line-height: 1.55;
@@ -595,7 +616,7 @@
 .listTight {
   margin: 0;
   padding-left: 18px;
-  font-size: 13.5px;
+  font-size: var(--ds-text-body);
   display: grid;
   gap: 6px;
   line-height: 1.5;
@@ -617,7 +638,7 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: 13.5px;
+  font-size: var(--ds-text-body);
   font-weight: 600;
   color: var(--ds-blue-text);
   text-decoration: none;

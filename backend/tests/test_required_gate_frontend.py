@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[2]
 SRC = ROOT / "frontend" / "src"
 I18N = SRC / "i18n"
 
-# The D50 wording (Long's decision E); the frontend must show exactly these
+# The D50 wording; the frontend must show exactly these
 D50_TEXT = {
     "gate.status.PASS": "최소 경력 조건 충족",
     "gate.status.FAIL": "최소 경력 조건 미충족",

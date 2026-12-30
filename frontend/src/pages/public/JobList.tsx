@@ -103,9 +103,11 @@ export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boo
             />
           </span>
 
+          {/* Fixed width: the options arrive with the jobs and would widen the select and re-wrap the row */}
           <span className={h.floatingSelectWrap}>
             <select
               className={h.floatingSelect}
+              style={{ width: 168 }}
               aria-label={t('jobs.filter.location')}
               data-active={location ? 'true' : undefined}
               value={location}
@@ -161,7 +163,9 @@ export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boo
           )}
         </div>
 
-        {state.status === 'ok' && <span className={h.floatingCount}>{t('jobs.count', { n: state.data.total })}</span>}
+        <span className={h.floatingCount} style={{ visibility: state.status === 'ok' ? 'visible' : 'hidden' }}>
+          {t('jobs.count', { n: state.status === 'ok' ? state.data.total : 0 })}
+        </span>
       </form>
       <div className={sidebar ? h.discovery : undefined}>
         <div className={h.discoveryResults}>

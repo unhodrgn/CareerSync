@@ -69,7 +69,7 @@
 }
 
 .projectName {
-  font-size: var(--ds-text-body);
+  font-size: 17px;
   font-weight: var(--ds-weight-bold);
   color: var(--ds-ink);
 }
@@ -257,7 +257,7 @@
 }
 
 .entryTitle {
-  font-size: var(--ds-text-body);
+  font-size: 17px;
   font-weight: var(--ds-weight-bold);
   color: var(--ds-ink);
 }
@@ -266,7 +266,7 @@
   display: flex;
   align-items: baseline;
   gap: var(--ds-space-2);
-  font-size: 12.5px;
+  font-size: var(--ds-text-body);
   color: var(--ds-muted);
 }
 
@@ -328,7 +328,7 @@
   display: grid;
   gap: var(--ds-space-2);
   border-radius: calc(var(--ds-radius-card) + 4px);
-  background: var(--ds-forest-gradient, linear-gradient(160deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%));
+  background: var(--ds-forest-gradient, linear-gradient(in oklab 160deg, var(--ds-match-from) 0%, var(--ds-match-to) 100%));
   color: var(--ds-on-match);
 }
 
@@ -337,17 +337,18 @@
   display: flex;
   align-items: center;
   gap: var(--ds-space-2);
-  font-size: var(--ds-text-body);
+  font-size: var(--ds-text-heading);
   font-weight: var(--ds-weight-bold);
 }
 
 .ruleCard h2 svg {
+  flex: none;
   color: var(--ds-accent);
 }
 
 .ruleCard p {
   margin: 0;
-  font-size: var(--ds-text-caption);
+  font-size: var(--ds-text-body);
   line-height: 1.65;
   color: var(--ds-on-match-muted);
 }
@@ -416,7 +417,7 @@
 .plainList {
   margin: 0;
   padding-left: 18px;
-  font-size: var(--ds-text-meta);
+  font-size: var(--ds-text-body);
   line-height: 1.7;
   color: var(--ds-ink-2);
 }
@@ -431,6 +432,10 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   text-decoration-color: color-mix(in srgb, var(--ds-accent-text) 30%, transparent);
+}
+
+.resource svg {
+  flex: none;
 }
 
 /* Interview questions: one list in one card, rows split by hairlines */
@@ -553,7 +558,7 @@
   display: flex;
   align-items: center;
   gap: var(--ds-space-2);
-  font-size: var(--ds-text-body);
+  font-size: 17px;
   font-weight: var(--ds-weight-bold);
   color: var(--ds-ink);
 }
@@ -582,11 +587,6 @@
 .publicResult {
   min-height: 20px;
   margin-top: var(--ds-space-3);
-}
-
-.publicResult:empty {
-  min-height: 0;
-  margin-top: 0;
 }
 
 /* ── Motion (DESIGN.md Motion) ── */
@@ -646,6 +646,14 @@
   .toggleRow {
     flex-wrap: wrap;
   }
+  /* The hint takes its own row, and a two-row bar is no longer a pill */
+  .saveBar {
+    padding: var(--ds-space-3);
+    border-radius: var(--ds-radius-card);
+  }
+  .saveBarText {
+    flex-basis: 100%;
+  }
 }
 
 /* ── Original CV drawer & edit split-view ── */
@@ -654,7 +662,7 @@
   position: fixed;
   inset: 0;
   z-index: 60;
-  background: rgb(15 23 42 / 0.36);
+  background: rgb(16 24 40 / 0.36);
   backdrop-filter: blur(2px);
   display: flex;
   justify-content: flex-end;
@@ -664,7 +672,7 @@
   width: min(580px, 100vw);
   height: 100%;
   background: var(--ds-surface);
-  box-shadow: -12px 0 36px rgb(15 23 42 / 0.14);
+  box-shadow: var(--ds-shadow-pop);
   display: flex;
   flex-direction: column;
   min-width: 0;
@@ -681,7 +689,7 @@
 
 .originalTitle {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--ds-text-heading);
   font-weight: 700;
   color: var(--ds-ink);
   letter-spacing: -0.015em;
@@ -730,7 +738,7 @@
   display: flex;
   align-items: flex-start;
   gap: 8px;
-  font-size: 12.5px;
+  font-size: var(--ds-text-body);
   line-height: 1.5;
   color: var(--ds-ink-2);
 }
@@ -755,7 +763,7 @@
   background: var(--ds-bg);
   border: 1px solid var(--ds-line);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 12.5px;
+  font-size: var(--ds-text-body);
   line-height: 1.65;
   color: var(--ds-ink);
   white-space: pre-wrap;

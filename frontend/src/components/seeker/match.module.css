@@ -147,7 +147,7 @@
 .prefNote {
   max-width: 72ch;
   margin: var(--ds-space-3) 0 0;
-  font-size: 12.5px;
+  font-size: var(--ds-text-body);
   line-height: 1.6;
   color: var(--ds-ink-2);
 }
@@ -181,7 +181,7 @@
 /* "How to read the scores": a native disclosure in the link tone, closed by default */
 .guide {
   max-width: 72ch;
-  font-size: var(--ds-text-caption);
+  font-size: var(--ds-text-body);
   line-height: 1.6;
   color: var(--ds-ink-2);
 }

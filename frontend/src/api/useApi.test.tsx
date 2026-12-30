@@ -2,7 +2,7 @@ import { act, renderHook, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, test, vi } from 'vitest';
 import { clearApiCache } from './cache';
 import { api } from './client';
-import { useApi } from './useApi';
+import { useApi, useSettled } from './useApi';
 
 function deferred<T>() {
   let resolve!: (value: T) => void;
@@ -79,4 +79,23 @@ describe('useApi', () => {
     await act(async () => result.current.refresh());
     expect(result.current.state.data).toBe(2);
   });
+});
+
+test('useSettled waits for every first answer, and a reload does not reset it', async () => {
+  const slow = deferred<number>();
+  const loads = [Promise.reject(new Error('boom')), slow.promise, new Promise<number>(() => undefined)];
+  let round = 1;
+  const { result } = renderHook(() => {
+    const failed = useApi(() => loads[0], []);
+    const other = useApi(() => loads[round], []);
+    return { other, settled: useSettled(failed.state, other.state) };
+  });
+  await act(async () => undefined);
+  expect(result.current.settled).toBe(false); // one failed, one still loading
+  await act(async () => slow.resolve(1));
+  expect(result.current.settled).toBe(true);
+  round = 2;
+  await act(async () => result.current.other.reload());
+  expect(result.current.other.state.status).toBe('loading');
+  expect(result.current.settled).toBe(true);
 });

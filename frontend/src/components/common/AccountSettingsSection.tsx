@@ -359,8 +359,8 @@ export default function AccountSettingsSection({
       <section className={w.card} style={{ padding: '22px 26px', display: 'grid', gap: 16 }}>
         <div className={w.rowBetween} style={{ gap: 12 }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: 17.5, fontWeight: 700 }}>{t('m6.settings.securityTitle')}</h2>
-            <p style={{ margin: '3px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>{t('m6.settings.securitySub')}</p>
+            <h2 style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700 }}>{t('m6.settings.securityTitle')}</h2>
+            <p style={{ margin: '3px 0 0', fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>{t('m6.settings.securitySub')}</p>
           </div>
           {!pwOpen && !user?.google_only && (
             <button
@@ -374,7 +374,9 @@ export default function AccountSettingsSection({
           )}
         </div>
 
-        {user?.google_only && <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>{t('m6.settings.googleOnly')}</p>}
+        {user?.google_only && (
+          <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>{t('m6.settings.googleOnly')}</p>
+        )}
 
         {pwSaved && !pwOpen && (
           <p className={ui.done} role="status" style={{ margin: 0 }}>
@@ -460,7 +462,7 @@ export default function AccountSettingsSection({
         )}
 
         <div className={w.rowBetween} style={{ gap: 12, paddingTop: 14, borderTop: '1px solid var(--ds-line-soft)' }}>
-          <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>{t('m6.settings.logoutAllHint')}</p>
+          <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>{t('m6.settings.logoutAllHint')}</p>
           <button type="button" className={`${w.btnOutline} ${w.btnSm}`} disabled={allBusy} onClick={() => void endAllSessions()}>
             {allBusy ? t('m6.settings.loggingOutAll') : t('m6.settings.logoutAll')}
           </button>
@@ -472,8 +474,8 @@ export default function AccountSettingsSection({
       <section className={w.card} style={{ padding: '22px 26px', display: 'grid', gap: 14 }}>
         <div className={w.rowBetween} style={{ gap: 12 }}>
           <div>
-            <h2 style={{ margin: 0, fontSize: 17.5, fontWeight: 700 }}>{t('account.delete.title')}</h2>
-            <p style={{ margin: '3px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>
+            <h2 style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700 }}>{t('account.delete.title')}</h2>
+            <p style={{ margin: '3px 0 0', fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>
               {user.role === 'seeker' ? t('account.delete.seekerSub') : t('account.delete.companySub')}
             </p>
           </div>
