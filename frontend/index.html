@@ -7,7 +7,27 @@
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
-    <title>CareerSync</title>
+    <!-- Loaded early so the text does not reflow when the font replaces the fallback -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/src/assets/fonts/PretendardVariable.woff2" />
+    <title>Rank every applicant on evidence from their CV – CareerSync</title>
+    <meta
+      name="description"
+      content="CareerSync ranks applicants against each company’s own criteria, with evidence quoted from the CV. People make every hiring decision."
+    />
+    <!-- Link preview. Crawlers read this file only, so it is the same for every route. shortcut: og:image is a relative
+         path and there is no og:url, make both absolute when the service has a domain -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CareerSync" />
+    <meta property="og:title" content="Rank every applicant on evidence from their CV" />
+    <meta
+      property="og:description"
+      content="CareerSync ranks applicants against each company’s own criteria, with evidence quoted from the CV. People make every hiring decision."
+    />
+    <meta property="og:image" content="/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CareerSync: applicants ranked by fit, next to the CV evidence" />
+    <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
     <div id="root"></div>

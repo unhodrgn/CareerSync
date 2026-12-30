@@ -77,16 +77,38 @@ const STEPS: { titleKey: MessageKey; descKey: MessageKey }[] = [
 ];
 
 const COMPARE_SIDES = ['after', 'before'] as const;
+type CompareSide = (typeof COMPARE_SIDES)[number];
+const COMPARE_CARD: Record<CompareSide, string> = { after: s.compareCardAfter, before: s.compareCardBefore };
 const STEP_INTERVAL_MS = 4500;
 
 function SectionLabel({ children }: { children: string }) {
   return <span className={s.sectionLabel}>{children}</span>;
 }
 
-function Shot({ src, alt, className }: { src: string; alt: string; className?: string }) {
+function CompareBody({ side }: { side: CompareSide }) {
+  return (
+    <>
+      <h3 className={s.compareTitle}>{side === 'after' ? t('landingSaas.compare.afterTitle') : t('landingSaas.compare.beforeTitle')}</h3>
+      <ul className={s.compareList}>
+        {COMPARE_ITEMS[side].map((key) => (
+          <li key={key}>
+            {side === 'after' ? (
+              <CheckIcon width={18} height={18} className={s.iconAfter} />
+            ) : (
+              <XIcon width={18} height={18} className={s.iconBefore} />
+            )}
+            <span>{t(key)}</span>
+          </li>
+        ))}
+      </ul>
+    </>
+  );
+}
+
+function Shot({ src, width, height, alt, className }: { src: string; width: number; height: number; alt: string; className?: string }) {
   return (
     <div className={className ? `${s.shotFrame} ${className}` : s.shotFrame}>
-      <img src={src} alt={alt} className={s.shotImg} loading="lazy" decoding="async" />
+      <img src={src} width={width} height={height} alt={alt} className={s.shotImg} loading="lazy" decoding="async" />
     </div>
   );
 }
@@ -107,8 +129,8 @@ function AutoPlayToggle({ running, onToggle }: { running: boolean; onToggle: () 
 
 function heroIn(delay: number) {
   return {
-    initial: { opacity: 0, y: 24, filter: 'blur(8px)' },
-    animate: { opacity: 1, y: 0, filter: 'blur(0px)' },
+    initial: { opacity: 0, y: 24 },
+    animate: { opacity: 1, y: 0 },
     transition: { duration: 0.8, delay, ease: EASE_OUT },
   };
 }
@@ -136,7 +158,6 @@ function HomeContent() {
 
   const closeMobileMenu = () => setMobileMenuOpen(false);
   const compareSide = COMPARE_SIDES[compare.index];
-  const compareKeys = COMPARE_ITEMS[compareSide];
   const depthWords = [t('landingSaas.depth.intro'), t('landingSaas.depth.applied'), t('landingSaas.depth.deep')];
 
   return (
@@ -237,9 +258,7 @@ function HomeContent() {
 
           <section className={s.hero}>
             <h1 className={s.heroTitle}>
-              <span className={s.heroWord}>
-                <WordReveal text={t('landingSaas.hero.word1')} />
-              </span>
+              <WordReveal className={s.heroWord} text={t('landingSaas.hero.word1')} />
               <m.span
                 className={s.aiTile}
                 initial={{ opacity: 0, scale: 0.4, rotate: -40 }}
@@ -254,9 +273,7 @@ function HomeContent() {
                   {t('landingSaas.hero.aiTile')}
                 </m.span>
               </m.span>
-              <span className={s.heroWord}>
-                <WordReveal text={t('landingSaas.hero.word2')} />
-              </span>
+              <WordReveal className={s.heroWord} text={t('landingSaas.hero.word2')} />
             </h1>
             <m.p className={s.heroLead} {...heroIn(0.35)}>
               {t('landingSaas.hero.title')}
@@ -329,36 +346,22 @@ function HomeContent() {
               </div>
 
               <div className={s.compareCardSlot}>
+                {COMPARE_SIDES.map((side) => (
+                  <div key={side} className={`${COMPARE_CARD[side]} ${s.compareSizer}`} aria-hidden="true">
+                    <CompareBody side={side} />
+                  </div>
+                ))}
                 <AnimatePresence mode="wait" initial={false}>
                   <m.article
                     key={compareSide}
-                    className={compareSide === 'after' ? s.compareCardAfter : s.compareCardBefore}
+                    className={COMPARE_CARD[compareSide]}
                     initial={{ opacity: 0, rotateX: -12, y: 24 }}
                     animate={{ opacity: 1, rotateX: 0, y: 0 }}
                     exit={{ opacity: 0, rotateX: 12, y: -24 }}
                     transition={{ duration: 0.45, ease: EASE_OUT }}
                     style={{ transformPerspective: 1200 }}
                   >
-                    <h3 className={s.compareTitle}>
-                      {compareSide === 'after' ? t('landingSaas.compare.afterTitle') : t('landingSaas.compare.beforeTitle')}
-                    </h3>
-                    <ul className={s.compareList}>
-                      {compareKeys.map((key, idx) => (
-                        <m.li
-                          key={key}
-                          initial={{ opacity: 0, x: -16 }}
-                          animate={{ opacity: 1, x: 0 }}
-                          transition={{ duration: 0.4, delay: 0.12 + idx * 0.08, ease: EASE_OUT }}
-                        >
-                          {compareSide === 'after' ? (
-                            <CheckIcon width={18} height={18} className={s.iconAfter} />
-                          ) : (
-                            <XIcon width={18} height={18} className={s.iconBefore} />
-                          )}
-                          <span>{t(key)}</span>
-                        </m.li>
-                      ))}
-                    </ul>
+                    <CompareBody side={compareSide} />
                   </m.article>
                 </AnimatePresence>
                 <div className={s.compareControls}>
@@ -396,7 +399,7 @@ function HomeContent() {
                 <p className={s.bentoDesc}>{t('landingSaas.bento.card1.desc')}</p>
               </div>
               <Parallax distance={18} className={s.bentoShot}>
-                <Shot src={applicantRankingShot} alt={t('landingSaas.shot.ranking')} />
+                <Shot src={applicantRankingShot} width={1193} height={667} alt={t('landingSaas.shot.ranking')} />
               </Parallax>
             </Reveal>
 
@@ -410,16 +413,15 @@ function HomeContent() {
                 {BENTO_BARS.map((bar, idx) => (
                   <div key={bar.labelKey} className={s.barRow}>
                     <span className={s.barLabel}>{t(bar.labelKey)}</span>
-                    <div className={s.barTrack}>
+                    {/* The track watches the scroll: a fill scaled to 0 has no area, so it never counts as in view */}
+                    <m.div className={s.barTrack} initial="empty" whileInView="full" viewport={{ once: true, amount: 0.8 }}>
                       <m.div
                         className={s.barFill}
-                        style={{ width: `${bar.score}%`, originX: 0 }}
-                        initial={{ scaleX: 0 }}
-                        whileInView={{ scaleX: 1 }}
-                        viewport={{ once: true, amount: 0.8 }}
+                        style={{ originX: 0 }}
+                        variants={{ empty: { scaleX: 0 }, full: { scaleX: bar.score / 100 } }}
                         transition={{ duration: 1, delay: 0.2 + idx * 0.15, ease: EASE_OUT }}
                       />
-                    </div>
+                    </m.div>
                     <span className={s.barNum}>
                       <CountUp value={String(bar.score)} />
                     </span>
@@ -440,7 +442,7 @@ function HomeContent() {
 
             <Reveal id="candidates" className={s.bentoWideAlt} delay={0.1}>
               <Parallax distance={18} className={s.bentoShot}>
-                <Shot src={matchDetailShot} alt={t('landingSaas.shot.match')} />
+                <Shot src={matchDetailShot} width={949} height={901} alt={t('landingSaas.shot.match')} />
               </Parallax>
               <div className={s.bentoText}>
                 <div className={s.bentoHead}>
@@ -472,7 +474,7 @@ function HomeContent() {
             <div className={s.workspaceGrid}>
               <Reveal>
                 <TiltCard className={s.workspaceCard}>
-                  <Shot src={recruiterWorkspaceShot} alt={t('landingSaas.shot.recruiter')} />
+                  <Shot src={recruiterWorkspaceShot} width={2160} height={1320} alt={t('landingSaas.shot.recruiter')} />
                   <div className={s.workspaceText}>
                     <h3 className={s.workspaceTitle}>{t('landingSaas.footer.forTeams')}</h3>
                     <p className={s.bentoDesc}>{t('landingSaas.workspaces.teamsDesc')}</p>
@@ -485,7 +487,7 @@ function HomeContent() {
               </Reveal>
               <Reveal delay={0.15}>
                 <TiltCard className={s.workspaceCard}>
-                  <Shot src={seekerWorkspaceShot} alt={t('landingSaas.shot.seeker')} />
+                  <Shot src={seekerWorkspaceShot} width={2160} height={1320} alt={t('landingSaas.shot.seeker')} />
                   <div className={s.workspaceText}>
                     <h3 className={s.workspaceTitle}>{t('landingSaas.footer.forSeekers')}</h3>
                     <p className={s.bentoDesc}>{t('landingSaas.workspaces.seekersDesc')}</p>
@@ -576,8 +578,8 @@ function HomeContent() {
                   <m.li
                     key={key}
                     className={s.trustItem}
-                    initial={{ opacity: 0, x: -20 }}
-                    whileInView={{ opacity: 1, x: 0 }}
+                    initial={{ x: -20 }}
+                    whileInView={{ x: 0 }}
                     viewport={{ once: true, amount: 0.8 }}
                     transition={{ duration: 0.5, delay: idx * 0.08, ease: EASE_OUT }}
                   >
@@ -591,7 +593,7 @@ function HomeContent() {
             </Reveal>
             <Reveal delay={0.15}>
               <Parallax distance={28}>
-                <Shot src={cvEvidenceShot} alt={t('landingSaas.shot.evidence')} className={s.trustShot} />
+                <Shot src={cvEvidenceShot} width={884} height={981} alt={t('landingSaas.shot.evidence')} className={s.trustShot} />
               </Parallax>
             </Reveal>
           </div>
@@ -671,11 +673,9 @@ function HomeContent() {
                         <m.div
                           key="answer"
                           id={answerId}
-                          initial={{ height: 0, opacity: 0 }}
-                          animate={{ height: 'auto', opacity: 1 }}
-                          exit={{ height: 0, opacity: 0 }}
+                          initial={{ opacity: 0, y: -6 }}
+                          animate={{ opacity: 1, y: 0 }}
                           transition={{ duration: 0.3, ease: EASE_OUT }}
-                          style={{ overflow: 'hidden' }}
                         >
                           <p className={s.faqAns}>{t(item.aKey)}</p>
                         </m.div>

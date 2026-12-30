@@ -130,7 +130,9 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
                     {withdrawn ? t('account.withdrawn') : `${t('account.aiAgreed')} · v${user.consent_version ?? '—'}`}
                   </StatusPill>
                 </div>
-                <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>{t('m6.settings.privacyFeaturesTitle')}</p>
+                <p style={{ margin: '4px 0 0', fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>
+                  {t('m6.settings.privacyFeaturesTitle')}
+                </p>
               </div>
               <span
                 aria-hidden="true"
@@ -162,7 +164,7 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
                     gap: 4,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13.5, fontWeight: 600, color: 'var(--ds-ink)' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 17, fontWeight: 600, color: 'var(--ds-ink)' }}>
                     {withdrawn ? (
                       <ShieldLockIcon width={14} height={14} style={{ color: 'var(--ds-muted)', flex: 'none' }} />
                     ) : (
@@ -170,7 +172,7 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
                     )}
                     {t(feat.titleKey)}
                   </div>
-                  <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--ds-muted)' }}>{t(feat.descKey)}</p>
+                  <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', lineHeight: 1.5, color: 'var(--ds-muted)' }}>{t(feat.descKey)}</p>
                 </div>
               ))}
             </div>
@@ -195,7 +197,7 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
                       alignItems: 'center',
                       gap: 6,
                       color: 'var(--ds-emerald-text)',
-                      fontSize: 13.5,
+                      fontSize: 'var(--ds-text-body)',
                       fontWeight: 600,
                     }}
                   >
@@ -203,7 +205,9 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
                     {t('account.withdrawnDone')}
                   </span>
                 )}
-                <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ds-ink-2)', lineHeight: 1.55 }}>{t('account.withdrawnBody')}</p>
+                <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', color: 'var(--ds-ink-2)', lineHeight: 1.55 }}>
+                  {t('account.withdrawnBody')}
+                </p>
                 <div>
                   <Link to={consentPath(paths.seeker.settings)} className={w.btnEmerald}>
                     {t('account.reconsent')}
@@ -226,8 +230,8 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
                   gap: 10,
                 }}
               >
-                <strong style={{ fontSize: 14.5 }}>{t('account.withdrawTitle')}</strong>
-                <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, display: 'grid', gap: 4, lineHeight: 1.5 }}>
+                <strong style={{ fontSize: 'var(--ds-text-heading)' }}>{t('account.withdrawTitle')}</strong>
+                <ul style={{ margin: 0, paddingLeft: 18, fontSize: 'var(--ds-text-body)', display: 'grid', gap: 4, lineHeight: 1.5 }}>
                   <li>{t('account.withdraw1')}</li>
                   <li>{t('account.withdraw2')}</li>
                   <li>{t('account.withdraw3')}</li>
@@ -256,8 +260,8 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
                 }}
               >
                 <div style={{ maxWidth: 520 }}>
-                  <div style={{ fontSize: 14, fontWeight: 600, color: 'var(--ds-ink)' }}>{t('m6.settings.withdrawSectionTitle')}</div>
-                  <p style={{ margin: '2px 0 0', fontSize: 12.5, color: 'var(--ds-muted)', lineHeight: 1.5 }}>
+                  <div style={{ fontSize: 17, fontWeight: 600, color: 'var(--ds-ink)' }}>{t('m6.settings.withdrawSectionTitle')}</div>
+                  <p style={{ margin: '2px 0 0', fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)', lineHeight: 1.5 }}>
                     {t('m6.settings.withdrawSectionDesc')}
                   </p>
                 </div>

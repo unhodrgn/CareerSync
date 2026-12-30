@@ -223,8 +223,8 @@ export default function Dashboard() {
       <div className={w.dashBody}>
         <aside className={w.dashSide}>
           <section className={w.card} style={{ display: 'grid', gap: 12, textAlign: 'center' }}>
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('m6.dash.cvCardTitle')}</h2>
-            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ds-muted)' }}>{t('m6.dash.cvCardDesc')}</p>
+            <h2 style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700 }}>{t('m6.dash.cvCardTitle')}</h2>
+            <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>{t('m6.dash.cvCardDesc')}</p>
             <div
               style={{
                 background: 'var(--ds-sunken)',
@@ -241,11 +241,12 @@ export default function Dashboard() {
                   fontSize: 12.5,
                   fontWeight: 600,
                   color: 'var(--ds-ink)',
+                  overflowWrap: 'anywhere',
                 }}
               >
                 {data.cv ? data.cv.file_name : t('m6.dash.cvNoneShort')}
               </span>
-              <span style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>
+              <span style={{ fontSize: 12, color: 'var(--ds-muted)' }}>
                 {data.cv
                   ? t('m6.dash.cvSkills', {
                       v: data.cv.version,
@@ -267,7 +268,7 @@ export default function Dashboard() {
                 alignItems: 'baseline',
               }}
             >
-              <h2 style={{ margin: 0, fontSize: 15, fontWeight: 700 }}>{t('m6.dash.stageTitle')}</h2>
+              <h2 style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700 }}>{t('m6.dash.stageTitle')}</h2>
               <span style={{ fontSize: 12, color: 'var(--ds-muted)' }}>{t('m6.dash.totalCount', { n: data.applications.length })}</span>
             </div>
             <div className={w.stageList}>
@@ -297,7 +298,7 @@ export default function Dashboard() {
 
         <section className={w.stackMd}>
           <div className={w.rowBetween}>
-            <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>
+            <h2 style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700 }}>
               {recos.length > 0 ? t('m6.dash.recommendedRoles') : t('m6.dash.openRoles')}
             </h2>
             <div className={designStyles.segmented} role="tablist" onKeyDown={onTabListKey} aria-label={t('m6.dash.jobType')}>
@@ -444,7 +445,7 @@ export default function Dashboard() {
         <section className={w.card} style={{ display: 'grid', gap: 12 }}>
           <div className={w.rowBetween}>
             <div>
-              <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('m6.dash.activityTitle')}</h2>
+              <h2 style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700 }}>{t('m6.dash.activityTitle')}</h2>
               <p
                 style={{
                   margin: '3px 0 0',
@@ -463,41 +464,50 @@ export default function Dashboard() {
             </Link>
           </div>
           {weeklyTrend.length > 0 ? (
-            <svg viewBox="0 0 600 150" width="100%" height="150" aria-label={t('m6.dash.activityTitle')}>
-              <defs>
-                <linearGradient id="seekerChartFill" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="var(--ds-emerald)" stopOpacity="0.22" />
-                  <stop offset="100%" stopColor="var(--ds-emerald)" stopOpacity="0" />
-                </linearGradient>
-              </defs>
-              {[30, 70, 110].map((y) => (
-                <line key={y} x1="20" y1={y} x2="580" y2={y} stroke="var(--color-line-soft)" strokeWidth="1" />
-              ))}
-              {(() => {
-                const maxVal = Math.max(2, ...weeklyTrend.map(([, c]) => c));
-                const pts = weeklyTrend.map(([, c], i) => {
-                  const x = weeklyTrend.length === 1 ? 300 : 30 + (i * 540) / (weeklyTrend.length - 1);
-                  const y = 115 - (c / maxVal) * 85;
-                  return [x, y] as const;
-                });
-                const lineD = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x} ${y}`).join(' ');
-                const areaD = `${lineD} L ${pts[pts.length - 1][0]} 120 L ${pts[0][0]} 120 Z`;
-                return (
-                  <>
-                    <path d={areaD} fill="url(#seekerChartFill)" />
-                    <path d={lineD} fill="none" stroke="var(--ds-emerald)" strokeWidth="2.5" strokeLinecap="round" />
-                    {pts.map(([x, y], idx) => (
-                      <g key={weeklyTrend[idx][0]}>
-                        <circle cx={x} cy={y} r="4.5" fill="var(--ds-surface)" stroke="var(--ds-emerald)" strokeWidth="2.2" />
-                        <text x={x} y="140" textAnchor="middle" fontSize="11" fill="var(--ds-muted)">
-                          {weeklyTrend[idx][0]}
-                        </text>
-                      </g>
-                    ))}
-                  </>
-                );
-              })()}
-            </svg>
+            /* Narrow screens scroll the chart in its own box, so its date labels never shrink below 12px */
+            <div style={{ overflowX: 'auto' }}>
+              <svg
+                viewBox={weeklyTrend.length === 1 ? '180 0 240 150' : '0 0 600 150'}
+                width="100%"
+                height="150"
+                style={{ display: 'block', minWidth: weeklyTrend.length === 1 ? undefined : 560 }}
+                aria-label={t('m6.dash.activityTitle')}
+              >
+                <defs>
+                  <linearGradient id="seekerChartFill" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stopColor="var(--ds-emerald)" stopOpacity="0.22" />
+                    <stop offset="100%" stopColor="var(--ds-emerald)" stopOpacity="0" />
+                  </linearGradient>
+                </defs>
+                {[30, 70, 110].map((y) => (
+                  <line key={y} x1="20" y1={y} x2="580" y2={y} stroke="var(--color-line-soft)" strokeWidth="1" />
+                ))}
+                {(() => {
+                  const maxVal = Math.max(2, ...weeklyTrend.map(([, c]) => c));
+                  const pts = weeklyTrend.map(([, c], i) => {
+                    const x = weeklyTrend.length === 1 ? 300 : 30 + (i * 540) / (weeklyTrend.length - 1);
+                    const y = 115 - (c / maxVal) * 85;
+                    return [x, y] as const;
+                  });
+                  const lineD = pts.map(([x, y], i) => `${i === 0 ? 'M' : 'L'} ${x} ${y}`).join(' ');
+                  const areaD = `${lineD} L ${pts[pts.length - 1][0]} 120 L ${pts[0][0]} 120 Z`;
+                  return (
+                    <>
+                      <path d={areaD} fill="url(#seekerChartFill)" />
+                      <path d={lineD} fill="none" stroke="var(--ds-emerald)" strokeWidth="2.5" strokeLinecap="round" />
+                      {pts.map(([x, y], idx) => (
+                        <g key={weeklyTrend[idx][0]}>
+                          <circle cx={x} cy={y} r="4.5" fill="var(--ds-surface)" stroke="var(--ds-emerald)" strokeWidth="2.2" />
+                          <text x={x} y="140" textAnchor="middle" fontSize="13" fill="var(--ds-muted)">
+                            {weeklyTrend[idx][0]}
+                          </text>
+                        </g>
+                      ))}
+                    </>
+                  );
+                })()}
+              </svg>
+            </div>
           ) : (
             <div
               style={{
@@ -507,7 +517,7 @@ export default function Dashboard() {
                 padding: '12px 0',
               }}
             >
-              <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>{t('m6.dash.noActivity')}</p>
+              <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>{t('m6.dash.noActivity')}</p>
               <Link to={paths.seeker.jobs} className={`${w.btnOutline} ${w.btnSm}`}>
                 {t('m6.dash.noActivityBtn')}
               </Link>
@@ -517,7 +527,7 @@ export default function Dashboard() {
 
         <section className={w.card} style={{ display: 'grid', gap: 12, alignContent: 'start' }}>
           <div className={w.rowBetween}>
-            <h2 style={{ margin: 0, fontSize: 16, fontWeight: 700 }}>{t('m6.cJobs.recentActivity')}</h2>
+            <h2 style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700 }}>{t('m6.cJobs.recentActivity')}</h2>
             <Link
               to={paths.seeker.applications}
               style={{
@@ -531,7 +541,7 @@ export default function Dashboard() {
             </Link>
           </div>
           {data.applications.length === 0 && data.offers.length === 0 ? (
-            <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)' }}>{t('m6.dash.noActivity')}</p>
+            <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>{t('m6.dash.noActivity')}</p>
           ) : (
             <ul
               style={{
@@ -559,7 +569,7 @@ export default function Dashboard() {
                       {o.company_name}
                       {o.job ? ` · ${o.job.title}` : ''}
                     </div>
-                    <div style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>{formatDate(o.created_at)}</div>
+                    <div style={{ fontSize: 12, color: 'var(--ds-muted)' }}>{formatDate(o.created_at)}</div>
                   </div>
                 </li>
               ))}
@@ -595,7 +605,7 @@ export default function Dashboard() {
                       <div style={{ fontSize: 13, fontWeight: 500 }}>
                         {a.company_name} · {a.job_title}
                       </div>
-                      <div style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>{formatDate(a.created_at)}</div>
+                      <div style={{ fontSize: 12, color: 'var(--ds-muted)' }}>{formatDate(a.created_at)}</div>
                     </div>
                   </div>
                   <ApplicationStatusTag status={a.status} />

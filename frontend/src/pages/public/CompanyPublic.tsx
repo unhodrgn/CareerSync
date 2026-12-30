@@ -77,7 +77,7 @@ export default function CompanyPublic() {
               {c.projects.map((p) => (
                 <li key={p.id} className={s.publicProject}>
                   <span className={s.projectName}>{p.name}</span>
-                  {p.description && <p className={ui.caption}>{p.description}</p>}
+                  {p.description && <p className={ui.body}>{p.description}</p>}
                   {p.techs.length > 0 && (
                     <span className={s.tagRow}>
                       {p.techs.map((x) => (
