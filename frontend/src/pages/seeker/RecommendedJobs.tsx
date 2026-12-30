@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { generatePath, Link, useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { useApi, useSettled } from '@/api/useApi';
@@ -7,24 +7,125 @@ import { aiConsentWithdrawn, useAuth } from '@/auth/AuthContext';
 import { AiBusy } from '@/components/common/Ai';
 import { AiInsightsPanel, CompanyMonogram, designStyles, ScoreRing, SegmentedTabPill } from '@/components/common/DesignBlocks';
 import { deadlineLabel, experienceLabel, formatDate } from '@/components/common/format';
-import { BookmarkFilledIcon, BookmarkIcon, CheckIcon, ClockIcon, MapPinIcon, RefreshIcon, UploadIcon } from '@/components/common/icons';
+import {
+  AlertIcon,
+  BookmarkFilledIcon,
+  BookmarkIcon,
+  CheckIcon,
+  ClockIcon,
+  InfoIcon,
+  MapPinIcon,
+  RefreshIcon,
+  UploadIcon,
+} from '@/components/common/icons';
 import { bandLabel, employmentLabel } from '@/components/common/Labels';
+import { gateLabel, hasGate } from '@/components/common/RequiredGate';
 import { useSavedJobs } from '@/components/common/savedJobs';
 import { Empty, Loading } from '@/components/common/States';
 import { onTabListKey } from '@/components/common/tabKeys';
-import { PreferenceUnsetNote, preferenceStatus, ScoreNote } from '@/components/seeker/Match';
+import { CategoryCells, PreferenceUnsetNote, preferenceStatus, ScoreNote } from '@/components/seeker/Match';
 import SeekerGate from '@/components/seeker/SeekerGate';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
 import type { ApplicationOut } from '@/types/application';
 import type { JobListItem } from '@/types/job';
-import type { RecommendedJob } from '@/types/recommendation';
+import type { CategoryScore, RecommendedJob } from '@/types/recommendation';
 import w from '@/styles/workspace.module.css';
 
 type Tab = 'recommended' | 'saved' | 'applied';
 
 function parseTab(raw: string | null): Tab {
   return raw === 'saved' || raw === 'applied' ? raw : 'recommended';
+}
+
+function closingText(deadline: string | null, expired = false): string {
+  if (deadline && expired) return t('m6.jobs.closedOn', { date: formatDate(deadline) });
+  return deadline ? t('m6.jobs.closesOn', { date: formatDate(deadline) }) : t('common.always');
+}
+
+function SaveButton({ saved, onClick }: { saved: boolean; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      className={`${w.btnOutline} ${w.btnIcon}`}
+      onClick={onClick}
+      aria-label={saved ? t('m6.jobs.removeBookmark') : t('m6.jobs.saveBookmark')}
+    >
+      {saved ? <BookmarkFilledIcon width={14} height={14} /> : <BookmarkIcon width={14} height={14} />}
+    </button>
+  );
+}
+
+function JobFacts({
+  job,
+}: {
+  job: Pick<JobListItem, 'location' | 'employment_type'> & Partial<Pick<JobListItem, 'min_experience_years'>>;
+}) {
+  return (
+    <div className={w.recoFacts}>
+      <span>
+        <MapPinIcon width={14} height={14} /> {job.location}
+      </span>
+      <span>
+        <ClockIcon width={14} height={14} /> {employmentLabel(job.employment_type)}
+      </span>
+      {job.min_experience_years !== undefined && <span>{experienceLabel(job.min_experience_years)}</span>}
+    </div>
+  );
+}
+
+/** The one card of all three tabs: the job on the left, its score or status in the dark panel. */
+function JobRow({
+  to,
+  title,
+  company,
+  tags,
+  facts,
+  categories,
+  date,
+  actions,
+  ring = false,
+  panel,
+}: {
+  to: string;
+  title: string;
+  company: string;
+  tags: ReactNode;
+  facts?: ReactNode;
+  categories?: CategoryScore[];
+  date: string;
+  actions: ReactNode;
+  /** The panel starts with a score ring: on narrow screens its words stand beside it. */
+  ring?: boolean;
+  panel: ReactNode;
+}) {
+  return (
+    <article className={w.twoPartCard}>
+      <div className={w.cardLeft}>
+        <div className={w.recoHead}>
+          <CompanyMonogram name={company} size={42} />
+          <div className={w.minW0}>
+            <Link to={to} className={w.activityLink} style={{ fontSize: 17, fontWeight: 700 }}>
+              {title}
+            </Link>
+            <div className={w.mutedCaption}>{company}</div>
+          </div>
+          <div className={w.recoTags}>{tags}</div>
+          {facts}
+        </div>
+        {categories && <CategoryCells categories={categories.slice(0, 3)} />}
+        <div className={w.rowBetween}>
+          <span style={{ fontSize: 12, color: 'var(--ds-muted)' }}>{date}</span>
+          <div className={w.flexRow} style={{ gap: 8 }}>
+            {actions}
+          </div>
+        </div>
+      </div>
+      <div className={w.forestPanel} data-compact={ring ? 'ring' : ''}>
+        {panel}
+      </div>
+    </article>
+  );
 }
 
 /** Seeker AI Jobs view with real recommendation + job + applied APIs. */
@@ -87,21 +188,39 @@ export default function RecommendedJobs() {
     return list;
   }, [recos, filterText, modeFilter, sortBy]);
 
+  // The public list leaves out expired jobs, so saved ones are read one by one; a job the company closed is a 404 and stays out
+  const [pastJobs, setPastJobs] = useState<JobListItem[]>([]);
+  const askedPast = useRef(new Set<number>());
+  useEffect(() => {
+    if (jobsState.status !== 'ok') return;
+    const missing = savedIds.filter((id) => !jobById.has(id) && !askedPast.current.has(id));
+    if (missing.length === 0) return;
+    missing.forEach((id) => askedPast.current.add(id));
+    void Promise.all(missing.map((id) => api.job(id).catch(() => null))).then((found) =>
+      setPastJobs((prev) => [...prev, ...found.filter((j) => j !== null)]),
+    );
+  }, [jobsState.status, savedIds, jobById]);
+  const savedJobs = useMemo(
+    () => savedIds.map((id) => jobById.get(id) ?? pastJobs.find((j) => j.id === id)).filter((j): j is JobListItem => !!j),
+    [savedIds, jobById, pastJobs],
+  );
+
   const savedJobsList = useMemo(() => {
     const q = filterText.trim().toLowerCase();
-    const list = savedIds
-      .map((id) => jobById.get(id))
-      .filter((j): j is JobListItem => !!j)
-      .filter(
-        (j) =>
-          (!modeFilter || j.employment_type === modeFilter) &&
-          (!q || j.title.toLowerCase().includes(q) || j.company_name.toLowerCase().includes(q)),
-      );
-    if (sortBy === 'deadline') {
-      return [...list].sort((a, b) => (a.deadline ?? '9999').localeCompare(b.deadline ?? '9999'));
-    }
-    return [...list].sort((a, b) => (recoById.get(b.id)?.match_score ?? -1) - (recoById.get(a.id)?.match_score ?? -1));
-  }, [savedIds, jobById, recoById, filterText, modeFilter, sortBy]);
+    const list = savedJobs.filter(
+      (j) =>
+        (!modeFilter || j.employment_type === modeFilter) &&
+        (!q || j.title.toLowerCase().includes(q) || j.company_name.toLowerCase().includes(q)),
+    );
+    // Expired jobs always stand last
+    return list.sort(
+      (a, b) =>
+        Number(a.expired) - Number(b.expired) ||
+        (sortBy === 'deadline'
+          ? (a.deadline ?? '9999').localeCompare(b.deadline ?? '9999')
+          : (recoById.get(b.id)?.match_score ?? -1) - (recoById.get(a.id)?.match_score ?? -1)),
+    );
+  }, [savedJobs, recoById, filterText, modeFilter, sortBy]);
 
   const filteredApplied = useMemo(() => {
     const q = filterText.trim().toLowerCase();
@@ -116,7 +235,7 @@ export default function RecommendedJobs() {
     <div className={w.page}>
       <div className={w.rowBetween}>
         <p className={w.subtitle} style={{ margin: 0 }}>
-          {t('m6.jobs.subtitle', { recos: recos.length, apps: apps.length, saved: savedIds.length })}
+          {t('m6.jobs.subtitle', { recos: recos.length, apps: apps.length, saved: savedJobs.length })}
         </p>
         <div className={w.headActions}>
           <button type="button" className={w.btnOutline} onClick={reload}>
@@ -159,7 +278,7 @@ export default function RecommendedJobs() {
               >
                 {tab === 'saved' && <SegmentedTabPill layoutId="seeker-jobs-tabs" />}
                 <span className={designStyles.segLabel}>
-                  {t('m6.jobs.tabSaved')} <span className={designStyles.segCount}>{savedJobsList.length}</span>
+                  {t('m6.jobs.tabSaved')} <span className={designStyles.segCount}>{savedJobs.length}</span>
                 </span>
               </button>
               <button
@@ -258,83 +377,54 @@ export default function RecommendedJobs() {
                       const detailUrl = generatePath(paths.jobDetail, { jobId: String(job.job_id) });
                       const saved = isSaved(job.job_id);
                       return (
-                        <article key={job.job_id} className={w.twoPartCard}>
-                          <div className={w.cardLeft}>
-                            <div className={w.rowBetween} style={{ alignItems: 'flex-start' }}>
-                              <div className={w.flexRow} style={{ alignItems: 'flex-start', gap: 12 }}>
-                                <CompanyMonogram name={job.company_name} size={42} />
-                                <div className={w.minW0}>
-                                  <div className={w.chipRow} style={{ gap: 6, marginBottom: 4 }}>
-                                    <span className={w.pillMetaTag}>{deadlineLabel({ deadline: job.deadline, expired: false })}</span>
-                                    <span className={w.pillMetaGray}>{t('m6.dash.notApplied')}</span>
-                                  </div>
-                                  <Link to={detailUrl} className={w.activityLink} style={{ fontSize: 17, fontWeight: 700 }}>
-                                    {job.title}
-                                  </Link>
-                                  <div className={w.mutedCaption}>{job.company_name}</div>
-                                </div>
-                              </div>
-                            </div>
-
-                            <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px 14px', fontSize: 12.5, color: 'var(--ds-ink-2)' }}>
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                                <MapPinIcon width={14} height={14} /> {job.location}
-                              </span>
-                              <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
-                                <ClockIcon width={14} height={14} /> {employmentLabel(job.employment_type)}
-                              </span>
-                              {facts && <span>{experienceLabel(facts.min_experience_years)}</span>}
-                            </div>
-
-                            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 14, paddingTop: 2 }}>
-                              <span style={{ fontSize: 12, color: 'var(--ds-muted)' }}>{t('m6.jobs.categoryFit')}</span>
-                              {job.categories.slice(0, 3).map((cat) => (
-                                <div key={cat.category} style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}>
-                                  <ScoreRing score={cat.score} size={36} stroke={3} unit="" colorMode="emerald" />
-                                  <span style={{ fontSize: 12.5, fontWeight: 500 }}>{t(`category.${cat.category}`)}</span>
-                                </div>
-                              ))}
-                            </div>
-
-                            <div className={w.rowBetween} style={{ borderTop: '1px solid var(--ds-line-soft)', paddingTop: 10 }}>
-                              <span style={{ fontSize: 12, color: 'var(--ds-muted)' }}>
-                                {job.deadline ? t('m6.jobs.closesOn', { date: formatDate(job.deadline) }) : t('common.always')}
-                              </span>
-                              <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-                                <button
-                                  type="button"
-                                  className={`${w.btnOutline} ${w.btnIcon}`}
-                                  onClick={() => toggleSave(job.job_id)}
-                                  aria-label={saved ? t('m6.jobs.removeBookmark') : t('m6.jobs.saveBookmark')}
-                                >
-                                  {saved ? <BookmarkFilledIcon width={14} height={14} /> : <BookmarkIcon width={14} height={14} />}
-                                </button>
-                                <Link to={detailUrl} className={`${w.btnEmerald} ${w.btnSm}`}>
-                                  {t('m6.jobs.viewAndApply')}
-                                </Link>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className={w.forestPanel}>
-                            <ScoreRing score={job.match_score} size={74} stroke={4.5} unit="pts" surface="dark" colorMode="emerald" />
-                            <strong style={{ fontSize: 13.5 }}>{bandLabel(job.match_level)}</strong>
-                            <ul className={w.forestChecklist}>
-                              <li>
-                                <CheckIcon width={12} height={12} />
-                                {prefsStatus === 'set'
-                                  ? t('m6.jobs.prefPts', { n: Math.floor(job.preference_score) })
-                                  : t('m6.jobs.prefUnset')}
-                              </li>
-                              {job.required_gate && (
+                        <JobRow
+                          key={job.job_id}
+                          to={detailUrl}
+                          title={job.title}
+                          company={job.company_name}
+                          tags={
+                            <>
+                              <span className={w.pillMetaTag}>{deadlineLabel({ deadline: job.deadline, expired: false })}</span>
+                              <span className={w.pillMetaGray}>{t('m6.dash.notApplied')}</span>
+                            </>
+                          }
+                          facts={<JobFacts job={{ ...job, min_experience_years: facts?.min_experience_years }} />}
+                          categories={job.categories}
+                          date={closingText(job.deadline)}
+                          actions={
+                            <>
+                              <SaveButton saved={saved} onClick={() => toggleSave(job.job_id)} />
+                              <Link to={detailUrl} className={`${w.btnEmerald} ${w.btnSm}`}>
+                                {t('m6.jobs.viewAndApply')}
+                              </Link>
+                            </>
+                          }
+                          ring
+                          panel={
+                            <>
+                              <ScoreRing score={job.match_score} size={74} stroke={4.5} unit="pts" surface="dark" colorMode="emerald" />
+                              <strong style={{ fontSize: 13.5 }}>{bandLabel(job.match_level)}</strong>
+                              <ul className={w.forestChecklist}>
                                 <li>
-                                  <CheckIcon width={12} height={12} />
-                                  {t(`gate.status.${job.required_gate.status}`)}
+                                  {prefsStatus === 'set' ? <CheckIcon width={12} height={12} /> : <InfoIcon width={12} height={12} />}
+                                  {prefsStatus === 'set'
+                                    ? t('m6.jobs.prefPts', { n: Math.floor(job.preference_score) })
+                                    : t('m6.jobs.prefUnset')}
                                 </li>
-                              )}
-                            </ul>
-                          </div>
-                        </article>
+                                {hasGate(job.required_gate) && (
+                                  <li>
+                                    {job.required_gate.status === 'PASS' ? (
+                                      <CheckIcon width={12} height={12} />
+                                    ) : (
+                                      <AlertIcon width={12} height={12} />
+                                    )}
+                                    {gateLabel(job.required_gate.status)}
+                                  </li>
+                                )}
+                              </ul>
+                            </>
+                          }
+                        />
                       );
                     })
                   )}
@@ -350,44 +440,52 @@ export default function RecommendedJobs() {
               ) : (
                 savedJobsList.map((job) => {
                   const applied = appliedByJobId.get(job.id);
-                  const reco = !applied ? recoById.get(job.id) : undefined;
+                  const reco = !applied && !job.expired ? recoById.get(job.id) : undefined;
                   const detailUrl = generatePath(paths.jobDetail, { jobId: String(job.id) });
                   return (
-                    <article key={job.id} className={w.twoPartCard}>
-                      <div className={w.cardLeft}>
-                        <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                          <CompanyMonogram name={job.company_name} size={42} />
-                          <div>
-                            <Link to={detailUrl} style={{ fontSize: 17, fontWeight: 700, color: 'var(--ds-ink)', textDecoration: 'none' }}>
-                              {job.title}
-                            </Link>
-                            <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>
-                              {job.company_name} · {job.location} · {employmentLabel(job.employment_type)}
-                            </div>
-                          </div>
-                        </div>
-                        <div className={w.rowBetween} style={{ borderTop: '1px solid var(--ds-line-soft)', paddingTop: 10 }}>
-                          <button type="button" className={`${w.btnOutline} ${w.btnSm}`} onClick={() => toggleSave(job.id)}>
-                            {t('m6.jobs.remove')}
-                          </button>
-                          <Link to={applied ? paths.seeker.applications : detailUrl} className={`${w.btnEmerald} ${w.btnSm}`}>
-                            {applied ? t('m6.jobs.trackApp') : t('m6.jobs.viewAndApply')}
+                    <JobRow
+                      key={job.id}
+                      to={detailUrl}
+                      title={job.title}
+                      company={job.company_name}
+                      tags={
+                        <>
+                          <span className={job.expired ? w.pillMetaGray : w.pillMetaTag}>
+                            {job.expired ? t('m6.jobs.expired') : deadlineLabel(job)}
+                          </span>
+                          <span className={applied ? w.pillMetaBlue : w.pillMetaGray}>
+                            {t(applied ? 'm6.dash.applied' : 'm6.dash.notApplied')}
+                          </span>
+                        </>
+                      }
+                      facts={<JobFacts job={job} />}
+                      categories={reco?.categories}
+                      date={closingText(job.deadline, job.expired)}
+                      actions={
+                        <>
+                          <SaveButton saved onClick={() => toggleSave(job.id)} />
+                          <Link
+                            to={applied ? paths.seeker.applications : detailUrl}
+                            className={`${job.expired ? w.btnOutline : w.btnEmerald} ${w.btnSm}`}
+                          >
+                            {applied ? t('m6.jobs.trackApp') : job.expired ? t('m6.dash.details') : t('m6.jobs.viewAndApply')}
                           </Link>
-                        </div>
-                      </div>
-                      <div className={w.forestPanel}>
-                        {applied ? (
-                          <span style={{ fontSize: 12.5 }}>{t(`appStatus.${applied.status}`)}</span>
+                        </>
+                      }
+                      ring={!!reco}
+                      panel={
+                        applied ? (
+                          <strong style={{ fontSize: 13.5 }}>{t(`appStatus.${applied.status}`)}</strong>
                         ) : reco ? (
                           <>
-                            <ScoreRing score={reco.match_score} size={70} stroke={4} unit="pts" surface="dark" colorMode="emerald" />
-                            <strong style={{ fontSize: 13 }}>{bandLabel(reco.match_level)}</strong>
+                            <ScoreRing score={reco.match_score} size={74} stroke={4.5} unit="pts" surface="dark" colorMode="emerald" />
+                            <strong style={{ fontSize: 13.5 }}>{bandLabel(reco.match_level)}</strong>
                           </>
                         ) : (
-                          <span style={{ fontSize: 12.5 }}>{t('m6.jobs.openRole')}</span>
-                        )}
-                      </div>
-                    </article>
+                          <span style={{ fontSize: 12.5 }}>{t(job.expired ? 'm6.jobs.expired' : 'm6.jobs.openRole')}</span>
+                        )
+                      }
+                    />
                   );
                 })
               )}
@@ -400,39 +498,30 @@ export default function RecommendedJobs() {
                 <Empty title={t('m6.jobs.noAppsTitle')} body={t('m6.jobs.noAppsBody')} />
               ) : (
                 filteredApplied.map((a) => (
-                  <article key={a.id} className={w.twoPartCard}>
-                    <div className={w.cardLeft}>
-                      <div style={{ display: 'flex', gap: 12, alignItems: 'flex-start' }}>
-                        <CompanyMonogram name={a.company_name} size={42} />
-                        <div>
-                          <div className={w.chipRow} style={{ marginBottom: 4 }}>
-                            <span className={w.pillMetaBlue}>{t('m6.dash.applied')}</span>
-                          </div>
-                          <Link
-                            to={generatePath(paths.jobDetail, { jobId: String(a.job_id) })}
-                            style={{ fontSize: 17, fontWeight: 700, color: 'var(--ds-ink)', textDecoration: 'none' }}
-                          >
-                            {a.job_title}
-                          </Link>
-                          <div style={{ fontSize: 12.5, color: 'var(--ds-muted)' }}>
-                            {a.company_name} · {t('job.appliedOn', { date: formatDate(a.created_at) })}
-                          </div>
-                        </div>
-                      </div>
-                      <div style={{ display: 'flex', justifyContent: 'flex-end', gap: 8, paddingTop: 6 }}>
+                  <JobRow
+                    key={a.id}
+                    to={generatePath(paths.jobDetail, { jobId: String(a.job_id) })}
+                    title={a.job_title}
+                    company={a.company_name}
+                    tags={<span className={w.pillMetaBlue}>{t('m6.dash.applied')}</span>}
+                    date={t('job.appliedOn', { date: formatDate(a.created_at) })}
+                    actions={
+                      <>
                         <Link to={generatePath(paths.seeker.jobPrep, { jobId: String(a.job_id) })} className={`${w.btnOutline} ${w.btnSm}`}>
                           {t('m6.jobs.prepare')}
                         </Link>
                         <Link to={paths.seeker.applications} className={`${w.btnInk} ${w.btnSm}`}>
                           {t('m6.jobs.trackApp')}
                         </Link>
-                      </div>
-                    </div>
-                    <div className={w.forestPanel}>
-                      <strong style={{ fontSize: 13.5 }}>{t(`appStatus.${a.status}`)}</strong>
-                      <span style={{ fontSize: 12, color: 'var(--ds-on-match-muted)' }}>{t('m6.jobs.recruiterStatusNote')}</span>
-                    </div>
-                  </article>
+                      </>
+                    }
+                    panel={
+                      <>
+                        <strong style={{ fontSize: 13.5 }}>{t(`appStatus.${a.status}`)}</strong>
+                        <span style={{ fontSize: 12, color: 'var(--ds-on-match-muted)' }}>{t('m6.jobs.recruiterStatusNote')}</span>
+                      </>
+                    }
+                  />
                 ))
               )}
             </>
@@ -464,7 +553,7 @@ export default function RecommendedJobs() {
                   </div>
                   <div className={designStyles.insightsMetric}>
                     <span className={designStyles.insightsMetricLabel}>{t('m6.jobs.savedRoles')}</span>
-                    <strong className={designStyles.insightsMetricVal}>{savedJobsList.length}</strong>
+                    <strong className={designStyles.insightsMetricVal}>{savedJobs.length}</strong>
                   </div>
                   <div className={designStyles.insightsMetric}>
                     <span className={designStyles.insightsMetricLabel}>{t('m6.jobs.topMatch')}</span>

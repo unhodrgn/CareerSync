@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import type { ApiState } from '@/api/useApi';
 import { AiMark } from '@/components/common/Ai';
 import { localizeAiNotice } from '@/components/common/AiNotice';
+import { ScoreRing as CategoryRing } from '@/components/common/DesignBlocks';
 import { ChevronDownIcon } from '@/components/common/icons';
 import { cx } from '@/components/common/Page';
 import ui from '@/components/common/ui.module.css';
@@ -10,6 +11,7 @@ import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
 import type { PreferenceOut } from '@/types/preference';
 import { BAND_THRESHOLDS, type CategoryScore, type CriterionMatch } from '@/types/recommendation';
+import w from '@/styles/workspace.module.css';
 import m from './match.module.css';
 
 // Every score display reads data from the API defensively: a field that is missing or null (an older backend, a
@@ -207,5 +209,20 @@ export function ScoreGuide() {
         <li>{t('match.guide.private')}</li>
       </ul>
     </details>
+  );
+}
+
+/** Category scores in equal cells across a job card. */
+export function CategoryCells({ categories }: { categories: CategoryScore[] }) {
+  if (categories.length === 0) return null;
+  return (
+    <div className={w.recoScores} role="group" aria-label={t('m6.jobs.categoryFit')}>
+      {categories.map((cat) => (
+        <div key={cat.category} className={w.recoScore}>
+          <CategoryRing score={cat.score} size={36} stroke={3} unit="" colorMode="emerald" />
+          <span>{t(`category.${cat.category}`)}</span>
+        </div>
+      ))}
+    </div>
   );
 }

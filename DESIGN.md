@@ -104,7 +104,7 @@ Base tokens live in [`frontend/src/styles/tokens.css`](frontend/src/styles/token
 
 ## Colors
 
-- **Airy Sky Canvas (`--ds-bg`, `#f4f9fc`) & Sky Wash (`#cfe6f5` → `#e6f2fa` → `#f4f9fc`):** the light sky-tinted workspace backdrop derived from the landing stage (`--mkt-sky-*`), paired with frosted glass navigation (`rgb(255 255 255 / 0.78–0.84)`).
+- **Airy Sky Canvas (`--ds-bg`, `#f4f9fc`) & Sky Wash (`#cfe6f5` → `#e6f2fa` → `#f4f9fc`):** the light sky-tinted workspace backdrop derived from the landing stage (`--mkt-sky-*`), fixed to the viewport. The top bar repeats the same wash, opaque, so it and the see-through sidebar read as one surface while the page scrolls.
 - **Surface (`--ds-surface`, `#ffffff`) & Cool Sky Wells (`--ds-panel` / `--ds-sunken`, `#f3f6f8`):** crisp white cards over soft sky-tinted recessed inputs and list surfaces (`--mkt-light-card`).
 - **Chips (`--ds-chip`, `#ebeff3`, hover `#dfe5ec`) & Sky Tags (`--ds-tag` / `--ds-blue-soft`, `#e6f2fa`):** segmented pill tracks, neutral chips, and sky-harmonized info badges (`#0c4a6e` text on `#e6f2fa`).
 - **Ink (`--ds-ink`, `#111315`), ink-2 (`#343a40`), muted (`#4b5563`):** headings and selected pills; body copy; metadata and placeholders.
