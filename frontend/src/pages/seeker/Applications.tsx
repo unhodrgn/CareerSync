@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { generatePath, Link } from 'react-router';
+import { generatePath, Link, useLocation } from 'react-router';
 import { api } from '@/api/client';
 import { useApi } from '@/api/useApi';
 import { CompanyMonogram, StatusPill, type PillTone } from '@/components/common/DesignBlocks';
@@ -8,6 +8,7 @@ import { EyeIcon, SearchIcon, SparkleIcon, VideoIcon } from '@/components/common
 import { Empty, ErrorPanel, Loading } from '@/components/common/States';
 import { APPLICATION_STATUSES, type ApplicationStatus } from '@/types/application';
 import { t } from '@/i18n';
+import { cameFrom } from '@/routes/cameFrom';
 import { paths } from '@/routes/paths';
 import w from '@/styles/workspace.module.css';
 
@@ -25,6 +26,7 @@ const STATUS_TONE: Record<ApplicationStatus, PillTone> = {
  * Strictly follows D43: no match scores are shown on applied jobs.
  */
 export default function Applications() {
+  const here = useLocation();
   const { state, reload } = useApi(() => api.myApplications(), [], { cacheKey: 'myApplications' });
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<string>('');
@@ -117,7 +119,11 @@ export default function Applications() {
                                 <CompanyMonogram name={a.company_name} size={36} />
                               </span>
                               <div>
-                                <Link to={jobUrl} style={{ fontWeight: 700, color: 'var(--ds-ink)', textDecoration: 'none' }}>
+                                <Link
+                                  to={jobUrl}
+                                  state={cameFrom(here)}
+                                  style={{ fontWeight: 700, color: 'var(--ds-ink)', textDecoration: 'none' }}
+                                >
                                   {a.job_title}
                                 </Link>
                                 <div style={{ fontSize: 12, color: 'var(--ds-muted)' }}>{a.company_name}</div>
@@ -145,6 +151,7 @@ export default function Applications() {
                               </Link>
                               <Link
                                 to={jobUrl}
+                                state={cameFrom(here)}
                                 className={`${w.btnOutline} ${w.btnIcon}`}
                                 aria-label={t('m6.apps.viewJob')}
                                 title={t('m6.apps.viewJob')}

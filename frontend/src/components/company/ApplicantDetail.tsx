@@ -39,6 +39,9 @@ const OUTCOME: ApplicationStatus[] = ['on_hold', 'passed', 'rejected'];
 type Confirmable = 'passed' | 'rejected';
 const needsConfirm = (x: ApplicationStatus): x is Confirmable => x === 'passed' || x === 'rejected';
 
+// Where `.applicantsSplit` (workspace.module.css) puts the panel under the list
+const STACKED = '(max-width: 1180px)';
+
 type DetailTab = 'evaluation' | 'resume' | 'comparison' | 'questions';
 
 const STATUS_TONE: Record<ApplicationStatus, PillTone> = {
@@ -103,6 +106,7 @@ export default function ApplicantDetail({
   const gateTitleId = useId();
   const gate = (evaluation.state.status === 'ok' ? evaluation.state.data.required_gate : undefined) ?? row.required_gate;
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const panelRef = useRef<HTMLElement>(null);
   const headingAway = useOutOfView(headingRef);
   const prevRef = useRef<HTMLButtonElement>(null);
   const nextRef = useRef<HTMLButtonElement>(null);
@@ -141,7 +145,9 @@ export default function ApplicantDetail({
     const wanted = focusRequest.target === 'prev' ? prevRef.current : focusRequest.target === 'next' ? nextRef.current : null;
     const target = wanted && !wanted.disabled ? wanted : headingRef.current;
     target?.focus({ preventScroll: true });
-    target?.scrollIntoView({ block: 'nearest' });
+    // Under the list (narrow screens) the panel is brought to the top; beside it, it is in view already
+    if (target === headingRef.current && window.matchMedia(STACKED).matches) panelRef.current?.scrollIntoView({ block: 'start' });
+    else target?.scrollIntoView({ block: 'nearest' });
   }, [focusRequest]);
 
   const apply = async (status: ApplicationStatus, mode: 'change' | 'undo') => {
@@ -234,7 +240,12 @@ export default function ApplicantDetail({
   };
 
   return (
-    <aside className={cx(w.cardFlush, w.detailPaneEnter)} aria-labelledby={headingId} onKeyDown={onKeyDown}>
+    <aside
+      ref={panelRef}
+      className={cx(w.cardFlush, w.detailPaneEnter, w.applicantPanel)}
+      aria-labelledby={headingId}
+      onKeyDown={onKeyDown}
+    >
       {/* Shortlist navigation banner */}
       <div className={w.shortlistBar} role="group" aria-label={t('apl.nav.label')}>
         <div className={w.flexRow}>

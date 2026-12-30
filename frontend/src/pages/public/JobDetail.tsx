@@ -36,7 +36,9 @@ import CriteriaPanel from '@/components/seeker/CriteriaPanel';
 import JdText from '@/components/seeker/JdText';
 import { CategoryCells, isScore, preferenceStatus, ScoreBreakdown, ScoreNote } from '@/components/seeker/Match';
 import s from '@/components/seeker/seeker.module.css';
-import { t } from '@/i18n';
+import { headerMetaFor } from '@/components/layout/shellNav';
+import { t, tCount } from '@/i18n';
+import { fromOf } from '@/routes/cameFrom';
 import { paths } from '@/routes/paths';
 import { useDocumentTitle } from '@/routes/title';
 import w from '@/styles/workspace.module.css';
@@ -52,6 +54,7 @@ import type { JobMatch } from '@/types/recommendation';
  */
 export default function JobDetail() {
   const { jobId } = useParams();
+  const location = useLocation();
   const id = Number(jobId);
   const validId = Number.isInteger(id) && id > 0;
   const { user } = useAuth();
@@ -79,7 +82,11 @@ export default function JobDetail() {
   const companySettled = company.state.status === 'error' || !!company.state.data;
 
   useDocumentTitle(job.state.status === 'ok' ? job.state.data.title : null);
-  const backPath = seeker ? paths.seeker.jobs : paths.jobs;
+  // Back to the page the job was opened from; without one, to Explore
+  const backPath = (seeker && fromOf(location.state)) || paths.jobs;
+  const backLabel = seeker
+    ? t('m6.jobDetail.backTo', { page: headerMetaFor('seeker', backPath.split('?')[0]).title || t('m6.nav.dashboard') })
+    : t('m6.jobDetail.backToJobs');
 
   if (job.state.status === 'loading' || (job.state.status === 'ok' && seeker && !contextSettled)) {
     return (
@@ -95,7 +102,7 @@ export default function JobDetail() {
       <div className={w.page}>
         <Link to={backPath} className={w.btnOutline} style={{ justifySelf: 'start' }}>
           <ChevronLeftIcon width={15} height={15} />
-          {t('job.backToList')}
+          {backLabel}
         </Link>
         {notFound ? <div className={w.card}>{t('job.notFound')}</div> : <ErrorPanel error={job.state.error} onRetry={job.reload} />}
       </div>
@@ -124,7 +131,7 @@ export default function JobDetail() {
           }}
         >
           <ChevronLeftIcon width={14} height={14} />
-          {seeker ? t('m6.jobDetail.backToAiJobs') : t('m6.jobDetail.backToJobs')}
+          {backLabel}
         </Link>
       </nav>
 
@@ -234,11 +241,11 @@ export default function JobDetail() {
                   <ul className={w.forestChecklist}>
                     <li>
                       <CheckIcon width={12} height={12} />
-                      {t('m6.jobDetail.categoryScores', { n: m.categories.length })}
+                      {tCount('m6.jobDetail.categoryScores', m.categories.length)}
                     </li>
                     <li>
                       <CheckIcon width={12} height={12} />
-                      {t('m6.jobDetail.criteriaEvaluated', { n: m.criteria.length })}
+                      {tCount('m6.jobDetail.criteriaEvaluated', m.criteria.length)}
                     </li>
                   </ul>
                   <span
@@ -269,7 +276,7 @@ export default function JobDetail() {
                 <span>{t('match.gateFail')}</span>
               ) : (
                 <>
-                  <strong style={{ fontSize: 14 }}>{t('m6.dash.criteriaCount', { n: data.criteria_count })}</strong>
+                  <strong style={{ fontSize: 14 }}>{tCount('m6.dash.criteriaCount', data.criteria_count)}</strong>
                   <span style={{ fontSize: 12, color: 'var(--ds-on-match-muted)' }}>
                     {user ? t('m6.jobDetail.criteriaScoring') : t('m6.jobDetail.loginToMatch')}
                   </span>
@@ -393,7 +400,7 @@ export default function JobDetail() {
                       {typeof data.applicant_count === 'number' && (
                         <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                           <UserIcon width={13} height={13} />
-                          {t('m6.jobDetail.applicantsCount', { n: data.applicant_count })}
+                          {tCount('m6.jobDetail.applicantsCount', data.applicant_count)}
                         </span>
                       )}
                     </div>

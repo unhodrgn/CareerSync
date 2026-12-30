@@ -35,3 +35,19 @@
 .seekerNote.seekerNote {
   margin-top: 8px;
 }
+
+.gateNote.gateNote {
+  margin: -6px 0 0;
+}
+
+/* The sticky action bar never hides the field being typed in */
+.form :is(input, select, textarea) {
+  scroll-margin-block: 80px 110px;
+}
+
+/* On a phone the bar holds its buttons in one line; what publishing needs is said when Publish is pressed */
+@media (max-width: 640px) {
+  .publishHint {
+    display: none;
+  }
+}

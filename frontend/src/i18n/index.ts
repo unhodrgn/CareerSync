@@ -142,3 +142,11 @@ export function t(key: MessageKey, vars?: Record<string, string | number>): stri
   if (vars) for (const [name, value] of Object.entries(vars)) text = text.replaceAll(`{${name}}`, String(value));
   return text;
 }
+
+/** Keys that also have a `<key>One` text, for a count of exactly 1. */
+type CountKey = { [K in MessageKey]: `${K}One` extends MessageKey ? K : never }[MessageKey];
+
+/** `t` for a text with a count `{n}`: "1 applicant", "2 applicants". */
+export function tCount(key: CountKey, n: number): string {
+  return n === 1 ? t(`${key}One` as MessageKey) : t(key, { n });
+}

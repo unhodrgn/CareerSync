@@ -1224,6 +1224,24 @@
   color: var(--ds-muted);
 }
 
+/* A <details> row with its own chevron, which turns when it opens */
+.disclosure > summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: fit-content;
+  list-style: none;
+  cursor: pointer;
+}
+
+.disclosure > summary::-webkit-details-marker {
+  display: none;
+}
+
+.disclosure[open] > summary > svg {
+  transform: rotate(180deg);
+}
+
 /* A criterion the legal guardrail blocks: input that cannot be saved, so Form Error Red */
 .blocked {
   padding: 12px 14px;

@@ -10,7 +10,7 @@ import { formatDate } from '@/components/common/format';
 import { CheckIcon, ClipboardIcon, ExternalIcon, RefreshIcon, SparkleIcon } from '@/components/common/icons';
 import { applicantExperience } from '@/components/common/RequiredGate';
 import { Empty, ErrorPanel, InlineError, Loading } from '@/components/common/States';
-import { t } from '@/i18n';
+import { t, tCount } from '@/i18n';
 import { paths } from '@/routes/paths';
 import w from '@/styles/workspace.module.css';
 import type { ApplicantList, ApplicantRow, ApplicationStatus } from '@/types/application';
@@ -233,10 +233,10 @@ function RoleVerificationHub({
 
       <div className={w.hubGrid}>
         {/* Sticky Candidate Selector Rail */}
-        <aside className={w.card} style={{ padding: 14, display: 'grid', gap: 10, position: 'sticky', top: 16 }}>
+        <aside className={`${w.card} ${w.candidateRail}`} style={{ padding: 14, display: 'grid', gap: 10 }}>
           <div className={w.rowBetween}>
             <strong style={{ fontSize: 13.5 }}>{t('m6.cInt.applicantsCount', { n: filteredItems.length })}</strong>
-            <span className={w.pillMetaGray}>{t('m6.apl.criteriaCount', { n: data.criteria.length })}</span>
+            <span className={w.pillMetaGray}>{tCount('m6.apl.criteriaCount', data.criteria.length)}</span>
           </div>
           {filteredItems.length === 0 ? (
             <p style={{ margin: '8px 2px', fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>

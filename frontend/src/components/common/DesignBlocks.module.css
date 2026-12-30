@@ -241,6 +241,12 @@
   border-top: 1px solid var(--ds-line);
 }
 
+/* The body's own line already stands above the first section */
+.insightsBody > .insightsSection:first-child {
+  padding-top: 0;
+  border-top: 0;
+}
+
 .insightsSectionTitle {
   margin: 0;
   font-size: 12.5px;

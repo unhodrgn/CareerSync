@@ -5,6 +5,7 @@ import { AiMark } from '@/components/common/Ai';
 import { localizeAiNotice } from '@/components/common/AiNotice';
 import { ScoreRing as CategoryRing } from '@/components/common/DesignBlocks';
 import { ChevronDownIcon } from '@/components/common/icons';
+import { categoryShort } from '@/components/common/Labels';
 import { cx } from '@/components/common/Page';
 import ui from '@/components/common/ui.module.css';
 import { t } from '@/i18n';
@@ -134,7 +135,7 @@ export function ScoreBreakdown({
         {items.map((c) => (
           <li key={c.category} className={m.breakdownItem}>
             <ScoreRing score={c.score} size={44} />
-            <span className={m.breakdownLabel}>{t(`category.${c.category}`)}</span>
+            <span className={m.breakdownLabel}>{categoryShort(c.category)}</span>
           </li>
         ))}
         {hasPreference && (
@@ -220,7 +221,7 @@ export function CategoryCells({ categories }: { categories: CategoryScore[] }) {
       {categories.map((cat) => (
         <div key={cat.category} className={w.recoScore}>
           <CategoryRing score={cat.score} size={36} stroke={3} unit="" colorMode="emerald" />
-          <span>{t(`category.${cat.category}`)}</span>
+          <span>{categoryShort(cat.category)}</span>
         </div>
       ))}
     </div>

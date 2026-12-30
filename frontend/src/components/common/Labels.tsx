@@ -40,6 +40,11 @@ export function ImportanceTag({ level }: { level: Importance }) {
   );
 }
 
+/** The category name for tight places (score cells, the criteria table): Education without its (major, degree). */
+export function categoryShort(category: Category): string {
+  return t(category === 'education' ? 'category.educationShort' : `category.${category}`);
+}
+
 /** `quiet`: plain muted text, for a category named next to another label (e.g. importance). */
 export function CategoryTag({ category, quiet = false }: { category: Category; quiet?: boolean }) {
   return <span className={quiet ? ui.categoryText : ui.tag}>{t(`category.${category}`)}</span>;

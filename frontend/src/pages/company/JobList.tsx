@@ -22,7 +22,7 @@ import {
 import { employmentLabel } from '@/components/common/Labels';
 import { Empty, ErrorPanel, Loading } from '@/components/common/States';
 import css from '@/components/company/company.module.css';
-import { getLocaleTag, t } from '@/i18n';
+import { getLocaleTag, t, tCount } from '@/i18n';
 import { paths } from '@/routes/paths';
 import w from '@/styles/workspace.module.css';
 import type { ApplicationStatus } from '@/types/application';
@@ -144,7 +144,7 @@ export default function JobList() {
             <span className={w.kpiSub}>
               {overview.draft_count > 0
                 ? t('m6.cJobs.draftsInProgress', { n: overview.draft_count })
-                : t('m6.cJobs.totalPostings', { n: jobs.length })}
+                : tCount('m6.cJobs.totalPostings', jobs.length)}
             </span>
             <ArrowRightIcon width={14} height={14} className={w.kpiArrow} aria-hidden="true" />
           </div>
@@ -386,7 +386,7 @@ function RoleCard({ job }: { job: CompanyJobSummary }) {
         <div className={w.rowBetween}>
           <StatusPill tone={JOB_TONE[job.status]}>{t(`jobStatus.${job.status}`)}</StatusPill>
           <span className={w.mutedCaption} style={{ margin: 0 }}>
-            {t('m6.apl.criteriaCount', { n: job.criteria_count })} · {deadlineLabel(job)}
+            {tCount('m6.apl.criteriaCount', job.criteria_count)} · {deadlineLabel(job)}
           </span>
         </div>
         <h3 className={w.sectionTitleMd}>{job.title}</h3>

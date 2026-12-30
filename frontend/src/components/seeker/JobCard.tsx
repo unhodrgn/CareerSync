@@ -1,10 +1,11 @@
 import type { MouseEventHandler, ReactNode } from 'react';
-import { Link } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import { CompanyMonogram } from '@/components/common/DesignBlocks';
-import { experienceLabel, formatDate } from '@/components/common/format';
+import { closingLabel, experienceLabel } from '@/components/common/format';
 import { BookmarkFilledIcon, BookmarkIcon, CheckIcon, SparkleIcon, UserIcon } from '@/components/common/icons';
 import { employmentLabel } from '@/components/common/Labels';
 import { cx } from '@/components/common/Page';
+import { cameFrom } from '@/routes/cameFrom';
 import { GateTag, hasGate } from '@/components/common/RequiredGate';
 import { useSavedJobs } from '@/components/common/savedJobs';
 import { t } from '@/i18n';
@@ -24,7 +25,6 @@ interface JobCardJob {
   min_experience_years?: number | null;
   deadline: string | null;
   expired?: boolean;
-  published_at?: string | null;
   applicant_count?: number;
 }
 
@@ -49,7 +49,7 @@ export default function JobCard({
   const { isSaved, toggleSave } = useSavedJobs();
   const saved = job.id !== undefined ? isSaved(job.id) : false;
   const hasScore = scores != null && isScore(scores.match_score);
-  const dateText = job.deadline ? formatDate(job.deadline) : job.published_at ? formatDate(job.published_at) : t('m6.dash.open');
+  const here = useLocation();
 
   return (
     <li className={w.roleCard} data-selected={selected || undefined}>
@@ -58,7 +58,7 @@ export default function JobCard({
           <span className={w.roleAvatar}>
             <CompanyMonogram name={job.company_name} size={40} />
           </span>
-          <span className={w.roleDatePill}>{dateText}</span>
+          <span className={w.roleDatePill}>{closingLabel(job)}</span>
         </div>
         {job.id !== undefined && (
           <button
@@ -110,6 +110,7 @@ export default function JobCard({
           {actions}
           <Link
             to={to}
+            state={cameFrom(here)}
             className={w.roleDetailsBtn}
             aria-label={t('jobs.detailsFor', { title: job.title })}
             aria-current={selected || undefined}

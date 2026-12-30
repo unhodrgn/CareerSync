@@ -33,6 +33,12 @@ export function deadlineLabel(job: { deadline: string | null; expired?: boolean 
   return d === 0 ? t('common.dToday') : t('common.dDay', { n: d });
 }
 
+/** Closes Jan 17, 2027 · Closed Jan 17, 2027 · Open until filled: a date on a job card always says what it is. */
+export function closingLabel(job: { deadline: string | null; expired?: boolean }): string {
+  if (!job.deadline) return t('common.always');
+  return t(job.expired ? 'm6.jobs.closedOn' : 'm6.jobs.closesOn', { date: formatDate(job.deadline) });
+}
+
 /** `min_experience_years`: null or 0 = Entry level. */
 export function experienceLabel(years: number | null): string {
   return years == null || years === 0 ? t('common.newcomer') : t('common.years', { n: years });

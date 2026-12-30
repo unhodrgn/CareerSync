@@ -9,6 +9,7 @@ export function Field({
   error,
   className,
   hideLabel = false,
+  noteId,
   children,
 }: {
   label: string;
@@ -16,6 +17,8 @@ export function Field({
   error?: string;
   className?: string;
   hideLabel?: boolean;
+  /** The id of a longer note elsewhere in the form that also describes the control. */
+  noteId?: string;
   /** One control (input, select or textarea). */
   children: ReactElement<{ 'aria-labelledby'?: string; 'aria-describedby'?: string; 'aria-invalid'?: boolean }>;
 }) {
@@ -25,7 +28,7 @@ export function Field({
   // without being repeated in its name
   const control = cloneElement(children, {
     'aria-labelledby': `${id}-label`,
-    'aria-describedby': message ? `${id}-message` : undefined,
+    'aria-describedby': [message && `${id}-message`, noteId].filter(Boolean).join(' ') || undefined,
     'aria-invalid': error ? true : undefined,
   });
   return (

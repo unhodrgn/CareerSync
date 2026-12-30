@@ -6,6 +6,7 @@ import ui from '@/components/common/ui.module.css';
 import s from '@/components/company/company.module.css';
 import { t } from '@/i18n';
 import { paths } from '@/routes/paths';
+import css from './JobEditor.module.css';
 import { MAX_CRITERIA, WEIGHT_TOTAL } from './model';
 import { reweighText, type JobEditorState } from './useJobEditor';
 
@@ -116,7 +117,7 @@ export function ActionBar({ ed }: { ed: JobEditorState }) {
             ) : published ? (
               ''
             ) : (
-              t('editor.publishHint', { max: MAX_CRITERIA, total: WEIGHT_TOTAL })
+              <span className={css.publishHint}>{t('editor.publishHint', { max: MAX_CRITERIA, total: WEIGHT_TOTAL })}</span>
             )}
           </span>
           {job && status === 'draft' && (

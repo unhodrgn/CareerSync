@@ -1,5 +1,5 @@
 import { AlertIcon, TrashIcon } from '@/components/common/icons';
-import { CategoryTag } from '@/components/common/Labels';
+import { categoryShort, CategoryTag } from '@/components/common/Labels';
 import { cx } from '@/components/common/Page';
 import { InlineError } from '@/components/common/States';
 import ui from '@/components/common/ui.module.css';
@@ -113,7 +113,7 @@ export function CriterionRow({
         >
           {CATEGORIES.map((x) => (
             <option key={x} value={x}>
-              {t(`category.${x}`)}
+              {categoryShort(x)}
             </option>
           ))}
         </select>
