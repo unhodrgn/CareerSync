@@ -20,7 +20,7 @@ export function Pager({
   return (
     <nav
       aria-label={t('common.pagination')}
-      style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 12, marginTop: 16 }}
+      style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'center', gap: 12, marginTop: 16 }}
     >
       <button type="button" className={cx(ui.btn, ui.secondary, ui.small)} disabled={page <= 1} onClick={() => onChange(offset - limit)}>
         {t('common.prevPage')}

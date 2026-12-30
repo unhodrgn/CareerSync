@@ -40,7 +40,7 @@ export function InitialsAvatar({
       style={{
         width: size,
         height: size,
-        fontSize: Math.max(11, Math.round(size * 0.36)),
+        fontSize: Math.max(12, Math.round(size * 0.36)),
         overflow: 'hidden',
       }}
       aria-hidden="true"
@@ -104,7 +104,7 @@ export function ScoreRing({
   const trackColor = surface === 'dark' ? 'rgb(255 255 255 / 0.16)' : 'var(--ds-line)';
   const textColor = surface === 'dark' ? 'var(--ds-on-match)' : 'var(--ds-ink)';
   const longUnit = resolvedUnit.length >= 4;
-  const fontSize = size >= 90 ? Math.round(size * (longUnit ? 0.25 : 0.28)) : Math.max(11, Math.round(size * (longUnit ? 0.26 : 0.3)));
+  const fontSize = size >= 90 ? Math.round(size * (longUnit ? 0.25 : 0.28)) : Math.max(12, Math.round(size * (longUnit ? 0.26 : 0.3)));
 
   return (
     <span

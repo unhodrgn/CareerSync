@@ -1,13 +1,13 @@
 # CareerSync
 
-**Criteria-based hiring and job matching.** Each company's own evaluation criteria score its applicants and recommend its jobs to seekers who have not applied yet.
+**Explainable, criteria-based hiring and job matching.** Companies define what they evaluate; the same criteria rank their applicants and recommend their jobs to the right seekers.
 
 [![CI](https://github.com/unhodrgn/CareerSync/actions/workflows/ci.yml/badge.svg)](https://github.com/unhodrgn/CareerSync/actions/workflows/ci.yml)
 ![Python 3.12](https://img.shields.io/badge/Python-3.12-3776AB?logo=python&logoColor=white)
 ![React 19 · TypeScript](https://img.shields.io/badge/React_19-TypeScript-3178C6?logo=react&logoColor=white)
 ![Docker Compose](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-A working prototype for a local demo, built as a Soongsil University Capstone project. [Status](#status) lists what works today and what is partial; [Known limitations](#known-limitations) lists what to keep in mind before showing it to anyone.
+[Features](#features) · [Quick Start](#quick-start) · [Architecture](#architecture) · [Documentation](#documentation) · [한국어](#한국어-요약)
 
 ## Screenshots
 
@@ -19,28 +19,29 @@ A working prototype for a local demo, built as a Soongsil University Capstone pr
 | --- | --- |
 | ![Company applicant ranking by Fit](frontend/src/assets/landing/applicant-ranking.webp) | ![Per-criterion score and quoted CV evidence](frontend/src/assets/landing/cv-evidence.webp) |
 
-## 한국어 요약
+## Features
 
-CareerSync는 기업이 직접 정한 평가 기준 하나로 지원자 평가와 공고 추천을 함께 처리하는 채용 매칭 플랫폼입니다.
+**For companies**
 
-- **기업**: 공고마다 평가 기준과 가중치를 정하면, 지원자를 적합도 순으로 보고 기준별 점수와 근거(이력서에서 인용한 문장)를 확인할 수 있습니다. 차별적인 기준은 입력 단계에서 차단됩니다.
-- **구직자**: 이력서(PDF)를 올리고 희망 조건을 정하면 추천 공고를 적합도 점수 및 구간(매우 적합 / 적합 / 참고)과 함께 받고, 취업 준비 화면에서 부족한 역량의 학습 계획과 면접 연습 질문을 볼 수 있습니다. 기업의 평가 가중치는 공개되지 않습니다.
-- **인재 추천**: 인재풀 공개에 동의한 구직자만 익명으로 기업에 보이며, 구직자가 제안을 수락한 뒤에만 연락처가 공개됩니다.
-- **AI는 합격·불합격을 결정하지 않습니다.** 지원 상태는 채용 담당자가 직접 변경할 때만 바뀝니다.
-- 이메일, 전화번호, 본인 이름(가능한 범위에서) 등 개인정보는 LLM에 보내기 전에 가립니다. 데모 기본값은 Groq LLM(`AI_MODE=llm`)이며, `AI_MODE=rules`로 설정하면 규칙 기반 폴백으로 동작합니다.
+- Define weighted criteria per job; a guardrail blocks discriminatory criteria and names the law that forbids them.
+- See applicants ranked by Fit, with a score, a comment and evidence quoted from the CV for every criterion. Changing weights re-ranks without new AI calls.
+- Draft job descriptions and criteria with AI.
+- Discover anonymous seekers who opted in to the talent pool; contact details appear only after they accept an offer.
 
-숭실대학교 캡스톤 프로젝트이며, 로컬에서 실행하는 데모용 프로토타입입니다.
+**For job seekers**
 
-## What it does
+- Upload a text PDF CV (≤ 5 pages, ≤ 5 MB), then check and confirm what was extracted.
+- Get recommended jobs with a match score that combines the company's criteria with your own preferences.
+- Prepare for a job: missing skills with a learning plan, a CV self-check and practice questions.
+- Practice in a live voice interview with an optional avatar and get written feedback.
 
-One set of company-defined criteria powers two things on one platform: **scoring the applicants** of a job and **recommending that job** to seekers who have not applied.
+**By design**
 
-- **Companies** define criteria and weights per job and see applicants ranked by Fit, with a score, evidence quoted from the CV and a comment for every criterion.
-- **Seekers** upload a CV and set preferences, then get recommended jobs with a match score and band (never the company's weights), plus help preparing for a job (missing skills, interview questions, a CV self-check).
-
-Why: in a 잡코리아 (JobKorea) survey of 1,286 recruiters (February–March 2026), the most burdensome tasks were finding suitable candidates (44.5%) and reviewing applications (41.0%); seekers, in turn, cannot tell what a company actually values. Source: the market research report and the project proposal in [docs/reference/](docs/reference/).
-
-> The AI never accepts or rejects anyone: an application's status changes only when a recruiter changes it.
+- **The AI never accepts or rejects anyone.** An application's status changes only when a recruiter changes it.
+- Personal data is masked before any text reaches the LLM, and LLM quotes are checked against the CV.
+- AI features also work without an LLM, in a rule-based mode (`AI_MODE=rules`).
+- Sessions live in HttpOnly cookies: a 15 min access token renewed by a 7-day refresh token.
+- The UI is available in English, Korean and Vietnamese.
 
 ## Quick Start
 
@@ -74,54 +75,25 @@ Demo accounts (password `demo1234` for all):
 | Seeker | `seeker2@demo.test` | Ready-made: demo CV confirmed, preferences set, in the talent pool |
 | Seeker | `seeker3@demo.test` | Demo CV confirmed only (no preferences, not in the talent pool): a second account for the practice interview's live checks |
 
-A typical demo:
-
-1. Log in as `seeker@demo.test`, open AI 이력서 (AI CV), upload `data/demo/demo_cv.pdf` and confirm the extracted profile.
-2. Open AI 매칭 (AI Matches). The first visit starts scoring: the page says how many jobs are still being analyzed and checks again every 5 seconds until they show their match score and band. Open the NextCode Backend Developer job and press Apply.
-3. Log in as `hr@nextcode.test`, open 지원자 (Applicants) and pick the backend job: its 지원자 순위 (Applicant ranking) tab ranks the applicant by Fit with a score, evidence and comment per criterion.
-4. In the job's 공고 수정 (Edit job) tab, move weight from one criterion to another (the total must stay 100) and save: the Fit is recomputed without new AI calls. To see the guardrail, open the draft Frontend Developer (React) job in 공고 · 기준 (Jobs & Criteria) instead, add a criterion such as `"Minimum height 175cm"` (or Korean `"키 175cm 이상"`) and leave the field: it is blocked with the law that forbids it. A published job's criteria are fixed, so this only works on a draft.
-5. Open AI 인재 (AI Talent) and pick the backend job (or open the job's 인재 추천 (Talent recommendations) tab); after Refresh, `seeker2@demo.test` appears as an anonymous seeker. Send an offer, then log in as that seeker and accept it in 받은 제안 (Offers).
-
 To run the backend and frontend on your machine instead, see [Run locally](docs/how-to/run-locally.md); if something fails, see [Troubleshooting](docs/how-to/troubleshooting.md).
 
-## Status
+## Architecture
 
-**Done** = works end to end in the demo. **Partial** = works, with the gap named in the row.
+```mermaid
+flowchart LR
+    Browser --> Web["Frontend<br/>React, Nginx"]
+    Web -->|/api| API["Backend<br/>FastAPI"]
+    API --> DB[("PostgreSQL<br/>pgvector")]
+    Worker["Scoring worker"] --> DB
+    API --> AI["ai/<br/>parsing, masking, scoring, guardrails"]
+    Worker --> AI
+    AI -.->|masked text only| LLM["LLM API<br/>(optional)"]
+    Agent["Interview agent<br/>(optional)"] --> API
+    Browser <-.-> LiveKit
+    LiveKit <-.-> Agent
+```
 
-| Feature | Status | What exists today |
-| --- | --- | --- |
-| Guest browsing | Done | Published jobs and job detail (criterion names only) without logging in (D4, D35); company pages need a login. |
-| Authentication and consent | Partial | Register as seeker or company with privacy and AI consent, login with HttpOnly session cookies (15 min access token renewed by a 7-day refresh token, log out of all devices; Argon2id passwords), re-consent screen, seeker can withdraw AI consent. Gap: the privacy consent's retention period is still "to be confirmed" |
-| Company profile | Done | Name, intro, 인재상 (talent profile), running projects (shown on the public company page and usable as context for AI JD drafts) |
-| Job postings | Done | Draft → published → closed; after publishing only the deadline, location and salary note can change. AI drafts a JD for a draft job and suggests criteria from the JD |
-| Criteria and weights | Done | Per-job criteria (max 10, integer weights summing to 100), live guardrail that blocks discriminatory criteria and names the law that forbids them |
-| CV analysis | Done | Upload a text PDF (≤ 5 pages, ≤ 5 MB); PII is masked; skills, education, experience, projects and certificates are extracted; the seeker edits and confirms (each save is a new version); AI self-check of the CV (strengths, improvements) |
-| Applicant evaluation | Done | Apply → background scoring → recruiter sees applicants ranked by Fit with per-criterion score, evidence and comment, with quick filters. Weight edits re-rank without new AI calls |
-| Recruiter workflow | Done | Status changes (검토 전 submitted, 서류 검토 reviewing, 면접 예정 interview, 보류 on hold, 합격 passed, 불합격 rejected) happen only when the recruiter clicks |
-| Preferences and talent-pool opt-in | Done | Seeker sets desired locations, employment types and role keywords (희망 조건, preferences) and can opt in to the talent pool (D15) |
-| Job recommendation | Done | AI 매칭 (AI Matches): jobs that match the seeker's preferences and the job's criteria, shown with a match score and band (Strong match / Good match / Possible match), category scores and the preference score; the job list and job detail show scores that already exist. A seeker with no preferences is told how that counts in the score, with a link to set them (D46) |
-| Job preparation | Done | 취업 준비 (Job preparation): skills the job asks for that the CV lacks, with a learning plan, and interview practice questions |
-| Talent recommendation | Done | Companies see anonymous opted-in seekers per published job and send offers; contact details only after the seeker accepts |
-| Practice interview (voice & avatar) | Done | Live voice & Simli AI avatar mock interviews via LiveKit, masked transcripts, and rubric-backed feedback |
-| `docker compose up` | Done | Starts the database, migrations + demo seed, backend, scoring `worker`, interview `retention` job and frontend (plus optional `agent` in the `voice` profile) |
-
-## Known limitations
-
-- **Scoring runs inside the backend process outside Compose**: Compose scores in its `worker` service (`EVALUATION_QUEUE_MODE=worker`), but the code default `inline` (a backend started by hand) still uses `BackgroundTasks`, where a restart leaves evaluations `pending` until they are re-queued (D18, issue 6).
-- **Rate limits are partial**: daily limits and per-route rate limits cover the costly routes (D103), but there is no general rate limit on every route that can call the LLM (issue 22).
-- **Name masking is best effort**: the seeker's own name and its spellings, labeled name lines and the name at the top of the CV are masked; other people's unlabeled names are not (D39, issue 33).
-- **Public dev secrets**: the built-in dev secrets are in the repository; with `APP_ENV=production` the backend refuses to start on one, otherwise it only warns (D126). Change `JWT_SECRET_KEY` and `TALENT_ID_SECRET` before sharing a deployment (issue 34).
-- **The privacy consent states no retention period yet**: it says "to be confirmed".
-- **Not deployed**: the demo runs locally with Docker Compose only (D7).
-- **LLM mode quality is measured offline only**, on the 12 synthetic cases of `data/eval/scoring_cases.json` (`scripts/run_eval.py`, reports in `data/eval/baselines/`), not on real CVs.
-
-Every known issue with its status: [PROJECT_DOCUMENTATION.md §11](PROJECT_DOCUMENTATION.md#11-known-issues-and-risks).
-
-## How it works
-
-Rule-based scorers grade each company-defined criterion on the PII-masked CV text and quote the line they used as evidence; an LLM rubric (`AI_MODE=llm`, the demo default) handles judgment criteria such as projects, with every quote checked against the CV. Fit is the weighted average of the criterion scores. Job recommendation combines Fit with Pref, how well the job matches the seeker's preferences, and shows seekers their match score, band, preference score, and unweighted category scores (never company weights). Details: [How CareerSync works](docs/explanation/how-it-works.md) (flows, architecture, scoring rules) and [Privacy and legal](docs/explanation/privacy-and-legal.md) (masking, consent, the discriminatory-criteria guardrail).
-
-## Tech stack
+Rule-based scorers grade each criterion on the masked CV text; judgment criteria, such as projects, use an LLM rubric when `AI_MODE=llm`. Fit is the weighted average of the criterion scores. Read more in [How CareerSync works](docs/explanation/how-it-works.md) and [Privacy and legal](docs/explanation/privacy-and-legal.md).
 
 | Layer | Technologies |
 | --- | --- |
@@ -132,50 +104,65 @@ Rule-based scorers grade each company-defined criterion on the PII-masked CV tex
 | Auth | JWT (PyJWT) · Argon2id |
 | Infrastructure | Docker Compose (full demo: database, backend, scoring worker, interview retention job, frontend, optional `agent` voice service) · Docker (PostgreSQL only, for the manual setup) · GitHub Actions (CI) |
 
-## Documentation
-
-Start at the [documentation map](docs/index.md). The main documents:
-
-| Document | What it is for |
-| --- | --- |
-| [Run with Docker Compose](docs/how-to/run-with-docker.md) | Start the full demo with one command |
-| [Run locally](docs/how-to/run-locally.md) | Manual setup, `.env`, demo accounts, tests, command reference |
-| [Troubleshooting](docs/how-to/troubleshooting.md) | Fixes for common setup and runtime errors |
-| [How CareerSync works](docs/explanation/how-it-works.md) | User flows, architecture, how scoring works |
-| [Privacy and legal](docs/explanation/privacy-and-legal.md) | What the LLM sees, consent, the guardrail, the laws |
-| [PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md) | Technical reference: database, API (§4.1), frontend, AI, configuration, known issues, glossary |
-| [docs/DECISIONS.md](docs/DECISIONS.md) | Product rules, scope and open questions (source of truth) |
-| [docs/decisions-log.md](docs/decisions-log.md) | Original text of every decision (history) |
-| [DESIGN.md](DESIGN.md) · [PRODUCT.md](PRODUCT.md) | Design system and product context for the frontend |
-| [SECURITY.md](SECURITY.md) | Security vulnerability reporting and privacy boundaries |
-
-API request and response schemas as implemented: Swagger at http://localhost:8000/docs while the backend runs.
-
-## Repository layout
+## Project structure
 
 | Folder | Contents |
 | --- | --- |
-| `backend/` | FastAPI app, models, services, Alembic migrations and API tests (including the doc-drift guards) |
-| `ai/` | Parsing, PII masking, embeddings, scoring, guardrails, LLM client and prompts; never imports the backend |
-| `frontend/` | React + TypeScript + Vite app (UI in English, Korean and Vietnamese) |
-| `interview_agent/` | LiveKit voice & Simli avatar practice-interview worker and developer client |
+| `backend/` | FastAPI app, models, services, Alembic migrations and API tests |
+| `ai/` | Parsing, PII masking, embeddings, scoring, guardrails, LLM client and prompts |
+| `frontend/` | React + TypeScript + Vite app |
+| `interview_agent/` | LiveKit voice and avatar worker for practice interviews |
 | `data/` | Blocklists, skill dictionary, learning resources and the synthetic demo CV |
-| `scripts/` | Demo seed, demo CV builder, Compose init and an end-to-end smoke test |
-| `docs/` | How-to guides, explanations, decisions and source PDFs |
-| `.github/` | CI workflow, issue/PR templates and Dependabot |
+| `scripts/` | Demo seed, evaluation, maintenance and smoke-test scripts |
+| `docs/` | How-to guides, explanations and product decisions |
 
-The full tree, file by file: [PROJECT_DOCUMENTATION.md §8](PROJECT_DOCUMENTATION.md#8-files-and-folders).
+## Documentation
 
-## Scope
+| Document | What it is for |
+| --- | --- |
+| [Documentation map](docs/index.md) | Every guide and reference |
+| [Run with Docker Compose](docs/how-to/run-with-docker.md) · [Run locally](docs/how-to/run-locally.md) | Setup, configuration and tests |
+| [Technical reference](PROJECT_DOCUMENTATION.md) | Database, API, AI, configuration and known issues |
+| [Product decisions](docs/DECISIONS.md) | Product rules, scope and open questions |
+| [Design system](DESIGN.md) | Colors, typography and components of the frontend |
+| [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md) | Development workflow and vulnerability reporting |
 
-**Assumptions:** Universal JD analysis (occupation-independent criteria extraction) · UI in English (default), Korean and Vietnamese · 1 recruiter account = 1 company · text-based PDF CVs (≤ 5 MB, ≤ 5 pages) · synthetic demo data.
+The API is documented in Swagger at http://localhost:8000/docs while the backend runs.
 
-What is required for the demo, what is in product scope and what is out of scope: [docs/DECISIONS.md §1](docs/DECISIONS.md#1-demo-scope). Performance targets for the demo are proposed but not measured yet: [Q27](docs/DECISIONS.md#32-undecided-scope).
+## Testing
 
-## Development
+```bash
+pytest                                # repository root; no database, network or API key needed
+cd frontend && npm test && npm run build
+```
 
-Run `pytest` from the repository root (no database, network or API key needed); it includes the doc-drift guards in `backend/tests/docs/`, which also run in CI. For frontend changes, also run `npm run lint`, `npm run format:check`, `npm test` and `npm run build` in `frontend/`. Doc rules and commit style: [CONTRIBUTING.md](CONTRIBUTING.md); details: [Run locally §9](docs/how-to/run-locally.md#9-run-the-tests).
+CI also runs linting, end-to-end browser tests, dependency audits and Docker image builds. See [CONTRIBUTING.md](CONTRIBUTING.md).
+
+## Project status
+
+CareerSync is a working prototype that runs locally with Docker Compose. It is not deployed. Known limitations:
+
+- **Scoring runs inside the backend process outside Compose**: Compose scores in its `worker` service (`EVALUATION_QUEUE_MODE=worker`), but the code default `inline` (a backend started by hand) still uses `BackgroundTasks`, where a restart leaves evaluations `pending` until they are re-queued (D18, issue 6).
+- **Rate limits are partial**: daily limits and per-route rate limits cover the costly routes (D103), but there is no general rate limit on every route that can call the LLM (issue 22).
+- **Name masking is best effort**: the seeker's own name and its spellings, labeled name lines and the name at the top of the CV are masked; other people's unlabeled names are not (D39, issue 33).
+- **Public dev secrets**: the built-in dev secrets are in the repository; with `APP_ENV=production` the backend refuses to start on one, otherwise it only warns (D126). Change `JWT_SECRET_KEY` and `TALENT_ID_SECRET` before sharing a deployment (issue 34).
+- **The privacy consent states no retention period yet**: it says "to be confirmed".
+- **LLM mode quality is measured offline only**, on the 12 synthetic cases of `data/eval/scoring_cases.json` (`scripts/run_eval.py`, reports in `data/eval/baselines/`), not on real CVs.
+
+Every known issue with its status: [PROJECT_DOCUMENTATION.md §11](PROJECT_DOCUMENTATION.md#11-known-issues-and-risks).
+
+## 한국어 요약
+
+CareerSync는 기업이 직접 정한 평가 기준 하나로 지원자 평가와 공고 추천을 함께 처리하는 채용 매칭 플랫폼입니다.
+
+- **기업**: 공고마다 평가 기준과 가중치를 정하면, 지원자를 적합도 순으로 보고 기준별 점수와 근거(이력서에서 인용한 문장)를 확인할 수 있습니다. 차별적인 기준은 입력 단계에서 차단됩니다.
+- **구직자**: 이력서(PDF)를 올리고 희망 조건을 정하면 추천 공고를 적합도 점수 및 구간(매우 적합 / 적합 / 참고)과 함께 받고, 취업 준비 화면에서 부족한 역량의 학습 계획과 면접 연습 질문을 볼 수 있습니다. 기업의 평가 가중치는 공개되지 않습니다.
+- **인재 추천**: 인재풀 공개에 동의한 구직자만 익명으로 기업에 보이며, 구직자가 제안을 수락한 뒤에만 연락처가 공개됩니다.
+- **AI는 합격·불합격을 결정하지 않습니다.** 지원 상태는 채용 담당자가 직접 변경할 때만 바뀝니다.
+- 이메일, 전화번호, 본인 이름(가능한 범위에서) 등 개인정보는 LLM에 보내기 전에 가립니다. 데모 기본값은 Groq LLM(`AI_MODE=llm`)이며, `AI_MODE=rules`로 설정하면 규칙 기반 폴백으로 동작합니다.
+
+숭실대학교 캡스톤 프로젝트이며, 로컬에서 실행하는 데모용 프로토타입입니다.
 
 ## Acknowledgements
 
-Soongsil University Capstone.
+Built as a Capstone Design project at Soongsil University.

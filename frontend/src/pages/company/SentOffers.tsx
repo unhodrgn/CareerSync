@@ -52,7 +52,7 @@ export function SentOffersBoard({ showHeader = false }: { showHeader?: boolean }
     <div className={w.page}>
       {showHeader && (
         <div className={w.rowBetween} style={{ gap: 12 }}>
-          <p style={{ margin: 0, fontSize: 13.5, color: 'var(--ds-muted)' }}>{t('sent.lead')}</p>
+          <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>{t('sent.lead')}</p>
           {state.status === 'ok' && state.data.length > 0 && <span className={w.pillMetaGray}>{state.data.length}</span>}
         </div>
       )}
@@ -91,8 +91,12 @@ export function SentOffersBoard({ showHeader = false }: { showHeader?: boolean }
                 <SendIcon width={20} height={20} />
               </span>
               <div style={{ display: 'grid', gap: 4, maxWidth: 440 }}>
-                <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700, color: 'var(--ds-ink)' }}>{t('sent.empty.title')}</h2>
-                <p style={{ margin: 0, fontSize: 13, color: 'var(--ds-muted)', lineHeight: 1.55 }}>{t('sent.empty.body')}</p>
+                <h2 style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700, color: 'var(--ds-ink)' }}>
+                  {t('sent.empty.title')}
+                </h2>
+                <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)', lineHeight: 1.55 }}>
+                  {t('sent.empty.body')}
+                </p>
               </div>
               {showHeader && (
                 <Link to={paths.company.candidates} className={w.btnInk} style={{ marginTop: 4 }}>
@@ -162,7 +166,9 @@ function OfferRow({
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, minWidth: 0, flex: '1 1 220px' }}>
           <CandidateAvatar seed={o.anonymous_id} />
           <div style={{ minWidth: 0, display: 'grid', gap: 2 }}>
-            <strong style={{ fontSize: 14.5, color: 'var(--ds-ink)' }}>{o.anonymous_id}</strong>
+            <strong style={{ fontSize: 14.5, color: 'var(--ds-ink)', fontVariantNumeric: 'tabular-nums slashed-zero' }}>
+              {o.anonymous_id}
+            </strong>
             {o.job_id && o.job_title ? (
               <Link
                 to={generatePath(paths.company.applicants, {
@@ -192,7 +198,7 @@ function OfferRow({
         <div style={{ display: 'flex', alignItems: 'center', gap: 12, flexWrap: 'wrap' }}>
           <div style={{ display: 'grid', justifyItems: 'end', gap: 4 }}>
             <StatusPill tone={OFFER_TONE[o.status]}>{t(`offerStatus.${o.status}`)}</StatusPill>
-            <span style={{ fontSize: 12, color: 'var(--ds-muted)', fontVariantNumeric: 'tabular-nums' }}>
+            <span style={{ fontSize: 12, color: 'var(--ds-muted)', fontVariantNumeric: 'tabular-nums slashed-zero' }}>
               {formatDate(o.created_at)} ·{' '}
               {o.responded_at && (o.status === 'accepted' || o.status === 'rejected')
                 ? t('sent.responded', { date: formatDate(o.responded_at) })
@@ -228,7 +234,7 @@ function OfferRow({
             gap: 8,
           }}
         >
-          <strong style={{ fontSize: 13.5, color: 'var(--color-danger)' }}>{t('sent.cancelConfirm')}</strong>
+          <strong style={{ fontSize: 'var(--ds-text-body)', color: 'var(--color-danger)' }}>{t('sent.cancelConfirm')}</strong>
           {error != null && <InlineError>{errorText(error)}</InlineError>}
           <div style={{ display: 'flex', gap: 8 }}>
             <button type="button" className={`${w.btnDanger} ${w.btnSm}`} disabled={busy} onClick={cancel}>
@@ -254,7 +260,7 @@ function OfferRow({
                 padding: '10px 14px',
                 borderRadius: 10,
                 background: 'var(--ds-sunken)',
-                fontSize: 13,
+                fontSize: 'var(--ds-text-body)',
                 color: 'var(--ds-ink-2)',
               }}
             >
@@ -264,7 +270,7 @@ function OfferRow({
           {o.candidate ? (
             <AnonymousFacts profile={o.candidate} />
           ) : (
-            <p style={{ margin: 0, fontSize: 12.5, color: 'var(--ds-muted)' }}>{t('sent.notPublic')}</p>
+            <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>{t('sent.notPublic')}</p>
           )}
         </div>
       </details>

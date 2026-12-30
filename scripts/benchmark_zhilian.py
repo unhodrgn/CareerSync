@@ -4,7 +4,7 @@
     python scripts/benchmark_zhilian.py score --mode rules
     AI_MODE=llm python scripts/benchmark_zhilian.py score --mode llm [--limit 30]   # --limit: a balanced sample
 
-The dataset is local only and never committed (Long's decision in CLAUDE.md). `translate` turns the Chinese texts of the
+The dataset is local only and never committed. `translate` turns the Chinese texts of the
 300 labelled pairs of test_classification_data.jsonl into English through the production LLM client and caches one
 file per text under dataset/translated/en/, so a rerun only does what is missing. `score` runs every pair through the
 production pipeline (JD analysis as jd_service does it -> criteria; CV -> mask_pii -> structure_cv -> score_candidate;

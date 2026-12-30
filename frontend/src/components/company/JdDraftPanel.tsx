@@ -184,9 +184,7 @@ export default function JdDraftPanel({ jobId, onApply, onClose }: { jobId: numbe
               <ul className={ui.list}>
                 {draft.dropped.map((x, i) => (
                   <li key={i} className={ui.listRow}>
-                    <span className={ui.body} style={{ fontSize: 13 }}>
-                      {x.text}
-                    </span>
+                    <span className={ui.body}>{x.text}</span>
                     <span className={ui.categoryText}>{x.reason}</span>
                   </li>
                 ))}

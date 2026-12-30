@@ -30,7 +30,7 @@ export default function CompanyBlock({ company, standalone = false }: { company:
             {company.projects.map((p) => (
               <li key={p.id} className={s.project}>
                 <span className={s.projectName}>{p.name}</span>
-                {p.description && <p className={ui.caption}>{p.description}</p>}
+                {p.description && <p className={ui.body}>{p.description}</p>}
                 {p.techs.length > 0 && (
                   <span className={s.tagRow}>
                     {p.techs.map((x) => (

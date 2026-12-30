@@ -35,7 +35,7 @@ export default function ReviewResult({ review }: { review: CvReviewOut }) {
   return (
     <AiBox className={ui.reveal}>
       <AiNotice notice={review.notice} method={review.method} inBox />
-      {review.limited && <p className={ui.caption}>{t('common.limited')}</p>}
+      {review.limited && <p className={ui.body}>{t('common.limited')}</p>}
       <div className={s.reviewCols}>
         <section className={s.reviewCol} aria-labelledby="review-strengths">
           <h3 id="review-strengths" className={s.reviewColTitle}>

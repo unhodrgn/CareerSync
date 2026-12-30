@@ -32,7 +32,7 @@ export function TextField({
   trailing,
 }: TextFieldProps) {
   const id = useId();
-  const hintId = hint ? `${id}-hint` : undefined;
+  const hintId = hint && !error ? `${id}-hint` : undefined;
   const errorId = error ? `${id}-error` : undefined;
   return (
     <div className={styles.field}>
@@ -55,17 +55,21 @@ export function TextField({
         />
         {trailing}
       </div>
-      {error && (
-        <p id={errorId} className={styles.error}>
-          <AlertIcon width={14} height={14} />
-          <span>{error}</span>
-        </p>
-      )}
-      {hint && (
-        <p id={hintId} className={styles.hint}>
-          {hint}
-        </p>
-      )}
+      {/* Always one line high: an error takes the hint's place, so the form does not move */}
+      <div className={styles.message}>
+        {error ? (
+          <p id={errorId} className={styles.error}>
+            <AlertIcon width={14} height={14} />
+            <span>{error}</span>
+          </p>
+        ) : (
+          hint && (
+            <p id={hintId} className={styles.hint}>
+              {hint}
+            </p>
+          )
+        )}
+      </div>
     </div>
   );
 }
@@ -182,7 +186,14 @@ export function FormAlert({ tone, children }: { tone: 'error' | 'notice'; childr
 
 export function SubmitButton({ busy, label, busyLabel }: { busy: boolean; label: string; busyLabel: string }) {
   return (
-    <button type="submit" className={styles.submit} disabled={busy} aria-busy={busy || undefined}>
+    <button
+      type="submit"
+      className={styles.submit}
+      disabled={busy}
+      aria-busy={busy || undefined}
+      // Keeps the field focused until the click lands: its blur error could move the button away from under the pointer
+      onMouseDown={(e) => e.preventDefault()}
+    >
       {busy && <span className={styles.spinner} aria-hidden="true" />}
       {busy ? busyLabel : label}
     </button>

@@ -32,7 +32,7 @@
   background: var(--ds-surface);
   color: var(--ds-ink);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 16px;
   font-weight: 500;
 }
 .pickerSwap {
@@ -120,7 +120,7 @@
 }
 .table tbody th p {
   margin: 4px 0;
-  font-size: 14px;
+  font-size: var(--ds-text-body);
   font-weight: 400;
 }
 .mobileName {
@@ -129,11 +129,14 @@
 .evidence {
   display: grid;
   gap: 8px;
-  font-size: 13px;
+  font-size: var(--ds-text-body);
 }
 .evidence strong {
   color: var(--ds-ink-2);
   font-size: 12px;
+}
+.evidence p strong {
+  font-size: inherit;
 }
 .evidence p {
   margin: 3px 0 0;
@@ -210,7 +213,7 @@
 }
 .impactIntro {
   padding-top: 10px;
-  font-size: 14px;
+  font-size: var(--ds-text-body);
 }
 .impactTable {
   width: 100%;
@@ -310,7 +313,7 @@
   scroll-margin-top: 14px;
 }
 .table tr[id]:focus {
-  outline: 2px solid var(--ds-ring);
+  outline: 2px solid var(--ds-focus);
   outline-offset: -2px;
 }
 
