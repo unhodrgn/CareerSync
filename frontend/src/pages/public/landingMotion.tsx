@@ -28,14 +28,14 @@ export function LandingMotionProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Fades, lifts and un-blurs its children once they scroll into view. */
+/** Fades and lifts its children once they scroll into view. */
 export function Reveal({ children, className, delay = 0, id }: { children: ReactNode; className?: string; delay?: number; id?: string }) {
   return (
     <m.div
       id={id}
       className={className}
-      initial={{ opacity: 0, y: 36, filter: 'blur(8px)' }}
-      whileInView={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+      initial={{ opacity: 0, y: 36 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.8, delay, ease: EASE_OUT }}
     >
@@ -44,29 +44,31 @@ export function Reveal({ children, className, delay = 0, id }: { children: React
   );
 }
 
-/** Shows a short text word by word on mount (hero) or when it scrolls into view. */
-export function WordReveal({ text, onView = false }: { text: string; onView?: boolean }) {
+/** Fades a short text in as one piece while its words rise one after another, on mount (hero) or when it scrolls into view. */
+export function WordReveal({ text, onView = false, className }: { text: string; onView?: boolean; className?: string }) {
   const words = text.split(' ');
-  const shown = { opacity: 1, y: 0, filter: 'blur(0px)' };
   return (
-    <>
+    <m.span
+      className={className}
+      initial="hidden"
+      {...(onView ? { whileInView: 'shown', viewport: { once: true, amount: 0.6 } } : { animate: 'shown' })}
+      variants={{ hidden: { opacity: 0 }, shown: { opacity: 1, transition: { duration: 0.9, ease: EASE_OUT } } }}
+    >
       {words.map((word, idx) => (
         <m.span
           key={`${word}-${idx}`}
           className={s.word}
-          initial={{ opacity: 0, y: '0.4em', filter: 'blur(10px)' }}
-          {...(onView ? { whileInView: shown, viewport: { once: true, amount: 0.6 } } : { animate: shown })}
-          transition={{ duration: 0.7, delay: 0.08 * idx, ease: EASE_OUT }}
+          variants={{ hidden: { y: '0.4em' }, shown: { y: 0, transition: { duration: 0.7, delay: 0.04 * idx, ease: EASE_OUT } } }}
         >
           {word}
         </m.span>
       ))}
-    </>
+    </m.span>
   );
 }
 
 function FillWord({ word, progress, range }: { word: string; progress: MotionValue<number>; range: [number, number] }) {
-  const opacity = useTransform(progress, range, [0.22, 1]);
+  const opacity = useTransform(progress, range, [0.5, 1]);
   return (
     <m.span className={s.word} style={{ opacity }}>
       {word}
@@ -74,7 +76,7 @@ function FillWord({ word, progress, range }: { word: string; progress: MotionVal
   );
 }
 
-/** Colours a heading in word by word as it moves up through the viewport. */
+/** Colours a heading in word by word as it moves up through the viewport; it starts dimmed but readable (3:1). */
 export function ScrollFillText({ text }: { text: string }) {
   const ref = useRef<HTMLSpanElement>(null);
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 0.9', 'start 0.4'] });
@@ -91,6 +93,7 @@ export function ScrollFillText({ text }: { text: string }) {
 /** Counts the leading number of `value` up from 0 when it scrolls into view ("2 of 3" counts the 2). */
 export function CountUp({ value }: { value: string }) {
   const ref = useRef<HTMLSpanElement>(null);
+  const reduce = useReducedMotion();
   const inView = useInView(ref, { once: true, amount: 0.6 });
   const match = /^(\d+)(.*)$/.exec(value);
   const hasNumber = match !== null;
@@ -101,9 +104,9 @@ export function CountUp({ value }: { value: string }) {
 
   useEffect(() => {
     if (!hasNumber || !inView) return;
-    const controls = animate(count, target, { duration: 1.4, ease: EASE_OUT });
+    const controls = animate(count, target, { duration: reduce ? 0 : 1.4, ease: EASE_OUT });
     return () => controls.stop();
-  }, [inView, target, count, hasNumber]);
+  }, [inView, target, count, hasNumber, reduce]);
 
   if (!match) return <span>{value}</span>;
   return (
@@ -132,9 +135,9 @@ export function WordCycler({ words, interval = 2200 }: { words: string[]; interv
           key={word}
           className={s.cyclerWord}
           data-tone={index}
-          initial={{ opacity: 0, y: 28, filter: 'blur(8px)' }}
-          animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-          exit={{ opacity: 0, y: -28, filter: 'blur(8px)' }}
+          initial={{ opacity: 0, y: 28 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -28 }}
           transition={{ duration: 0.45, ease: EASE_OUT }}
         >
           <span className={s.cyclerFace}>{word}</span>
@@ -182,10 +185,11 @@ export function TiltCard({ children, className }: { children: ReactNode; classNa
 /** Moves its child a little slower than the page as it scrolls by. */
 export function Parallax({ children, className, distance = 48 }: { children: ReactNode; className?: string; distance?: number }) {
   const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], [distance, -distance]);
   return (
-    <m.div ref={ref} className={className} style={{ y }}>
+    <m.div ref={ref} className={className} style={reduce ? undefined : { y }}>
       {children}
     </m.div>
   );
@@ -194,11 +198,20 @@ export function Parallax({ children, className, distance = 48 }: { children: Rea
 /** Decorative full-width photo behind a section; it drifts a little slower than the page. */
 export function Backdrop({ src, className, eager = false }: { src: string; className?: string; eager?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
   const y = useTransform(scrollYProgress, [0, 1], ['-5%', '5%']);
   return (
     <div ref={ref} className={`${s.backdrop} ${className ?? ''}`} aria-hidden="true">
-      <m.img src={src} alt="" style={{ y }} loading={eager ? 'eager' : 'lazy'} decoding="async" />
+      <m.img
+        src={src}
+        alt=""
+        width={1600}
+        height={900}
+        style={reduce ? undefined : { y }}
+        loading={eager ? 'eager' : 'lazy'}
+        decoding="async"
+      />
     </div>
   );
 }
@@ -219,6 +232,8 @@ export function DriftingCloud({
     <m.img
       src={src}
       alt=""
+      width={960}
+      height={498}
       aria-hidden="true"
       className={className}
       animate={{ x: [0, distance, 0] }}
@@ -230,6 +245,7 @@ export function DriftingCloud({
 /** Rises, straightens and grows the hero preview as the page scrolls toward it. */
 export function HeroRise({ children, className }: { children: ReactNode; className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'start 0.25'] });
   const scale = useTransform(scrollYProgress, [0, 1], [0.9, 1]);
   const rotateX = useTransform(scrollYProgress, [0, 1], [18, 0]);
@@ -238,7 +254,7 @@ export function HeroRise({ children, className }: { children: ReactNode; classNa
     <m.div
       ref={ref}
       className={className}
-      style={{ scale, rotateX, y, transformPerspective: 1400 }}
+      style={reduce ? undefined : { scale, rotateX, y, transformPerspective: 1400 }}
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       transition={{ duration: 0.9, delay: 0.5, ease: EASE_OUT }}

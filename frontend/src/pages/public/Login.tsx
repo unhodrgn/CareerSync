@@ -48,9 +48,9 @@ export default function Login() {
       if (error instanceof ApiError && error.code === 'INVALID_CREDENTIALS') {
         // Same message for an unknown email and a wrong password (backend auth_service.authenticate)
         setFormError(t('auth.error.credentials'));
-        setPassword('');
         setSubmitted(false);
         passwordRef.current?.focus();
+        passwordRef.current?.select();
       } else if (error instanceof ApiError && error.code === 'NETWORK') {
         setFormError(t('auth.error.network'));
       } else if (error instanceof ApiError && error.code === 'VALIDATION') {

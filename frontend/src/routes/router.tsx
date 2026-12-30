@@ -7,7 +7,7 @@ import { Loading } from '@/components/common/States';
 import CompanyLayout from '@/components/layout/CompanyLayout';
 import PublicLayout from '@/components/layout/PublicLayout';
 import SeekerLayout from '@/components/layout/SeekerLayout';
-import { useLocale } from '@/i18n';
+import { useLocale, type MessageKey } from '@/i18n';
 import Home from '@/pages/public/Home';
 import { paths } from './paths';
 import type { RouteHandle } from './title';
@@ -48,7 +48,7 @@ const withSuspense = (node: ReactElement) => (
   </Suspense>
 );
 
-const title = (key: NonNullable<RouteHandle['title']>): RouteHandle => ({ title: key });
+const page = (title: MessageKey, description: MessageKey): RouteHandle => ({ title, description });
 
 const pageError = <RouteError inShell />;
 const standaloneError = <RouteError />;
@@ -57,18 +57,23 @@ export const router = createBrowserRouter([
   {
     element: <PublicLayout />,
     children: [
-      { path: paths.home, element: <LocalePage element={<Home />} /> },
-      { path: paths.login, element: withSuspense(<Login />), handle: title('page.public.login.title'), errorElement: standaloneError },
+      { path: paths.home, element: <LocalePage element={<Home />} />, handle: page('landingSaas.hero.title', 'meta.home') },
+      {
+        path: paths.login,
+        element: withSuspense(<Login />),
+        handle: page('page.public.login.title', 'meta.login'),
+        errorElement: standaloneError,
+      },
       {
         path: paths.register,
         element: withSuspense(<Register />),
-        handle: title('page.public.register.title'),
+        handle: page('page.public.register.title', 'meta.register'),
         errorElement: standaloneError,
       },
       {
         element: <RequireRole />,
         errorElement: standaloneError,
-        children: [{ path: paths.consent, element: withSuspense(<Consent />), handle: title('page.public.consent.title') }],
+        children: [{ path: paths.consent, element: withSuspense(<Consent />), handle: page('page.public.consent.title', 'meta.consent') }],
       },
     ],
   },
@@ -79,12 +84,16 @@ export const router = createBrowserRouter([
       {
         errorElement: pageError,
         children: [
-          { path: paths.jobs, element: withSuspense(<BrowseJobs />), handle: title('page.public.jobList.title') },
-          { path: paths.jobDetail, element: withSuspense(<JobDetail />), handle: title('page.public.jobDetail.title') },
+          { path: paths.jobs, element: withSuspense(<BrowseJobs />), handle: page('page.public.jobList.title', 'meta.jobs') },
+          { path: paths.jobDetail, element: withSuspense(<JobDetail />), handle: page('page.public.jobDetail.title', 'meta.job') },
           {
             element: <RequireRole />,
             children: [
-              { path: paths.companyPublic, element: withSuspense(<CompanyPublic />), handle: title('page.public.companyPublic.title') },
+              {
+                path: paths.companyPublic,
+                element: withSuspense(<CompanyPublic />),
+                handle: page('page.public.companyPublic.title', 'meta.company'),
+              },
             ],
           },
         ],
@@ -101,24 +110,36 @@ export const router = createBrowserRouter([
           {
             errorElement: pageError,
             children: [
-              { path: paths.seeker.recommended, element: withSuspense(<Dashboard />), handle: title('m6.nav.dashboard') },
-              { path: paths.seeker.jobs, element: withSuspense(<RecommendedJobs />), handle: title('m6.nav.aiJobs') },
-              { path: paths.seeker.interviews, element: withSuspense(<SeekerInterviews />), handle: title('page.seeker.interviews.title') },
-              { path: paths.seeker.cv, element: withSuspense(<Cv />), handle: title('m6.nav.aiCvAnalysis') },
-              { path: paths.seeker.applications, element: withSuspense(<Applications />), handle: title('page.seeker.applications.title') },
-              { path: paths.seeker.offers, element: withSuspense(<Offers />), handle: title('page.seeker.offers.title') },
+              { path: paths.seeker.recommended, element: withSuspense(<Dashboard />), handle: page('m6.nav.dashboard', 'meta.sDashboard') },
+              { path: paths.seeker.jobs, element: withSuspense(<RecommendedJobs />), handle: page('m6.nav.aiJobs', 'meta.sJobs') },
+              {
+                path: paths.seeker.interviews,
+                element: withSuspense(<SeekerInterviews />),
+                handle: page('page.seeker.interviews.title', 'meta.sInterviews'),
+              },
+              { path: paths.seeker.cv, element: withSuspense(<Cv />), handle: page('m6.nav.aiCvAnalysis', 'meta.sCv') },
+              {
+                path: paths.seeker.applications,
+                element: withSuspense(<Applications />),
+                handle: page('page.seeker.applications.title', 'meta.sApplications'),
+              },
+              { path: paths.seeker.offers, element: withSuspense(<Offers />), handle: page('page.seeker.offers.title', 'meta.sOffers') },
               {
                 path: paths.seeker.preferences,
                 element: withSuspense(<Settings initialTab="preferences" />),
-                handle: title('page.seeker.preferences.title'),
+                handle: page('page.seeker.preferences.title', 'meta.sPreferences'),
               },
               {
                 path: paths.seeker.account,
                 element: withSuspense(<Settings initialTab="account" />),
-                handle: title('page.seeker.account.title'),
+                handle: page('page.seeker.account.title', 'meta.sAccount'),
               },
-              { path: paths.seeker.settings, element: withSuspense(<Settings />), handle: title('page.seeker.settings.title') },
-              { path: paths.seeker.jobPrep, element: withSuspense(<JobPrep />), handle: title('page.seeker.jobPrep.title') },
+              {
+                path: paths.seeker.settings,
+                element: withSuspense(<Settings />),
+                handle: page('page.seeker.settings.title', 'meta.sSettings'),
+              },
+              { path: paths.seeker.jobPrep, element: withSuspense(<JobPrep />), handle: page('page.seeker.jobPrep.title', 'meta.sPrep') },
             ],
           },
         ],
@@ -135,29 +156,53 @@ export const router = createBrowserRouter([
           {
             errorElement: pageError,
             children: [
-              { path: paths.company.jobs, element: withSuspense(<CompanyJobList />), handle: title('m6.nav.dashboard') },
-              { path: paths.company.candidates, element: withSuspense(<AiCandidates />), handle: title('m6.nav.talentPool') },
+              { path: paths.company.jobs, element: withSuspense(<CompanyJobList />), handle: page('m6.nav.dashboard', 'meta.cDashboard') },
+              {
+                path: paths.company.candidates,
+                element: withSuspense(<AiCandidates />),
+                handle: page('m6.nav.talentPool', 'meta.cTalentPool'),
+              },
               {
                 path: paths.company.interviews,
                 element: withSuspense(<CompanyInterviews />),
-                handle: title('page.company.interviews.title'),
+                handle: page('page.company.interviews.title', 'meta.cInterviews'),
               },
-              { path: paths.company.candidatesList, element: withSuspense(<Applicants />), handle: title('m6.nav.candidates') },
-              { path: paths.company.criteria, element: withSuspense(<JobEditor />), handle: title('page.company.criteria.title') },
-              { path: paths.company.jobNew, element: withSuspense(<JobEditor />), handle: title('page.company.jobEditor.title') },
-              { path: paths.company.jobEdit, element: withSuspense(<JobEditor />), handle: title('jobTabs.edit') },
-              { path: paths.company.applicantComparison, element: withSuspense(<ApplicantComparison />), handle: title('compare.title') },
-              { path: paths.company.applicants, element: withSuspense(<Applicants />), handle: title('page.company.applicants.title') },
-              { path: paths.company.talent, element: withSuspense(<Talent />), handle: title('page.company.talent.title') },
+              {
+                path: paths.company.candidatesList,
+                element: withSuspense(<Applicants />),
+                handle: page('m6.nav.candidates', 'meta.cCandidates'),
+              },
+              {
+                path: paths.company.criteria,
+                element: withSuspense(<JobEditor />),
+                handle: page('page.company.criteria.title', 'meta.cCriteria'),
+              },
+              {
+                path: paths.company.jobNew,
+                element: withSuspense(<JobEditor />),
+                handle: page('page.company.jobEditor.title', 'meta.cJobNew'),
+              },
+              { path: paths.company.jobEdit, element: withSuspense(<JobEditor />), handle: page('jobTabs.edit', 'meta.cJobEdit') },
+              {
+                path: paths.company.applicantComparison,
+                element: withSuspense(<ApplicantComparison />),
+                handle: page('compare.title', 'meta.cCompare'),
+              },
+              {
+                path: paths.company.applicants,
+                element: withSuspense(<Applicants />),
+                handle: page('page.company.applicants.title', 'meta.cApplicants'),
+              },
+              { path: paths.company.talent, element: withSuspense(<Talent />), handle: page('page.company.talent.title', 'meta.cTalent') },
               {
                 path: paths.company.offers,
                 element: withSuspense(<AiCandidates initialTab="offers" />),
-                handle: title('page.company.sentOffers.title'),
+                handle: page('page.company.sentOffers.title', 'meta.cOffers'),
               },
               {
                 path: paths.company.profile,
                 element: withSuspense(<CompanyProfile />),
-                handle: title('page.company.companyProfile.title'),
+                handle: page('page.company.companyProfile.title', 'meta.cProfile'),
               },
             ],
           },
@@ -165,5 +210,5 @@ export const router = createBrowserRouter([
       },
     ],
   },
-  { path: '*', element: withSuspense(<NotFound />), handle: title('page.public.notFound.title') },
+  { path: '*', element: withSuspense(<NotFound />), handle: page('page.public.notFound.title', 'meta.notFound') },
 ]);

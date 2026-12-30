@@ -128,7 +128,7 @@ export function Lobby({
   return (
     <div className={w.interviewLobby}>
       {/* Left: Dark Studio Camera / Mic Preview Stage */}
-      <section className={w.lobbyStage}>
+      <section className={cx(w.lobbyStage, css.onDark)}>
         <div className={w.studioTopBar}>
           <span className={w.livePill}>
             <SparkleIcon width={12} height={12} className={css.emeraldIcon} />
@@ -245,10 +245,13 @@ export function Lobby({
                 <span>{t('m6.sInt.agreeLabel')}</span>
               </label>
 
-              <button type="button" onClick={() => setTermsOpen((v) => !v)} className={css.termsToggle}>
-                {termsOpen ? <ChevronUpIcon width={13} height={13} /> : <ChevronDownIcon width={13} height={13} />}
-                {termsOpen ? t('m6.sInt.hideTerms') : `${t('m6.sInt.viewTerms')} (v${consent.data.version})`}
-              </button>
+              <div className={css.termsRow}>
+                <button type="button" onClick={() => setTermsOpen((v) => !v)} className={css.termsToggle}>
+                  {termsOpen ? <ChevronUpIcon width={13} height={13} /> : <ChevronDownIcon width={13} height={13} />}
+                  {termsOpen ? t('m6.sInt.hideTerms') : t('m6.sInt.viewTerms')}
+                </button>
+                {!termsOpen && <span>(v{consent.data.version})</span>}
+              </div>
 
               {termsOpen && (
                 <ul className={css.termsList}>
@@ -301,7 +304,7 @@ export function LiveStudio({ room, title }: { room: InterviewRoom; title: string
   return (
     <div className={w.interviewGrid}>
       {/* Avatar Video Stage */}
-      <section className={cx(w.studioCard, css.studioCard)}>
+      <section className={cx(w.studioCard, css.studioCard, css.onDark)}>
         <div className={cx(w.studioStage, css.studioStage)}>
           <div className={w.studioOverlayTop}>
             <span className={w.livePill}>
@@ -373,7 +376,7 @@ export function LiveStudio({ room, title }: { room: InterviewRoom; title: string
                 <span className={css.progressPct}>{topicPct}%</span>
               </div>
               <div className={w.topicProgressTrack}>
-                <div className={w.topicProgressFill} style={{ width: `${topicPct}%` }} />
+                <div className={w.topicProgressFill} style={{ transform: `scaleX(${topicPct / 100})` }} />
               </div>
               <div className={cx(w.chipRow, css.topicChips)}>
                 {session.topics.map((tp) => (

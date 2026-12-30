@@ -110,7 +110,8 @@ jobs:
       - name: Audit the locked dependencies
         run: |
           pip install pip-audit
-          pip-audit -r interview_agent/requirements.linux.lock.txt --no-deps --disable-pip
+          # CVE-2026-137940 (Pillow ImageMath crash) has no fixed release yet: remove the ignore and raise the pin when one exists
+          pip-audit -r interview_agent/requirements.linux.lock.txt --no-deps --disable-pip --ignore-vuln CVE-2026-137940
 
   docker:
     runs-on: ubuntu-latest

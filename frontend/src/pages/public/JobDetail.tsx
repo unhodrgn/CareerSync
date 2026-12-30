@@ -2,7 +2,7 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { generatePath, Link, useLocation, useParams } from 'react-router';
 import { ApiError, api } from '@/api/client';
 import { errorCode, errorText } from '@/api/errors';
-import { useApi, type ApiState } from '@/api/useApi';
+import { useApi, useSettled, type ApiState } from '@/api/useApi';
 import { usePolling } from '@/api/usePolling';
 import { aiConsentWithdrawn, consentPath, useAuth } from '@/auth/AuthContext';
 import { AiBusy, AiMark } from '@/components/common/Ai';
@@ -70,10 +70,18 @@ export default function JobDetail() {
   const matchData = match.state.status === 'ok' ? match.state.data : null;
   usePolling(matchData?.match?.status === 'pending' && !matchData.applied, match.refresh);
 
+  // The page is drawn once the seeker's own context has settled: score, apply state and tabs would push the rest down.
+  // Only the first load waits; a reload (after applying) keeps the page.
+  const contextSettled = useSettled(match.state);
+  const companyId = user && job.state.status === 'ok' ? job.state.data.company_id : null;
+  const company = useApi(() => (companyId === null ? Promise.resolve(null) : api.company(companyId)), [companyId]);
+  // What stands below the company block waits for it, for the same reason
+  const companySettled = company.state.status === 'error' || !!company.state.data;
+
   useDocumentTitle(job.state.status === 'ok' ? job.state.data.title : null);
   const backPath = seeker ? paths.seeker.jobs : paths.jobs;
 
-  if (job.state.status === 'loading') {
+  if (job.state.status === 'loading' || (job.state.status === 'ok' && seeker && !contextSettled)) {
     return (
       <div className={w.page}>
         <Loading rows={6} />
@@ -220,7 +228,13 @@ export default function JobDetail() {
             {/* Right Deep Forest Score Panel */}
             <div
               className={w.forestPanel}
-              style={{ padding: '14px 12px', gap: 8, cursor: seeker && tab === 'details' ? 'pointer' : undefined }}
+              style={{
+                padding: '14px 12px',
+                gap: 8,
+                minHeight: 112,
+                outlineOffset: -4,
+                cursor: seeker && tab === 'details' ? 'pointer' : undefined,
+              }}
               onClick={seeker && tab === 'details' ? () => setTab('match') : undefined}
               role={seeker && tab === 'details' ? 'button' : undefined}
               tabIndex={seeker && tab === 'details' ? 0 : undefined}
@@ -255,7 +269,7 @@ export default function JobDetail() {
                       display: 'inline-flex',
                       alignItems: 'center',
                       gap: 4,
-                      fontSize: 11.5,
+                      fontSize: 'var(--ds-text-tiny)',
                       fontWeight: 600,
                       color: 'var(--ds-ai-on-dark)',
                       marginTop: 2,
@@ -268,13 +282,13 @@ export default function JobDetail() {
                 </>
               ) : view === 'applied' ? (
                 <>
-                  <strong style={{ fontSize: 14 }}>{t('job.applied')}</strong>
-                  <span style={{ fontSize: 12, color: 'var(--ds-on-match-muted)' }}>{t('match.applied')}</span>
+                  <strong style={{ fontSize: 'var(--ds-text-card-title)' }}>{t('job.applied')}</strong>
+                  <span style={{ color: 'var(--ds-on-match-muted)' }}>{t('match.applied')}</span>
                 </>
               ) : view === 'pending' ? (
-                <span style={{ fontSize: 12.5 }}>{t('match.pending')}</span>
+                <span>{t('match.pending')}</span>
               ) : view === 'gateFail' ? (
-                <span style={{ fontSize: 12.5 }}>{t('match.gateFail')}</span>
+                <span>{t('match.gateFail')}</span>
               ) : (
                 <>
                   <strong style={{ fontSize: 14 }}>{t('m6.dash.criteriaCount', { n: data.criteria_count })}</strong>
@@ -345,7 +359,7 @@ export default function JobDetail() {
                       gap: 3,
                     }}
                   >
-                    <span style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>{t('m6.jobDetail.overviewExp')}</span>
+                    <span style={{ fontSize: 'var(--ds-text-tiny)', color: 'var(--ds-muted)' }}>{t('m6.jobDetail.overviewExp')}</span>
                     <strong style={{ fontSize: 13.5, color: 'var(--ds-ink)' }}>{experienceLabel(data.min_experience_years)}</strong>
                   </div>
                   <div
@@ -358,7 +372,7 @@ export default function JobDetail() {
                       gap: 3,
                     }}
                   >
-                    <span style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>{t('m6.jobDetail.overviewType')}</span>
+                    <span style={{ fontSize: 'var(--ds-text-tiny)', color: 'var(--ds-muted)' }}>{t('m6.jobDetail.overviewType')}</span>
                     <strong style={{ fontSize: 13.5, color: 'var(--ds-ink)' }}>{employmentLabel(data.employment_type)}</strong>
                   </div>
                   <div
@@ -371,7 +385,7 @@ export default function JobDetail() {
                       gap: 3,
                     }}
                   >
-                    <span style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>{t('m6.jobDetail.overviewSalary')}</span>
+                    <span style={{ fontSize: 'var(--ds-text-tiny)', color: 'var(--ds-muted)' }}>{t('m6.jobDetail.overviewSalary')}</span>
                     <strong style={{ fontSize: 13.5, color: 'var(--ds-ink)' }}>{data.salary_note || t('job.salaryNone')}</strong>
                   </div>
                   <div
@@ -384,7 +398,7 @@ export default function JobDetail() {
                       gap: 3,
                     }}
                   >
-                    <span style={{ fontSize: 11.5, color: 'var(--ds-muted)' }}>{t('m6.jobDetail.overviewDeadline')}</span>
+                    <span style={{ fontSize: 'var(--ds-text-tiny)', color: 'var(--ds-muted)' }}>{t('m6.jobDetail.overviewDeadline')}</span>
                     <strong style={{ fontSize: 13.5, color: 'var(--ds-ink)' }}>
                       {data.deadline ? formatDate(data.deadline) : t('common.always')}
                     </strong>
@@ -393,7 +407,7 @@ export default function JobDetail() {
 
                 <div style={{ display: 'grid', gap: 12 }}>
                   <div className={w.rowBetween} style={{ gap: 10 }}>
-                    <h2 style={{ margin: 0, fontSize: 17, fontWeight: 700 }}>{t('m6.jobDetail.aboutRole')}</h2>
+                    <h2 style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700 }}>{t('m6.jobDetail.aboutRole')}</h2>
                     <div
                       style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 12, fontSize: 12.5, color: 'var(--ds-muted)' }}
                     >
@@ -410,8 +424,12 @@ export default function JobDetail() {
                 </div>
               </section>
 
-              {user && <CompanySection companyId={data.company_id} />}
-              {!seeker && <CriteriaSection jobId={data.id} scores={matchData?.match?.criteria} />}
+              {company.state.data && (
+                <section className={w.card}>
+                  <CompanyBlock company={company.state.data} standalone />
+                </section>
+              )}
+              {!seeker && (!user || companySettled) && <CriteriaSection jobId={data.id} scores={matchData?.match?.criteria} />}
             </>
           )}
 
@@ -435,7 +453,7 @@ export default function JobDetail() {
           )}
         </div>
 
-        {seeker && (
+        {seeker && companySettled && (
           <SeekerJobInsights
             key={data.id}
             jobId={data.id}
@@ -445,7 +463,7 @@ export default function JobDetail() {
         )}
       </div>
 
-      {seeker && matchData?.match?.status === 'done' && (
+      {seeker && companySettled && matchData?.match?.status === 'done' && (
         <footer style={{ marginTop: 4 }}>
           <ScoreNote notice={matchData.match.notice} />
         </footer>
@@ -525,22 +543,13 @@ function SeekerJobInsights({ jobId, cvState, loading }: { jobId: number; cvState
         <Link to={generatePath(paths.seeker.jobPrep, { jobId: String(jobId) })} className={w.btnInk}>
           {t('job.prep')}
         </Link>
-        <Link to={`${paths.seeker.interviews}?jobId=${jobId}`} className={w.btnOutline}>
+        <Link to={`${paths.seeker.interviews}?jobId=${jobId}`} className={w.btnOutline} style={{ paddingInline: 8 }}>
           <VideoIcon width={14} height={14} />
           {t('m6.jobDetail.practiceInterview')}
         </Link>
       </div>
     </AiInsightsPanel>
   );
-}
-
-function CompanySection({ companyId }: { companyId: number }) {
-  const { state } = useApi(() => api.company(companyId), [companyId]);
-  return state.status === 'ok' ? (
-    <section className={w.card}>
-      <CompanyBlock company={state.data} standalone />
-    </section>
-  ) : null;
 }
 
 function CriteriaSection({ jobId, scores }: { jobId: number; scores?: JobMatch['criteria'] | null }) {
@@ -583,7 +592,7 @@ function MatchSection({ data }: { data: SeekerJobContext }) {
     <section className={w.card} style={{ display: 'grid', gap: 16 }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
         <AiMark />
-        <h2 style={{ margin: 0, fontSize: 16.5, fontWeight: 700 }}>{t('m6.jobDetail.whyMatch')}</h2>
+        <h2 style={{ margin: 0, fontSize: 'var(--ds-text-heading)', fontWeight: 700 }}>{t('m6.jobDetail.whyMatch')}</h2>
       </div>
       {view === 'score' && done ? (
         <>
@@ -646,9 +655,9 @@ function MatchSection({ data }: { data: SeekerJobContext }) {
       ) : view === 'pending' ? (
         <AiBusy>{t('match.pending')}</AiBusy>
       ) : view === 'applied' ? (
-        <p className={ui.caption}>{t('match.applied')}</p>
+        <p className={w.mutedText}>{t('match.applied')}</p>
       ) : view === 'gateFail' ? (
-        <p className={ui.caption}>{t('match.gateFail')}</p>
+        <p className={w.mutedText}>{t('match.gateFail')}</p>
       ) : (
         <NoScore cv={data.cvState} />
       )}
@@ -669,11 +678,11 @@ function MatchBreakdown({ match }: { match: JobMatch }) {
 
 function NoScore({ cv }: { cv: CvState | null }) {
   const { user } = useAuth();
-  if (user && aiConsentWithdrawn(user)) return <p className={ui.caption}>{t('match.noConsent')}</p>;
-  if (cv === 'none') return <p className={ui.caption}>{t('match.noCv')}</p>;
+  if (user && aiConsentWithdrawn(user)) return <p className={w.mutedText}>{t('match.noConsent')}</p>;
+  if (cv === 'none') return <p className={w.mutedText}>{t('match.noCv')}</p>;
   if (cv === 'unconfirmed') {
     return (
-      <p className={ui.caption}>
+      <p className={w.mutedText}>
         {t('match.cvUnconfirmed')}{' '}
         <Link to={paths.seeker.cv} className={`${ui.linkTone} ${s.inlineAction}`}>
           {t('reco.noCv.action')}
@@ -681,14 +690,14 @@ function NoScore({ cv }: { cv: CvState | null }) {
       </p>
     );
   }
-  return <p className={ui.caption}>{t(cv === 'confirmed' ? 'match.none' : 'match.noneGeneric')}</p>;
+  return <p className={w.mutedText}>{t(cv === 'confirmed' ? 'match.none' : 'match.noneGeneric')}</p>;
 }
 
 function GuestApply() {
   const location = useLocation();
   const next = encodeURIComponent(location.pathname);
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
       <Link to={`${paths.login}?next=${next}`} className={w.btnEmerald} style={{ height: 34, padding: '0 16px' }}>
         {t('job.guestApply')}
       </Link>
@@ -731,7 +740,9 @@ function ApplyPanel({
         {bookmark}
       </div>
     ) : (
-      <Loading rows={1} panel={false} />
+      <div style={{ minHeight: 38, width: '100%' }}>
+        <Loading rows={1} panel={false} />
+      </div>
     );
   }
 
@@ -774,16 +785,14 @@ function ApplyPanel({
   } else if (job.expired) {
     body = (
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-        <p className={ui.caption} style={{ margin: 0 }}>
-          {t('job.applyExpired')}
-        </p>
+        <p className={w.mutedText}>{t('job.applyExpired')}</p>
         {bookmark}
       </div>
     );
   } else if (user && aiConsentWithdrawn(user)) {
     body = (
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-        <span className={ui.caption}>{t('job.applyWithdrawn')}</span>
+        <span className={w.mutedText}>{t('job.applyWithdrawn')}</span>
         <Link to={consentPath(location.pathname)} className={w.btnEmerald} style={{ height: 34 }}>
           {t('job.applyWithdrawnAction')}
         </Link>
@@ -793,7 +802,7 @@ function ApplyPanel({
   } else if (!cv) {
     body = (
       <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 10 }}>
-        <span className={ui.caption}>{t('job.applyNoCv')}</span>
+        <span className={w.mutedText}>{t('job.applyNoCv')}</span>
         <Link to={paths.seeker.cv} className={w.btnEmerald} style={{ height: 34 }}>
           {t('job.applyNoCvAction')}
         </Link>
@@ -817,10 +826,10 @@ function ApplyPanel({
         }}
       >
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-          <span style={{ fontSize: 13 }}>{t('job.applyLead')}</span>
+          <span>{t('job.applyLead')}</span>
           <span className={ui.tag}>{cv.confirmed ? t('job.applyCv', { v: cv.version }) : t('job.applyCvLatest')}</span>
         </div>
-        {!cv.confirmed && <span className={ui.caption}>{t('job.applyCvUnconfirmed')}</span>}
+        {!cv.confirmed && <span className={w.mutedText}>{t('job.applyCvUnconfirmed')}</span>}
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
           <button type="button" className={w.btnEmerald} style={{ height: 34 }} disabled={busy} onClick={apply}>
             {busy ? t('job.applying') : t('job.applyConfirm')}

@@ -20,6 +20,10 @@
   min-width: 0;
 }
 
+.wrap {
+  flex-wrap: wrap;
+}
+
 .critDesc.critDesc {
   margin: 2px 0 0;
 }
@@ -30,9 +34,4 @@
 
 .seekerNote.seekerNote {
   margin-top: 8px;
-}
-
-/* Width and colour come from the data (inline) */
-.segment {
-  transition: width 160ms ease;
 }
