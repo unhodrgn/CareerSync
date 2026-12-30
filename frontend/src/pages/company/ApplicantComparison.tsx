@@ -84,7 +84,7 @@ function Comparison({ jobId }: { jobId: string }) {
 
   return (
     <div className={ui.page}>
-      <PageHead title={t('compare.title')} lead={data?.job.title} back={back} />
+      <PageHead lead={data?.job.title} back={back} />
       {state.status === 'loading' && <Loading />}
       {state.status === 'error' &&
         (state.error instanceof ApiError && state.error.code === 'COMPARISON_CHANGED' ? (

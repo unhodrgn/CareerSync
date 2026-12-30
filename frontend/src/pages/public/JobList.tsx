@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { generatePath, useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { useApi } from '@/api/useApi';
@@ -33,6 +33,13 @@ export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boo
   const page = Math.max(1, Math.floor(Number(params.get('page'))) || 1);
   const offset = (page - 1) * LIMIT;
   const [q, setQ] = useState(query);
+  // The search this field last put in the URL. Any other one came from outside (the top bar, Back), so the field takes it over
+  const ownQuery = useRef(query);
+  useEffect(() => {
+    if (query === ownQuery.current) return;
+    ownQuery.current = query;
+    setQ(query);
+  }, [query]);
 
   useEffect(() => {
     const id = setTimeout(() => {
@@ -44,6 +51,7 @@ export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boo
   }, [q, query, params, setParams]);
 
   function updateFilter(name: string, value: string) {
+    if (name === 'q') ownQuery.current = value;
     const next = new URLSearchParams(params);
     if (value) next.set(name, value);
     else next.delete(name);
@@ -52,6 +60,7 @@ export function JobDiscovery({ sidebar }: { sidebar?: ReactNode; editorial?: boo
   }
 
   function reset() {
+    ownQuery.current = '';
     setQ('');
     setParams({}, { replace: true });
   }

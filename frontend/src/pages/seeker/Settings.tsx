@@ -41,6 +41,9 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
     }
   }, [location.pathname, initialTab]);
 
+  const [prefsOpened, setPrefsOpened] = useState(tab === 'preferences');
+  if (tab === 'preferences' && !prefsOpened) setPrefsOpened(true);
+
   const [confirmWithdraw, setConfirmWithdraw] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<unknown>(null);
@@ -117,7 +120,12 @@ export default function Settings({ initialTab }: { initialTab?: SettingsTab }) {
         />
       )}
 
-      {tab === 'preferences' && <Preferences embedded />}
+      {/* Kept once opened, so what is typed there survives a look at another tab */}
+      {prefsOpened && (
+        <div hidden={tab !== 'preferences'}>
+          <Preferences embedded />
+        </div>
+      )}
 
       {tab === 'privacy' && (
         <div className={w.stackMd}>

@@ -101,7 +101,8 @@ export default function AppShell({ role }: { role: Role }) {
     e.preventDefault();
     const q = searchQuery.trim();
     if (role === 'seeker') {
-      navigate(q ? `${paths.seeker.jobs}?q=${encodeURIComponent(q)}` : paths.seeker.jobs);
+      // Explore searches every open job; AI Matches holds only the recommended ones
+      navigate(q ? `${paths.jobs}?q=${encodeURIComponent(q)}` : paths.jobs);
     } else {
       navigate(q ? `${paths.company.candidatesList}?q=${encodeURIComponent(q)}` : paths.company.candidatesList);
     }

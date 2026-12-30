@@ -60,6 +60,8 @@ export function useJobEditor(initial: { job: JobOut; criteria: CriteriaSetOut } 
   const formRef = useRef<HTMLDivElement>(null);
   // A new job's first save moves to its own page and publishes there: not a failure
   const handedOff = useRef(false);
+  // The editor moves on by itself (a first save, a delete): nothing is lost, so the unsaved-changes question stays away
+  const leaving = useRef(false);
   const [draftOpen, setDraftOpen] = useState(handoff?.then === 'draft');
   const [analysis, setAnalysis] = useState<CriteriaPreviewOut | null>(null);
   const focus = useConfirmFocus<HTMLButtonElement, HTMLDivElement, HTMLParagraphElement>(confirm !== null);
@@ -284,6 +286,7 @@ export function useJobEditor(initial: { job: JobOut; criteria: CriteriaSetOut } 
         }
       }
       handedOff.current = true;
+      leaving.current = true;
       navigate(generatePath(paths.company.jobEdit, { jobId: String(current.id) }), {
         replace: true,
         state: {
@@ -436,6 +439,7 @@ export function useJobEditor(initial: { job: JobOut; criteria: CriteriaSetOut } 
       if (!job) return;
       try {
         await api.deleteJob(job.id);
+        leaving.current = true;
         navigate(paths.company.jobs, { replace: true });
       } catch (e) {
         setConfirm(null);
@@ -453,6 +457,7 @@ export function useJobEditor(initial: { job: JobOut; criteria: CriteriaSetOut } 
       setBusy('save');
       try {
         const created = await api.createJob(bodyOf(form));
+        leaving.current = true;
         navigate(generatePath(paths.company.jobEdit, { jobId: String(created.id) }), {
           replace: true,
           state: { handoff: { rows: rows.length ? rows : undefined, then } satisfies Handoff },
@@ -522,6 +527,7 @@ export function useJobEditor(initial: { job: JobOut; criteria: CriteriaSetOut } 
     published,
     basicsLocked,
     dirty,
+    leaving,
     analyzed,
     reweighRisk,
     total,

@@ -65,8 +65,8 @@ export function DetailsStep({ ed }: { ed: JobEditorState }) {
           </Field>
           <Field
             label={t('editor.minExperience')}
-            // The required criteria gate (D50): how the minimum is used in AI recommendations
-            hint={`${t('editor.minExperienceHint')} ${t('editor.minExperienceGate')}`}
+            hint={t('editor.minExperienceHint')}
+            noteId="min-experience-gate"
             error={fieldErrors.min_experience_years}
           >
             <input
@@ -97,6 +97,10 @@ export function DetailsStep({ ed }: { ed: JobEditorState }) {
               onChange={(e) => setField('deadline', e.target.value)}
             />
           </Field>
+          {/* The required criteria gate (D50): how the minimum is used in AI recommendations. Full width: too long for one column */}
+          <p id="min-experience-gate" className={cx(ui.hint, s.spanAll, css.gateNote)}>
+            {t('editor.minExperienceGate')}
+          </p>
           <Field label={t('editor.salary')} hint={t('editor.salaryHint')} error={fieldErrors.salary_note} className={s.span2}>
             <input
               className={ui.input}

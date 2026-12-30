@@ -1,12 +1,12 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
-import { generatePath, Link, useSearchParams } from 'react-router';
+import { generatePath, Link, useLocation, useSearchParams } from 'react-router';
 import { api } from '@/api/client';
 import { useApi, useSettled } from '@/api/useApi';
 import { usePolling } from '@/api/usePolling';
 import { aiConsentWithdrawn, useAuth } from '@/auth/AuthContext';
 import { AiBusy } from '@/components/common/Ai';
 import { AiInsightsPanel, CompanyMonogram, designStyles, ScoreRing, SegmentedTabPill } from '@/components/common/DesignBlocks';
-import { deadlineLabel, experienceLabel, formatDate } from '@/components/common/format';
+import { closingLabel, deadlineLabel, experienceLabel, formatDate } from '@/components/common/format';
 import {
   AlertIcon,
   BookmarkFilledIcon,
@@ -26,6 +26,7 @@ import { onTabListKey } from '@/components/common/tabKeys';
 import { CategoryCells, PreferenceUnsetNote, preferenceStatus, ScoreNote } from '@/components/seeker/Match';
 import SeekerGate from '@/components/seeker/SeekerGate';
 import { t } from '@/i18n';
+import { cameFrom } from '@/routes/cameFrom';
 import { paths } from '@/routes/paths';
 import type { ApplicationOut } from '@/types/application';
 import type { JobListItem } from '@/types/job';
@@ -36,11 +37,6 @@ type Tab = 'recommended' | 'saved' | 'applied';
 
 function parseTab(raw: string | null): Tab {
   return raw === 'saved' || raw === 'applied' ? raw : 'recommended';
-}
-
-function closingText(deadline: string | null, expired = false): string {
-  if (deadline && expired) return t('m6.jobs.closedOn', { date: formatDate(deadline) });
-  return deadline ? t('m6.jobs.closesOn', { date: formatDate(deadline) }) : t('common.always');
 }
 
 function SaveButton({ saved, onClick }: { saved: boolean; onClick: () => void }) {
@@ -99,13 +95,14 @@ function JobRow({
   ring?: boolean;
   panel: ReactNode;
 }) {
+  const here = useLocation();
   return (
     <article className={w.twoPartCard}>
       <div className={w.cardLeft}>
         <div className={w.recoHead}>
           <CompanyMonogram name={company} size={42} />
           <div className={w.minW0}>
-            <Link to={to} className={w.activityLink} style={{ fontSize: 17, fontWeight: 700 }}>
+            <Link to={to} state={cameFrom(here)} className={w.activityLink} style={{ fontSize: 17, fontWeight: 700 }}>
               {title}
             </Link>
             <div className={w.mutedCaption}>{company}</div>
@@ -131,6 +128,7 @@ function JobRow({
 /** Seeker AI Jobs view with real recommendation + job + applied APIs. */
 export default function RecommendedJobs() {
   const { user } = useAuth();
+  const here = useLocation();
   const [params, setParams] = useSearchParams();
   const [tab, setTab] = useState<Tab>(() => parseTab(params.get('tab')));
   const [filterText, setFilterText] = useState(() => params.get('q') ?? '');
@@ -227,6 +225,15 @@ export default function RecommendedJobs() {
     return apps.filter((a) => !q || a.job_title.toLowerCase().includes(q) || a.company_name.toLowerCase().includes(q));
   }, [apps, filterText]);
 
+  // The tabs count everything; with a filter on, this says how much of the open tab is shown
+  const filtering = filterText.trim() !== '' || (tab !== 'applied' && modeFilter !== '');
+  const [shown, total] =
+    tab === 'recommended'
+      ? [filteredRecos.length, recos.length]
+      : tab === 'saved'
+        ? [savedJobsList.length, savedJobs.length]
+        : [filteredApplied.length, apps.length];
+
   const strongCount = recos.filter((r) => r.match_score >= 80).length;
   const goodCount = recos.filter((r) => r.match_score >= 60 && r.match_score < 80).length;
   const topScore = recos.length > 0 ? Math.floor(recos[0].match_score) : null;
@@ -301,7 +308,7 @@ export default function RecommendedJobs() {
               <input
                 type="search"
                 className={w.filterInput}
-                style={{ width: 220, height: 36, borderRadius: 999, background: 'var(--ds-surface)' }}
+                style={{ width: 220, height: 36, borderRadius: 999, backgroundColor: 'var(--ds-surface)' }}
                 placeholder={t('m6.jobs.filterPlaceholder')}
                 aria-label={t('m6.jobs.filterPlaceholder')}
                 value={filterText}
@@ -310,7 +317,7 @@ export default function RecommendedJobs() {
               {tab !== 'applied' && (
                 <select
                   className={w.filterSelect}
-                  style={{ width: 'auto', minHeight: 36, borderRadius: 999, background: 'var(--ds-surface)' }}
+                  style={{ width: 'auto', minHeight: 36, borderRadius: 999, backgroundColor: 'var(--ds-surface)' }}
                   value={sortBy}
                   onChange={(e) => setSortBy(e.target.value as 'match' | 'deadline')}
                   aria-label={t('m6.jobs.sortAria')}
@@ -322,14 +329,17 @@ export default function RecommendedJobs() {
             </div>
           </div>
 
-          {tab !== 'applied' && (
+          {(tab !== 'applied' || filtering) && (
             <div className={w.chipRow}>
-              {[
-                ['', t('m6.dash.all')],
-                ['full_time', t('employment.full_time')],
-                ['contract', t('employment.contract')],
-                ['intern', t('employment.intern')],
-              ].map(([val, label]) => (
+              {(tab === 'applied'
+                ? []
+                : [
+                    ['', t('m6.dash.all')],
+                    ['full_time', t('employment.full_time')],
+                    ['contract', t('employment.contract')],
+                    ['intern', t('employment.intern')],
+                  ]
+              ).map(([val, label]) => (
                 <button
                   key={val || 'all'}
                   type="button"
@@ -340,6 +350,11 @@ export default function RecommendedJobs() {
                   {label}
                 </button>
               ))}
+              {filtering && (
+                <span className={w.mutedCaption} role="status">
+                  {t('m6.jobs.shown', { shown, total })}
+                </span>
+              )}
             </div>
           )}
 
@@ -390,11 +405,11 @@ export default function RecommendedJobs() {
                           }
                           facts={<JobFacts job={{ ...job, min_experience_years: facts?.min_experience_years }} />}
                           categories={job.categories}
-                          date={closingText(job.deadline)}
+                          date={closingLabel(job)}
                           actions={
                             <>
                               <SaveButton saved={saved} onClick={() => toggleSave(job.job_id)} />
-                              <Link to={detailUrl} className={`${w.btnEmerald} ${w.btnSm}`}>
+                              <Link to={detailUrl} state={cameFrom(here)} className={`${w.btnEmerald} ${w.btnSm}`}>
                                 {t('m6.jobs.viewAndApply')}
                               </Link>
                             </>
@@ -460,12 +475,13 @@ export default function RecommendedJobs() {
                       }
                       facts={<JobFacts job={job} />}
                       categories={reco?.categories}
-                      date={closingText(job.deadline, job.expired)}
+                      date={closingLabel(job)}
                       actions={
                         <>
                           <SaveButton saved onClick={() => toggleSave(job.id)} />
                           <Link
                             to={applied ? paths.seeker.applications : detailUrl}
+                            state={cameFrom(here)}
                             className={`${job.expired ? w.btnOutline : w.btnEmerald} ${w.btnSm}`}
                           >
                             {applied ? t('m6.jobs.trackApp') : job.expired ? t('m6.dash.details') : t('m6.jobs.viewAndApply')}

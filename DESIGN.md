@@ -140,7 +140,7 @@ Prose paragraphs (`<p>`) inside `[data-theme='app']` use `text-wrap: pretty`. On
 **Signed-in shell** (`components/layout/AppShell.tsx`):
 - **Collapsible Left Sidebar (`248px` expanded / `72px` collapsed desktop / `272px` focus-trapped drawer `<=960px`):**
   - **Seekers:** Overview (`Dashboard`) · Jobs & tracking (`AI Jobs`, `Browse jobs`, `Saved jobs`, `Applications`, `Received offers`) · AI career tools (`AI CV Analysis`, `AI Interviews`) · Footer (`Settings`).
-  - **Companies:** Overview (`Dashboard`) · Hiring pipeline (`Applicants` with split-pane evaluation, `Talent pool`, `Sent offers`, `AI Interviews`, `Criteria & jobs`) · Footer (`Company profile`).
+  - **Companies:** Overview (`Dashboard`) · Hiring pipeline (`Applicants` with split-pane evaluation, one column at `<=1180px`, `Talent pool`, `Sent offers`, `AI Interviews`, `Criteria & jobs`) · Footer (`Company profile`).
 - **Top Utility Bar (`64px`):** mobile drawer toggle, global search (hidden at `<=640px`, where Explore and Applicants have their own), quick primary CTA (`Upload CV` / `New job`), notifications link, and profile avatar.
 - **Guest shell (`GuestShell`):** sticky `64px` light header over the centered workspace stage.
 - **Auth pages (`AuthFrame`):** sticky header over a `5fr / 7fr` Deep Forest split layout.

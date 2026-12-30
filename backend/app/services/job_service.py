@@ -12,7 +12,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError
 from app.core.time import kst_today
-from app.models import Application, JobCriterion, JobPosting, User
+from app.models import Application, Company, JobCriterion, JobPosting, User
 from app.models.job import EDITABLE_AFTER_PUBLISH, JobStatus
 from app.schemas.job import JobCreate, JobUpdate
 
@@ -161,10 +161,12 @@ def list_public(
     employment_type: str | None = None,
     experience: str | None = None,
 ) -> tuple[list[JobPosting], int]:
-    """Published jobs whose deadline has not passed, newest first. `experience`: `entry` (no minimum) or `experienced`."""
+    """Published jobs whose deadline has not passed, newest first. `q` looks in the title, the description (where
+    the skills are named) and the company name. `experience`: `entry` (no minimum) or `experienced`."""
     where = _public()
     if q and q.strip():
-        where.append(JobPosting.title.ilike(f"%{q.strip()}%"))
+        like = f"%{q.strip()}%"
+        where.append(or_(JobPosting.title.ilike(like), JobPosting.description.ilike(like), JobPosting.company.has(Company.name.ilike(like))))
     if location:
         where.append(JobPosting.location == location)
     if employment_type:

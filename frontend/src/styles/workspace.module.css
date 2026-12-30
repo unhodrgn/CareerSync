@@ -1065,9 +1065,22 @@
   gap: 18px;
 }
 
-@media (min-width: 1441px) {
+/* Beside the list the panel fits the screen: its middle scrolls, the status buttons under it stay in reach */
+@media (min-width: 1181px) {
+  .applicantsSplit .applicantPanel {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100vh - 96px);
+    overflow-y: auto;
+  }
+
+  .applicantsSplit .applicantPanel > * {
+    flex: none;
+  }
+
   .applicantsSplit .detailBody {
-    max-height: clamp(320px, calc(100vh - 380px), 640px);
+    flex: 0 1 auto;
+    min-height: 200px;
     overflow-y: auto;
     overscroll-behavior: contain;
   }
@@ -1371,10 +1384,25 @@
   align-items: start;
 }
 
-.applicantsSplit > aside,
-.applicantsSplit > div > aside {
+/* As tall as the list beside it, so the panel inside stays in view all the way down */
+.applicantDetailCol {
+  align-self: stretch;
+  min-width: 0;
+}
+
+.applicantPanel {
+  position: sticky;
+  top: 80px; /* 64px top bar + 16px */
+  scroll-margin-top: 80px;
+}
+
+/* A shortlist rail: scrolls by itself, so the panel after it is never a whole list away */
+.candidateRail {
   position: sticky;
   top: 80px;
+  max-height: calc(100vh - 96px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 .interviewGrid {
@@ -1779,6 +1807,11 @@
   padding-left: 34px;
 }
 
+/* A text field, not a list: no arrow */
+.filterInput {
+  background-image: none;
+}
+
 /* ── Settings Split Layout ── */
 
 .settingRow {
@@ -1794,14 +1827,64 @@
   border-bottom: 0;
 }
 
-@media (max-width: 1440px) {
+/* Side by side on laptops too: the list keeps rank, name, status and match; the rest is in the panel */
+@media (min-width: 1181px) and (max-width: 1440px) {
+  .applicantsSplit {
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1fr);
+  }
+
+  .applicantsSplit .dataTable :is(th, td):is(:nth-child(3), :nth-child(6)) {
+    display: none;
+  }
+
+  .applicantsSplit .dataTable :is(th, td) {
+    padding-inline: 8px;
+  }
+
+  /* The panel shows the whole address */
+  .applicantEmail {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .applicantsSplit .dataTable {
+    table-layout: fixed;
+  }
+
+  .applicantsSplit .dataTable th:nth-child(1) {
+    width: 48px;
+  }
+
+  .applicantsSplit .dataTable th:nth-child(4) {
+    width: 122px;
+  }
+
+  .applicantsSplit .dataTable th:nth-child(5) {
+    width: 62px;
+  }
+}
+
+/* One column: the list scrolls in its own box, so the panel under it is one short scroll away, not 48 rows */
+@media (max-width: 1180px) {
   .applicantsSplit {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .applicantsSplit > aside,
-  .applicantsSplit > div > aside {
+  .applicantPanel {
     position: static;
+  }
+
+  .applicantsSplit .tableWrap {
+    max-height: min(56vh, 460px);
+    overflow-y: auto;
+  }
+
+  .applicantsSplit .dataTable thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--ds-surface);
   }
 }
 
@@ -1823,6 +1906,11 @@
   .interviewLobby,
   .hubGrid {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .candidateRail {
+    position: static;
+    max-height: min(56vh, 460px);
   }
 }
 

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { generatePath, Link } from 'react-router';
+import { generatePath, Link, useLocation } from 'react-router';
 import { api } from '@/api/client';
 import { errorCode, errorText } from '@/api/errors';
 import { useApi } from '@/api/useApi';
@@ -12,6 +12,7 @@ import { ErrorPanel, InlineError, Loading, Notice } from '@/components/common/St
 import { useConfirmFocus } from '@/components/common/useConfirmFocus';
 import { useShell } from '@/components/layout/AppShell';
 import { t } from '@/i18n';
+import { cameFrom } from '@/routes/cameFrom';
 import { paths } from '@/routes/paths';
 import w from '@/styles/workspace.module.css';
 import type { OfferStatus, SeekerOffer } from '@/types/talent';
@@ -233,6 +234,7 @@ function OfferCard({
   onStale: (e: unknown) => void;
 }) {
   const { user } = useAuth();
+  const here = useLocation();
   const [confirm, setConfirm] = useState<'accept' | 'decline' | null>(null);
   const [opener, setOpener] = useState<'accept' | 'decline'>('accept');
   const focus = useConfirmFocus<HTMLButtonElement, HTMLDivElement, HTMLElement>(confirm !== null);
@@ -284,6 +286,7 @@ function OfferCard({
               {offer.job ? (
                 <Link
                   to={generatePath(paths.jobDetail, { jobId: String(offer.job.job_id) })}
+                  state={cameFrom(here)}
                   style={{ color: 'inherit', textDecoration: 'none' }}
                 >
                   {offer.job.title}
@@ -340,6 +343,7 @@ function OfferCard({
               {offer.job ? (
                 <Link
                   to={generatePath(paths.jobDetail, { jobId: String(offer.job.job_id) })}
+                  state={cameFrom(here)}
                   style={{ color: 'inherit', textDecoration: 'none' }}
                 >
                   {offer.job.title}

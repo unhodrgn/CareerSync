@@ -133,6 +133,10 @@ def test_public_list(client, world, db):
     assert page["total"] == 3 and page["items"][0]["criteria_count"] == 5
 
     assert [j["id"] for j in client.get("/api/jobs?q=프론트", headers=world["seeker"]).json()["items"]] == [b["id"]]
+    # A skill named only in the description, and the company's name, find the jobs too; both cases match
+    assert client.get("/api/jobs?q=spring", headers=world["seeker"]).json()["total"] == 3
+    assert client.get("/api/jobs?q=acme", headers=world["seeker"]).json()["total"] == 3
+    assert client.get("/api/jobs?q=Kubernetes", headers=world["seeker"]).json()["total"] == 0
     paged = client.get("/api/jobs?limit=1&offset=1", headers=world["seeker"]).json()
     assert paged["total"] == 3 and [j["id"] for j in paged["items"]] == [b["id"]]
 

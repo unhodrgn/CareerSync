@@ -169,3 +169,10 @@
   color: var(--ds-emerald, #19c38d);
   flex-shrink: 0;
 }
+
+/* On a phone the globe and the code are enough; the arrow's room goes to the page title */
+@media (max-width: 640px) {
+  .trigger:not(.landing) .chevron {
+    display: none;
+  }
+}

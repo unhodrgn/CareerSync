@@ -1,12 +1,12 @@
 import { useMemo, useState } from 'react';
-import { generatePath, Link } from 'react-router';
+import { generatePath, Link, useLocation } from 'react-router';
 import { api } from '@/api/client';
 import { errorCode } from '@/api/errors';
 import { useApi } from '@/api/useApi';
 import { useAuth } from '@/auth/AuthContext';
 import { AiNotice } from '@/components/common/AiNotice';
 import { CompanyMonogram, designStyles, SegmentedTabPill } from '@/components/common/DesignBlocks';
-import { formatDate } from '@/components/common/format';
+import { closingLabel, formatDate } from '@/components/common/format';
 import {
   ArrowRightIcon,
   BookmarkFilledIcon,
@@ -24,12 +24,13 @@ import { useSavedJobs } from '@/components/common/savedJobs';
 import { ErrorPanel, Loading } from '@/components/common/States';
 import { onTabListKey } from '@/components/common/tabKeys';
 import { ScoreGuide } from '@/components/seeker/Match';
-import { getLocaleTag, t, useLocale } from '@/i18n';
+import { getLocaleTag, t, tCount, useLocale } from '@/i18n';
 import { APPLICATION_STATUSES, type ApplicationOut } from '@/types/application';
 import type { CvOut } from '@/types/cv';
 import type { JobListItem } from '@/types/job';
 import type { RecommendationList, RecommendedJob } from '@/types/recommendation';
 import type { SeekerOffer } from '@/types/talent';
+import { cameFrom } from '@/routes/cameFrom';
 import { paths } from '@/routes/paths';
 import w from '@/styles/workspace.module.css';
 
@@ -54,6 +55,7 @@ async function loadDashboard(): Promise<DashboardData> {
 
 /** Seeker Dashboard matching ui-design/Job seeker · Dashboard.png using 100% live API data. */
 export default function Dashboard() {
+  const here = useLocation();
   const { user } = useAuth();
   const { locale } = useLocale();
   const { state, reload } = useApi(loadDashboard, [user?.id]);
@@ -186,7 +188,7 @@ export default function Dashboard() {
           </div>
           <strong className={highMatches === 0 ? w.kpiValMuted : w.kpiVal}>{highMatches}</strong>
           <div className={w.kpiFoot}>
-            <span className={w.kpiSubGreen}>{t('m6.dash.kpiTotalMatched', { n: recos.length })}</span>
+            <span className={w.kpiSubGreen}>{tCount('m6.dash.kpiTotalMatched', recos.length)}</span>
             <ArrowRightIcon width={14} height={14} className={w.kpiArrow} aria-hidden="true" />
           </div>
         </Link>
@@ -214,7 +216,7 @@ export default function Dashboard() {
           </div>
           <strong className={pendingOffers === 0 ? w.kpiValMuted : w.kpiVal}>{pendingOffers}</strong>
           <div className={w.kpiFoot}>
-            <span className={w.kpiSub}>{t('m6.dash.kpiTotalOffers', { n: data.offers.length })}</span>
+            <span className={w.kpiSub}>{tCount('m6.dash.kpiTotalOffers', data.offers.length)}</span>
             <ArrowRightIcon width={14} height={14} className={w.kpiArrow} aria-hidden="true" />
           </div>
         </Link>
@@ -334,7 +336,7 @@ export default function Dashboard() {
                         <span className={w.roleAvatar}>
                           <CompanyMonogram name={job.company_name} size={40} />
                         </span>
-                        <span className={w.roleDatePill}>{job.deadline ? formatDate(job.deadline) : t('m6.dash.open')}</span>
+                        <span className={w.roleDatePill}>{closingLabel(job)}</span>
                       </div>
                       <button
                         type="button"
@@ -373,7 +375,7 @@ export default function Dashboard() {
                           {t('match.points')}
                         </span>
                       </div>
-                      <Link to={detailUrl} className={w.roleDetailsBtn}>
+                      <Link to={detailUrl} state={cameFrom(here)} className={w.roleDetailsBtn}>
                         {t('m6.dash.details')}
                       </Link>
                     </div>
@@ -396,7 +398,7 @@ export default function Dashboard() {
                         <span className={w.roleAvatar}>
                           <CompanyMonogram name={job.company_name} size={40} />
                         </span>
-                        <span className={w.roleDatePill}>{job.deadline ? formatDate(job.deadline) : t('m6.dash.open')}</span>
+                        <span className={w.roleDatePill}>{closingLabel(job)}</span>
                       </div>
                       <button
                         type="button"
@@ -427,9 +429,9 @@ export default function Dashboard() {
                           <UserIcon width={14} height={14} aria-hidden="true" />
                           {job.applicant_count ?? 0}
                         </span>
-                        <span className={w.roleMetric}>{t('m6.dash.criteriaCount', { n: job.criteria_count })}</span>
+                        <span className={w.roleMetric}>{tCount('m6.dash.criteriaCount', job.criteria_count)}</span>
                       </div>
-                      <Link to={detailUrl} className={w.roleDetailsBtn}>
+                      <Link to={detailUrl} state={cameFrom(here)} className={w.roleDetailsBtn}>
                         {t('m6.dash.details')}
                       </Link>
                     </div>

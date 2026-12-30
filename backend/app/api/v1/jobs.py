@@ -77,7 +77,7 @@ def create_job(body: JobCreate, db: DbSession, user: CompanyUser):
 def list_jobs(
     db: DbSession,
     user: OptionalUser,
-    q: Annotated[str | None, Query(max_length=100, description="Search in title")] = None,
+    q: Annotated[str | None, Query(max_length=100, description="Search in title, description and company name")] = None,
     limit: Annotated[int, Query(ge=1, le=100)] = 20,
     offset: Annotated[int, Query(ge=0)] = 0,
     location: Annotated[str | None, Query(max_length=100, description="Exact location, one of `locations`")] = None,

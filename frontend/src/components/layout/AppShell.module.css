@@ -384,7 +384,8 @@
   position: relative;
   display: flex;
   align-items: center;
-  width: clamp(190px, 22vw, 300px);
+  flex: none;
+  width: clamp(204px, 22vw, 300px);
 }
 
 .searchIcon {
@@ -628,6 +629,14 @@
   max-width: 1560px;
   margin-inline: auto;
   padding: 12px clamp(16px, 2.4vw, 28px) 44px;
+}
+
+/* Takes focus by script only (navigation, skip link) and is not a control: a ring around the whole page is clipped to a
+   stray line beside the sidebar */
+.main:focus,
+.main:focus-visible,
+.guestMain:focus,
+.guestMain:focus-visible {
   outline: none;
 }
 
@@ -732,7 +741,6 @@
   max-width: 1320px;
   margin-inline: auto;
   padding: 8px 28px 48px;
-  outline: none;
 }
 
 .skipLink {
@@ -857,6 +865,21 @@
   .iconCircleBtn {
     width: 42px;
     height: 42px;
+  }
+
+  /* Up to two lines instead of a cut title */
+  .topTitle {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-size: 17px;
+    line-height: 1.15;
+    white-space: normal;
+    overflow-wrap: normal;
+  }
+
+  .topRight {
+    gap: 6px;
   }
 
   /* The top bar, not the button, anchors the popovers, so they stay inside a 320px screen */

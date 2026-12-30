@@ -11,6 +11,7 @@ import { cx, PageHead } from '@/components/common/Page';
 import { ErrorPanel, InlineError, Loading } from '@/components/common/States';
 import { useConfirmFocus } from '@/components/common/useConfirmFocus';
 import ui from '@/components/common/ui.module.css';
+import { UnsavedGuard } from '@/components/common/UnsavedGuard';
 import s from '@/components/seeker/seeker.module.css';
 import { t, type MessageKey } from '@/i18n';
 import w from '@/styles/workspace.module.css';
@@ -285,6 +286,7 @@ function Form({ saved, onSaved }: { saved: PreferenceOut; onSaved: (p: Preferenc
 
   return (
     <div className={s.twoCol}>
+      <UnsavedGuard when={changed} />
       <section
         className={w.card}
         style={{ padding: '22px 24px', display: 'grid', gap: 20, alignContent: 'start' }}

@@ -49,6 +49,10 @@
   grid-column: span 2;
 }
 
+.spanAll {
+  grid-column: 1 / -1;
+}
+
 .sectionHead {
   margin-bottom: 14px;
   display: flex;

@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { generatePath, Link } from 'react-router';
 import { formatDate } from '@/components/common/format';
 import { BellIcon } from '@/components/common/icons';
-import { t } from '@/i18n';
+import { t, tCount } from '@/i18n';
 import { paths } from '@/routes/paths';
 import type { Role } from '@/types/common';
 import s from './AppShell.module.css';
@@ -30,7 +30,7 @@ export function NotificationsMenu({
   const bellCount = role === 'seeker' ? pendingOffers : companyAlerts;
   const bellLabel =
     bellCount > 0
-      ? t(role === 'seeker' ? 'm6.shell.seekerNotifAria' : 'm6.shell.companyNotifAria', { n: bellCount })
+      ? tCount(role === 'seeker' ? 'm6.shell.seekerNotifAria' : 'm6.shell.companyNotifAria', bellCount)
       : t('m6.shell.notifications');
 
   return (
@@ -57,13 +57,7 @@ export function NotificationsMenu({
 
           {role === 'company' ? (
             <>
-              {companyAlerts > 0 && (
-                <div className={s.notifSummary}>
-                  {t('m6.shell.notifCompanySummary', {
-                    n: companyAlerts,
-                  })}
-                </div>
-              )}
+              {companyAlerts > 0 && <div className={s.notifSummary}>{tCount('m6.shell.notifCompanySummary', companyAlerts)}</div>}
               {recentApps.length === 0 ? (
                 <div className={s.notifEmpty}>{t('m6.shell.notifEmpty')}</div>
               ) : (
@@ -100,13 +94,7 @@ export function NotificationsMenu({
             </>
           ) : (
             <>
-              {pendingOffers > 0 && (
-                <div className={s.notifSummary}>
-                  {t('m6.shell.notifSeekerSummary', {
-                    n: pendingOffers,
-                  })}
-                </div>
-              )}
+              {pendingOffers > 0 && <div className={s.notifSummary}>{tCount('m6.shell.notifSeekerSummary', pendingOffers)}</div>}
               {pendingOfferItems.length === 0 ? (
                 <div className={s.notifEmpty}>{t('m6.shell.notifEmpty')}</div>
               ) : (

@@ -15,7 +15,7 @@ import ui from '@/components/common/ui.module.css';
 import ApplicantDetail, { type DetailFocus } from '@/components/company/ApplicantDetail';
 import JobHeader from '@/components/company/JobHeader';
 import ResearchDemo from '@/components/company/ResearchDemo';
-import { t } from '@/i18n';
+import { t, tCount } from '@/i18n';
 import { paths } from '@/routes/paths';
 import { useDocumentTitle } from '@/routes/title';
 import w from '@/styles/workspace.module.css';
@@ -399,7 +399,6 @@ function Board({
   const current = index >= 0 ? items[index] : null;
   useDocumentTitle(current?.name, 'page.company.applicantDetail.title');
   const rowRefs = useRef(new Map<number, HTMLTableRowElement>());
-  const detailAnchorRef = useRef<HTMLDivElement>(null);
   const requests = useRef(0);
   const [focusRequest, setFocusRequest] = useState<(DetailFocus & { id: number }) | null>(null);
   const [announce, setAnnounce] = useState('');
@@ -414,9 +413,6 @@ function Board({
   const openRow = (applicationId: number) => {
     onSelect(applicationId);
     setFocusRequest({ id: applicationId, target: 'heading', n: ++requests.current });
-    if (window.innerWidth <= 1440) {
-      detailAnchorRef.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    }
   };
 
   const step = (to: number, via: 'prev' | 'next') => {
@@ -455,9 +451,9 @@ function Board({
               <strong style={{ fontSize: 15 }}>
                 {filtered
                   ? t('apl.total', { shown: q ? items.length : data.filtered_count, total: data.total_count })
-                  : t('m6.apl.totalCount', { n: data.total_count })}
+                  : tCount('m6.apl.totalCount', data.total_count)}
               </strong>
-              <span className={w.pillMetaGray}>{t('m6.apl.criteriaCount', { n: criteriaCount })}</span>
+              <span className={w.pillMetaGray}>{tCount('m6.apl.criteriaCount', criteriaCount)}</span>
             </div>
           </div>
           <div className={w.flexRowSm} style={{ minHeight: 34 }}>
@@ -533,7 +529,12 @@ function Board({
                           <InitialsAvatar name={a.name} size={34} />
                           <div style={{ minWidth: 0 }}>
                             <div style={{ fontWeight: 600, overflowWrap: 'break-word' }}>{a.name}</div>
-                            <div style={{ fontSize: 12, color: 'var(--ds-muted)', overflowWrap: 'break-word' }}>{a.email}</div>
+                            <div
+                              className={w.applicantEmail}
+                              style={{ fontSize: 12, color: 'var(--ds-muted)', overflowWrap: 'break-word' }}
+                            >
+                              {a.email}
+                            </div>
                           </div>
                         </div>
                       </td>
@@ -579,7 +580,7 @@ function Board({
       </section>
 
       {/* While the first applicant is being opened, a screen tall: the note below is not pushed down */}
-      <div ref={detailAnchorRef} style={{ minWidth: 0, minHeight: !current && items.length > 0 ? '100vh' : undefined }}>
+      <div className={w.applicantDetailCol} style={{ minHeight: !current && items.length > 0 ? '100vh' : undefined }}>
         {current ? (
           <ApplicantDetail
             key={current.application_id}
