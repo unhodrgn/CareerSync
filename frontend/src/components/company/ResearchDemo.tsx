@@ -42,9 +42,9 @@ const reviewLabel = (text: string) => {
   }
   return label(reviewLabels, text);
 };
-const section = { background: 'var(--ds-surface, #fff)', border: '1px solid #d5dce3', borderRadius: 12, padding: 18, marginBottom: 16 };
-const cell = { padding: '9px 10px', borderBottom: '1px solid #d5dce3', verticalAlign: 'top' as const };
-const table = { width: '100%', borderCollapse: 'collapse' as const, fontSize: 14 };
+const section = { background: 'var(--ds-surface)', border: '1px solid var(--ds-line)', borderRadius: 12, padding: 18, marginBottom: 16 };
+const cell = { padding: '9px 10px', borderBottom: '1px solid var(--ds-line)', verticalAlign: 'top' as const };
+const table = { width: '100%', borderCollapse: 'collapse' as const, fontSize: 14, fontVariantNumeric: 'tabular-nums slashed-zero' };
 const number = (x: number) => x.toFixed(2);
 const depthKeys: Record<1 | 2 | 3, MessageKey> = { 1: 'research.depth.intro', 2: 'research.depth.applied', 3: 'research.depth.deep' };
 const rank = (all: ResearchResult[], r: ResearchResult) => 1 + all.filter((x) => x.fit > r.fit).length;
@@ -52,8 +52,8 @@ const rank = (all: ResearchResult[], r: ResearchResult) => 1 + all.filter((x) =>
 function Score({ value }: { value: number }) {
   return (
     <div style={{ minWidth: 130, display: 'flex', alignItems: 'center', gap: 8 }}>
-      <div aria-hidden="true" style={{ background: '#e4e9ee', height: 12, width: 100, borderRadius: 3 }}>
-        <div style={{ background: '#176d60', height: 12, width: value + '%', borderRadius: 3 }} />
+      <div aria-hidden="true" style={{ background: 'var(--ds-chip)', height: 12, width: 100, borderRadius: 3 }}>
+        <div style={{ background: 'var(--ds-emerald-text)', height: 12, width: value + '%', borderRadius: 3 }} />
       </div>
       <strong>{number(value)}</strong>
     </div>
@@ -117,14 +117,22 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
         </button>
       </div>
       {error && (
-        <p role="alert" style={{ color: '#a33' }}>
+        <p role="alert" style={{ color: 'var(--color-danger)' }}>
           {error}
         </p>
       )}
       {!data && <p>{t('research.disabled')}</p>}
       {data && (
         <>
-          <div style={{ padding: 12, margin: '16px 0', background: '#edf6f4', color: '#164d45', borderRadius: 8 }}>
+          <div
+            style={{
+              padding: 12,
+              margin: '16px 0',
+              background: 'var(--ds-emerald-soft)',
+              color: 'var(--ds-emerald-text)',
+              borderRadius: 8,
+            }}
+          >
             <strong>{tag}</strong>
             <br />
             {t('research.banner', { date: data.reference_date, permission: data.permission })}
@@ -135,26 +143,28 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
             <summary>{t('research.jdSummary')}</summary>
             <p>{t('research.originalTitle', { title: data.title })}</p>
             <pre style={{ whiteSpace: 'pre-wrap', maxHeight: 350, overflow: 'auto' }}>{data.jd}</pre>
-            <table style={table}>
-              <thead>
-                <tr>
-                  <th style={cell}>{t('research.col.criterion')}</th>
-                  <th style={cell}>{t('research.col.weight')}</th>
-                  <th style={cell}>{t('research.col.required')}</th>
-                  <th style={cell}>{t('research.col.description')}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {data.criteria.map((c) => (
-                  <tr key={c.id}>
-                    <td style={cell}>{criterionName(c.name)}</td>
-                    <td style={cell}>{c.weight}%</td>
-                    <td style={cell}>{c.required ? t('research.yes') : t('research.no')}</td>
-                    <td style={cell}>{c.description}</td>
+            <div style={{ overflowX: 'auto' }}>
+              <table style={table}>
+                <thead>
+                  <tr>
+                    <th style={cell}>{t('research.col.criterion')}</th>
+                    <th style={cell}>{t('research.col.weight')}</th>
+                    <th style={cell}>{t('research.col.required')}</th>
+                    <th style={cell}>{t('research.col.description')}</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {data.criteria.map((c) => (
+                    <tr key={c.id}>
+                      <td style={cell}>{criterionName(c.name)}</td>
+                      <td style={cell}>{c.weight}%</td>
+                      <td style={cell}>{c.required ? t('research.yes') : t('research.no')}</td>
+                      <td style={cell}>{c.description}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </details>
           <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', margin: '12px 0' }}>
             <button
@@ -324,14 +334,17 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
                 {current.assessment.map((r) => {
                   const s = current.structure.find((x) => x.criterion_id === r.criterion_id);
                   return (
-                    <article key={r.criterion_id} style={{ borderTop: '1px solid #d5dce3', padding: '12px 0' }}>
+                    <article key={r.criterion_id} style={{ borderTop: '1px solid var(--ds-line)', padding: '12px 0' }}>
                       <strong>
                         {t('research.evidenceLine', { name: criterionName(r.name), score: r.score, contribution: number(r.contribution) })}
                       </strong>
                       <p>{r.reason}</p>
                       {r.related_months !== null && <p>{t('research.months', { n: r.related_months })}</p>}
                       {r.quotes.map((q, i) => (
-                        <blockquote key={i} style={{ margin: '6px 0', padding: '8px 12px', borderLeft: '3px solid #176d60' }}>
+                        <blockquote
+                          key={i}
+                          style={{ margin: '6px 0', padding: '8px 12px', borderLeft: '3px solid var(--ds-emerald-text)' }}
+                        >
                           {q.text} <small>({q.exact ? t('research.exact') : t('research.mismatch')})</small>
                         </blockquote>
                       ))}
@@ -340,7 +353,7 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
                           <strong>{t('research.followUp')}</strong> {r.verify.join(' · ')}
                         </p>
                       )}
-                      {r.flags.length > 0 && <p style={{ color: '#a33' }}>{r.flags.map(reviewLabel).join(' · ')}</p>}
+                      {r.flags.length > 0 && <p style={{ color: 'var(--color-danger)' }}>{r.flags.map(reviewLabel).join(' · ')}</p>}
                       {s && (
                         <details>
                           <summary>{t('research.requirementSummary')}</summary>
@@ -368,7 +381,7 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
                 <h3>{t('research.questionsTitle', { id: current.id })}</h3>
                 <p>{t('research.questionsNote')}</p>
                 {current.questions.map((q, i) => (
-                  <article key={i} style={{ borderTop: '1px solid #d5dce3', padding: '12px 0' }}>
+                  <article key={i} style={{ borderTop: '1px solid var(--ds-line)', padding: '12px 0' }}>
                     <strong>
                       {i + 1}. {t(depthKeys[q.depth])} · {criterionName(q.criterion_name)}
                     </strong>
@@ -388,10 +401,12 @@ export default function ResearchDemo({ jobId }: { jobId: number }) {
                     {t('research.modeLabel')} {current.mode} · {current.method} · {current.model} · {current.effort}
                   </p>
                   <p>
-                    {t('research.inputSha')} <code style={{ overflowWrap: 'anywhere' }}>{current.input_sha256}</code>
+                    {t('research.inputSha')}{' '}
+                    <code style={{ overflowWrap: 'anywhere', fontVariantNumeric: 'slashed-zero' }}>{current.input_sha256}</code>
                   </p>
                   <p>
-                    {t('research.assessmentSha')} <code style={{ overflowWrap: 'anywhere' }}>{current.assessment_sha256}</code>
+                    {t('research.assessmentSha')}{' '}
+                    <code style={{ overflowWrap: 'anywhere', fontVariantNumeric: 'slashed-zero' }}>{current.assessment_sha256}</code>
                   </p>
                   <p>
                     {t('research.sourceRun')} {data.source_run} · {data.source_archive_sha256}

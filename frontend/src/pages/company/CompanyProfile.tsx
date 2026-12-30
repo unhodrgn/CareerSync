@@ -122,7 +122,7 @@ export default function CompanyProfile() {
                     {withdrawn ? t('account.withdrawn') : `${t('account.aiAgreed')} · v${user.consent_version ?? '—'}`}
                   </StatusPill>
                 </div>
-                <p style={{ margin: '4px 0 0', fontSize: 13, color: 'var(--ds-muted)' }}>
+                <p style={{ margin: '4px 0 0', fontSize: 'var(--ds-text-body)', color: 'var(--ds-muted)' }}>
                   {withdrawn ? t('m6.cProf.consentWithdrawn') : t('m6.cProf.consentActive')}
                 </p>
               </div>
@@ -156,7 +156,16 @@ export default function CompanyProfile() {
                     gap: 4,
                   }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontSize: 13.5, fontWeight: 600, color: 'var(--ds-ink)' }}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 7,
+                      fontSize: 'var(--ds-text-body)',
+                      fontWeight: 600,
+                      color: 'var(--ds-ink)',
+                    }}
+                  >
                     {withdrawn ? (
                       <ShieldLockIcon width={14} height={14} style={{ color: 'var(--ds-muted)', flex: 'none' }} />
                     ) : (
@@ -164,7 +173,7 @@ export default function CompanyProfile() {
                     )}
                     {t(feat.titleKey)}
                   </div>
-                  <p style={{ margin: 0, fontSize: 12.5, lineHeight: 1.5, color: 'var(--ds-muted)' }}>{t(feat.descKey)}</p>
+                  <p style={{ margin: 0, fontSize: 'var(--ds-text-body)', lineHeight: 1.5, color: 'var(--ds-muted)' }}>{t(feat.descKey)}</p>
                 </div>
               ))}
             </div>
@@ -358,7 +367,7 @@ function ProjectRow({ project: p, onEdit, onDeleted }: { project: CompanyProject
           </>
         )}
       </span>
-      {p.description && <p className={cx(ui.caption, s.projectWide)}>{p.description}</p>}
+      {p.description && <p className={cx(ui.body, s.projectWide)}>{p.description}</p>}
       {p.techs.length > 0 && (
         <span className={cx(ui.chips, s.projectWide)} style={{ gap: 4 }}>
           {p.techs.map((x) => (

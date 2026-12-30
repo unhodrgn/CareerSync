@@ -2,23 +2,24 @@ import { useEffect } from 'react';
 import { useMatches, type createBrowserRouter } from 'react-router';
 import { subscribeLocale, t, useLocale, type MessageKey } from '@/i18n';
 
-// Document titles. Every route names its page with an i18n key in `handle.title` (router.tsx); the title is
+// Document titles and meta descriptions. Every route names its page with an i18n key in `handle.title` (router.tsx); the title is
 // "{page} – CareerSync", and a page with a subject (a job, a company, an applicant) puts it first once loaded:
-// "{subject} – {page} – CareerSync". The landing has no handle and keeps the bare app name. A title change is never
+// "{subject} – {page} – CareerSync". The meta description comes from `handle.description` and changes with the title. A title change is never
 // announced and never moves focus; focus after navigation is useRouteFocus's job.
 
 /** What a route carries in `handle`. */
 export interface RouteHandle {
   title?: MessageKey;
+  description?: MessageKey;
 }
 
 const SEPARATOR = ' – ';
 
-/** The title key of the deepest matched route that has one, from the matched routes' handles (outermost first). */
-function titleKeyOf(handles: readonly unknown[]): MessageKey | undefined {
+/** A key of the deepest matched route that has one, from the matched routes' handles (outermost first). */
+function keyOf(handles: readonly unknown[], name: keyof RouteHandle): MessageKey | undefined {
   for (let i = handles.length - 1; i >= 0; i--) {
     const handle = handles[i] as RouteHandle | undefined;
-    if (handle?.title) return handle.title;
+    if (handle?.[name]) return handle[name];
   }
   return undefined;
 }
@@ -35,8 +36,10 @@ function compose(...parts: (string | null | undefined)[]): string {
 export function startTitleSync(router: ReturnType<typeof createBrowserRouter>): void {
   let titledPath: string | null = null;
   const apply = (state: typeof router.state) => {
-    const key = titleKeyOf(state.matches.map((m) => m.route.handle));
+    const handles = state.matches.map((m) => m.route.handle);
+    const key = keyOf(handles, 'title');
     document.title = compose(key ? t(key) : null);
+    document.querySelector('meta[name="description"]')?.setAttribute('content', t(keyOf(handles, 'description') ?? 'meta.home'));
   };
   const sync = (state: typeof router.state) => {
     if (state.location.pathname === titledPath) return;
@@ -55,7 +58,10 @@ export function startTitleSync(router: ReturnType<typeof createBrowserRouter>): 
  */
 export function useDocumentTitle(subject: string | null | undefined, titleKey?: MessageKey): void {
   const { locale } = useLocale();
-  const routeKey = titleKeyOf(useMatches().map((m) => m.handle));
+  const routeKey = keyOf(
+    useMatches().map((m) => m.handle),
+    'title',
+  );
   const routeTitle = routeKey ? t(routeKey) : null;
   const pageTitle = titleKey ? t(titleKey) : routeTitle;
   const name = subject?.trim() || null;

@@ -54,7 +54,7 @@
 .lead {
   margin: var(--ds-space-2) 0 0;
   max-width: 46em;
-  font-size: var(--ds-text-meta);
+  font-size: var(--ds-text-body);
   line-height: 1.6;
   color: var(--ds-muted);
 }
@@ -160,7 +160,7 @@
   border: 1.5px solid transparent;
   border-radius: var(--ds-radius-pill);
   font: inherit;
-  font-size: var(--ds-text-body);
+  font-size: var(--ds-text-control);
   font-weight: var(--ds-weight-bold);
   line-height: 1;
   letter-spacing: -0.01em;
@@ -348,7 +348,7 @@
   border-radius: var(--ds-radius-pill);
   background: var(--ds-ai);
   color: var(--ds-on-match);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: var(--ds-weight-bold);
   line-height: 1;
   letter-spacing: 0.03em;
@@ -358,7 +358,7 @@
 .aiPill[data-size='sm'] {
   height: 15px;
   padding: 0 4px;
-  font-size: 9.5px;
+  font-size: 12px;
 }
 
 /* AI-made content: a blue-soft box with its label (AI analysis / AI generated), apart from what people typed */
@@ -370,6 +370,7 @@
   border: 1px solid var(--ds-ai-line);
   border-radius: var(--ds-radius-card);
   background: var(--ds-ai-soft);
+  grid-template-columns: minmax(0, 1fr);
 }
 
 /* An AI box that is itself the page's card */
@@ -429,7 +430,7 @@
   display: flex;
   align-items: flex-start;
   gap: var(--ds-space-2);
-  font-size: var(--ds-text-meta);
+  font-size: var(--ds-text-body);
   line-height: 1.55;
   color: var(--ds-ink-2);
 }
@@ -709,7 +710,7 @@
   border-radius: var(--ds-radius-chip);
   background: var(--ds-chip);
   color: var(--ds-ink);
-  font-size: var(--ds-text-body);
+  font-size: var(--ds-text-control);
   font-weight: var(--ds-weight-medium);
 }
 
@@ -763,7 +764,7 @@
   background: transparent;
   color: var(--ds-ink);
   font: inherit;
-  font-size: var(--ds-text-body);
+  font-size: var(--ds-text-control);
   font-weight: var(--ds-weight-bold);
   text-decoration: none;
   white-space: nowrap;
@@ -893,7 +894,7 @@
 
 .gapRow {
   min-height: 42px;
-  padding: 0 16px;
+  padding: 8px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -902,6 +903,7 @@
   border-radius: var(--ds-radius-md);
   background: var(--color-gap-soft);
   font-size: var(--ds-text-meta);
+  flex-wrap: wrap;
 }
 
 .gapName {
@@ -911,6 +913,7 @@
   gap: var(--ds-space-2);
   font-weight: var(--ds-weight-bold);
   color: var(--color-gap-strong);
+  flex-wrap: wrap;
 }
 
 .gapName svg {
@@ -935,9 +938,10 @@
   padding: 10px 14px;
   border-radius: var(--ds-radius-md);
   background: var(--ds-sunken);
-  font-size: var(--ds-text-caption);
+  font-size: var(--ds-text-body);
   line-height: 1.55;
   color: var(--ds-ink-2);
+  text-indent: -0.45em;
 }
 
 .quote::before {
@@ -988,7 +992,7 @@
 .emptyBody {
   margin: 0;
   max-width: 30em;
-  font-size: var(--ds-text-meta);
+  font-size: var(--ds-text-body);
   line-height: 1.6;
   color: var(--ds-muted);
 }
@@ -1246,8 +1250,7 @@
 
 /* ── Motion (DESIGN.md Motion) ──
    State feedback and continuity only: transform and opacity, the system ease, 150–300ms, entrances under 400ms.
-   Fill mode is `backwards`, so nothing stays transformed after it arrives, and content is never held back longer
-   than a short capped stagger. All of it is off under prefers-reduced-motion (the shell also stops transitions). */
+   Fill mode is `backwards`, so nothing stays transformed after it arrives. All of it is off under prefers-reduced-motion (the shell also stops transitions). */
 
 @keyframes enter {
   from {
@@ -1270,25 +1273,9 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* A list appearing as a list: siblings rise in turn, capped at the fifth (100ms) */
-  .stagger > * {
+  /* A list appears as one piece: the parent fades, never the siblings on their own */
+  .stagger {
     animation: enter 220ms var(--ease-out) backwards;
-  }
-
-  .stagger > :nth-child(2) {
-    animation-delay: 25ms;
-  }
-
-  .stagger > :nth-child(3) {
-    animation-delay: 50ms;
-  }
-
-  .stagger > :nth-child(4) {
-    animation-delay: 75ms;
-  }
-
-  .stagger > :nth-child(n + 5) {
-    animation-delay: 100ms;
   }
 
   /* A result that arrives after an action (Check, a tab's content) */

@@ -67,7 +67,7 @@
   display: flex;
   align-items: center;
   gap: 10px;
-  font-size: 13px;
+  font-size: var(--ds-text-body);
   font-weight: 500;
   color: var(--ds-ink-2);
 }
@@ -83,7 +83,7 @@
   grid-template-columns: 36px minmax(0, 1fr) 136px 196px 36px;
   align-items: center;
   gap: 10px;
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -175,6 +175,7 @@
 }
 
 .critReadOnlyFill {
+  display: block;
   height: 100%;
   border-radius: var(--ds-radius-pill);
   transform-origin: left center;
@@ -286,7 +287,7 @@
 
 .draftOut h4 {
   margin: 0 0 4px;
-  font-size: 13px;
+  font-size: var(--ds-text-body);
   font-weight: var(--ds-weight-bold);
   color: var(--ds-ink-2);
 }
@@ -294,7 +295,7 @@
 .draftOut ul {
   margin: 0;
   padding-left: 18px;
-  font-size: 14px;
+  font-size: var(--ds-text-body);
   line-height: 1.7;
   color: var(--ds-ink-2);
 }
@@ -407,10 +408,14 @@
 
 @media (max-width: 560px) {
   .statusRow {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
   }
   .statusRowLabel {
-    grid-column: 1 / -1;
+    flex: 0 0 100%;
+  }
+  .statusRow .statusOption {
+    flex: 1 1 auto;
   }
 }
 
@@ -456,6 +461,7 @@
   font-weight: var(--ds-weight-bold);
   line-height: 1.25;
   text-align: center;
+  white-space: nowrap;
   cursor: pointer;
   transition: transform 150ms var(--ease-out);
 }
@@ -520,7 +526,7 @@
 }
 
 .factLabel {
-  font-size: 11.5px;
+  font-size: 12px;
   font-weight: 600;
   color: var(--ds-muted);
 }
@@ -556,7 +562,7 @@
   gap: 10px;
   font-size: 16px;
   font-weight: var(--ds-weight-bold);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums slashed-zero;
 }
 
 /* Evidence under the anonymous ID: quieter than the ID and the Fit, louder than the facts below */
@@ -619,7 +625,7 @@
 }
 
 .projectName {
-  font-size: 14.5px;
+  font-size: var(--ds-text-body);
   font-weight: var(--ds-weight-bold);
 }
 
@@ -671,7 +677,7 @@
 
 .confirmTitle {
   margin: 0;
-  font-size: 16px;
+  font-size: var(--ds-text-heading);
   font-weight: var(--ds-weight-bold);
   color: var(--ds-ink);
 }
@@ -679,7 +685,7 @@
 .confirmText {
   max-width: 72ch;
   margin: 0;
-  font-size: var(--ds-text-meta);
+  font-size: var(--ds-text-body);
   line-height: 1.6;
   color: var(--ds-ink-2);
 }
@@ -695,7 +701,7 @@
   display: grid;
   grid-template-columns: max-content 1fr;
   gap: 6px var(--ds-space-4);
-  font-size: var(--ds-text-meta);
+  font-size: var(--ds-text-body);
   line-height: 1.6;
 }
 
@@ -707,6 +713,12 @@
 .confirmFields dd {
   margin: 0;
   color: var(--ds-ink-2);
+}
+
+@media (max-width: 560px) {
+  .confirmFields {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 .inlineList {
@@ -747,13 +759,15 @@
   .critHeader[data-locked='true'] {
     grid-template-columns: 24px minmax(0, 1fr) auto auto;
   }
-  .crit {
+  .crit,
+  .crit[data-locked='true'] {
     grid-template-columns: 24px minmax(0, 1fr) 150px 168px 36px;
   }
   .crit > :nth-child(2) {
     grid-column: 2 / -2;
   }
-  .crit > :nth-child(5) {
+  /* The remove button; a locked row has none and its fifth child is the description */
+  .crit:not([data-locked]) > :nth-child(5) {
     grid-column: 5;
     grid-row: 1;
   }
@@ -791,16 +805,20 @@
   .confirmBar {
     flex-wrap: wrap;
   }
-  .crit {
-    grid-template-columns: 22px minmax(0, 1fr) minmax(64px, 0.5fr);
+  /* The fields stack, so the column headings have no columns to name */
+  .critHeader {
+    display: none;
   }
-  .crit > :nth-child(2) {
+  .crit,
+  .crit[data-locked='true'] {
+    grid-template-columns: 24px minmax(0, 1fr) 44px;
+  }
+  .crit > :nth-child(3),
+  .crit > :nth-child(4),
+  .crit[data-locked] > :nth-child(2) {
     grid-column: 2 / -1;
   }
-  .crit > :nth-child(3) {
-    grid-column: 2;
-  }
-  .crit > :nth-child(5) {
+  .crit:not([data-locked]) > :nth-child(5) {
     grid-column: 3;
     justify-self: end;
   }
@@ -886,7 +904,7 @@
 .weightScale {
   margin: 12px 0 8px;
   color: var(--ds-muted);
-  font-size: 11px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -913,5 +931,22 @@
 @media (max-width: 1080px) {
   .preview {
     position: static;
+  }
+}
+
+/* Weekly chart labels are in viewBox units, so they grow where the drawing shrinks; every other date then drops out */
+.chartText {
+  font-size: 12px;
+}
+
+@media (max-width: 480px) {
+  .chartText {
+    font-size: 20px;
+  }
+  .chartText[data-alternate] {
+    transform: translateY(8px);
+  }
+  .chartText[data-alternate='true'] {
+    display: none;
   }
 }

@@ -73,7 +73,7 @@ export function CriteriaStep({ ed }: { ed: JobEditorState }) {
             </div>
           </div>
           {!basicsLocked && (
-            <div className={w.flexRow}>
+            <div className={cx(w.flexRow, css.wrap)}>
               <button
                 type="button"
                 className={cx(ui.btn, ui.secondary, ui.small)}
@@ -134,7 +134,7 @@ export function CriteriaStep({ ed }: { ed: JobEditorState }) {
           {closed ? (
             <span />
           ) : (
-            <div className={w.flexRow}>
+            <div className={cx(w.flexRow, css.wrap)}>
               <button
                 ref={triggerFor('weights')}
                 type="button"
@@ -201,7 +201,7 @@ export function CriteriaStep({ ed }: { ed: JobEditorState }) {
           {t('m6.editor.prevStep')}
         </button>
         {!closed && (
-          <div className={w.flexRow}>
+          <div className={cx(w.flexRow, css.wrap)}>
             {job && status === 'draft' && (
               <button
                 ref={triggerFor('delete')}

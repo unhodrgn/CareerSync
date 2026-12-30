@@ -87,7 +87,7 @@
   border: 1px solid var(--ds-line);
   background: var(--ds-surface);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 16px;
   color: var(--ds-ink);
   box-shadow: 0 1px 2px rgb(17 19 21 / 0.03);
   transition:
@@ -101,8 +101,8 @@
 
 .floatingSearch > input:focus {
   outline: none;
-  border-color: var(--ds-ink);
-  box-shadow: 0 0 0 3px rgb(17 19 21 / 0.07);
+  border-color: var(--ds-focus);
+  box-shadow: var(--ds-halo);
 }
 
 .floatingSelectWrap {
@@ -139,7 +139,8 @@
 
 .floatingSelect:focus {
   outline: none;
-  border-color: var(--ds-ink);
+  border-color: var(--ds-focus);
+  box-shadow: var(--ds-halo);
 }
 
 .floatingSelect[data-active='true'] {
@@ -169,6 +170,7 @@
   transition:
     background-color 140ms var(--ease-out),
     color 140ms var(--ease-out);
+  white-space: nowrap;
 }
 
 .floatingReset:hover {

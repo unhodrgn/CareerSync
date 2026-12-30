@@ -460,7 +460,7 @@ function Board({
               <span className={w.pillMetaGray}>{t('m6.apl.criteriaCount', { n: criteriaCount })}</span>
             </div>
           </div>
-          <div className={w.flexRowSm}>
+          <div className={w.flexRowSm} style={{ minHeight: 34 }}>
             {pendingCount > 0 && (
               <>
                 <AiBusy as="span">{t('m6.apl.inProgress', { n: pendingCount })}</AiBusy>
@@ -578,7 +578,8 @@ function Board({
         )}
       </section>
 
-      <div ref={detailAnchorRef} style={{ minWidth: 0 }}>
+      {/* While the first applicant is being opened, a screen tall: the note below is not pushed down */}
+      <div ref={detailAnchorRef} style={{ minWidth: 0, minHeight: !current && items.length > 0 ? '100vh' : undefined }}>
         {current ? (
           <ApplicantDetail
             key={current.application_id}
