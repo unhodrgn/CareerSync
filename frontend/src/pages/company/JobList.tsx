@@ -21,6 +21,7 @@ import {
 } from '@/components/common/icons';
 import { employmentLabel } from '@/components/common/Labels';
 import { Empty, ErrorPanel, Loading } from '@/components/common/States';
+import css from '@/components/company/company.module.css';
 import { getLocaleTag, t } from '@/i18n';
 import { paths } from '@/routes/paths';
 import w from '@/styles/workspace.module.css';
@@ -492,7 +493,7 @@ function ApplicationsChart({ weeklyCounts }: { weeklyCounts: WeeklyApplicationBu
           return (
             <g key={ratio}>
               <line x1={padL} y1={y} x2={width - padR} y2={y} stroke="var(--color-line-soft)" strokeWidth="1" />
-              <text x={padL - 8} y={y + 3} textAnchor="end" fontSize="10" fill="var(--ds-muted)">
+              <text x={padL - 8} y={y + 3} textAnchor="end" className={css.chartText} fill="var(--ds-muted)">
                 {tickVal}
               </text>
             </g>
@@ -509,15 +510,22 @@ function ApplicationsChart({ weeklyCounts }: { weeklyCounts: WeeklyApplicationBu
             points={polyline}
           />
         )}
-        {points.map((p) => (
+        {points.map((p, i) => (
           <g key={p.label}>
             <circle cx={p.x} cy={p.y} r="4" fill="var(--ds-match-from)" stroke="var(--ds-surface)" strokeWidth="1.5" />
             {p.count > 0 && (
-              <text x={p.x} y={p.y - 9} textAnchor="middle" fontSize="11" fontWeight="700" fill="var(--ds-ink)">
+              <text x={p.x} y={p.y - 9} textAnchor="middle" className={css.chartText} fontWeight="700" fill="var(--ds-ink)">
                 {p.count}
               </text>
             )}
-            <text x={p.x} y={height - 3} textAnchor="middle" fontSize="10" fill="var(--ds-muted)">
+            <text
+              x={i === points.length - 1 ? width : p.x}
+              y={height - 3}
+              textAnchor={i === points.length - 1 ? 'end' : 'middle'}
+              className={css.chartText}
+              data-alternate={(points.length - 1 - i) % 2 === 1}
+              fill="var(--ds-muted)"
+            >
               {p.label}
             </text>
           </g>

@@ -15,10 +15,10 @@ import yaml
 ROOT = Path(__file__).resolve().parents[3]
 ALLOWLIST = Path(__file__).with_name("allowlist.yaml")
 
-# Not checked: LLM prompts, and the decision log, kept verbatim as recorded (D100; its D-ids still count, test_doc_ids)
-EXCLUDED = ("ai/prompts/", "docs/decisions-log.md")
-# Design docs: checked for links only
-LINK_ONLY = ("DESIGN.md", "PRODUCT.md")
+# Not checked: LLM prompts
+EXCLUDED = ("ai/prompts/",)
+# Design doc: checked for links only
+LINK_ONLY = ("DESIGN.md",)
 
 INLINE_CODE = re.compile(r"`[^`\n]*`")
 CODE_SPAN = re.compile(r"`([^`\n]+)`")

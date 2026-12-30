@@ -170,7 +170,7 @@ function TalentRow({
       </div>
       <div className={s.talentSide}>
         <div className={w.forestPanel} style={{ width: '100%', flex: 1 }}>
-          <span style={{ fontSize: 11.5, color: 'var(--ds-ai-on-dark)', fontWeight: 600 }}>{t('m6.cInt.aiFitScore')}</span>
+          <span style={{ fontSize: 12, color: 'var(--ds-ai-on-dark)', fontWeight: 600 }}>{t('m6.cInt.aiFitScore')}</span>
           <ScoreRing score={c.fit} size={64} stroke={5} unit="pts" colorMode="emerald" surface="dark" />
           <span style={{ fontSize: 12, color: 'var(--ds-on-match-muted)' }}>
             {t('m6.cInt.criteriaStrong', {

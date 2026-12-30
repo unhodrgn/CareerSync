@@ -11,7 +11,7 @@
   --focus-color: var(--ds-focus);
   --sidebar-w: 248px;
   min-height: 100vh;
-  background: linear-gradient(180deg, var(--mkt-sky-mid) 0%, var(--mkt-sky-low) 220px, var(--mkt-sky-low) 100%);
+  background: linear-gradient(in oklab 180deg, var(--mkt-sky-mid) 0%, var(--mkt-sky-low) 220px, var(--mkt-sky-low) 100%);
   color: var(--ds-ink);
 }
 
@@ -39,7 +39,6 @@
   display: flex;
   flex-direction: column;
   z-index: 45;
-  transition: width 180ms var(--ease-out);
 }
 
 .sidebarHead {
@@ -68,7 +67,7 @@
 }
 
 .roleTag {
-  font-size: 11px;
+  font-size: var(--ds-text-tiny);
   font-weight: 600;
   color: var(--ds-emerald-text);
   line-height: 1.2;
@@ -127,7 +126,7 @@
 
 .groupLabel {
   padding: 0 10px 6px;
-  font-size: 10.5px;
+  font-size: var(--ds-text-tiny);
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -245,7 +244,7 @@
   border-radius: var(--ds-radius-pill);
   background: var(--ds-emerald);
   color: var(--ds-emerald-on);
-  font-size: 11px;
+  font-size: var(--ds-text-tiny);
   font-weight: 700;
   display: grid;
   place-items: center;
@@ -271,7 +270,7 @@
 }
 
 .userEmail {
-  font-size: 11.5px;
+  font-size: var(--ds-text-tiny);
   color: var(--ds-muted);
   white-space: nowrap;
   overflow: hidden;
@@ -309,7 +308,8 @@
   min-width: 16px;
   height: 16px;
   padding: 0 4px;
-  font-size: 10px;
+  font-size: var(--ds-text-tiny);
+  line-height: 1;
 }
 
 /* ── Content Column & Top Utility Bar ── */
@@ -317,7 +317,6 @@
   min-width: 0;
   display: flex;
   flex-direction: column;
-  overflow-x: clip;
 }
 
 .topBar {
@@ -404,7 +403,7 @@
   border: 1px solid var(--ds-line-strong);
   background: var(--ds-surface);
   font: inherit;
-  font-size: 13.5px;
+  font-size: 16px;
   color: var(--ds-ink);
   transition:
     border-color 150ms var(--ease-out),
@@ -417,8 +416,8 @@
 
 .searchInput:focus {
   outline: none;
-  border-color: var(--ds-ink);
-  box-shadow: 0 0 0 3px rgb(17 19 21 / 0.08);
+  border-color: var(--ds-focus);
+  box-shadow: var(--ds-halo);
 }
 
 .topRight {
@@ -568,7 +567,7 @@
   border-radius: var(--ds-radius-pill);
   background: var(--ds-emerald-soft);
   color: var(--ds-emerald-text);
-  font-size: 11.5px;
+  font-size: var(--ds-text-tiny);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
@@ -576,7 +575,7 @@
 .notifEmpty {
   padding: 24px 16px;
   text-align: center;
-  font-size: 13px;
+  font-size: var(--ds-text-body);
   color: var(--ds-muted);
 }
 
@@ -629,7 +628,6 @@
   margin-inline: auto;
   padding: 12px clamp(16px, 2.4vw, 28px) 44px;
   outline: none;
-  overflow-x: clip;
 }
 
 .stage {
@@ -648,7 +646,7 @@
   border: 1px solid var(--ds-ai-line);
   background: var(--ds-accent-wash);
   color: var(--ds-match-from);
-  font-size: 13.5px;
+  font-size: var(--ds-text-body);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -696,6 +694,7 @@
   font-weight: 500;
   color: var(--ds-ink-2);
   text-decoration: none;
+  white-space: nowrap;
 }
 
 .quietLink:hover {
@@ -712,6 +711,7 @@
   font-size: 14px;
   font-weight: 700;
   text-decoration: none;
+  white-space: nowrap;
   transition:
     box-shadow 150ms var(--motion-ease, var(--ease-out)),
     transform 150ms var(--motion-ease, var(--ease-out)),
@@ -792,15 +792,15 @@
     position: fixed;
     inset: 0 auto 0 0;
     width: 272px;
-    background: linear-gradient(180deg, var(--mkt-sky-mid) 0%, var(--mkt-sky-low) 220px, var(--mkt-sky-low) 100%);
+    background: linear-gradient(in oklab 180deg, var(--mkt-sky-mid) 0%, var(--mkt-sky-low) 220px, var(--mkt-sky-low) 100%);
     transform: translateX(-100%);
     transition: transform 200ms var(--ease-out);
     z-index: 60;
-    box-shadow: var(--ds-shadow-pop);
   }
 
   .sidebar[data-open='true'] {
     transform: translateX(0);
+    box-shadow: var(--ds-shadow-pop);
   }
 
   /* On mobile drawer always show full labels even if desktop was collapsed */
@@ -835,7 +835,7 @@
     min-width: 20px;
     height: 20px;
     padding: 0 6px;
-    font-size: 11px;
+    font-size: var(--ds-text-tiny);
   }
 
   .topBar {
@@ -848,15 +848,106 @@
 }
 
 @media (max-width: 640px) {
-  .searchForm {
-    flex: 1;
-    width: auto;
-    min-width: 0;
+  /* No room for a usable field: Explore and Candidates have their own search, and the drawer has the logo */
+  .searchForm,
+  .topBrandMark {
+    display: none;
   }
 
   .iconCircleBtn {
     width: 42px;
     height: 42px;
+  }
+
+  /* The top bar, not the button, anchors the popovers, so they stay inside a 320px screen */
+  .notifWrap {
+    position: static;
+  }
+
+  .notifWrap .notifPopover,
+  .notifWrap .accountPopover {
+    top: calc(100% - 4px);
+    right: 16px;
+  }
+
+  .notifWrap .notifPopover {
+    width: min(360px, calc(100% - 32px));
+  }
+
+  .guestHeader {
+    padding: 0 16px;
+    gap: 8px;
+  }
+
+  .guestEnd {
+    gap: 6px;
+  }
+
+  .guestEnd .quietLink {
+    padding: 8px;
+  }
+
+  /* The logo (home) and the job page's own back link already go there */
+  .guestEnd .quietLinkWide {
+    display: none;
+  }
+
+  .emeraldBtn {
+    padding: 9px 14px;
+  }
+
+  .guestMain {
+    padding-inline: 16px;
+  }
+}
+
+@media (max-width: 440px) {
+  /* Mark only: the wordmark does not fit beside the language, log in and sign up controls */
+  .brandWide > span > span {
+    display: none;
+  }
+
+  /* The language button sits near the left edge here, so its menu opens to the right */
+  .guestEnd [role='menu'] {
+    right: auto;
+    left: 0;
+  }
+}
+
+@media (max-width: 360px) {
+  .topBar {
+    gap: 8px;
+  }
+
+  .topLeft,
+  .topRight {
+    gap: 8px;
+  }
+
+  .topBrandMark {
+    display: inline-flex;
+  }
+
+  /* Too narrow for even a cut title: the logo stands in, screen readers still get the H1 */
+  .topTitleCol {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+
+  .guestHeader,
+  .guestEnd {
+    gap: 4px;
+  }
+
+  .guestEnd .quietLink {
+    padding-inline: 2px;
+  }
+
+  .emeraldBtn {
+    padding-inline: 10px;
   }
 }
 
@@ -932,6 +1023,10 @@
   font-weight: 600;
   cursor: pointer;
   text-align: left;
+}
+
+.accountItem:focus-visible {
+  outline-offset: -2px;
 }
 
 .accountItem:hover {

@@ -26,7 +26,7 @@ DESCRIBE = {
     "login": "needs a logged-in user (CurrentUser)",
     "company": "needs a company user (CompanyUser)",
 }
-FIX = "The code is the reference (D87): update the doc to match the route, unless the route looks like a bug (then report it to Long)."
+FIX = "The code is the reference (D87): update the doc to match the route, unless the route looks like a bug (then report it as an issue)."
 
 
 @dataclass(frozen=True)
@@ -131,7 +131,7 @@ def api_problems(docs: list[Doc], routes: dict[tuple[str, str], Route], allowed:
             for d in ops:
                 route = routes.get(d.op)
                 if route is None:
-                    problems.append(f"{d.where} documents {_op(d.op)}, which no route serves. Remove the row from the doc, or report the missing route to Long if its absence looks like a bug (D87).")
+                    problems.append(f"{d.where} documents {_op(d.op)}, which no route serves. Remove the row from the doc, or report the missing route as an issue if its absence looks like a bug (D87).")
                     continue
                 if d.who is None:
                     continue
@@ -174,7 +174,7 @@ def public_sentence_problems(docs: list[Doc], routes: dict[tuple[str, str], Rout
                 extra = ", ".join(f"{_op(o)} ({routes[o].place if o in routes else 'no such route'})" for o in sorted(listed - expected))
                 problems.append(
                     f"{doc.rel}:{line} lists the endpoints that need no token. Not listed but tokenless in code: {missing or '-'}; "
-                    f"listed but needing a token in code: {extra or '-'}. Fix the sentence to match the routes, unless a route looks like a bug (then report it to Long, D87)."
+                    f"listed but needing a token in code: {extra or '-'}. Fix the sentence to match the routes, unless a route looks like a bug (then report it as an issue, D87)."
                 )
     return problems
 

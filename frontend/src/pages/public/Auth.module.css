@@ -18,7 +18,7 @@
 
 .lead {
   margin: 8px 0 0;
-  font-size: 14px;
+  font-size: var(--ds-text-body);
   line-height: 1.6;
   color: var(--ds-muted);
 }
@@ -26,6 +26,7 @@
 .form {
   margin-top: 24px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 
@@ -58,6 +59,7 @@
   background: var(--ds-ink);
   color: var(--ds-bg);
   text-decoration: none;
+  white-space: nowrap;
   font-size: 14px;
   transition:
     transform 150ms var(--ease-out),
@@ -82,6 +84,7 @@
 }
 
 .headerQuiet {
+  white-space: nowrap;
   color: var(--ds-ink-2);
   font-size: 14px;
   font-weight: var(--ds-weight-bold);
@@ -204,7 +207,7 @@
   border: 1px solid var(--ds-line-strong);
   border-radius: var(--ds-radius-pill);
   background: var(--ds-panel);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums slashed-zero;
   color: var(--ds-ink-2);
 }
 
@@ -222,7 +225,13 @@
   .headerLink,
   .headerButton {
     padding-inline: 12px;
-    white-space: nowrap;
+  }
+}
+
+/* No room beside the logo and the language menu; the card has the same link under its form */
+@media (max-width: 359px) {
+  a.headerLink {
+    display: none;
   }
 }
 
@@ -230,6 +239,7 @@
 .google {
   margin-top: 24px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 18px;
 }
 
@@ -266,7 +276,7 @@
   border-radius: 12px;
   border: 1px solid var(--ds-line);
   background: var(--ds-bg);
-  font-size: 14px;
+  font-size: var(--ds-text-body);
 }
 
 .textButton {

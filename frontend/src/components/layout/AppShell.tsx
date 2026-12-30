@@ -228,11 +228,11 @@ export function GuestShell() {
           <div className={s.guestEnd}>
             <LanguageSwitcher />
             {location.pathname === paths.jobs ? (
-              <Link to={paths.home} className={s.quietLink}>
+              <Link to={paths.home} className={`${s.quietLink} ${s.quietLinkWide}`}>
                 {t('shell.homeLink')}
               </Link>
             ) : (
-              <Link to={paths.jobs} className={s.quietLink}>
+              <Link to={paths.jobs} className={`${s.quietLink} ${s.quietLinkWide}`}>
                 {t('page.public.jobList.title')}
               </Link>
             )}

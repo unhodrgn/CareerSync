@@ -211,6 +211,8 @@ AGENTS.local.md
 GEMINI.md
 SKILL.md
 
+# Course documents with personal data (names, student numbers, phone numbers); never committed
+/docs/reference/
 # Local AI matching test dataset (synthetic CVs, job summaries, human-only expected results); never committed
 /test_data/
 # Zhilian person-job fit benchmark dataset (real, anonymized), its translations and reports; local only, never committed

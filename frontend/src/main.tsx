@@ -10,7 +10,7 @@ import './styles/app.css';
 
 // Sync <html lang> immediately to the detected/stored locale before the first render
 document.documentElement.lang = getLocale();
-// The route's title from the start (the landing keeps the bare app name); see routes/title.ts
+// The route's title and meta description from the start; see routes/title.ts
 startTitleSync(router);
 
 createRoot(document.getElementById('root')!).render(
